@@ -1,13 +1,15 @@
 """The oracle check: today's engine against StreetComplete's own quest classes, element for element, for one city.
 
     python tools/oracle_check.py guelph [bremerhaven ...] [--cities FILE ...] [--pbf FILE] [--work DIR]
-        [--engine DIR] [--sc DIR] [--heap GB] [--quests FILE] [--only Name,Name] [--engine-opts "-D..."]
-        [--steps engine,oracle,diff] [--keep-daemon]
+        [--engine DIR] [--sc DIR] [--heap GB] [--quests FILE] [--kind custom|filter|all] [--only Name,Name]
+        [--engine-opts "-D..."] [--steps engine,oracle,diff]
 
 For each city:
 1. engine: the installed engine counts the city alone (`--area-unit city`), with `--dump-elements`/`--dump-city`
-   (the city's whole map data, the oracle's input) and `--dump-matches` for every custom quest, at `--today` now;
-   the JVM in the city's zone. The engine's log gives the area pass's bounding box.
+   (the city's whole map data, the oracle's input) and `--dump-matches` for every quest of `--kind` (custom: the 52
+   hand-ported and generated ones, the default; filter: the filter quests, which SC's checkout runs through its own
+   unpatched filter code; all: both), at `--today` now; the JVM in the city's zone. The engine's log gives the area
+   pass's bounding box.
 2. oracle: `:app:checkCustomQuests` in the SC checkout (tools/sc-harness/README.md) on that input, with that box as
    `-PcheckBbox` and the city's zone as `-PcheckZone`.
 3. diff: per quest, the engine's set against the oracle's. The oracle applies no country gating, so a quest that is
@@ -22,15 +24,23 @@ Exit code 0 only if every city passes.
 RelativeDate subtracts that in whole hours from now before taking the date: `older today -1 years` is the date of
 now minus 365 days and 6 hours. So an age filter's cut-off date moves at 00:00, 06:00, 12:00 and 18:00 local time,
 and the engine's `--today` and the oracle's wall clock must fall in the same one of those four quarters. The engine
-runs first with `--today` = its start; the oracle must start and end in that quarter, or the verdict is CLOCK.
+runs first with `--today` = its start; the oracle must start and end in that quarter, or the verdict is CLOCK. In a
+zone with daylight saving time an interval that reaches back across a change moves a mark by an hour (23:00 for
+05:00 in winter), so there each instant must also be an hour clear of a mark.
 
 The engine is the installed one (`engine/build/install/sc-open-quests-engine`, `--engine` for another, e.g. main's
 from a worktree); it runs on Android Studio's JDK 21, the SC side on the JDK 25 Gradle downloaded. Work files go to
 `--work` (default `.scratch/oracle/<city>`). Cities come from config/cities.json, tools/oracle_cities.json (Matsuyama
 on the Geofabrik `shikoku` extract, Washington on `district-of-columbia`) and any `--cities` file (same shape, e.g.
 one written by `tools/add_city.py --out`); the extract is the city's region's newest in the shared store
-unless `--pbf` names one. Gradle's daemons are stopped at the end (idle daemons shrink the next engine's heap)
-unless `--keep-daemon`.
+unless `--pbf` names one.
+
+The oracle's JVM: build the checkout once (the first `checkCustomQuests` compiles the app, about 13 min), then
+`gradlew :app:writeCheckClasspath` (tools/sc-harness's snippet) writes the task's classpath, and this script starts
+`CheckCustomQuestsKt` itself from `app/` with the task's system properties. No Gradle daemon is involved: another
+checkout's `gradlew --stop` stops every daemon of that Gradle version, a single-use one mid-run too (it killed the
+first Matsuyama run, 11-28), and none is left to shrink the next engine's heap. Without the classpath file (or with
+`--via-gradle`) it runs the Gradle task with `--no-daemon`.
 """
 from __future__ import annotations
 
@@ -68,6 +78,17 @@ def quarter(instant: datetime, zone: str) -> tuple[str, int]:
     """(local date, quarter 0-3) of an aware instant in a zone: the span in which SC's age filters give one answer"""
     local = instant.astimezone(ZoneInfo(zone))
     return local.date().isoformat(), local.hour // 6
+
+
+def has_dst(zone: str, year: int) -> bool:
+    z = ZoneInfo(zone)
+    return datetime(year, 1, 15, tzinfo=z).utcoffset() != datetime(year, 7, 15, tzinfo=z).utcoffset()
+
+
+def quarters_of(instants: list[datetime], zone: str) -> set[tuple[str, int]]:
+    """the quarter-days the instants fall in; in a zone with DST each instant counts an hour either side too"""
+    margin = [-3600, 0, 3600] if has_dst(zone, instants[0].year) else [0]
+    return {quarter(datetime.fromtimestamp(t.timestamp() + m, timezone.utc), zone) for t in instants for m in margin}
 
 
 def is_enabled(countries: dict | None, region_ids: list[str]) -> bool:
@@ -182,7 +203,8 @@ def run_engine(args, city: dict, work: Path, quests: list[str], quests_file: Pat
     cities_file.write_text(json.dumps({"cities": [city]}, indent=1, ensure_ascii=False) + "\n", encoding="utf-8",
                            newline="\n")
     pbf = Path(args.pbf).resolve() if args.pbf else newest_extract(city["region"])
-    today = datetime.now(timezone.utc).replace(microsecond=0)
+    today = (datetime.fromisoformat(args.today.replace("Z", "+00:00")) if args.today else
+             datetime.now(timezone.utc)).replace(microsecond=0)
     bat = Path(args.engine) / "bin" / ("sc-open-quests-engine.bat" if os.name == "nt" else "sc-open-quests-engine")
     cmd = [str(bat), "count", "--pbf", str(pbf), "--quests", str(quests_file), "--cities", str(cities_file),
            "--out", str(work / "out"), "--today", today.isoformat().replace("+00:00", "Z"),
@@ -209,7 +231,7 @@ def gradle(args, task_args: list[str], log_file: Path | None) -> int:
     env = dict(os.environ)
     if SC_JAVA_HOME.is_dir():
         env["JAVA_HOME"] = str(SC_JAVA_HOME)
-    cmd = [str(gradlew), "--console=plain", *task_args]
+    cmd = [str(gradlew), "--console=plain", "--no-daemon", *task_args]
     if log_file is None:
         return subprocess.run(cmd, cwd=args.sc, env=env, stdout=subprocess.DEVNULL,
                               stderr=subprocess.DEVNULL).returncode
@@ -223,11 +245,26 @@ def run_oracle(args, city: dict, work: Path, quests: list[str]) -> tuple[datetim
         raise RuntimeError(f"no area bbox for {city['id']} in {work / 'engine.log'}")
     box = ",".join(repr(x) for x in bbox)
     (work / "oracle.log").write_text("", encoding="utf-8")
-    log(f"{city['id']}: oracle, bbox {box}, zone {city['timeZone']}")
+    props = {"in": work / "elements.jsonl", "quests": ",".join(quests), "out": work / "oracle.tsv", "bbox": box}
+    cp_file = Path(args.sc) / "app" / "build" / "sc-open-quests" / "check-classpath.txt"
+    via = "java" if cp_file.exists() and not args.via_gradle else "gradle"
+    log(f"{city['id']}: oracle via {via}, bbox {box}, zone {city['timeZone']}")
     start = datetime.now(timezone.utc)
-    code = gradle(args, [":app:checkCustomQuests", f"-PcheckIn={work / 'elements.jsonl'}",
-                         f"-PcheckQuests={','.join(quests)}", f"-PcheckOut={work / 'oracle.tsv'}",
-                         f"-PcheckBbox={box}", f"-PcheckZone={city['timeZone']}"], work / "oracle.log")
+    if via == "java":
+        # what the checkCustomQuests JavaExec runs, without a Gradle daemon (writeCheckClasspath wrote the classpath)
+        paths = [p for p in cp_file.read_text(encoding="utf-8").splitlines() if p]
+        argfile = work / "oracle.classpath.args"
+        argfile.write_text('-cp "' + ";".join(p.replace("\\", "/") for p in paths) + '"\n', encoding="utf-8",
+                           newline="\n")
+        java = SC_JAVA_HOME / "bin" / ("java.exe" if os.name == "nt" else "java")
+        cmd = [str(java), "-Xmx20g", "-Dfile.encoding=UTF-8", "-Duser.language=en", "-Duser.country=CA",
+               f"-Duser.timezone={city['timeZone']}", *(f"-Dsc.{k}={v}" for k, v in props.items()),
+               f"@{argfile}", "de.westnordost.streetcomplete.CheckCustomQuestsKt"]
+        with open(work / "oracle.log", "a", encoding="utf-8", newline="\n") as f:
+            code = subprocess.run(cmd, cwd=Path(args.sc) / "app", stdout=f, stderr=subprocess.STDOUT).returncode
+    else:
+        code = gradle(args, [":app:checkCustomQuests", *(f"-Pcheck{k.title()}={v}" for k, v in props.items()),
+                             f"-PcheckZone={city['timeZone']}"], work / "oracle.log")
     end = datetime.now(timezone.utc)
     log(f"{city['id']}: oracle exit {code} in {(end - start).total_seconds():.0f} s")
     if code != 0:
@@ -241,7 +278,7 @@ def diff(city: dict, work: Path, quests: list[str], registry: dict[str, dict]) -
     zone = city["timeZone"]
     today = datetime.fromisoformat((work / "engine.today.txt").read_text().strip())
     start, end = (datetime.fromisoformat(x) for x in (work / "oracle.clock.txt").read_text().split())
-    quarters = {quarter(t, zone) for t in (today, start, end)}
+    quarters = quarters_of([today, start, end], zone)
     region_ids = city.get("countryCodes") or []
     gating = {q: is_enabled(registry[q].get("enabledInCountries"), region_ids) for q in quests}
     engine = read_engine_matches((work / "engine.tsv").read_text(encoding="utf-8"), city["id"])
@@ -285,50 +322,54 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--sc", default=str(SC_CHECKOUT))
     ap.add_argument("--heap", type=int, default=24)
     ap.add_argument("--quests", help="the registry (default: the newest data/quests/v*.json)")
-    ap.add_argument("--only", help="these custom quests instead of all")
+    ap.add_argument("--kind", choices=["custom", "filter", "all"], default="custom")
+    ap.add_argument("--only", help="these quests instead of every one of --kind")
     ap.add_argument("--engine-opts", default="", help="extra JVM options for the engine")
+    ap.add_argument("--today", help="the engine's clock, an ISO instant with zone (default: now); the oracle reads the "
+                                    "wall clock, so this must fall in the quarter-day the oracle will run in")
     ap.add_argument("--steps", default="engine,oracle,diff")
-    ap.add_argument("--keep-daemon", action="store_true")
+    ap.add_argument("--via-gradle", action="store_true",
+                    help="run the oracle as the Gradle task even when app/build/sc-open-quests/check-classpath.txt exists")
     args = ap.parse_args(argv)
     if args.pbf and len(args.cities) > 1:
         ap.error("--pbf takes one city")
     steps = set(args.steps.split(","))
     quests_file = Path(args.quests) if args.quests else newest_quests_file()
     registry = {q["name"]: q for q in json.loads(quests_file.read_text(encoding="utf-8"))["quests"]}
-    quests = [q for q, d in registry.items() if d["kind"] == "custom"]
+    kinds = {"custom": {"custom"}, "filter": {"filter"}, "all": {"custom", "filter"}}[args.kind]
+    quests = [q for q, d in registry.items() if d["kind"] in kinds]
     if args.only:
         wanted = args.only.split(",")
         unknown = [q for q in wanted if q not in quests]
         if unknown:
-            ap.error(f"not custom quests in {quests_file.name}: {unknown}")
+            ap.error(f"not {args.kind} quests in {quests_file.name}: {unknown}")
         quests = wanted
     cities = load_cities([ROOT / "config" / "cities.json", ORACLE_CITIES, *map(Path, args.city_files)])
     results, code = [], 0
-    try:
-        for cid in args.cities:
-            if cid not in cities:
-                ap.error(f"no city {cid}")
-            city = cities[cid]
-            work = (Path(args.work) / cid if args.work and len(args.cities) > 1 else
-                    Path(args.work) if args.work else ROOT / ".scratch" / "oracle" / cid).resolve()
-            work.mkdir(parents=True, exist_ok=True)
-            try:
-                if "engine" in steps:
-                    run_engine(args, city, work, quests, quests_file)
-                if "oracle" in steps:
-                    run_oracle(args, city, work, quests)
-                if "diff" in steps:
-                    r = diff(city, work, quests, registry)
-                    print_result(r)
-                    results.append(r)
-                    code |= r["verdict"] != "PASS"
-            except (RuntimeError, OSError, ValueError) as e:
-                log(f"{cid}: FAIL: {e}")
-                results.append({"city": cid, "verdict": "FAIL", "error": str(e)})
-                code = 1
-    finally:
-        if "oracle" in steps and not args.keep_daemon:
-            gradle(args, ["--stop"], None)
+    for cid in args.cities:
+        if cid not in cities:
+            ap.error(f"no city {cid}")
+        city = cities[cid]
+        work = (Path(args.work) / cid if args.work and len(args.cities) > 1 else
+                Path(args.work) if args.work else ROOT / ".scratch" / "oracle" / cid).resolve()
+        work.mkdir(parents=True, exist_ok=True)
+        try:
+            if "engine" in steps:
+                run_engine(args, city, work, quests, quests_file)
+                (work / "quests.txt").write_text(",".join(quests) + "\n", encoding="utf-8", newline="\n")
+            # the later steps take the quests the engine dumped
+            done = (work / "quests.txt").read_text(encoding="utf-8").strip().split(",")
+            if "oracle" in steps:
+                run_oracle(args, city, work, done)
+            if "diff" in steps:
+                r = diff(city, work, done, registry)
+                print_result(r)
+                results.append(r)
+                code |= r["verdict"] != "PASS"
+        except (RuntimeError, OSError, ValueError) as e:
+            log(f"{cid}: FAIL: {e}")
+            results.append({"city": cid, "verdict": "FAIL", "error": str(e)})
+            code = 1
     print("\n" + "  ".join(f"{r['city']} {r['verdict']}" for r in results))
     return code
 

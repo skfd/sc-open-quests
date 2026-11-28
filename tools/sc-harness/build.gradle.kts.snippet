@@ -51,3 +51,16 @@ tasks.register<JavaExec>("checkCustomQuests") {
     systemProperty("user.language", "en")
     systemProperty("user.country", "CA")
 }
+
+// sc-open-quests harness: the classpath of checkCustomQuests, one path per line, into
+// app/build/sc-open-quests/check-classpath.txt, so tools/oracle_check.py can start the oracle's JVM itself
+// (from app/, as the JavaExec does): no Gradle daemon that another checkout's `gradlew --stop` can kill mid-run.
+// Usage: ./gradlew :app:writeCheckClasspath
+tasks.register("writeCheckClasspath") {
+    group = "utils"
+    val cp = tasks.named<Test>("testAndroidHostTest").get().classpath
+    inputs.files(cp)
+    val out = layout.buildDirectory.file("sc-open-quests/check-classpath.txt")
+    outputs.file(out)
+    doLast { out.get().asFile.writeText(cp.files.joinToString("\n") { it.absolutePath } + "\n") }
+}
