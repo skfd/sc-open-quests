@@ -23,7 +23,10 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   `oracle-rerun` (SC's own classes against today's custom-quest ports, first run since 11-03; a repeatable script;
   scope for filter quests and country gating), `gate-beyond-europe` (cities outside Europe in the daily gate: where
   their input at D comes from, cost; branch only, the loop runs main), `app-emulator-check` (SC v64.1 debug build in
-  the emulator against the engine on the same box; what the app does above `getApplicableElements`). All told to
+  the emulator against the engine on the same box; what the app does above `getApplicableElements`).
+  **`app-emulator-check` done 19:45 (4 commits, not merged): the real app and the engine agree on 3,317 of 3,317
+  quests on the app's own box** (Elora ON twice, Worpswede DE with notes); on our 1 km box one AddHousenumber differs,
+  an SC grid-plus-point-in-polygon quirk (way 1446014097), not filed upstream. Its AVD deleted. All told to
   finish engine runs, builds and the emulator before 09:00 on 11-29. If restarted: read each branch's
   `journal/2026-11-28-*.md`; check no emulator or Gradle daemon is left before 14:45.
   [design/topics/checking-counts-against-streetcomplete.md](design/topics/checking-counts-against-streetcomplete.md)
