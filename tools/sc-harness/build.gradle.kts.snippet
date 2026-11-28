@@ -47,6 +47,8 @@ tasks.register<JavaExec>("checkCustomQuests") {
     // `older today` reads the JVM's zone: give the city's (e.g. Europe/Berlin), or a German city is a day
     // off in the Canadian evening. Same as JAVA_TOOL_OPTIONS=-Duser.timezone=..., for this JVM only.
     (findProperty("checkZone") as String?)?.let { systemProperty("user.timezone", it) }
+    // "true": gate by enabledInCountries as OsmQuestController does, with the checkout's boundaries.ser
+    (findProperty("checkGate") as String?)?.let { systemProperty("sc.gate", it) }
     // getFeature() reads osmfeatures in the default locale; the engine pins en-CA too
     systemProperty("user.language", "en")
     systemProperty("user.country", "CA")

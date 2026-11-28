@@ -74,6 +74,14 @@ class CompareTest(unittest.TestCase):
         self.assertFalse(rows[0]["equal"])
         self.assertEqual(diffs, [("G", "engine_only", "node", 5)])
 
+    def test_an_oracle_that_gates_itself_gets_no_allowance(self):
+        oracle = oc.read_oracle("quest\ttype\tid\nG\tnode\t5\n")
+        rows, diffs = oc.compare(["G"], {"G": False}, {}, oracle, oracle_gated=True)
+        self.assertFalse(rows[0]["equal"])
+        self.assertEqual(diffs, [("G", "oracle_only", "node", 5)])
+        rows, _ = oc.compare(["G"], {"G": False}, {}, {}, oracle_gated=True)
+        self.assertTrue(rows[0]["equal"])
+
     def test_rejects_an_unexpected_header(self):
         with self.assertRaises(ValueError):
             oc.read_engine_matches("quest\ttype\tid\n", "c")

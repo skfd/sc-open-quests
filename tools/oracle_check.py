@@ -149,15 +149,17 @@ def read_oracle(text: str) -> dict[str, set[tuple[str, int]]]:
 
 
 def compare(quests: list[str], gating: dict[str, bool], engine: dict[str, dict[tuple[str, int], list[str]]],
-            oracle: dict[str, set[tuple[str, int]]]) -> tuple[list[dict], list[tuple[str, str, str, int]]]:
+            oracle: dict[str, set[tuple[str, int]]], oracle_gated: bool = False
+            ) -> tuple[list[dict], list[tuple[str, str, str, int]]]:
     """(one summary row per quest, the differing elements as (quest, side, type, id)). A gated-off quest is equal when
-    the engine has nothing for it, whatever the oracle lists."""
+    the engine has nothing for it, whatever the oracle lists, unless the oracle gated by itself (`oracle_gated`,
+    sc.gate): then every set must be equal as it is."""
     rows, diffs = [], []
     for q in quests:
         e = set(engine.get(q, {}))
         o = oracle.get(q, set())
         on = gating.get(q, True)
-        if on:
+        if on or oracle_gated:
             only_e, only_o = sorted(e - o), sorted(o - e)
         else:
             only_e, only_o = sorted(e), []
@@ -246,6 +248,9 @@ def run_oracle(args, city: dict, work: Path, quests: list[str]) -> tuple[datetim
     box = ",".join(repr(x) for x in bbox)
     (work / "oracle.log").write_text("", encoding="utf-8")
     props = {"in": work / "elements.jsonl", "quests": ",".join(quests), "out": work / "oracle.tsv", "bbox": box}
+    if args.gate:
+        props["gate"] = "true"
+    (work / "oracle.gate.txt").unlink(missing_ok=True)
     cp_file = Path(args.sc) / "app" / "build" / "sc-open-quests" / "check-classpath.txt"
     via = "java" if cp_file.exists() and not args.via_gradle else "gradle"
     log(f"{city['id']}: oracle via {via}, bbox {box}, zone {city['timeZone']}")
@@ -271,6 +276,8 @@ def run_oracle(args, city: dict, work: Path, quests: list[str]) -> tuple[datetim
         raise RuntimeError(f"oracle failed, see {work / 'oracle.log'}")
     (work / "oracle.clock.txt").write_text(f"{start.isoformat()}\n{end.isoformat()}\n", encoding="utf-8",
                                            newline="\n")
+    if args.gate:
+        (work / "oracle.gate.txt").write_text("sc.gate=true\n", encoding="utf-8", newline="\n")
     return start, end
 
 
@@ -283,14 +290,15 @@ def diff(city: dict, work: Path, quests: list[str], registry: dict[str, dict]) -
     gating = {q: is_enabled(registry[q].get("enabledInCountries"), region_ids) for q in quests}
     engine = read_engine_matches((work / "engine.tsv").read_text(encoding="utf-8"), city["id"])
     oracle = read_oracle((work / "oracle.tsv").read_text(encoding="utf-8"))
-    rows, diffs = compare(quests, gating, engine, oracle)
+    gated = (work / "oracle.gate.txt").exists()
+    rows, diffs = compare(quests, gating, engine, oracle, gated)
     with open(work / "diff.tsv", "w", encoding="utf-8", newline="\n") as f:
         f.write("quest\tside\ttype\tid\tengine_row\n")
         for q, side, t, i in diffs:
             row = engine.get(q, {}).get((t, i))
             f.write(f"{q}\t{side}\t{t}\t{i}\t{' '.join(row[3:]) if row else ''}\n")
     v = verdict(rows, len(quarters) == 1)
-    result = {"city": city["id"], "verdict": v, "zone": zone, "countryCodes": region_ids,
+    result = {"city": city["id"], "verdict": v, "zone": zone, "countryCodes": region_ids, "oracleGated": gated,
               "engineToday": today.isoformat(), "oracleStart": start.isoformat(), "oracleEnd": end.isoformat(),
               "quarters": sorted(quarters), "engineTotal": sum(r["engine"] for r in rows),
               "oracleTotal": sum(r["oracle"] for r in rows),
@@ -301,13 +309,14 @@ def diff(city: dict, work: Path, quests: list[str], registry: dict[str, dict]) -
 
 def print_result(r: dict) -> None:
     print(f"\n{r['city']}: {r['verdict']}  engine {r['engineTotal']:,}, oracle {r['oracleTotal']:,} "
-          f"(of which {r['oracleGatedOff']:,} in quests off in {','.join(r['countryCodes']) or '?'}); "
-          f"quarter-days {r['quarters']}")
+          + ("(the oracle gated by SC's boundaries)" if r["oracleGated"] else
+             f"(of which {r['oracleGatedOff']:,} in quests off in {','.join(r['countryCodes']) or '?'})")
+          + f"; quarter-days {r['quarters']}")
     print(f"  {'quest':<28}{'engine':>9}{'oracle':>9}  result")
     for q in r["quests"]:
         res = "equal" if q["equal"] else f"DIFF +{q['engine_only']} engine only, +{q['oracle_only']} oracle only"
         if not q["enabled"]:
-            res += " (off here: the engine skips it, the oracle does not gate)"
+            res += " (off here" + ("" if r["oracleGated"] else ": the engine skips it, the oracle does not gate") + ")"
         print(f"  {q['quest']:<28}{q['engine']:>9,}{q['oracle']:>9,}  {res}")
 
 
@@ -328,6 +337,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--today", help="the engine's clock, an ISO instant with zone (default: now); the oracle reads the "
                                     "wall clock, so this must fall in the quarter-day the oracle will run in")
     ap.add_argument("--steps", default="engine,oracle,diff")
+    ap.add_argument("--gate", action="store_true",
+                    help="the oracle gates by enabledInCountries itself (sc.gate, SC's boundaries); then every set "
+                         "must be equal as it is, with no allowance for quests off in the city's countryCodes")
     ap.add_argument("--via-gradle", action="store_true",
                     help="run the oracle as the Gradle task even when app/build/sc-open-quests/check-classpath.txt exists")
     args = ap.parse_args(argv)
