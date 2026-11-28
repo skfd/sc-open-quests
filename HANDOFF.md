@@ -16,8 +16,17 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   to 2026-11-27 on disk yet". **11-27 done (as of 11-27 18:20):** STOPPED 14:51 on the deleted cell folder (2,244 outlines restored,
   3.2 MB; **keep `.scratch/planet/world-places/files/` and `geo/` while world-1101 is live**), resumed 15:49 with the
   cover kept, gate PASS 17:19 (+12, worst city 0.00177%), done 17:27, published 17:42 (exit 0). 181 GiB free after.
-  Next day: 11-28 at 14:45, the first without the old city window. Stop: put back a HOLD (no day) or PAUSE (stops the running day at its next step).
+  **11-28 done 16:55 (7,476 s), published 17:11 (exit 0).** Next day: 11-29 at 14:45. Stop: put back a HOLD (no day) or PAUSE (stops the running day at its next step).
   [journal/2026-11-26-the-world-day-resumable.md](journal/2026-11-26-the-world-day-resumable.md)
+- **Checking our counts against StreetComplete: three checks running (as of 11-28 18:00; owner chose all three,
+  "c").** Three background agents in worktrees (`.claude/worktrees/`), each on its own branch, none merged:
+  `oracle-rerun` (SC's own classes against today's custom-quest ports, first run since 11-03; a repeatable script;
+  scope for filter quests and country gating), `gate-beyond-europe` (cities outside Europe in the daily gate: where
+  their input at D comes from, cost; branch only, the loop runs main), `app-emulator-check` (SC v64.1 debug build in
+  the emulator against the engine on the same box; what the app does above `getApplicableElements`). All told to
+  finish engine runs, builds and the emulator before 09:00 on 11-29. If restarted: read each branch's
+  `journal/2026-11-28-*.md`; check no emulator or Gradle daemon is left before 14:45.
+  [design/topics/checking-counts-against-streetcomplete.md](design/topics/checking-counts-against-streetcomplete.md)
 - **Power-throttling trial on the world day (as of 11-28 00:30; owner via osmium-windows-fast, brief
   `~/Code/osmium-windows-fast/journal/2026-11-28-sc-open-quests-throttling-brief.md`).** `tools/stream/qos.py`
   (bc7d5e680): a watcher in the world day sets every process of it off power throttling when the switch says
