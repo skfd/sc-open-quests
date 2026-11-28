@@ -91,3 +91,71 @@ What the engine models, against this list:
 - Counted differently on purpose: default-disabled quest types are counted and flagged (`defaultDisabled`),
   where the map hides them; AddMaxPhysicalHeight is counted as default-disabled (the harness mocks AR).
 - Locale: SC's feature dictionary is asked in the phone's locale; the engine pins en-CA.
+
+## The app on the emulator: three downloads, 3,317 quests, one difference (18:00-19:30)
+
+**Build.** Fresh `git clone --depth 1 --branch v64.1` into `%TEMP%/sc-v64.1-emu` (foojay in both settings files
+as in tools/sc-harness/README.md, `local.properties`, Gradle heap lowered to 4 GB and the Kotlin daemon to 3 GB in
+that checkout's `gradle.properties`), JDK 25 from `~/.gradle/jdks`, `./gradlew :androidApp:assembleDebug`:
+21 min, `androidApp-debug.apk` (112 MB, id `de.westnordost.streetcomplete.debug`). Then `./gradlew --stop`, which
+said "3 Daemons stopped": `--stop` stops every daemon of that Gradle version, so if another session had an SC
+Gradle 9.7.1 build running at 18:16 it was stopped too (no java process was running a minute later).
+
+**Emulator.** The owner's `Medium_Phone_API_36.1` (started `-read-only`, so nothing of it changes) had 364 MB free
+in /data and refused the APK ("not enough space"); the only third-party app on it is `com.surveyme.debug`, left
+alone. So a new AVD of my own, `sc-appcheck` (`~/.android/avd/sc-appcheck.avd`, a copy of Medium_Phone's config
+with a 12 GB data partition, 3 GB RAM; same Google Play x86_64 API 36.1 image), headless on port 5556. Another
+emulator (`mapsme-fork-watch`, port 5580) belonged to another session the whole time; every adb call named
+`-s emulator-5556`. The app's locale set to en-CA with `cmd locale set-app-locales` (the image is en-US; `pm
+clear` resets it, so it is set again after each clear); device zone America/New_York; the emulator's clock ran
+175 s behind the host's. No login, no location permission (so no automatic downloads): the map opened with a
+`geo:` intent, then Menu, "Download data here". Each run on a cleared app (`pm clear`), so one download, one
+rectangle of tiles, nothing for `completeMapData` to take from earlier downloads. Pixel Launcher's "isn't
+responding" dialog came up twice (swiftshader is slow) and once the tutorial's last page opened Chrome; neither
+touched the app's data. Play Store was disabled on my AVD after the second run's map request timed out once
+behind its background downloads (the retry worked; a failed download stores no tiles).
+
+**Comparison** (`tools/app_check.py`, reports in `journal/2026-11-28-the-app-on-the-emulator/`): the app's
+`osm_quests` against main's installed engine (jar of 11-26, not rebuilt), run on the API's answer for the same
+tiles plus 20 m, fetched 16-26 s after the app's download, `--today` the app's download time on the device clock,
+in the device's zone, on a city that is exactly the tile box with no `countryCodes` (gated by box and position as
+the app). The app's stored elements and the API answer had the same ids and versions in all three runs (the
+API's extra relations are exactly the `ignoreRelation` ones: 7, 19, 80), so no edit fell between the downloads.
+
+| run | box (z16 tiles) | app | engine | quest types | notes |
+|---|---|---:|---:|---:|---|
+| Elora ON, south edge | 2 x 3, 1.1 km² | 101 | 101 | 26 | 2 open, no quest at them, no note quest |
+| Elora ON, downtown | 2 x 4, 1.5 km² | 1,921 | 1,920 | 80 | none; 2 relation quests |
+| Worpswede DE | 3 x 4, 1.6 km² | 1,295 | 1,295 | 57 | 4 open: 10 quests at their positions, 3 note quests |
+
+Every quest the two share sits at the same position (to 1e-7 degrees). Worpswede exercises note hiding: the app
+holds 10 quests whose 6-decimal position equals an open note's (hidden on its map); the engine with `--notes`
+hides exactly those 10, and both make 3 note quests of the 4 notes.
+
+**The one difference: AddHousenumber, way 1446014097** (a `building=house` straddling the downtown box's north
+edge, centre 7 cm inside). The app has the quest, the engine does not. Found by bisection: with
+`-Dopenquests.areaPaddingM` 500, 700 or 900 the engine has it, with 600, 800 or 1000 not, on the very same map
+data (8,970 nodes, 1,044 ways, 3 relations each time); stripping the address of one node, 4023789699 (30 m west
+of the house), brings it back. Cause, in SC itself:
+- Step 4 of `AddHousenumber.getApplicableElements` asks a `LatLonRaster(mapData.boundingBox, 0.0005)` for the
+  address nodes in the cells the house's bounds touch, then `isInMultipolygon`. The raster's cells start at the
+  map data's south-west corner, so which nodes come back depends on the box.
+- `SphericalEarthMath.kt` `isInPolygon` (lines 397-424) counts a ray that passes exactly through a polygon's
+  lowest vertex as one crossing: node 4023789699 has exactly the latitude of the house's southern vertex
+  (43.6916530), lies west of it, and so tests as inside the house.
+- In the app's raster (origin = the padded tile box, lon -80.4365772) the node is in cell 13 and the house starts
+  in cell 14: never tested, quest kept. In the engine's (origin = the city box padded by 1 km) both are in cell
+  38: tested, "inside", quest dropped. The cell numbers for every padding tried match the bisection exactly.
+So it is neither an edit nor an engine bug: SC's answer for this house depends on where the download box starts,
+and any box (a phone's, ours) is one sample of it. Upstream bug worth reporting (the vertex case in
+`isInPolygon`). For the counts it is noise: one building in 147.
+
+**Not exercised by these boxes** (so "not checked", not "matches"): a quest hidden at a note position in Ontario;
+a relation whose members were not all downloaded (the 2 relation quests had their members); a `CA-*`-only or
+`DE`-excluded quest whose box gating differs from position gating; default-enabled types (the table holds every
+type, so this rule is checked from source only: `VisibleEditTypeController.isVisible`); a box that the API
+splits as too big. Locale: the app ran in en-CA like the engine, so the feature-dictionary quests (66
+CheckShopExistence, 69 AddOpeningHours in Elora) say nothing about other locales.
+
+Left: the AVD `sc-appcheck` (deleted at the end, see below) and `%TEMP%/sc-v64.1-emu` (the built checkout, 112 MB
+APK; scratch, kept for a rerun).

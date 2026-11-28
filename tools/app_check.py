@@ -137,6 +137,8 @@ def cmd_pull(args: argparse.Namespace) -> None:
     state = load_state(d)
     state["deviceZone"] = adb(args, "shell", "getprop", "persist.sys.timezone")
     state["deviceClockMs"] = int(adb(args, "shell", "date", "+%s")) * 1000
+    # the emulator's clock can lag the host's by minutes: the app's "today" is the device's, the API fetch the host's
+    state["deviceSkewMs"] = state["deviceClockMs"] - int(time.time() * 1000)
     state["deviceLocale"] = adb(args, "shell", "getprop", "persist.sys.locale") or adb(args, "shell", "getprop", "ro.product.locale")
     try:
         state["appLocales"] = adb(args, "shell", "cmd", "locale", "get-app-locales", args.package)
@@ -192,7 +194,13 @@ def cmd_fetch(args: argparse.Namespace) -> None:
     state["fetchEndMs"] = int(time.time() * 1000)
     save_state(d, state)
     print(f"fetched map {api_bbox(padded)} ({(d / 'map.osm').stat().st_size} bytes) and notes {api_bbox(box)}; "
-          f"{(state['fetchStartMs'] - state.get('downloadMs', state['fetchStartMs'])) / 1000:.0f} s after the app's download")
+          f"{gap_s(state):.0f} s after the app's download")
+
+
+def gap_s(state: dict) -> float:
+    """Seconds from the app's download (device clock) to the API fetch (host clock), skew removed."""
+    download_host = state.get("downloadMs", state["fetchStartMs"]) - state.get("deviceSkewMs", 0)
+    return (state["fetchStartMs"] - download_host) / 1000
 
 
 # --- engine -------------------------------------------------------------------------------------------------------
@@ -323,7 +331,7 @@ def cmd_compare(args: argparse.Namespace) -> None:
     noted = read_matches(d / "engine-notes/matches.tsv")
     say(f"tiles z16 {state['tiles']} = bbox {api_bbox(box)}; app download {state.get('downloadIso')} "
         f"(device zone {state.get('deviceZone')}, locale {state.get('deviceLocale')}, app locales {state.get('appLocales')!r}); "
-        f"API fetch {iso(state['fetchStartMs'])}, {(state['fetchStartMs'] - state.get('downloadMs', state['fetchStartMs'])) / 1000:.0f} s later; "
+        f"API fetch {iso(state['fetchStartMs'])}, {gap_s(state):.0f} s later (device clock {state.get('deviceSkewMs', 0) / 1000:+.0f} s off the host's); "
         f"engine --today {state.get('engineToday')} in {state.get('engineZone')}")
     outside = [k for k, (lat, lon) in app.items() if not in_box(box, lat, lon)]
     say(f"app quests: {len(app)} rows in osm_quests ({len(outside)} with a position outside the tile box)")
