@@ -40,6 +40,8 @@ total                                       101    101        0        0
 
 == same quest, different position (> 1e-7 deg): 0
 
+== engine with the app's map data box (area padding 14 m instead of 1 km): 101 quests; only app 0, only engine 0
+
 == notes: app 2 [3292735, 5394073], API 2 [3292735, 5394073]
    app quests at a note's position (hidden on the map): 0; engine with --notes: 101 matches vs 101 without
    app after hiding vs engine --notes: only app 0, only engine 0

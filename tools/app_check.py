@@ -255,9 +255,15 @@ def cmd_engine(args: argparse.Namespace) -> None:
     quests_file = MAIN / "data/quests/v64.1.json"
     names = [q["name"] for q in json.loads(quests_file.read_text(encoding="utf-8"))["quests"]]
     engine = Path(args.engine) if args.engine else MAIN / "engine/build/install/sc-open-quests-engine/bin/sc-open-quests-engine.bat"
-    env = dict(os.environ, JAVA_HOME=JAVA_HOME,
-               JAVA_OPTS=f"-Xmx4g -Duser.timezone={zone} -Duser.language=en -Duser.country=CA")
-    for run, extra in (("plain", []), ("notes", ["--notes", str(d / "notes.jsonl")])):
+    opts = f"-Xmx4g -Duser.timezone={zone} -Duser.language=en -Duser.country=CA"
+    # "appbox": the area quests' map data box as the app's (SC moves the tile box's corners 20 m at 225 and 45
+    # degrees, 14.142 m per axis, on a sphere of 6371 km; the engine pads by metres / 111,320 per degree), so that
+    # quests whose answer depends on the box (LatLonRaster's cells start at its corner) see the app's box
+    app_pad = PADDING_M / math.sqrt(2) * 111_320.0 / (EARTH_RADIUS * math.pi / 180)
+    runs = (("plain", [], ""), ("notes", ["--notes", str(d / "notes.jsonl")], ""),
+            ("appbox", [], f" -Dopenquests.areaPaddingM={app_pad:.4f}"))
+    for run, extra, more in runs:
+        env = dict(os.environ, JAVA_HOME=JAVA_HOME, JAVA_OPTS=opts + more)
         out = d / f"engine-{run}"
         out.mkdir(exist_ok=True)
         cmd = [str(engine), "count", "--pbf", str(pbf), "--quests", str(quests_file), "--cities", str(d / "city.json"),
@@ -372,6 +378,15 @@ def cmd_compare(args: argparse.Namespace) -> None:
     say(f"\n== same quest, different position (> 1e-7 deg): {len(moved)}")
     for k, a, e in sorted(moved)[:50]:
         say(f"   {k[0]} {k[1].lower()}/{k[2]} app {a[0]:.7f},{a[1]:.7f} engine {e[0]:.7f},{e[1]:.7f}")
+    appbox_file = d / "engine-appbox/matches.tsv"
+    if appbox_file.exists():
+        appbox = read_matches(appbox_file)
+        say(f"\n== engine with the app's map data box (area padding 14 m instead of 1 km): {len(appbox)} quests; "
+            f"only app {len(set(app) - set(appbox))}, only engine {len(set(appbox) - set(app))}")
+        for k in sorted(set(app) ^ set(appbox)):
+            say(f"   {'only app   ' if k in app else 'only engine'} {k[0]} {k[1].lower()}/{k[2]}")
+        for k in sorted(set(plain) ^ set(appbox)):
+            say(f"   box-dependent (1 km box {'has' if k in plain else 'lacks'} it): {k[0]} {k[1].lower()}/{k[2]}")
 
     # 2. notes
     app_notes = {}

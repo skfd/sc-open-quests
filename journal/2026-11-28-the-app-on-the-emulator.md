@@ -159,3 +159,31 @@ CheckShopExistence, 69 AddOpeningHours in Elora) say nothing about other locales
 
 Left: the AVD `sc-appcheck` (deleted at the end, see below) and `%TEMP%/sc-v64.1-emu` (the built checkout, 112 MB
 APK; scratch, kept for a rerun).
+
+## The engine on the app's own box: 3,317 of 3,317 (19:40)
+
+`app_check.py engine` now also runs the engine with the area quests' box as the app's
+(`-Dopenquests.areaPaddingM` = SC's 20 m at 225°/45°, 14.142 m per axis, converted to the engine's 111,320 m per
+degree: 14.158), and `compare` reports it. Result, all three runs: **app and engine identical, 101/101, 1,921/1,921,
+1,295/1,295**; the downtown run's report names AddHousenumber way/1446014097 as box-dependent (the 1 km box lacks
+it). So the one difference is the box, and the cause above is shown, not only computed. The same raster origin
+makes the engine's own AddHousenumber and AddIsAmenityIndoor (both `LatLonRaster(mapData.boundingBox, 0.0005)`)
+depend on how the engine cuts its map data, city or world cell: worth knowing for check 2 (pipeline vs direct run).
+
+The two relation quests of the downtown run (AddParkingAccess, AddParkingType on multipolygon 10316211) had both
+member ways downloaded, so the incomplete-relation rule was not exercised. Engine heap 4 GB (`maxHeap=4096 MB`).
+
+## Cleanup (19:45)
+
+- My emulator stopped (`adb -s emulator-5556 emu kill`); the AVD `sc-appcheck` deleted. `mapsme-fork-watch`
+  (port 5580) is another session's and still runs.
+- The owner's `Medium_Phone.avd`: started once `-read-only` at 18:06, the install failed for space, nothing was
+  added. Its `userdata-qemu.img.qcow2`, `sdcard.img.qcow2` and `encryptionkey.img.qcow2` nevertheless show mtime
+  11-28 18:06 (the boot said "starting from scratch: different renderer configured"); whether `-read-only` only
+  touched them or wrote is not known.
+- Gradle: `./gradlew --stop` at 18:16 stopped three 9.7.1 daemons. Their logs (`~/.gradle/daemon/9.7.1/`): mine
+  (`%TEMP%/sc-v64.1-emu`), and two of the oracle session's (`%LOCALAPPDATA%/sc-oracle/sc-v64.1`): 43708 had already
+  ended its single-use build at 18:15, 11064 was idle (health checks only). No build was cut short; the oracle
+  session started new builds at 18:18 and 18:42. Lesson: never `--stop` while another session uses the same Gradle
+  version; stop one's own daemon by PID.
+- `%TEMP%/appcheck/` holds the work directories (app databases, API answers, engine runs) and the bisection scripts.

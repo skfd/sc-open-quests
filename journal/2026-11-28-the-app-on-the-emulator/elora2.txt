@@ -95,6 +95,9 @@ only app    AddHousenumber way/1446014097 at 43.6917072,-80.4293552
 
 == same quest, different position (> 1e-7 deg): 0
 
+== engine with the app's map data box (area padding 14 m instead of 1 km): 1921 quests; only app 0, only engine 0
+   box-dependent (1 km box lacks it): AddHousenumber way/1446014097
+
 == notes: app 0 [], API 0 []
    app quests at a note's position (hidden on the map): 0; engine with --notes: 1920 matches vs 1920 without
    app after hiding vs engine --notes: only app 1, only engine 0
