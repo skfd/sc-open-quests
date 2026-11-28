@@ -102,3 +102,13 @@ autonomously thorugh the night pls". Chosen: the small PBF, then the diff reader
 wizard: scope "The world day (Recommended)" (not all live Python, not every file), approach "Step by step, loop last
 (Recommended)" (not a new Rust day runner from the start). Next: the world state's row files, the largest measured
 Python cost of 11-25 (tier 1's rewrite 520 s, tier 2's delta 819 s, places and old rows 160 s).
+
+**The row files (02:00-14:27, branch `rust-world-day` 971ab00f1).** `tilestore rows JOB.json` (`rows.rs`): ops tier1,
+held, delta, find over all files a pool at a time; each world.bin read through a map, membership by one walk over the
+sorted rows, one streaming merge in world_state.merge's order, world.bin.writing renamed over world.bin, then
+world-keys.npy as np.save writes it; an unchanged file not written. world_day calls it behind `SCOQ_RUST_ROWS` (0:
+numpy); a failed pass is done again by numpy (both writing passes are idempotent). `rowscmp.py` on copies of f60, f4,
+f61 (1.3 GB of rows) with 5189's 5,187,590 touched keys: tier 1 229,807 rows added and 28,164 dropped, equal (5.3 s
+numpy, 5.0 s Rust, the binary 0.9 s of it); delta (18,918 changed, 74,695 added, 6,587 removed groups) equal, 6.4 s
+to 1.5 s; old rows 300,327 equal. `tests/test_rust_rows.py` 4 passed. The clock read 14:27 when the check reported
+(the session sat idle in between): builds stopped for the 14:45 day, the test copies deleted.

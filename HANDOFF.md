@@ -51,8 +51,12 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 - **Four tasks done 11-27 evening (owner chose them, 20:45):** the share card redraws monthly (merged); the Overture
   tool's same-name gap (merged, class `same-name-kept`); the horizon guard (branch `horizon-guard`, Next 4); the history
   cut rehearsed on Berlin (merged; findings in BACKLOG's release-2 entry).
-- **Rust port, first two steps built and proven equal (as of 11-28 01:50):** branch `rust-world-day` (head 1fb824a19),
-  worktree `../sc-open-quests-rust-day`, not merged. `stream.read_diff` by `tilestore diffcols` (104-158 s to 23-24 s,
+- **Rust port, three steps built and proven equal (as of 11-28 14:30):** branch `rust-world-day` (head 971ab00f1),
+  worktree `../sc-open-quests-rust-day`, not merged. **Row files** by `tilestore rows` (`SCOQ_RUST_ROWS=0` back):
+  tier 1's rewrite, tier 2's delta and the old rows equal byte for byte with numpy on copies of f60, f4, f61 (5.2M
+  touched keys of 5189; delta 6.4 s to 1.5 s on three files) and in `tests/test_rust_rows.py`; full suite not rerun
+  since. Builds stop at 14:45 for the day; **next, in the evening gap:** 11-28's `steps.json`, then notes' hidden flags,
+  engine files, counts, cover, store context, the loop. `stream.read_diff` by `tilestore diffcols` (104-158 s to 23-24 s,
   dicts equal in order on 5189 and 5185) and tier 1's small PBF by `tilestore smallpbf` (six diffs, 0 of 5-6.5M objects
   differ; the engine's rows on both PBFs equal, f4 and f37; cold and Rust first 18 s against Python's 32-39 s warm).
   Switches `SCOQ_RUST_DIFF=0` / `SCOQ_RUST_SMALLPBF=0`; a binary without the commands falls back to Python with a log
