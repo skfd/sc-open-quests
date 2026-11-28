@@ -23,6 +23,13 @@ only, later". The survey and its numbers: journal/2026-11-28-rust-for-the-world-
   tree please", then "work autonomously thorugh the night pls"): code on branch `rust-world-day` (worktree
   `../sc-open-quests-rust-day`) from 11-28; nothing of it merged into the live loop before the 12-01 cutover and
   release 1. Builds and equal-output runs in loop gaps or under a HOLD, never beside a running world day.
+- **The whole world day, merged only when complete (owner, 11-28 about 01:55: "will merge after complete rust rewrite
+  is done"; then, asked as a wizard, "The world day" and "Step by step, loop last").** Every step `planet_store_day`
+  runs moves to Rust on branch `rust-world-day`, one at a time, each proven equal on real data; the orchestrator
+  (`planet_store_day`, `world_day`'s skeleton, `engine_room`, `day_cache`, `qos`, `day_metrics`) goes last; then whole
+  days run in shadow against main's before the merge. The branch is rebased on main often (other sessions change the
+  same Python). Publish, the Overture tool, cloud and site scripts stay Python; the Kotlin engine stays. The order is
+  no longer "only what costs": all of it goes, the largest measured costs first.
 - **The first step, chosen by the agent overnight (the owner left it to it):** tier 1's small PBF
   (`stream.write_small_pbf`) as `tilestore smallpbf`, then the diff reader (`stream.read_diff`) if a Rust read plus
   the Python load beats pyosmium. Self-contained, provable equal on real diffs without the world's files, and it
