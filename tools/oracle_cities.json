@@ -1,0 +1,40 @@
+{
+  "cities": [
+    {
+      "id": "matsuyama",
+      "name": "Matsuyama",
+      "relation": 4050217,
+      "adminLevel": 7,
+      "countryCodes": [
+        "JP-38",
+        "JP"
+      ],
+      "timeZone": "Asia/Tokyo",
+      "population": 505948,
+      "landAreaKm2": 1150.4993135286625,
+      "boundary": "data/boundaries/4050217.json",
+      "region": "shikoku",
+      "aka": [
+        "松山市"
+      ]
+    },
+    {
+      "id": "washington",
+      "name": "Washington",
+      "relation": 162069,
+      "adminLevel": 4,
+      "countryCodes": [
+        "US",
+        "US-DC"
+      ],
+      "timeZone": "America/New_York",
+      "population": 689545,
+      "landAreaKm2": 177.21617391739505,
+      "boundary": "data/boundaries/162069.json",
+      "region": "district-of-columbia",
+      "aka": [
+        "District of Columbia"
+      ]
+    }
+  ]
+}
