@@ -57,9 +57,9 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   differ; the engine's rows on both PBFs equal, f4 and f37; cold and Rust first 18 s against Python's 32-39 s warm).
   Switches `SCOQ_RUST_DIFF=0` / `SCOQ_RUST_SMALLPBF=0`; a binary without the commands falls back to Python with a log
   line. Full suite in the worktree 477 passed, 1 skipped. About 2-3 min of a 3.5 h day; never run inside a real world
-  day. **To merge (after the 12-01 cutover, owner's call): `cargo build --release` in main's `tilestore/` in a loop
-  gap, then the day after shows "(tilestore diffcols)" on its read-diff line.** Then 11-28's `steps.json` picks the
-  next step.
+  day. **Merged only once the whole world day is in Rust (owner, 11-28 01:55)**: step by step, the loop last, then
+  whole days in shadow against main's; rebase on main often. Next on the branch: the row files (tier 1's rewrite, tier
+  2's delta, the old rows). At the merge: `cargo build --release` in main's `tilestore/` in a loop gap first.
   [design/topics/rust-for-the-world-days-python.md](design/topics/rust-for-the-world-days-python.md)
 - **Worktrees (as of 11-27):** `.claude/worktrees/agent-a9b152efd4c2e1246` (P3's 28.6 GB rehearsal data, kept for three
   traces) and `../sc-open-quests-place-ids` (branch `place-ids`, merged). Leave both.

@@ -97,3 +97,8 @@ autonomously thorugh the night pls". Chosen: the small PBF, then the diff reader
   "12-18 s" figures were Rust second (warm).
 - Six diffs equal in all (5184-5189); full suite 477 passed, 1 skipped (01:40). The test PBFs deleted (the reports
   kept in the worktree's `.scratch/`).
+
+**Merge only when complete (01:55).** Owner: "will merge after complete rust rewrite is done. whats next". Asked as a
+wizard: scope "The world day (Recommended)" (not all live Python, not every file), approach "Step by step, loop last
+(Recommended)" (not a new Rust day runner from the start). Next: the world state's row files, the largest measured
+Python cost of 11-25 (tier 1's rewrite 520 s, tier 2's delta 819 s, places and old rows 160 s).
