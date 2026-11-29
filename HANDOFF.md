@@ -63,19 +63,17 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 - **Four tasks done 11-27 evening (owner chose them, 20:45):** the share card redraws monthly (merged); the Overture
   tool's same-name gap (merged, class `same-name-kept`); the horizon guard (branch `horizon-guard`, Next 4); the history
   cut rehearsed on Berlin (merged; findings in BACKLOG's release-2 entry).
-- **Rust port, three steps built and proven equal (as of 11-28 14:30):** branch `rust-world-day` (head 971ab00f1),
-  worktree `../sc-open-quests-rust-day`, not merged. **Row files** by `tilestore rows` (`SCOQ_RUST_ROWS=0` back):
-  tier 1's rewrite, tier 2's delta and the old rows equal byte for byte with numpy on copies of f60, f4, f61 (5.2M
-  touched keys of 5189; delta 6.4 s to 1.5 s on three files) and in `tests/test_rust_rows.py`; full suite not rerun
-  since. Builds stop at 14:45 for the day; **next, in the evening gap:** 11-28's `steps.json`, then notes' hidden flags,
-  engine files, counts, cover, store context, the loop. `stream.read_diff` by `tilestore diffcols` (104-158 s to 23-24 s,
-  dicts equal in order on 5189 and 5185) and tier 1's small PBF by `tilestore smallpbf` (six diffs, 0 of 5-6.5M objects
-  differ; the engine's rows on both PBFs equal, f4 and f37; cold and Rust first 18 s against Python's 32-39 s warm).
-  Switches `SCOQ_RUST_DIFF=0` / `SCOQ_RUST_SMALLPBF=0`; a binary without the commands falls back to Python with a log
-  line. Full suite in the worktree 477 passed, 1 skipped. About 2-3 min of a 3.5 h day; never run inside a real world
-  day. **Merged only once the whole world day is in Rust (owner, 11-28 01:55)**: step by step, the loop last, then
-  whole days in shadow against main's; rebase on main often. Next on the branch: the row files (tier 1's rewrite, tier
-  2's delta, the old rows). At the merge: `cargo build --release` in main's `tilestore/` in a loop gap first.
+- **Rust port, six steps built and proven equal on real data (as of 11-28 19:30):** branch `rust-world-day` (head
+  429172cdc, rebased on main), worktree `../sc-open-quests-rust-day`, not merged; full suite there 485 passed, 1 skipped.
+  Steps: the diff read (`tilestore diffcols`), tier 1's small PBF (`smallpbf`), the row files (`rows`: tier 1's rewrite,
+  tier 2's delta, old rows), the counts (`rows` count: all 128 files, 27.7M codes equal, 192 s to 71 s), the touched
+  keys and rects (`rows` accum: 283 s to 3 s, byte for byte), tier 2's engine files (`engfiles`: 259,974 files equal;
+  158 s, the file system's floor, no faster than Python: the lever is the engine reading one file per group, a Kotlin
+  change, owner's call). Each behind `SCOQ_RUST_*=0`, falling back to Python on a binary without the command or none.
+  **Merged only once the whole world day is in Rust (owner, 11-28 01:55)**, then whole days in shadow; never run inside
+  a real day yet. **Next:** tier 2 delta's changed groups (110 s), the cover (194 s) and rectangles (115 s), notes'
+  hidden flags (83 s), the store context's Python, the loop. 11-28's finish was 5,386 s; its largest step, tier 2
+  reads (2,038 s), is already Rust (`tilestore read`). At the merge: `cargo build --release` in main's `tilestore/` first.
   [design/topics/rust-for-the-world-days-python.md](design/topics/rust-for-the-world-days-python.md)
 - **Worktrees (as of 11-27):** `.claude/worktrees/agent-a9b152efd4c2e1246` (P3's 28.6 GB rehearsal data, kept for three
   traces) and `../sc-open-quests-place-ids` (branch `place-ids`, merged). Leave both.

@@ -112,3 +112,27 @@ f61 (1.3 GB of rows) with 5189's 5,187,590 touched keys: tier 1 229,807 rows add
 numpy, 5.0 s Rust, the binary 0.9 s of it); delta (18,918 changed, 74,695 added, 6,587 removed groups) equal, 6.4 s
 to 1.5 s; old rows 300,327 equal. `tests/test_rust_rows.py` 4 passed. The clock read 14:27 when the check reported
 (the session sat idle in between): builds stopped for the 14:45 day, the test copies deleted.
+
+**11-28's day, the first clean measure (14:45-17:11).** Finish 5,386 s (11-25: 10,058 s); gate PASS (+12). Its seconds,
+largest first: tier 2 reads 2,038 (already Rust: `tilestore read`), tier 2 engine 835 (Kotlin), tier 1 525 (engines 272,
+rewrite 206, small PBF 36), counts and note quests 403 (count files 213, note engines 168), tier 2 delta 371 (changed
+groups 110, first pass 80, second 178), store context after 238 and before 171, engine files 204, cover 194, touched
+and rects 189, old ways 161, member ways 148, read diff 134, rectangles 115, notes 83, places and old rows 57.
+
+**The counts, the engine files, touched and rects (14:51-19:30; written while the day ran, built after it).**
+- `rows` op count (place_counts.count_files): over world-1101's 128 files at the 11-28 clock, read only, 27,731,336
+  (part, quest) codes and every sum equal; 191.6 s numpy, 70.6 s Rust.
+- `rows` op accum (touched.npy union, rects.npy appended in place, np.save's bytes): copies of the real files with
+  5190's 5,274,230 keys and 130,000 rectangles, both files byte for byte; 282.5 s numpy, 3.3 s Rust.
+- `tilestore engfiles` (world_tier2.write_engine_files; json.dumps's text through `pyjson.rs`: repr floats, ensure_ascii):
+  the last 130,000 rectangles of W/rects.npy, 259,974 files equal byte for byte, stats equal. First Rust took 230-274 s
+  against Python's 120-160 s: the text is 2-9 s, the rest writes. A minimal writer showed Rust and Python alike on the
+  same files (0.6 ms a file, 130,000 in one folder: 85.6 and 78.3 s), so the difference was the order: rayon split the
+  list into far-apart ranges at once. Batches of 500 handed out in order, as file_pool does: 158 s. That is the file
+  system's floor; the step only gets faster with fewer files (the engine reading one file per group: Kotlin, owner's
+  call; the 11-26 review also counted its start-up reads at 309 s).
+- A test run left Python's 40,000 test files in `C:\c\...` (a bash path read as a Windows one); the files are deleted,
+  five empty folders remain there (my tools refuse to delete under a drive root).
+- Full suite 485 passed, 1 skipped (19:25), after making a missing binary a failure the steps fall back on (seven
+  world_day tests had found the gap: importing planet_store_day points WD.EXE at a daily copy the worktree lacks).
+  Branch rebased on main (main had no code changes in between).
