@@ -26,7 +26,13 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   the emulator against the engine on the same box; what the app does above `getApplicableElements`).
   **`app-emulator-check` done 19:45 (4 commits, not merged): the real app and the engine agree on 3,317 of 3,317
   quests on the app's own box** (Elora ON twice, Worpswede DE with notes); on our 1 km box one AddHousenumber differs,
-  an SC grid-plus-point-in-polygon quirk (way 1446014097), not filed upstream. Its AVD deleted. All told to
+  an SC grid-plus-point-in-polygon quirk (way 1446014097), not filed upstream. Its AVD deleted.
+  **`gate-beyond-europe` done 21:20 (5 commits, not merged; tests 494 passed, 3 skipped):** 11 cities outside Europe
+  (Toronto to Utqiagvik, Adak, Chatham, Taipei, Wellington) against a second osm-extracts clip `gate-world`, seeded
+  from Geofabrik and moved by the daily diffs to exactly D (proven equal to the planet-history clip, 9.3M objects).
+  11-28 PASS, +2 of 3.75M, worst 0.0011%; Toronto -13 AddHousenumber on two days, worth tracing. Report-only hook,
+  ~+2% of the day. Canada's last city-run day against the world at the same instant: 80 of 111 equal, worst 0.0045%.
+  Proposed: merge after 12-01, seed, a week report-only, then gate. ~6 GB in `.scratch/gbe`. All told to
   finish engine runs, builds and the emulator before 09:00 on 11-29. If restarted: read each branch's
   `journal/2026-11-28-*.md`; check no emulator or Gradle daemon is left before 14:45.
   [design/topics/checking-counts-against-streetcomplete.md](design/topics/checking-counts-against-streetcomplete.md)
