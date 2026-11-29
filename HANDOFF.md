@@ -51,9 +51,12 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 - **Four tasks done 11-27 evening (owner chose them, 20:45):** the share card redraws monthly (merged); the Overture
   tool's same-name gap (merged, class `same-name-kept`); the horizon guard (branch `horizon-guard`, Next 4); the history
   cut rehearsed on Berlin (merged; findings in BACKLOG's release-2 entry).
-- **Rust port, ten steps built and proven equal on real data (as of 11-28 21:10):** branch `rust-world-day` (head
-  9d4924736, rebased on main at 19:25), worktree `../sc-open-quests-rust-day`, not merged; full suite there 488 passed,
-  1 skipped. Since 19:30: tier 2's rectangles (`tilestore rects`, bit for bit with CPython's set iteration order
+- **Rust port, eleven steps built and proven equal on real data (as of 11-28 21:50):** branch `rust-world-day` (head
+  b2dbffdb8, rebased on main at 19:25), worktree `../sc-open-quests-rust-day`, not merged; full suite there 488 passed,
+  1 skipped. Newest: **the whole cover with the store context's hooks** (`tilestore cover`, `SCOQ_RUST_COVER`): on the
+  Europe rehearsal's kept 2026-11-10 (every path: moved nodes, crossings, containers, old tags, the cap) codes, stats in
+  order, marks by kind and skipped types equal; at planet scale on 5190 (generation 27 asked as D-1 and D) 19,418,782
+  codes equal, Python's hooks and cover 204 s to 42 s. Since 19:30 also: tier 2's rectangles (`tilestore rects`, bit for bit with CPython's set iteration order
   emulated: 5190's 1.47M cells to 67,984 rectangles equal, 20.5 s to 1.4 s) and the cover's marked cells (`tilestore
   marks`: 5,718,585 codes, stats and marks by kind equal; the cover 180 s to 80 s, numpy first and cold). Earlier:
   tier 2 delta's changed groups (`rows` groups: the whole delta equal, 11.8 s to 2.1 s on three files) and
@@ -64,8 +67,8 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   158 s, the file system's floor, no faster than Python: the lever is the engine reading one file per group, a Kotlin
   change, owner's call). Each behind `SCOQ_RUST_*=0`, falling back to Python on a binary without the command or none.
   **Merged only once the whole world day is in Rust (owner, 11-28 01:55)**, then whole days in shadow; never run inside
-  a real day yet. **Next:** the cover's rules and per-line loops (_lines, _quest_points: needs numpy's pairwise sum
-  emulated) together with the store context's Python, then the loop. 11-28's finish was 5,386 s; its largest step, tier 2
+  a real day yet. **Next:** a true D-1 planet check of the cover (5191 at generation 27, after the 11:15 inputs and
+  before the 14:45 day prunes its pairs), the store context's own Python (forming the next asks, ~97 s), then the loop. 11-28's finish was 5,386 s; its largest step, tier 2
   reads (2,038 s), is already Rust (`tilestore read`). At the merge: `cargo build --release` in main's `tilestore/` first.
   [design/topics/rust-for-the-world-days-python.md](design/topics/rust-for-the-world-days-python.md)
 - **Worktrees (as of 11-27):** `.claude/worktrees/agent-a9b152efd4c2e1246` (P3's 28.6 GB rehearsal data, kept for three

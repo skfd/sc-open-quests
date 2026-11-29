@@ -162,3 +162,25 @@ flag changes, also equal. Full suite 486 passed, 1 skipped.
   (its 'nodes' 21.5 s against 2.8 s), so the true gain is smaller. Left in 'ways' (57 s): _lines and _quest_points, a
   Python loop per line; _quest_points sums with numpy's pairwise sum, so it moves with the rules and the store context.
 - Full suite 488 passed, 1 skipped (21:06).
+
+**The whole cover in Rust (21:15-21:50; owner, 21:13: "Yes, keep going").**
+- Split first: of 11-28's store context (409 s) the binary took 137 s before the update and 175 s after it, Python
+  about 97 s; the cover 194 s. So `tilestore cover` reads the store's answers itself (the seven context folders, the
+  ways folders) and does DayContext's hooks and the cover; Python still asks the store (it needs the answers to form
+  the next asks), which moves with the loop later.
+- Float gates before writing it: numpy's float sum is 0.0 + its pairwise sum (n < 8 a loop, eight accumulators to 128,
+  halves cut at a multiple of 8): 0 of 3,252 cases off, contiguous and strided; first + pairwise(rest) is off in 1,272.
+  Rust's cos, radians and hypot equal math.cos, np.radians and np.hypot bit for bit on 10^6 values (math.hypot is
+  not np.hypot: 166,986 differ, and the cover uses np.hypot). numpy's cos equals math.cos on 4M values here.
+- Fixture: the Europe rehearsal kept 2026-11-10 whole (seven context folders, ways-old, ways-new, t2/codes.npy,
+  day.json). Python rebuilt from them (the diff narrowed by clip_keep, held as the live after() makes it) matches the
+  day's own codes and stats but for the old rows of D-1 (gone) and "km2 by outline" (rounded since 11-16). clip_keep
+  builds its dicts from sets, so the Rust cover takes Python's dict orders as id lists; node places go in as tables
+  (any node place format).
+- Rust against Python: rehearsal day equal at the first run (117,705 codes, stats in order, marks by kind, skipped
+  types); planet scale on 5190 with generation 27 asked as both days, the world's 889,455 old rows: 19,418,782 codes
+  and the rest equal; Python's hooks 44.6 s and cover 159.5 s against 41.6 s. Moved nodes were 0 there (the diff is
+  already in the store), which the rehearsal day covers. A true D-1 planet pair waits for 5191 (generation 27 is its
+  D-1 until the 14:45 update prunes the pairs).
+- world_day: the cover by tilestore cover (`SCOQ_RUST_COVER`), the hooks built only when Python does it. Full suite 488
+  passed, 1 skipped.
