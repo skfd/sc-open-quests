@@ -131,4 +131,5 @@ code comment citing `DESIGN.md, "<heading>"` still finds its topic here. A cited
 - The Map tab: a navigation tool (2026-11-27; owner: "map should be a tool to find a region down to some level of accuracy") → [design/topics/the-map-tab-a-navigation-tool.md](design/topics/the-map-tab-a-navigation-tool.md)
 - The world day off power throttling: a switch and its readings (2026-11-28; a trial, owner via osmium-windows-fast) → [design/topics/the-world-day-off-power-throttling.md](design/topics/the-world-day-off-power-throttling.md)
 - Rust for the world day's Python: the world day only, later (2026-11-28; owner: "World day only, later") → [design/topics/rust-for-the-world-days-python.md](design/topics/rust-for-the-world-days-python.md)
+- The world loop in Rust: what it must keep (2026-11-29; owner: "yes", rules before code) → [design/topics/the-world-loop-in-rust-what-it-must-keep.md](design/topics/the-world-loop-in-rust-what-it-must-keep.md)
 - Checking our counts against StreetComplete: three questions, three checks (2026-11-28; owner: "c") → [design/topics/checking-counts-against-streetcomplete.md](design/topics/checking-counts-against-streetcomplete.md)

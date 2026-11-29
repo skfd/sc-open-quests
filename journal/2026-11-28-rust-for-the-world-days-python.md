@@ -228,3 +228,15 @@ inputs, store still at generation 27, no world day running).
   vertex ways in tile order. Both paths run that code, so Python's own runs would differ from each other too. Sorted
   the keys (the crossing and points asks already did), rebuilt the worktree's binary, reran: all 170 files equal byte
   for byte. Python 219.2 s, Rust 245.8 s: no speed win on this diff (5190 had 351 s to 217 s); peak 8.86 GiB.
+
+## 2026-11-29: the loop's rules, before its code
+
+Owner, about 13:40, asked whether to start the loop's safety rules now: "yes". Three read-only agents surveyed the
+loop at cb08721dc (the markers, lock and resume; the engine room and QoS; the day's steps and who reads its log);
+the claims the hazards rest on were checked by hand (STOPPED checked before the waits and RUNNING after, PSD 664-701;
+RUNNING written, not created exclusively; world.json written in place, WD 1136; gate.json copied after compact,
+PSD 392-402; rows_rust's log defaulting to WD's own). Written: design/topics/the-world-loop-in-rust-what-it-must-keep.md.
+Findings worth keeping: most of the loop's safety (the resume state machine, HOLD, RUNNING, the publish in
+`finally`, the order of `store_tail`) is pinned by no test; `day_steps` is tested only on hand-written log lines;
+running engines are never killed, and a kill reaches only the cmd.exe launcher; `day.pkl` being a pickle means the
+switch from the Python loop to a Rust one can only happen between days.

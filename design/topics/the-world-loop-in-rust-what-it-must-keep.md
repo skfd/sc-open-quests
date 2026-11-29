@@ -1,0 +1,169 @@
+## The world loop in Rust: what it must keep (2026-11-29)
+
+Owner, 11-28: "Yes, start the loop"; 11-29 about 13:40, asked whether to write these rules first: "yes". The last
+phase of [the Rust port](rust-for-the-world-days-python.md): `planet_store_day`, `world_day`'s skeleton (prepare,
+finish), `engine_room`, `day_cache`, `qos`, `day_metrics`, `world_gate`, `file_pool`, `store_lock`. Nothing of it is
+built. These are the rules a Rust loop keeps, read from the Python at branch `rust-world-day` cb08721dc (line numbers
+are that commit's) and its tests. Each rule says what pins it today: a test, or **none**. Abbreviations: PSD
+`tools/stream/planet_store_day.py`, WD `world_day.py`, DC `day_cache.py`, ER `engine_room.py`, SL `store_lock.py`,
+CUT `.scratch/planet-cut/`, DD `.scratch/planet-day/world-days/<D>/`, W the world folder.
+
+### How it is built
+
+- **The tests come first, against the Python.** Every rule below pinned by none gets a test before any Rust, and the
+  test runs on the Python loop and on the Rust loop alike (one fixture, two entry points). The tests are the
+  interface; a rule a test cannot reach (a kill mid-step) gets a scripted crash in a rehearsal world.
+- **The log is an interface.** Its lines are read by `day_metrics` (`steps.json`), by `store_lock` and by people.
+  A Rust loop writes the same lines, the same stamps and the same JSON keys; a test feeds a real day's log (kept from
+  a live day, not hand-written) to `day_steps` and compares `steps.json`.
+- **Python stays where it is glue:** the publish (`run.py site`), `tools/facts.py world`, the notes refresh's
+  download, the Kotlin engine. The Rust loop runs them as child processes and reads their exit codes, as now.
+- **A day in flight never crosses.** `day.pkl` is a pickle (PSD 514-520), so the switch from the Python loop to the
+  Rust one happens between days, with no DD open; a Rust loop that finds a DD it did not write stops.
+- **Shadow days, then the merge:** whole days run by the Rust loop on a copy (the rehearsal world, then a planet
+  copy under a HOLD) and compared file by file with the Python day's, as the steps were.
+
+### 1. Starting a run (PSD `main`, 656-712)
+
+- L1. STOPPED exists: log `refusing: CUT/STOPPED says <text>`, exit 1, nothing else. Pinned: none.
+- L2. Wait for the daily run (up to 3 h, `logs/scheduler.log`), the inputs (up to 1 h, `data/inputs.lock` with a live
+  pid), the monthly planet job (up to 8 h, then "no days this run", return with no publish). Pinned: none.
+- L3. RUNNING exists: its text is `"<iso> <pid>"`. Pid alive or unreadable: log `another run holds ...: not
+  starting`, return (exit 0, no publish). Pid gone: log `taking over`, `end_orphans(pid)` (pinned in
+  test_day_cache for its choice of processes), go on. Pinned: none for the branch.
+- L4. Copy the binary (`tilestore.exe` to the run's own copy, so a rebuild does not touch the one in use), log
+  `planet store run started; binary ... copied`, start QoS, write RUNNING = `"<iso> <pid>\n"`. Pinned: none.
+- L5. In `finally`, always and in this order: remove RUNNING, log `planet store run ended: <n> days`, run the
+  publish (also after a stop; not after L1-L3's early returns). Pinned: none.
+- L6. RUNNING's format is read by six others: PSD (`split()[1]`), `overture_switch.loop_alive` (`split()[-1]`),
+  `rename_places`, `state_checkpoint`, `run.py redraw_card`, `tilecheck/d1window.sh`. Two tokens, ISO then pid.
+
+### 2. The markers
+
+| Marker | Written by | Read by the loop | Removed by | Effect |
+|---|---|---|---|---|
+| CUT/STOPPED `"<iso> <reason>"` | `stop()` only (PSD 117-120) | `main` at start | a person only | no run starts |
+| CUT/HOLD | SL `reading` (if none), `overture_switch cutover`, a person | start of each `one_day` (PSD 425) | its writer (SL removes only its own) | no new day and no resume; the running day finishes |
+| CUT/PAUSE | a person | start of each `one_day`, before the update (PSD 528), and at every checkpoint in `finish` | a person | `Paused`: the run ends, exit 0, no STOPPED |
+| CUT/RUNNING `"<iso> <pid>"` | `main` (L4) | `main` (L3) | `main`'s `finally` | others keep off the store |
+
+- L7. **Any failure inside a day is a stop:** `guarded` (PSD 278-292) turns every exception, KeyboardInterrupt
+  included, into STOPPED with the reason, a log line `STOPPED: <reason>`, the traceback appended raw, exit 1; an
+  earlier STOPPED's reason is kept. `Paused` and `MemoryBusy` pass through: no STOPPED, no `STOPPED:` text, exit 0.
+  Any child process with a non-zero exit is a stop (`run()`, PSD 148), except `subcmp` (0 or 1). Pinned:
+  test_loop_safety `GuardedAndDays`, test_day_cache (Paused).
+- L8. **`STOPPED:` appears in the log only on a real stop:** `store_lock.run_going` reads a run as ended at the
+  first `STOPPED:` after `planet store run started` (SL 32-40). Pinned: test_loop_safety (the gate's no-memory line).
+- L9. HOLD is checked before the resume branches, so it holds a half-done day too. Pinned: none.
+- L10. PAUSE checkpoints, each before work and never killing work begun: before the cover (WD 957), tier 1 (1030),
+  each engine without a marker (356), each tier-2 group read (466), tier 2 (1076), the delta (1090), the notes
+  (1103), each note engine (824), inside a wait for room (ER 256), and right before the store's update (PSD 528).
+  Not in the snapshot, `prepare`, the update itself, the gate or the store's checks. Pinned: test_day_cache (engine
+  starts, kept groups, the room wait), none for the others.
+
+### 3. The day, in order (PSD `one_day` 421-541, `store_tail` 367-418)
+
+- L11. Checks before a new day: the world's clock is a day's start (`T00:00:00Z`) or stop; the diff to D+1 exists
+  or "done for now"; the disk has 115 GiB (75 + 40) or no day, nothing written (pinned: test_loop_safety
+  `DayDisk`, `NewDayAsksTheDisk`); the notes are refreshed if they end before D; the quests file is `v64.1.json`
+  or stop. The diff is hard-linked into diffs-keep.
+- L12. **The order:** snapshot (DD/before, `before/done` written last) → `prepare` → `day.pkl` saved (via
+  `.writing`), read back and compared, stop on a mismatch → PAUSE check → **the store's update** (`tilestore update
+  --world --group-mib 512 --prune-pairs`) → `finishing` → `WD.finish` → `finished` → the gate → `loc advance`,
+  `loc check`, `cut`, `subcmp` (stop on `onlyClip`), `why` (stop on `notExplained`) → `record_work` (`recorded`) →
+  `delete_bulk` beside `compact --min-dead 0.25` (the delete thread joined even when compact fails) → **only then**
+  `gate.json` copied to `W/days/D` → unpin the clip, remove notes-prev, remove DD (last), punch under 60 GiB free
+  → `== day D done` → `qos.day_done` → `steps.json` and facts (never a stop). Pinned: snapshot/restore
+  (test_planet_world_day `SnapshotTest`), `day.pkl`'s round trip (`SaveDayTest`), `record_work` once
+  (`DayWorkDeletedTest`); none for the order itself.
+- L13. **The update is the one step that cannot be redone:** `--prune-pairs` removes D-1's way pairs, so
+  everything `finish` needs from D-1 is asked before it and kept in `day.pkl` and `work/context`.
+- L14. **`gate.json` in `W/days/D` is what says a day is gated** (`world_publish.gated_days`, `overture_switch`,
+  `archive_backup`), so it is copied after compaction and nothing after it can fail the day. Pinned: none.
+- L15. Inside `finish` (WD 936-1151), the world is written in a fixed order, because place-set numbering depends on
+  it: tier 1's rewrite, tier 2's delta, `sets.save`, the hidden flags, the counts (`W/counts/D`), then `world.json`
+  (clock D, `applied += diff`, `days += rec`) and `work/day.json`, then `touched.npy` and `rects.npy`. Engine
+  results are taken in input order (file order, group order), never in the order engines end.
+
+### 4. Resume (the three clocks)
+
+- L16. The state is three clocks: the store's last generation and day (`store.json`), the node file's day
+  (`planet.loc.state`), the world's clock (`world.json`). Store D, node file D-1, world D-1 or D: resume the
+  finish (needs `day.pkl` and the diff; skips `finish` when the world is at D and `finished` exists), then the gate,
+  then the store's checks. All three at D with DD/finished: the store's checks and compaction, then on to D+1 in
+  the same run. Any other mix: stop. Pinned: none.
+- L17. **The world's writes are never kept, always replayed:** `finishing` present, or the clock not D-1, means
+  `restore` from `before/` first (links back, rebuilds `world-keys.npy`, copies the small files, deletes ones
+  `before/` lacks, removes `counts/D`), and the writes run again in order. A hidden-flag write on a hard-linked file
+  copies first, so `before/` keeps its bytes. Pinned: `SnapshotTest`.
+- L18. **What is kept behind `done.json`:** the cover and its rectangles (`work/t2`), tier 1's small PBF, every
+  engine (tier 1 per file, tier 2 per group and side, notes per file). A marker is written last, whole, via
+  `done.json.writing` and a replace; it counts only when its `clock` is the day's and every file it `needs` exists;
+  a folder without one is emptied before its step runs; `SCOQ_DAY_CACHE=0` ignores every marker. Pinned:
+  test_day_cache.
+- L19. Skipped on resume: the gate when `gate.json` says ok (regions with `done` are not counted again),
+  `loc advance` when the node file is at D, `record_work` when `recorded` exists, the disk check. Rerun: `loc
+  check`, `cut`, `subcmp`, `why`, compaction. Pinned: the gate's regions (test_loop_safety `ClipSide`); none else.
+
+### 5. Engines (ER, `stream.engine`, `notes_day.note_quests`)
+
+- L20. **Admission by the commit charge:** an engine starts when commit left (`ullAvailPageFile`) minus 8 GB is at
+  least its cap (heap + 0.5 GB) plus what each alive engine of ours can still take (cap minus its process tree's
+  private bytes, floored at 0; whole when it has no pid or no reading). With engines of ours alive it waits
+  without limit; with none, a line every 5 minutes and a stop after 60 minutes (`SCOQ_HEAP_WAIT_MINUTES`). Room
+  decisions are made one at a time under one lock. `SCOQ_ROOM_SIZED=0` is the old rule. Pinned: test_engine_room,
+  test_engine_room_sized, including the wait lines' text.
+- L21. **The heap:** 1.5 × the highest peak of the newest three kept days before today (`W/days/*/engines.json`,
+  keys `t1/<f>`, `t2/groups/<g>/{old,new}`, `notes/<f>`), rounded up to a GB, at least min(3, the day's heap), at
+  most the day's heap; `-XX:+ExitOnOutOfMemoryError` only under the day's heap. **One retry**, at the day's heap,
+  only when a smaller heap failed for memory (the log's signs, or an `hs_err` newer than the start); the output
+  cleared first, the failed log kept as `engine-failed.log`, `given.json` written. Pinned: `Heaps`, `InRoom`.
+- L22. **Running engines are never killed:** not on PAUSE, not on a sibling's failure (the pool waits for every
+  submitted engine, which writes its marker), not on a stop. There is no timeout. Pinned: none.
+- L23. A failed engine's message starts `engine failed (<rc>), see ...`; the retry reads that prefix. Pinned only
+  through the `Launch` tests' exact text.
+- L24. **QoS** (`SCOQ_QOS`, else `data/qos.txt`, dated line before bare word): `high` takes each process of ours off
+  power throttling and sets it below normal, once, as a watcher first sees it (every 3 s, every 0.1 s for 6 s after
+  an engine starts); only descendants of the root, a reused pid never touched; never undone; every failure only
+  logged (the first 5), never a stop. Outputs `logs/qos/*-procs.csv`, `*-cores.csv`, `cpu.json` per engine (also
+  for a failed one), `W/days/D/qos.json`, `cores.csv`. Pinned: test_qos.
+
+### 6. Files other tools read
+
+- L25. `W/counts/D/counts.json` (`clock`, `measures` with open first, `quests` before `parts`, read by its first
+  64 KB) and `counts.npz` (`part u32`, `quest u16`, `m int64`): `world_publish`, `facts`, `world_cities`,
+  `world_compare`, `overture_switch`, `archive_backup`.
+- L26. `W/days/D/{day,gate,engines,steps,qos}.json`: the backup, the publish, the heap rule (L21), the facts. The
+  `world finish` seconds keys are metric names across days (`day_metrics.step_watch`).
+- L27. `world.json` (`clock`, `quests`, `applied`, `days`, `record`, `placeSets`; `scVersion` for the publish).
+- L28. The log lines `day_steps` parses (stamp `[YYYY-MM-DDTHH:MM:SS] `, `== day D: diff`, `== day D done`,
+  `<what>: exit RC in N s`, `world snapshot|prepare|finish ...: N s; {json}`, `timer:`, `tilestore read: N s`,
+  `gate: <r> counted on ...`, and tilestore's unstamped `update to D: {json}` and `pack N: ...` stderr). A drift
+  degrades `steps.json` silently (its writer is in a try). Pinned: only by hand-written fixtures.
+- L29. Any folder under `.scratch/planet-day/world-days` means a day is open (`rename_places`).
+
+### 7. Not copied: hazards the Rust loop fixes (each with a test that fails on the Python first)
+
+- H1. STOPPED is checked before L2's waits (up to 12 h) and RUNNING after them; check STOPPED again after the waits.
+- H2. RUNNING is checked, then written: two runs starting together both pass. Create it exclusively.
+- H3. `world.json` and `work/day.json` are written in place (WD 1136); write and replace, as `done.json` is.
+- H4. `planet store run ended: 0 days` after a stop (n is never set on SystemExit); count the days done.
+- H5. Some lines reach only the run's `.out`, not `planet-store.log` (`tilestore rows`, the numpy fallbacks: they
+  get WD's own `_log`); every line goes to the loop's log.
+- H6. An engine's kill hits only the `cmd.exe` launcher, leaving `java.exe`; and `hs_err` is looked for in the repo
+  root, where a sibling engine's file can be taken for this one's. Put each engine in a job object and give it its
+  own working folder (the engine's output is unchanged: proven by the step comparisons).
+- H7. The `t2/` marker names no files (`needs` empty): add `codes.npy` and the rectangles.
+- H8. `day.json` lacks the touched-and-rects seconds the log line has.
+
+Each is a change of behaviour, so it lands in Python too when it is cheap (H1-H5, H7), to keep the two loops equal
+in the shadow days; H6 is the Rust loop's own.
+
+### 8. Order of the work
+
+1. The missing tests (every "Pinned: none", L28 with a real day's log), against the Python, on the branch.
+2. The hazards' tests and their Python fixes (H1-H5, H7, H8), owner's word first for each that changes live code.
+3. The Rust skeleton: `tilestore day` running the steps the port already has in-process, the engines and the
+   glue as children; the markers, the clocks and the log as above; a `day.pkl` replaced by a JSON day file.
+4. The tests pointed at both loops; the rehearsal world's replayed day (`replayday.py`) through the Rust loop.
+5. Shadow days on a planet copy under a HOLD; then the merge, between days.

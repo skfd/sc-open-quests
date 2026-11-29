@@ -89,9 +89,11 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   158 s, the file system's floor, no faster than Python: the lever is the engine reading one file per group, a Kotlin
   change, owner's call). Each behind `SCOQ_RUST_*=0`, falling back to Python on a binary without the command or none.
   **Merged only once the whole world day is in Rust (owner, 11-28 01:55)**, then whole days in shadow; never run inside
-  a real day yet. **Next:** the loop (world_day's prepare and finish, then planet_store_day, engine_room, day_cache,
-  qos, the gate): write its invariants from the safety tests (STOPPED, HOLD, PAUSE, resume, the engine room) and treat
-  the log as an interface before any of its code. 11-28's finish was 5,386 s; its largest step, tier 2
+  a real day yet. **Next:** the loop. Its rules are written (as of 11-29 14:00):
+  [design/topics/the-world-loop-in-rust-what-it-must-keep.md](design/topics/the-world-loop-in-rust-what-it-must-keep.md),
+  29 rules (L1-L29, each saying what test pins it; most are pinned by none) and 8 hazards not to copy (H1-H8). Its
+  order: the missing tests against the Python first, then the hazards' Python fixes (owner's word for each that
+  changes live code), then the Rust skeleton, shadow days, the merge between days (`day.pkl` is a pickle). 11-28's finish was 5,386 s; its largest step, tier 2
   reads (2,038 s), is already Rust (`tilestore read`). At the merge: `cargo build --release` in main's `tilestore/` first.
   [design/topics/rust-for-the-world-days-python.md](design/topics/rust-for-the-world-days-python.md)
 - **Worktrees (as of 11-27):** `.claude/worktrees/agent-a9b152efd4c2e1246` (P3's 28.6 GB rehearsal data, kept for three
