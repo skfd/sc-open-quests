@@ -196,3 +196,15 @@ checkout): a second junction. Then: off 364 s, on 292 s (read diff 85 s to 13.5 
 world.bin and world-keys.npy, place-sets.json, touched.npy, rects.npy, the counts, world.json and day.json with
 seconds aside, tier 2's engine files and the day cache's marker (seconds aside). The replay worlds deleted, the
 report kept in the worktree's `.scratch/replay/`.
+
+**The store context's asks (22:35-22:55; owner, 22:33: "Yes, start the loop").** A review first: the 5190 planet run
+cannot prove the ask-forming (no moved nodes), but the rehearsal's seven kept folders still hold their asks
+(in-*.npy). So: Python's forming, the store call faked to hand back the kept answers, reproduces all seven folders'
+asks byte for byte, file sets too (8,627 moved nodes, 1,228 contained, 446 held); then `tilestore dayctx form` from the
+same answers: equal too. `dayctx before|after` runs the queries in-process (context.rs) and keeps derived-before/
+(moved, contained, held). At planet scale on 5190, generation 27: Python's DayContext 351 s, Rust's 217 s, the 130
+answer files equal byte for byte; one process peaked at 8.75 GiB private (the largest single query had 8.0). world_day
+holds a ThinContext; if Rust's after fails, Python's after runs on a DayContext made from the folders WITH the moved
+nodes (DayContext.load alone has none: its after-x would quietly ask no nodes); a failed before wipes the folder
+first. Tests: tests/test_rust_dayctx.py; full suite 490 passed, 1 skipped. `d1window.sh` written for the one true D-1
+planet check (5191 at generation 27, 11:15-13:30 tomorrow); it refused tonight (no diff yet), as it should.
