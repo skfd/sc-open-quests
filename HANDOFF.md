@@ -18,24 +18,6 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   cover kept, gate PASS 17:19 (+12, worst city 0.00177%), done 17:27, published 17:42 (exit 0). 181 GiB free after.
   **11-28 done 16:55 (7,476 s), published 17:11 (exit 0).** Next day: 11-29 at 14:45. Stop: put back a HOLD (no day) or PAUSE (stops the running day at its next step).
   [journal/2026-11-26-the-world-day-resumable.md](journal/2026-11-26-the-world-day-resumable.md)
-- **Checking our counts against StreetComplete: three checks running (as of 11-28 18:00; owner chose all three,
-  "c").** Three background agents in worktrees (`.claude/worktrees/`), each on its own branch, none merged:
-  `oracle-rerun` (SC's own classes against today's custom-quest ports, first run since 11-03; a repeatable script;
-  scope for filter quests and country gating), `gate-beyond-europe` (cities outside Europe in the daily gate: where
-  their input at D comes from, cost; branch only, the loop runs main), `app-emulator-check` (SC v64.1 debug build in
-  the emulator against the engine on the same box; what the app does above `getApplicableElements`).
-  **`app-emulator-check` done 19:45 (4 commits, not merged): the real app and the engine agree on 3,317 of 3,317
-  quests on the app's own box** (Elora ON twice, Worpswede DE with notes); on our 1 km box one AddHousenumber differs,
-  an SC grid-plus-point-in-polygon quirk (way 1446014097), not filed upstream. Its AVD deleted.
-  **`gate-beyond-europe` done 21:20 (5 commits, not merged; tests 494 passed, 3 skipped):** 11 cities outside Europe
-  (Toronto to Utqiagvik, Adak, Chatham, Taipei, Wellington) against a second osm-extracts clip `gate-world`, seeded
-  from Geofabrik and moved by the daily diffs to exactly D (proven equal to the planet-history clip, 9.3M objects).
-  11-28 PASS, +2 of 3.75M, worst 0.0011%; Toronto -13 AddHousenumber on two days, worth tracing. Report-only hook,
-  ~+2% of the day. Canada's last city-run day against the world at the same instant: 80 of 111 equal, worst 0.0045%.
-  Proposed: merge after 12-01, seed, a week report-only, then gate. ~6 GB in `.scratch/gbe`. All told to
-  finish engine runs, builds and the emulator before 09:00 on 11-29. If restarted: read each branch's
-  `journal/2026-11-28-*.md`; check no emulator or Gradle daemon is left before 14:45.
-  [design/topics/checking-counts-against-streetcomplete.md](design/topics/checking-counts-against-streetcomplete.md)
 - **Power-throttling trial on the world day (as of 11-28 00:30; owner via osmium-windows-fast, brief
   `~/Code/osmium-windows-fast/journal/2026-11-28-sc-open-quests-throttling-brief.md`).** `tools/stream/qos.py`
   (bc7d5e680): a watcher in the world day sets every process of it off power throttling when the switch says
@@ -87,6 +69,16 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 
 ## Waiting on the owner
 
+- **Checking our counts against StreetComplete: all three checks pass; which branches to merge (as of 11-28
+  19:50).** Nothing merged; nothing left running (no emulator, no Java). `oracle-rerun` (head 07067fc3b): SC's own
+  classes equal the engine for all 52 custom and 140 filter quests in Guelph, Bremerhaven, Matsuyama and Washington
+  DC; with SC's gating one gap, DC AddCycleway +53 (engine gates a typed-code city as a whole; fix proposed, not
+  made; the world day unaffected). `app-emulator-check` (head dea699042): the real app equals the engine, 3,317 of
+  3,317 quests on its own box. Both add tools and journals only, nothing the loop runs. `gate-beyond-europe` (head
+  558674fcd): 11 cities outside Europe, 11-28 PASS (worst 0.0011%; Toronto -13 AddHousenumber open), touches
+  `planet_store_day.py` and `run.py inputs`; proposed merge after 12-01, a week report-only, then gate. Working files:
+  `.scratch/gbe` (6 GB), `~/AppData/Local/sc-oracle` (checkout and 1.7 GB of runs).
+  [design/topics/checking-counts-against-streetcomplete.md](design/topics/checking-counts-against-streetcomplete.md)
 - **The iPhone widgets (Kyiv, Guelph) stay black on the home screen, preview fine in Scriptable (as of 11-28 02:15).**
   Still black with every file saved, so not the network, not our data. Others report the same on iOS 26 (Scriptable
   and other apps). On the phone, in order: remove a widget and add it again; restart the phone; update Scriptable

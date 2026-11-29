@@ -19,3 +19,14 @@ Three questions put to the owner (same rules as SC; same numbers through the pip
 checks, cheapest first. **About 17:55, the owner: "c"**: all three. Settled in
 `design/topics/checking-counts-against-streetcomplete.md`. The 11-28 world day was done 16:55 and published 17:11,
 so the machine was free until 09:30 on 11-29.
+
+**Evening: the three checks' results** (each branch has its own journal file with the full story):
+- 19:45 `app-emulator-check`: SC v64.1 debug build in the emulator, Elora ON twice and Worpswede DE: 3,317 of 3,317
+  quests equal on the app's own box; one AddHousenumber differs on our 1 km box (SC's address grid anchored at the
+  box corner plus its point-in-polygon edge case, way 1446014097).
+- 19:45 `gate-beyond-europe`: 11 cities outside Europe against a `gate-world` clip at exactly D; 11-28 +2 of 3.75M,
+  worst 0.0011%; Toronto -13 AddHousenumber on two days; Canada's last city-run day against the world 80 of 111
+  equal, worst 0.0045%.
+- 19:45 `oracle-rerun`: SC's own classes against the engine, all 52 custom and 140 filter quests equal in Guelph,
+  Bremerhaven, Matsuyama, Washington DC; with SC's gating DC AddCycleway +53 in the engine (simplified boundaries put
+  the positions in MD/VA; the engine gates the city by its typed codes as a whole).

@@ -23,3 +23,22 @@ has its own check:
 
 The owner chose all three (11-28, "c"). Rules for all three: engine runs, builds and the emulator only in a gap, never
 beside the world day; nothing the loop runs (the gate included) changes on main without the owner.
+
+### Results (11-28 evening; branches `oracle-rerun`, `gate-beyond-europe`, `app-emulator-check`, none merged)
+
+1. **Same rules: yes.** `tools/oracle_check.py` (SC's own classes, unpatched v64.1 checkout) on Guelph, Bremerhaven,
+   Matsuyama and Washington DC: all 52 custom and all 140 filter quests give identical element sets. With SC's
+   gating (`--gate`, built): equal except DC, AddCycleway +53 in the engine: SC's simplified boundaries put those
+   positions in MD/VA, while the engine's `Gating.gateOf` takes a city's typed `countryCodes` as a whole. The world
+   day's cells have no typed codes and gate by position, so it is unaffected; the daily gate's direct runs are.
+   Fix proposed, not made. SC's age cut-offs move at 00/06/12/18 local (365.25-day years, whole hours): "the same
+   day" is not the same clock; the script checks it.
+2. **Same through the pipeline: yes, outside Europe too.** 11 cities (Canada, Alaska to 71 N, both sides of 180,
+   Taipei, Wellington) against a `gate-world` clip from Geofabrik moved by the daily diffs to exactly D: 11-28 +2 of
+   3.75M, worst 0.0011%. Toronto -13 AddHousenumber on two days, open. Canada's last city-run day against the world:
+   80 of 111 equal, worst 0.0045%. Design: the branch's `design/topics/the-gate-beyond-europe.md`.
+3. **Same as a phone: yes, on the app's own box.** SC v64.1 debug build in the emulator, three downloads (Elora ON
+   twice, Worpswede DE with notes): 3,317 of 3,317 quests equal at identical positions. On our 1 km box one
+   AddHousenumber differs: SC's address grid starts at the box's corner and its point-in-polygon test takes a node
+   level with a vertex as inside, so that quest depends on where the map data is cut. Not modelled: relations
+   completed from earlier downloads, quests created after edits, the 10,000-note limit.
