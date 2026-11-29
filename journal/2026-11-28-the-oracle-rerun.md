@@ -154,4 +154,4 @@ twins matched their ports on 689 map data runs"; the match cache met no element 
   resurvey-setting check (scope above) can set it from the harness.
 - Left: no Gradle daemon (`gradlew --status`: none; no `--stop` run, since it reaches every checkout's daemons), no
   java process. The shikoku and district-of-columbia extracts stay in the shared store, unpinned (14-day retention).
-  Run files (about 3 GB) in C:/Users/kk/AppData/Local/sc-oracle/runs, the built checkout beside them.
+  Run files (1.7 GB) in C:/Users/kk/AppData/Local/sc-oracle/runs, the built checkout beside them.
