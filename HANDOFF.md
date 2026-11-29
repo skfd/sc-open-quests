@@ -70,11 +70,13 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 ## Waiting on the owner
 
 - **Checking our counts against StreetComplete: all three checks pass; which branches to merge (as of 11-28
-  19:50).** Nothing merged; nothing left running (no emulator, no Java). `oracle-rerun` (head 07067fc3b): SC's own
+  19:50).** Nothing merged; nothing of theirs left running (the emulator `mapsme-fork-watch`, 5 GB, is another session's). `oracle-rerun` (head 07067fc3b): SC's own
   classes equal the engine for all 52 custom and 140 filter quests in Guelph, Bremerhaven, Matsuyama and Washington
   DC; with SC's gating one gap, DC AddCycleway +53 (engine gates a typed-code city as a whole; fix proposed, not
   made; the world day unaffected). `app-emulator-check` (head dea699042): the real app equals the engine, 3,317 of
-  3,317 quests on its own box. Both add tools and journals only, nothing the loop runs. `gate-beyond-europe` (head
+  3,317 quests on its own box. Both add tools, journals, harness/REPIN notes and (oracle) two boundary files only its
+  city list reads: nothing the loop runs. The world day's cells carry no typed codes (`tools/world_cells.py`), so the
+  DC gap does not reach it. `gate-beyond-europe` (head
   558674fcd): 11 cities outside Europe, 11-28 PASS (worst 0.0011%; Toronto -13 AddHousenumber open), touches
   `planet_store_day.py` and `run.py inputs`; proposed merge after 12-01, a week report-only, then gate. Working files:
   `.scratch/gbe` (6 GB), `~/AppData/Local/sc-oracle` (checkout and 1.7 GB of runs).

@@ -7,7 +7,7 @@ has its own check:
 1. **Same rules as SC?** The quest logic, element by element, against SC's own classes. What existed: the oracle
    (`tools/sc-harness` CheckCustomQuests) covers the 52 custom quests, last recorded run at the v64.1 repin (11-03,
    identical sets); speed-up rounds 4-6 (11-15) rewrote ports and say "not rerun". `SnapshotReproductionTest` holds
-   the engine to its own earlier output, not to SC. Nothing holds the 138 filter quests against unpatched SC code
+   the engine to its own earlier output, not to SC. Nothing holds the 140 filter quests (v64.1; 138 was v63.4's number) against unpatched SC code
    (`SC-VERSION.txt` lists seven patches). The note quest and country gating are outside the oracle.
    **Check:** rerun the oracle on today's engine (Guelph, Bremerhaven, a city outside Canada and Europe), then make
    it a standing check after any engine change, extended to filter quests and country gating.
