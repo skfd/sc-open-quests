@@ -25,16 +25,16 @@ CUT `.scratch/planet-cut/`, DD `.scratch/planet-day/world-days/<D>/`, W the worl
 
 ### 1. Starting a run (PSD `main`, 656-712)
 
-- L1. STOPPED exists: log `refusing: CUT/STOPPED says <text>`, exit 1, nothing else. Pinned: none.
+- L1. STOPPED exists: log `refusing: CUT/STOPPED says <text>`, exit 1, nothing else. Pinned: test_loop_rules `RunStartAndEnd`.
 - L2. Wait for the daily run (up to 3 h, `logs/scheduler.log`), the inputs (up to 1 h, `data/inputs.lock` with a live
-  pid), the monthly planet job (up to 8 h, then "no days this run", return with no publish). Pinned: none.
+  pid), the monthly planet job (up to 8 h, then "no days this run", return with no publish). Pinned: test_loop_rules `RunStartAndEnd`.
 - L3. RUNNING exists: its text is `"<iso> <pid>"`. Pid alive or unreadable: log `another run holds ...: not
   starting`, return (exit 0, no publish). Pid gone: log `taking over`, `end_orphans(pid)` (pinned in
-  test_day_cache for its choice of processes), go on. Pinned: none for the branch.
+  test_day_cache for its choice of processes), go on. Pinned: test_loop_rules `RunStartAndEnd` (unreadable, live, dead).
 - L4. Copy the binary (`tilestore.exe` to the run's own copy, so a rebuild does not touch the one in use), log
-  `planet store run started; binary ... copied`, start QoS, write RUNNING = `"<iso> <pid>\n"`. Pinned: none.
+  `planet store run started; binary ... copied`, start QoS, write RUNNING = `"<iso> <pid>\n"`. Pinned: test_loop_rules `RunStartAndEnd`.
 - L5. In `finally`, always and in this order: remove RUNNING, log `planet store run ended: <n> days`, run the
-  publish (also after a stop; not after L1-L3's early returns). Pinned: none.
+  publish (also after a stop; not after L1-L3's early returns). Pinned: test_loop_rules `RunStartAndEnd`.
 - L6. RUNNING's format is read by six others: PSD (`split()[1]`), `overture_switch.loop_alive` (`split()[-1]`),
   `rename_places`, `state_checkpoint`, `run.py redraw_card`, `tilecheck/d1window.sh`. Two tokens, ISO then pid.
 
@@ -52,15 +52,15 @@ CUT `.scratch/planet-cut/`, DD `.scratch/planet-day/world-days/<D>/`, W the worl
   earlier STOPPED's reason is kept. `Paused` and `MemoryBusy` pass through: no STOPPED, no `STOPPED:` text, exit 0.
   Any child process with a non-zero exit is a stop (`run()`, PSD 148), except `subcmp` (0 or 1). **Not all:** code
   outside `guarded` (`store_tail`'s JSON reads, `record_work`'s copy, the diff's hard link in `one_day`) exits 1
-  with no STOPPED (H9). Pinned: test_loop_safety `GuardedAndDays`, test_day_cache (Paused).
+  with no STOPPED (H9). Pinned: test_loop_safety `GuardedAndDays`, test_day_cache (Paused), test_loop_rules `Guarded` (the first reason).
 - L8. **`STOPPED:` appears in the log only on a real stop:** `store_lock.run_going` reads a run as ended at the
-  first `STOPPED:` after `planet store run started` (SL 32-40). Pinned: test_loop_safety (the gate's no-memory line).
-- L9. HOLD is checked before the resume branches, so it holds a half-done day too. Pinned: none.
+  first `STOPPED:` after `planet store run started` (SL 32-40). Pinned: test_loop_safety (the gate's no-memory line), test_loop_rules `StoreLock`.
+- L9. HOLD is checked before the resume branches, so it holds a half-done day too. Pinned: test_loop_rules `OneDay`.
 - L10. PAUSE checkpoints, each before work and never killing work begun: before the cover (WD 957), tier 1 (1030),
   each engine without a marker (356), each tier-2 group read (466), tier 2 (1076), the delta (1090), the notes
   (1103), each note engine (824), inside a wait for room (ER 256), and right before the store's update (PSD 528).
   Not in the snapshot, `prepare`, the update itself, the gate or the store's checks. Pinned: test_day_cache (engine
-  starts, kept groups, the room wait), none for the others.
+  starts, kept groups, the room wait), test_loop_rules (PAUSE first in `one_day`, and before the update), none for those inside `finish`.
 
 ### 3. The day, in order (PSD `one_day` 421-541, `store_tail` 367-418)
 
@@ -76,11 +76,11 @@ CUT `.scratch/planet-cut/`, DD `.scratch/planet-day/world-days/<D>/`, W the worl
   `gate.json` copied to `W/days/D` → unpin the clip, remove notes-prev, remove DD (last), punch under 60 GiB free
   → `== day D done` → `qos.day_done` → `steps.json` and facts (never a stop). Pinned: snapshot/restore
   (test_planet_world_day `SnapshotTest`), `day.pkl`'s round trip (`SaveDayTest`), `record_work` once
-  (`DayWorkDeletedTest`); none for the order itself.
+  (`DayWorkDeletedTest`); the order: test_loop_rules `NewDay`, `StoreTail`.
 - L13. **The update is the one step that cannot be redone:** `--prune-pairs` removes D-1's way pairs, so
   everything `finish` needs from D-1 is asked before it and kept in `day.pkl` and `work/context`.
 - L14. **`gate.json` in `W/days/D` is what says a day is gated** (`world_publish.gated_days`, `overture_switch`,
-  `archive_backup`), so it is copied after compaction and nothing after it can fail the day. Pinned: none.
+  `archive_backup`), so it is copied after compaction and nothing after it can fail the day. Pinned: test_loop_rules `StoreTail`.
 - L15. Inside `finish` (WD 936-1151), the world is written in a fixed order, because place-set numbering depends on
   it: tier 1's rewrite, tier 2's delta, `sets.save`, the hidden flags, the counts (`W/counts/D`), then `world.json`
   (clock D, `applied += diff`, `days += rec`) and `work/day.json`, then `touched.npy` and `rects.npy`. Engine
@@ -92,7 +92,7 @@ CUT `.scratch/planet-cut/`, DD `.scratch/planet-day/world-days/<D>/`, W the worl
   (`planet.loc.state`), the world's clock (`world.json`). Store D, node file D-1, world D-1 or D: resume the
   finish (needs `day.pkl` and the diff; skips `finish` when the world is at D and `finished` exists), then the gate,
   then the store's checks. All three at D with DD/finished: the store's checks and compaction, then on to D+1 in
-  the same run. Any other mix: stop. Pinned: none.
+  the same run. Any other mix: stop. Pinned: test_loop_rules `OneDay`, `WorldFinish`.
 - L17. **The world's writes are never kept, always replayed:** `finishing` present, or the clock not D-1, means
   `restore` from `before/` first (links back, rebuilds `world-keys.npy`, copies the small files, deletes ones
   `before/` lacks, removes `counts/D`), and the writes run again in order. A hidden-flag write on a hard-linked file
@@ -104,7 +104,8 @@ CUT `.scratch/planet-cut/`, DD `.scratch/planet-day/world-days/<D>/`, W the worl
   test_day_cache.
 - L19. Skipped on resume: the gate when `gate.json` says ok (regions with `done` are not counted again),
   `loc advance` when the node file is at D, `record_work` when `recorded` exists, the disk check. Rerun: `loc
-  check`, `cut`, `subcmp`, `why`, compaction. Pinned: the gate's regions (test_loop_safety `ClipSide`); none else.
+  check`, `cut`, `subcmp`, `why`, compaction. Pinned: the gate's regions (test_loop_safety `ClipSide`); test_loop_rules `WorldGate`, `OneDay`, `StoreTail` (loc
+  advance); not the disk check's skip.
 
 ### 5. Engines (ER, `stream.engine`, `notes_day.note_quests`)
 
@@ -141,7 +142,7 @@ CUT `.scratch/planet-cut/`, DD `.scratch/planet-day/world-days/<D>/`, W the worl
 - L28. The log lines `day_steps` parses (stamp `[YYYY-MM-DDTHH:MM:SS] `, `== day D: diff`, `== day D done`,
   `<what>: exit RC in N s`, `world snapshot|prepare|finish ...: N s; {json}`, `timer:`, `tilestore read: N s`,
   `gate: <r> counted on ...`, and tilestore's unstamped `update to D: {json}` and `pack N: ...` stderr). A drift
-  degrades `steps.json` silently (its writer is in a try). Pinned: only by hand-written fixtures.
+  degrades `steps.json` silently (its writer is in a try). Pinned: test_loop_rules `DayStepsOnARealLog` (11-29's real log against the steps.json it gave).
 - L29. Any folder under `.scratch/planet-day/world-days` means a day is open (`rename_places`).
 - L30. The command line and switches: `--no-wait`, `--max-days`, `--console` (else the run writes its own
   `logs/planet-store-<stamp>-<pid>.out`); `WORLD_T2_WORKERS=4` (set by PSD before import), `WORLD_FILE_POOL`,
@@ -172,7 +173,8 @@ equal in the shadow days; H6 is the Rust loop's own.
 ### 8. Order of the work (proposed, owner's call)
 
 1. The missing tests (every "Pinned: none", L28 with a real day's log), against the Python, on the branch. Tests
-   only: no live code changes.
+   only: no live code changes. **Done 11-29** (`tests/test_loop_rules.py`, 39 tests, commit ca72bd023; three
+   mutations of the loop each caught). Still pinned by none: L22 (engines never killed), L29, L30's switches.
 2. **The data work still in Python between the ported steps**, each ported and proven equal on real days as the
    twelve steps were, before any skeleton can run in-process. Read from WD `prepare` (181-244) and `finish`
    (936-1151): the diff held as Python dicts (`last_node`, `last_way`, `last_rel`, used by every step);

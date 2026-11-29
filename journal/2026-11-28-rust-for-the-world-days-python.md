@@ -240,3 +240,14 @@ Findings worth keeping: most of the loop's safety (the resume state machine, HOL
 `finally`, the order of `store_tail`) is pinned by no test; `day_steps` is tested only on hand-written log lines;
 running engines are never killed, and a kill reaches only the cmd.exe launcher; `day.pkl` being a pickle means the
 switch from the Python loop to a Rust one can only happen between days.
+
+## 2026-11-29: step 1 of the loop, its rules pinned
+
+Owner, about 14:20, asked whether to start the missing tests against the Python loop: "yes". Written after the 11-29
+day had ended (16:31, publish 16:44) and run at about 18:30, no loop running: tests/test_loop_rules.py on the
+branch (ca72bd023), 39 tests, every path a temporary folder. Fixtures: 11-29's block of logs/planet-store.log (lines
+16847-17460, 50 KB) and the steps.json that day kept; `day_steps` over the block equals it, `watch` aside.
+Checked the tests bite: three breaks of planet_store_day made by hand and undone (the publish before RUNNING's
+removal, gate.json copied before compact, HOLD ignored) failed six tests. Full suite 529 passed, 1 skipped.
+Still pinned by none: L22 (running engines never killed: needs a world_day pool test), L29, L30's switches; the
+disk check's skip on a resumed day.

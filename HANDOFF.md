@@ -62,8 +62,8 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 - **Four tasks done 11-27 evening (owner chose them, 20:45):** the share card redraws monthly (merged); the Overture
   tool's same-name gap (merged, class `same-name-kept`); the horizon guard (branch `horizon-guard`, Next 4); the history
   cut rehearsed on Berlin (merged; findings in BACKLOG's release-2 entry).
-- **Rust port (as of 11-29 14:15):** branch `rust-world-day` (head cb08721dc), worktree `../sc-open-quests-rust-day`,
-  not merged; suites there pass (490 Python, 1 skipped; Rust 13). Twelve steps in `tilestore`, each behind
+- **Rust port (as of 11-29 18:40):** branch `rust-world-day` (head ca72bd023), worktree `../sc-open-quests-rust-day`,
+  not merged; suites there pass (529 Python, 1 skipped; Rust 13). Twelve steps in `tilestore`, each behind
   `SCOQ_RUST_*=0` with a Python fallback, each proven equal on real data: the diff read, tier 1's small PBF, the row
   files, the counts, touched and rects, the engine files, the rectangles, the cover's marks, the whole cover, the store
   context's asks (dayctx). Every switch on equals every switch off on the replayed rehearsal day (6,947 outputs).
@@ -76,8 +76,10 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   once the whole world day is in Rust (owner, 11-28 01:55)**; at the merge, `cargo build --release` in main's
   `tilestore/` first. **Next, waiting on the owner's word:** the loop's rules are written,
   [design/topics/the-world-loop-in-rust-what-it-must-keep.md](design/topics/the-world-loop-in-rust-what-it-must-keep.md)
-  (30 rules, most pinned by no test; 9 hazards not to copy). Its proposed order: the missing tests against the Python
-  (tests only); the data work still in Python between the ported steps (dump_rows and place-set numbering,
+  (30 rules; 9 hazards not to copy). **Step 1 done 11-29 (owner: "yes"):** `tests/test_loop_rules.py`, 39 tests
+  pinning the rules no test pinned (start, RUNNING, publish, HOLD, PAUSE, every resume branch, a day's order,
+  gate.json after compaction, store_lock, `day_steps` on 11-29's real log), each of three deliberate breaks of the
+  loop caught; still unpinned: engines never killed (L22). The proposed order from here: the data work still in Python between the ported steps (dump_rows and place-set numbering,
   changed_keys, the node overlay, rect_rows, notes_table, the gate's compare, the diff as dicts), each ported and
   proven; the hazards' Python fixes (each with the owner's word); the Rust skeleton (`day.pkl` to JSON, owner's call);
   shadow days (a planet copy, disk unsized); the merge between days.
