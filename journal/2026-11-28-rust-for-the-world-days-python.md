@@ -251,3 +251,20 @@ Checked the tests bite: three breaks of planet_store_day made by hand and undone
 removal, gate.json copied before compact, HOLD ignored) failed six tests. Full suite 529 passed, 1 skipped.
 Still pinned by none: L22 (running engines never killed: needs a world_day pool test), L29, L30's switches; the
 disk check's skip on a resumed day.
+
+## 2026-11-29: step 2 begins, the engine dumps into rows (tilestore ingest)
+
+Owner, about 18:40: "go ahead" (step 2, the data work left in Python). Measured first: on 11-29's live day (main's
+Python) most of finish's time is in steps the branch already has in Rust; what is left in Python is glue around Rust
+calls, and one piece of real logic every tier uses: world_day.dump_rows (placesets.ingest, world_state.renumber,
+rect_to_cell, the note quest dropped) and the callers' np.unique. Ported as `tilestore ingest`
+(tilestore/src/ingest.rs; branch 0af096970), behind SCOQ_RUST_INGEST, falling back to dump_rows.
+- tilecheck/ingestcmp.py on the rehearsal's kept 2026-11-10: tier 1's 16 dumps and tier 2's 32, each from the
+  world's place-set table and from an empty one (every set interned): rows and table byte for byte, all four on the
+  first run. Tier 2: 4,472,093 rows, Python 21.7 s, Rust 0.45 s.
+- tests/test_rust_ingest.py: 5 tests (synthetic dumps with repeats, a note row, a dump's own quest order, new parts,
+  rectangle pseudo parts and a `city:x-y` left alone; an empty table; no binary; quests not the world's).
+- The replay of 2026-11-10, every switch off against every switch on (DAYCTX and INGEST added to its switches):
+  6,947 outputs equal; the on side logged `tilestore ingest: 0.1 s`.
+Seen on the way: note_quests' empty PBF is still written by pyosmium (notes_day.empty_pbf), so pyosmium is still on
+the daily path.
