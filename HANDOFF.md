@@ -9,6 +9,17 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 
 ## Now
 
+- **Checks against StreetComplete (as of 11-28 20:10; owner chose "a").** Merged into main: `tools/oracle_check.py`
+  (SC's own classes against the engine; four cities equal for all 52 custom and 140 filter quests) and
+  `tools/app_check.py` (the real app in the emulator against the engine; 3,317 of 3,317). Neither runs on its own yet.
+  **`gate-beyond-europe` merges after the 12-01 switch** (owner): branch head 558674fcd, worktree
+  `.claude/worktrees/agent-ac85a897205a71a0d` (keep), `.scratch/gbe` 6 GB (keep); then seed the `gate-world` clip,
+  a week report-only, then `"mode": "gate"`; its design topic lists the open decisions (all 111 Canadian cities,
+  the seed tool into osm-extracts, canada-germany). Follow-ups, not built: `Gating.gateOf` per position for typed
+  codes (DC AddCycleway +53), Toronto's -13 AddHousenumber, a border-crossing world cell through the oracle, an
+  upstream SC report of the address-grid quirk (owner's OK first). Oracle checkout and runs in
+  `~/AppData/Local/sc-oracle` (1.7 GB).
+  [design/topics/checking-counts-against-streetcomplete.md](design/topics/checking-counts-against-streetcomplete.md)
 - **World dailies running again (as of 11-27 09:21).** The owner, 09:20: "start the day"; HOLD moved to
   `.scratch/planet-cut/hold-history/HOLD-lifted-20261127-0921`, `kk-SCOpenQuests-planetstore` run by hand (daily 14:45,
   12 h limit). 09:20 log: "day 2026-11-26: resuming": the finish is skipped (R2's), then gate, store_tail, facts, publish,
@@ -76,18 +87,6 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 
 ## Waiting on the owner
 
-- **Checking our counts against StreetComplete: all three checks pass; which branches to merge (as of 11-28
-  19:50).** Nothing merged; nothing of theirs left running (the emulator `mapsme-fork-watch`, 5 GB, is another session's). `oracle-rerun` (head 07067fc3b): SC's own
-  classes equal the engine for all 52 custom and 140 filter quests in Guelph, Bremerhaven, Matsuyama and Washington
-  DC; with SC's gating one gap, DC AddCycleway +53 (engine gates a typed-code city as a whole; fix proposed, not
-  made; the world day unaffected). `app-emulator-check` (head dea699042): the real app equals the engine, 3,317 of
-  3,317 quests on its own box. Both add tools, journals, harness/REPIN notes and (oracle) two boundary files only its
-  city list reads: nothing the loop runs. The world day's cells carry no typed codes (`tools/world_cells.py`), so the
-  DC gap does not reach it. `gate-beyond-europe` (head
-  558674fcd): 11 cities outside Europe, 11-28 PASS (worst 0.0011%; Toronto -13 AddHousenumber open), touches
-  `planet_store_day.py` and `run.py inputs`; proposed merge after 12-01, a week report-only, then gate. Working files:
-  `.scratch/gbe` (6 GB), `~/AppData/Local/sc-oracle` (checkout and 1.7 GB of runs).
-  [design/topics/checking-counts-against-streetcomplete.md](design/topics/checking-counts-against-streetcomplete.md)
 - **The iPhone widgets (Kyiv, Guelph) stay black on the home screen, preview fine in Scriptable (as of 11-28 02:15).**
   Still black with every file saved, so not the network, not our data. Others report the same on iOS 26 (Scriptable
   and other apps). On the phone, in order: remove a widget and add it again; restart the phone; update Scriptable

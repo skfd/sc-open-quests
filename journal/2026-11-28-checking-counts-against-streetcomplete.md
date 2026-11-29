@@ -30,3 +30,7 @@ so the machine was free until 09:30 on 11-29.
 - 19:45 `oracle-rerun`: SC's own classes against the engine, all 52 custom and 140 filter quests equal in Guelph,
   Bremerhaven, Matsuyama, Washington DC; with SC's gating DC AddCycleway +53 in the engine (simplified boundaries put
   the positions in MD/VA; the engine gates the city by its typed codes as a whole).
+
+**About 20:05, the owner: "a"**: merge `oracle-rerun` and `app-emulator-check` now, `gate-beyond-europe` after the
+12-01 switch as its agent proposed. Merged as 892d1aa00 and deede02ae; `tests/test_oracle_check.py` 8 passed on main.
+Both worktrees removed (no junctions in either); the emulator one leaves an empty folder something still holds.
