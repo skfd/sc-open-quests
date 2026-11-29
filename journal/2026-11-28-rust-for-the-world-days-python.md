@@ -213,3 +213,18 @@ planet check (5191 at generation 27, 11:15-13:30 tomorrow); it refused tonight (
 naming, Interactive like its siblings, conhost --headless bash): one-off triggers 11-29 12:00 and 12:40 (the second
 exits at once if the first finished), DeleteExpiredTaskAfter a day, 2 h limit. Started once by hand at 23:04: it
 refused ("no diff ... 5191 ... yet") into .scratch/d1window.log in the worktree, so the launch path works.
+
+## 2026-11-29: the true D-1 planet check
+
+12:00 and 12:40: both runs of kk-SCOpenQuests-d1window refused with "the store is at generation , not 27".
+d1window.sh put an MSYS path (/c/Users/...) inside a `python -c` string, which MSYS does not convert, so Windows
+Python could not open store.json. Fixed (cygpath -m) and run by hand at 12:59 (diff 5191 present since the 11:15
+inputs, store still at generation 27, no world day running).
+
+- Cover: 16,356,266 codes equal, stats equal in order, marks by kind equal, skipped types equal; 597,463 moved nodes;
+  Python hooks 18.3 s plus cover 174.3 s, Rust cover 48.4 s; inputs (diff read, store reads) 637 s.
+- dayctx: 170 files; 160 equal, the v_* files of before-x and after-x (the moved nodes' vertex ways) differed. Cause:
+  context.rs's node ask read its tiles in the order of a HashMap's keys, randomly seeded per process, and wrote the
+  vertex ways in tile order. Both paths run that code, so Python's own runs would differ from each other too. Sorted
+  the keys (the crossing and points asks already did), rebuilt the worktree's binary, reran: all 170 files equal byte
+  for byte. Python 219.2 s, Rust 245.8 s: no speed win on this diff (5190 had 351 s to 217 s); peak 8.86 GiB.

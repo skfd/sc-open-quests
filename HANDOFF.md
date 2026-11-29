@@ -62,15 +62,16 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 - **Four tasks done 11-27 evening (owner chose them, 20:45):** the share card redraws monthly (merged); the Overture
   tool's same-name gap (merged, class `same-name-kept`); the horizon guard (branch `horizon-guard`, Next 4); the history
   cut rehearsed on Berlin (merged; findings in BACKLOG's release-2 entry).
-- **Rust port, twelve steps built and proven equal on real data (as of 11-28 22:55):** branch `rust-world-day` (head
-  49ba1af0e, rebased on main at 19:25), worktree `../sc-open-quests-rust-day`, not merged; full suite there 490 passed,
-  1 skipped. Newest: **the store context's asks** (`tilestore dayctx`, `SCOQ_RUST_DAYCTX`; prepare and finish hold a
-  ThinContext): the rehearsal day's seven folders' kept asks reproduced byte for byte (8,627 moved nodes); at planet
-  scale on 5190 the 130 answer files equal, 351 s to 217 s. **Keep `.scratch/r1/eu`** (the rehearsal day every cover,
-  ask and replay proof stands on). **Scheduled:** task `kk-SCOpenQuests-d1window` (one-off, 11-29 12:00 and 12:40,
-  deletes itself a day later; owner, 11-28 22:58: "Yes, schedule it") runs the worktree's `d1window.sh`, the one true
-  D-1 planet check of the cover and dayctx (5191 at generation 27; it refuses without the diff, after 13:30, or with the
-  store moved); read `../sc-open-quests-rust-day/.scratch/d1window/5191/summary.txt` and `.scratch/d1window.log`. **All switches together:** the rehearsal's 11-10 replayed through world_day.run with every Rust switch
+- **Rust port, twelve steps built and proven equal on real data (as of 11-29 13:35):** branch `rust-world-day` (head
+  cb08721dc), worktree `../sc-open-quests-rust-day`, not merged; full suite there 490 passed, 1 skipped (before the
+  11-29 fix). **The true D-1 planet check passed (11-29, 5191 at generation 27, by hand at 13:00: both scheduled runs
+  had refused on a path bug in `d1window.sh`, fixed):** the cover's 16,356,266 codes, stats in order and marks equal
+  (Python 174 s, Rust 48 s); the store context's 170 files equal byte for byte once `context.rs` read the vertex ways'
+  tiles in key order (a HashMap's keys wrote `v_*` in a different order every process, Python's runs too; Python 219 s,
+  Rust 246 s here, so dayctx's speed win on 5190 was not repeated). Summary in
+  `../sc-open-quests-rust-day/.scratch/d1window/5191/summary.txt`. Newest step: **the store context's asks** (`tilestore
+  dayctx`, `SCOQ_RUST_DAYCTX`; prepare and finish hold a ThinContext). **Keep `.scratch/r1/eu`** (the rehearsal day
+  every cover, ask and replay proof stands on). **All switches together:** the rehearsal's 11-10 replayed through world_day.run with every Rust switch
   off and on (`tools/stream/tilecheck/replayday.py`; tier 2's recount empty on both sides, generation 0 is gone):
   6,947 outputs equal (row files, place sets, touched, rects, counts, records, engine files). **The worktree's
   `.scratch` holds two junctions into main's `.scratch` (`r1`, `world-places`): unlink them, never delete through
