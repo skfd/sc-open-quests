@@ -44,7 +44,25 @@ tasks.register<JavaExec>("checkCustomQuests") {
     (findProperty("checkBbox") as String?)?.let { systemProperty("sc.bbox", it) }
     // composeResources/files of the checkout: boundaries.ser and country_metadata/ (default: the app's)
     (findProperty("checkFiles") as String?)?.let { systemProperty("sc.files", it) }
+    // `older today` reads the JVM's zone: give the city's (e.g. Europe/Berlin), or a German city is a day
+    // off in the Canadian evening. Same as JAVA_TOOL_OPTIONS=-Duser.timezone=..., for this JVM only.
+    (findProperty("checkZone") as String?)?.let { systemProperty("user.timezone", it) }
+    // "true": gate by enabledInCountries as OsmQuestController does, with the checkout's boundaries.ser
+    (findProperty("checkGate") as String?)?.let { systemProperty("sc.gate", it) }
     // getFeature() reads osmfeatures in the default locale; the engine pins en-CA too
     systemProperty("user.language", "en")
     systemProperty("user.country", "CA")
+}
+
+// sc-open-quests harness: the classpath of checkCustomQuests, one path per line, into
+// app/build/sc-open-quests/check-classpath.txt, so tools/oracle_check.py can start the oracle's JVM itself
+// (from app/, as the JavaExec does): no Gradle daemon that another checkout's `gradlew --stop` can kill mid-run.
+// Usage: ./gradlew :app:writeCheckClasspath
+tasks.register("writeCheckClasspath") {
+    group = "utils"
+    val cp = tasks.named<Test>("testAndroidHostTest").get().classpath
+    inputs.files(cp)
+    val out = layout.buildDirectory.file("sc-open-quests/check-classpath.txt")
+    outputs.file(out)
+    doLast { out.get().asFile.writeText(cp.files.joinToString("\n") { it.absolutePath } + "\n") }
 }

@@ -59,7 +59,11 @@ import kotlin.system.exitProcess
  *              nothing is dropped for position.
  *  - sc.presets SC's osmfeatures preset directory (default: the checkout's composeResources). The
  *              quests that take getFeature get the app's own: FeatureDictionary over SC's presets,
- *              queried in the JVM's default locale (the task pins en-CA, as the engine does). */
+ *              queried in the JVM's default locale (the task pins en-CA, as the engine does).
+ *  - sc.gate   optional, "true": country gating as OsmQuestController.createQuestsForBBox does it, with SC's
+ *              boundaries.ser: a quest type whose enabledInCountries does not meet the map data's bounding box
+ *              is skipped (countryBoundaries.intersects), and a quest whose geometry centre is not in them is
+ *              dropped (mayCreateQuest: countryBoundaries.isInAny). Without it nothing is gated. */
 fun main() {
     val inPath = System.getProperty("sc.in")?.takeIf { it.isNotBlank() }
         ?: fail("sc.in (-PcheckIn) is required")
@@ -249,13 +253,22 @@ fun main() {
     data class Row(val quest: String, val type: String, val id: Long)
     val rows = ArrayList<Row>()
     val failed = ArrayList<String>()
+    val gate = System.getProperty("sc.gate") == "true"
+    if (gate) System.err.println("gating by enabledInCountries with ${File(files, "boundaries.ser").path}")
     for (questType in questTypes) {
         val t = System.currentTimeMillis()
         try {
+            // OsmQuestController.createQuestsForBBox: "Skipped because it is disabled for this country"
+            val box = mapData.boundingBox
+            if (gate && box != null && !countryBoundaries.intersects(box, questType.enabledInCountries)) {
+                System.err.println("${questType.name}\t0\tskipped: disabled for this country (bbox)")
+                continue
+            }
             val keys = questType.getApplicableElements(mapData)
                 .mapTo(HashSet()) { it.type to it.id }
             var dropNoGeometry = 0
             var dropOutsideBbox = 0
+            var dropCountry = 0
             var dropOutsideCity = 0
             var listed = 0
             for ((type, id) in keys) {
@@ -263,6 +276,7 @@ fun main() {
                 val geometry = mapData.getGeometry(type, id)
                 if (geometry == null) { dropNoGeometry++; continue }
                 if (bbox != null && !bbox.contains(geometry.center)) { dropOutsideBbox++; continue }
+                if (gate && !countryBoundaries.isInAny(geometry.center, questType.enabledInCountries)) { dropCountry++; continue }
                 if (id in outside.getValue(type)) { dropOutsideCity++; continue }
                 rows.add(Row(questType.name, type.name.lowercase(), id))
                 listed++
@@ -270,6 +284,7 @@ fun main() {
             val drops = listOfNotNull(
                 "$dropNoGeometry no geometry".takeIf { dropNoGeometry > 0 },
                 "$dropOutsideBbox outside bbox".takeIf { dropOutsideBbox > 0 },
+                "$dropCountry not enabled in the country".takeIf { dropCountry > 0 },
                 "$dropOutsideCity outside city".takeIf { dropOutsideCity > 0 },
             )
             System.err.println("${questType.name}\t$listed\t(${System.currentTimeMillis() - t} ms)" +

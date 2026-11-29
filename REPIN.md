@@ -76,6 +76,9 @@ either: old snapshots keep them, the site shows them while the newest registry h
   engine on a small city with `--dump-elements`/`--dump-city` and `--dump-matches` (all custom quests),
   then `:app:checkCustomQuests` in the SC checkout with the same `-PcheckBbox` and today, and diff.
   Guelph or Barrie takes minutes; do one German city too (Bremerhaven), the country metadata differs.
+  `tools/oracle_check.py guelph bremerhaven matsuyama --kind all --gate` does all of it (filter quests against
+  SC's unpatched filter code too, and SC's own country gating) and prints a verdict per city; build the new
+  checkout and run `:app:writeCheckClasspath` once first (tools/sc-harness/README.md).
 - `-Dopenquests.verifyFast=true` with a whole-region run compares each twin with its port.
 - `-Dopenquests.matchCache=verify` with a whole-region run asks every quest of every element beside the match
   cache and stops at the first difference. Run it after any change to a custom port: a port's `necessary()` must
