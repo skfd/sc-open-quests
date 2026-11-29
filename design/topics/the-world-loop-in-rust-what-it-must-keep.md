@@ -8,7 +8,7 @@ are that commit's) and its tests. Each rule says what pins it today: a test, or 
 `tools/stream/planet_store_day.py`, WD `world_day.py`, DC `day_cache.py`, ER `engine_room.py`, SL `store_lock.py`,
 CUT `.scratch/planet-cut/`, DD `.scratch/planet-day/world-days/<D>/`, W the world folder.
 
-### How it is built
+### How it would be built (proposed, owner's call)
 
 - **The tests come first, against the Python.** Every rule below pinned by none gets a test before any Rust, and the
   test runs on the Python loop and on the Rust loop alike (one fixture, two entry points). The tests are the
@@ -50,8 +50,9 @@ CUT `.scratch/planet-cut/`, DD `.scratch/planet-day/world-days/<D>/`, W the worl
 - L7. **Any failure inside a day is a stop:** `guarded` (PSD 278-292) turns every exception, KeyboardInterrupt
   included, into STOPPED with the reason, a log line `STOPPED: <reason>`, the traceback appended raw, exit 1; an
   earlier STOPPED's reason is kept. `Paused` and `MemoryBusy` pass through: no STOPPED, no `STOPPED:` text, exit 0.
-  Any child process with a non-zero exit is a stop (`run()`, PSD 148), except `subcmp` (0 or 1). Pinned:
-  test_loop_safety `GuardedAndDays`, test_day_cache (Paused).
+  Any child process with a non-zero exit is a stop (`run()`, PSD 148), except `subcmp` (0 or 1). **Not all:** code
+  outside `guarded` (`store_tail`'s JSON reads, `record_work`'s copy, the diff's hard link in `one_day`) exits 1
+  with no STOPPED (H9). Pinned: test_loop_safety `GuardedAndDays`, test_day_cache (Paused).
 - L8. **`STOPPED:` appears in the log only on a real stop:** `store_lock.run_going` reads a run as ended at the
   first `STOPPED:` after `planet store run started` (SL 32-40). Pinned: test_loop_safety (the gate's no-memory line).
 - L9. HOLD is checked before the resume branches, so it holds a half-done day too. Pinned: none.
@@ -119,7 +120,8 @@ CUT `.scratch/planet-cut/`, DD `.scratch/planet-day/world-days/<D>/`, W the worl
   only when a smaller heap failed for memory (the log's signs, or an `hs_err` newer than the start); the output
   cleared first, the failed log kept as `engine-failed.log`, `given.json` written. Pinned: `Heaps`, `InRoom`.
 - L22. **Running engines are never killed:** not on PAUSE, not on a sibling's failure (the pool waits for every
-  submitted engine, which writes its marker), not on a stop. There is no timeout. Pinned: none.
+  submitted engine, which writes its marker), not on a stop. There is no timeout. The one exception: a run taking
+  over a dead RUNNING ends that run's processes (`end_orphans`, L3). Pinned: none.
 - L23. A failed engine's message starts `engine failed (<rc>), see ...`; the retry reads that prefix. Pinned only
   through the `Launch` tests' exact text.
 - L24. **QoS** (`SCOQ_QOS`, else `data/qos.txt`, dated line before bare word): `high` takes each process of ours off
@@ -141,8 +143,13 @@ CUT `.scratch/planet-cut/`, DD `.scratch/planet-day/world-days/<D>/`, W the worl
   `gate: <r> counted on ...`, and tilestore's unstamped `update to D: {json}` and `pack N: ...` stderr). A drift
   degrades `steps.json` silently (its writer is in a try). Pinned: only by hand-written fixtures.
 - L29. Any folder under `.scratch/planet-day/world-days` means a day is open (`rename_places`).
+- L30. The command line and switches: `--no-wait`, `--max-days`, `--console` (else the run writes its own
+  `logs/planet-store-<stamp>-<pid>.out`); `WORLD_T2_WORKERS=4` (set by PSD before import), `WORLD_FILE_POOL`,
+  `WORLD_T2_KEEP_PBF`, `SCOQ_DAY_CACHE`, `SCOQ_ROOM_SIZED`, `SCOQ_HEAP_WAIT_MINUTES`, `SCOQ_QOS`, every `SCOQ_RUST_*`.
+  Exit codes: 1 on a stop or L1's refusal; 0 when held, paused, short of memory for the gate (`MemoryBusy`), short
+  of disk, with no diff or notes yet, beside a live RUNNING, or after the monthly job's 8 h.
 
-### 7. Not copied: hazards the Rust loop fixes (each with a test that fails on the Python first)
+### 7. Not copied: hazards the Rust loop would fix (proposed, owner's call; each with a test that fails on the Python first)
 
 - H1. STOPPED is checked before L2's waits (up to 12 h) and RUNNING after them; check STOPPED again after the waits.
 - H2. RUNNING is checked, then written: two runs starting together both pass. Create it exclusively.
@@ -151,19 +158,33 @@ CUT `.scratch/planet-cut/`, DD `.scratch/planet-day/world-days/<D>/`, W the worl
 - H5. Some lines reach only the run's `.out`, not `planet-store.log` (`tilestore rows`, the numpy fallbacks: they
   get WD's own `_log`); every line goes to the loop's log.
 - H6. An engine's kill hits only the `cmd.exe` launcher, leaving `java.exe`; and `hs_err` is looked for in the repo
-  root, where a sibling engine's file can be taken for this one's. Put each engine in a job object and give it its
-  own working folder (the engine's output is unchanged: proven by the step comparisons).
+  root, where a sibling engine's file can be taken for this one's. Put each engine's tree in a job object **without**
+  kill-on-close (so engines still outlive a dying loop and keep their output, L22), used to read the tree's memory
+  and to end it on an explicit `end_orphans`; and give each engine its own working folder for its `hs_err`, **to be
+  proven**: the engine has only ever run from the repo root, so an equal-output run comes first.
 - H7. The `t2/` marker names no files (`needs` empty): add `codes.npy` and the rectangles.
 - H8. `day.json` lacks the touched-and-rects seconds the log line has.
+- H9. Failures outside `guarded` exit 1 with no STOPPED (L7's exception): wrap them, or keep and test it.
 
-Each is a change of behaviour, so it lands in Python too when it is cheap (H1-H5, H7), to keep the two loops equal
-in the shadow days; H6 is the Rust loop's own.
+Each is a change of behaviour, so it lands in Python too when it is cheap (H1-H5, H7-H9), to keep the two loops
+equal in the shadow days; H6 is the Rust loop's own.
 
-### 8. Order of the work
+### 8. Order of the work (proposed, owner's call)
 
-1. The missing tests (every "Pinned: none", L28 with a real day's log), against the Python, on the branch.
-2. The hazards' tests and their Python fixes (H1-H5, H7, H8), owner's word first for each that changes live code.
-3. The Rust skeleton: `tilestore day` running the steps the port already has in-process, the engines and the
-   glue as children; the markers, the clocks and the log as above; a `day.pkl` replaced by a JSON day file.
-4. The tests pointed at both loops; the rehearsal world's replayed day (`replayday.py`) through the Rust loop.
-5. Shadow days on a planet copy under a HOLD; then the merge, between days.
+1. The missing tests (every "Pinned: none", L28 with a real day's log), against the Python, on the branch. Tests
+   only: no live code changes.
+2. **The data work still in Python between the ported steps**, each ported and proven equal on real days as the
+   twelve steps were, before any skeleton can run in-process. Read from WD `prepare` (181-244) and `finish`
+   (936-1151): the diff held as Python dicts (`last_node`, `last_way`, `last_rel`, used by every step);
+   `T2.changed_keys`; the node file's overlay (`NodeFile`, `SparsePlaces`); the relations' member ways; the
+   engines' dumps to rows with place-set numbering (`dump_rows`, `P.PlaceSets`, `sets.save`), `WS.tier1_mask`,
+   `WS.route`; tier 2's `rect_rows` and `rect_groups` around `tilestore read`; the parts of `T2.after_cover` not yet
+   Rust; `world_notes` and `N.notes_table`; the gate's `compare`; snapshot and restore. Any order taken from
+   CPython's dict or set iteration is reproduced, as for the cover and the rectangles.
+3. The hazards' tests and their Python fixes (H1-H5, H7-H9), owner's word first for each that changes live code.
+4. The Rust skeleton: `tilestore day` running the steps in-process, the engines and the glue as children; the
+   markers, the clocks and the log as above; `day.pkl` replaced by a JSON day file (owner's call: it changes the
+   resume files).
+5. The tests pointed at both loops; the rehearsal world's replayed day (`replayday.py`) through the Rust loop.
+6. Shadow days on a planet copy under a HOLD (its disk cost not yet sized; owner's call); then the merge, between
+   days.
