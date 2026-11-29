@@ -136,3 +136,10 @@ and rects 189, old ways 161, member ways 148, read diff 134, rectangles 115, not
 - Full suite 485 passed, 1 skipped (19:25), after making a missing binary a failure the steps fall back on (seven
   world_day tests had found the gap: importing planet_store_day points WD.EXE at a daily copy the worktree lacks).
   Branch rebased on main (main had no code changes in between).
+
+**Changed groups and hidden flags (19:30-19:26 by the clock, after the above).** `rows` op groups: both recounts sorted
+by (key * 1024 + quest, row bytes), each group compared row for row (Python compares a 128-bit fingerprint: the same
+answer but for a collision); rowscmp with 5190 and seed 2 on f60, f4, f61: tier 1, the whole delta (11.8 s to 2.1 s)
+and the old rows equal. `rows` op hidden (notes_day._hidden_file): the world's own clip, 11-28 back to 11-21 so flags
+flip (552), on copies of the same three files: files and counts equal, 13.8 s to 7.1 s; forward (11-21 to 11-28) no
+flag changes, also equal. Full suite 486 passed, 1 skipped.
