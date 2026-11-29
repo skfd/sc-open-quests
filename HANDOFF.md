@@ -63,8 +63,8 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   tool's same-name gap (merged, class `same-name-kept`); the horizon guard (branch `horizon-guard`, Next 4); the history
   cut rehearsed on Berlin (merged; findings in BACKLOG's release-2 entry).
 - **Rust port, twelve steps built and proven equal on real data (as of 11-29 13:35):** branch `rust-world-day` (head
-  cb08721dc), worktree `../sc-open-quests-rust-day`, not merged; full suite there 490 passed, 1 skipped (before the
-  11-29 fix). **The true D-1 planet check passed (11-29, 5191 at generation 27, by hand at 13:00: both scheduled runs
+  cb08721dc), worktree `../sc-open-quests-rust-day`, not merged; full suite there 490 passed, 1 skipped, and the
+  Rust tests, after the 11-29 fix. **The true D-1 planet check passed (11-29, 5191 at generation 27, by hand at 13:00: both scheduled runs
   had refused on a path bug in `d1window.sh`, fixed):** the cover's 16,356,266 codes, stats in order and marks equal
   (Python 174 s, Rust 48 s); the store context's 170 files equal byte for byte once `context.rs` read the vertex ways'
   tiles in key order (a HashMap's keys wrote `v_*` in a different order every process, Python's runs too; Python 219 s,
