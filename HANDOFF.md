@@ -67,9 +67,10 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   1 skipped. Newest: **the store context's asks** (`tilestore dayctx`, `SCOQ_RUST_DAYCTX`; prepare and finish hold a
   ThinContext): the rehearsal day's seven folders' kept asks reproduced byte for byte (8,627 moved nodes); at planet
   scale on 5190 the 130 answer files equal, 351 s to 217 s. **Keep `.scratch/r1/eu`** (the rehearsal day every cover,
-  ask and replay proof stands on). **Waiting:** `bash tools/stream/tilecheck/d1window.sh` (in the worktree) is the one
-  true D-1 planet check of the cover and dayctx; it runs only between the 11:15 inputs (diff 5191) and 13:30, while
-  the store is still at generation 27, and writes `.scratch/d1window/5191/summary.txt`. **All switches together:** the rehearsal's 11-10 replayed through world_day.run with every Rust switch
+  ask and replay proof stands on). **Scheduled:** task `kk-SCOpenQuests-d1window` (one-off, 11-29 12:00 and 12:40,
+  deletes itself a day later; owner, 11-28 22:58: "Yes, schedule it") runs the worktree's `d1window.sh`, the one true
+  D-1 planet check of the cover and dayctx (5191 at generation 27; it refuses without the diff, after 13:30, or with the
+  store moved); read `../sc-open-quests-rust-day/.scratch/d1window/5191/summary.txt` and `.scratch/d1window.log`. **All switches together:** the rehearsal's 11-10 replayed through world_day.run with every Rust switch
   off and on (`tools/stream/tilecheck/replayday.py`; tier 2's recount empty on both sides, generation 0 is gone):
   6,947 outputs equal (row files, place sets, touched, rects, counts, records, engine files). **The worktree's
   `.scratch` holds two junctions into main's `.scratch` (`r1`, `world-places`): unlink them, never delete through

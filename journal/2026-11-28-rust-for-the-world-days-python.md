@@ -208,3 +208,8 @@ holds a ThinContext; if Rust's after fails, Python's after runs on a DayContext 
 nodes (DayContext.load alone has none: its after-x would quietly ask no nodes); a failed before wipes the folder
 first. Tests: tests/test_rust_dayctx.py; full suite 490 passed, 1 skipped. `d1window.sh` written for the one true D-1
 planet check (5191 at generation 27, 11:15-13:30 tomorrow); it refused tonight (no diff yet), as it should.
+
+**The D-1 check scheduled (22:58-23:05; owner: "Yes, schedule it").** Task `kk-SCOpenQuests-d1window` (the project's
+naming, Interactive like its siblings, conhost --headless bash): one-off triggers 11-29 12:00 and 12:40 (the second
+exits at once if the first finished), DeleteExpiredTaskAfter a day, 2 h limit. Started once by hand at 23:04: it
+refused ("no diff ... 5191 ... yet") into .scratch/d1window.log in the worktree, so the launch path works.
