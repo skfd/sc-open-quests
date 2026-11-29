@@ -184,3 +184,15 @@ flag changes, also equal. Full suite 486 passed, 1 skipped.
   D-1 until the 14:45 update prunes the pairs).
 - world_day: the cover by tilestore cover (`SCOQ_RUST_COVER`), the hooks built only when Python does it. Full suite 488
   passed, 1 skipped.
+
+**All switches together (21:55-22:30; owner, 21:52: "Integration check first").** No day can be replayed whole: the
+rehearsal store's generation 0 was compacted away and the 11-09/11-10 Europe clips have aged out; the live store
+cannot be rewound. So `replayday.py` replays the rehearsal's kept 11-10 through world_day.run twice, every Rust switch
+off and then on, each in its own process: the world re-seeded to D-1 from the seed dumps (big inputs hard-linked),
+the node index with an empty overlay, the store's answers of that day from what it kept (contexts, ways-old,
+ways-new) through patched lookups, the store neither updated nor compacted, tier 2's recount empty on both sides.
+The first try stopped on both sides at the note engines (part outlines under `.scratch/world-places`, relative to the
+checkout): a second junction. Then: off 364 s, on 292 s (read diff 85 s to 13.5 s); 6,947 outputs equal, all sixteen
+world.bin and world-keys.npy, place-sets.json, touched.npy, rects.npy, the counts, world.json and day.json with
+seconds aside, tier 2's engine files and the day cache's marker (seconds aside). The replay worlds deleted, the
+report kept in the worktree's `.scratch/replay/`.

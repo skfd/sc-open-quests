@@ -62,9 +62,13 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 - **Four tasks done 11-27 evening (owner chose them, 20:45):** the share card redraws monthly (merged); the Overture
   tool's same-name gap (merged, class `same-name-kept`); the horizon guard (branch `horizon-guard`, Next 4); the history
   cut rehearsed on Berlin (merged; findings in BACKLOG's release-2 entry).
-- **Rust port, eleven steps built and proven equal on real data (as of 11-28 21:50):** branch `rust-world-day` (head
-  b2dbffdb8, rebased on main at 19:25), worktree `../sc-open-quests-rust-day`, not merged; full suite there 488 passed,
-  1 skipped. Newest: **the whole cover with the store context's hooks** (`tilestore cover`, `SCOQ_RUST_COVER`): on the
+- **Rust port, eleven steps built and proven equal on real data (as of 11-28 22:30):** branch `rust-world-day` (head
+  ee5103c28, rebased on main at 19:25), worktree `../sc-open-quests-rust-day`, not merged; full suite there 488 passed,
+  1 skipped. **All switches together:** the rehearsal's 11-10 replayed through world_day.run with every Rust switch
+  off and on (`tools/stream/tilecheck/replayday.py`; tier 2's recount empty on both sides, generation 0 is gone):
+  6,947 outputs equal (row files, place sets, touched, rects, counts, records, engine files). **The worktree's
+  `.scratch` holds two junctions into main's `.scratch` (`r1`, `world-places`): unlink them, never delete through
+  them, before removing the worktree.** Newest step: **the whole cover with the store context's hooks** (`tilestore cover`, `SCOQ_RUST_COVER`): on the
   Europe rehearsal's kept 2026-11-10 (every path: moved nodes, crossings, containers, old tags, the cap) codes, stats in
   order, marks by kind and skipped types equal; at planet scale on 5190 (generation 27 asked as D-1 and D) 19,418,782
   codes equal, Python's hooks and cover 204 s to 42 s. Since 19:30 also: tier 2's rectangles (`tilestore rects`, bit for bit with CPython's set iteration order
