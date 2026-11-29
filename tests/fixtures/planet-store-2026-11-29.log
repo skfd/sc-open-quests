@@ -1,0 +1,614 @@
+[2026-11-29T14:48:24] == day 2026-11-29: diff 5191 on generation 27; the world at 2026-11-28T00:00:00Z; check against europe-2026-11-29.osm.pbf
+[2026-11-29T14:48:25] world snapshot: 1 s
+[2026-11-29T14:49:31] 5191.osc.gz: 4,025,819 nodes, 578,420 ways, 31,727 relations; 66 s
+[2026-11-29T14:49:40] tilestore ways: 8.6 s
+[2026-11-29T14:50:15] store context at generation 27: {'ways': {'asked': 578420, 'fromTiles': 247976, 'fromRelationStore': 0, 'absent': 330444, 'withPrefixNodes': 602, 'holdingRelations': 92660, 'tilesRead': 33217, 'seconds': 14.4461742}, 'relations': {'asked': 37615, 'found': 17572, 'withBox': 17456, 'seconds': 1.143487}, 'nodes': {'asked': 1375233, 'tagged': 52268, 'untagged': 1293742, 'absent': 29223, 'onClosedWays': 595350, 'vertexWays': 0, 'tilesRead': 27327, 'seconds': 9.6622937}, 'gen': 27, 'seconds': 26.5035112, 'peakPrivateGiB': 4.427066802978516}
+[2026-11-29T14:50:29] store context at generation 27: {'crossing': {'segments': 1058576, 'tilesRead': 27295, 'waysTested': 13896102, 'waysCrossing': 11662, 'keys': ['bridge', 'building', 'man_made'], 'seconds': 11.5013976}, 'gen': 27, 'seconds': 11.7988518, 'peakPrivateGiB': 2.6010398864746094}
+[2026-11-29T14:50:38] store context at generation 27: {'nodes': {'asked': 597463, 'tagged': 16797, 'untagged': 580635, 'absent': 31, 'onClosedWays': 290867, 'vertexWays': 127641, 'tilesRead': 15753, 'seconds': 6.0231471}, 'crossing': {'segments': 11743, 'tilesRead': 2837, 'waysTested': 975726, 'waysCrossing': 11255, 'keys': ['highway'], 'seconds': 0.768406}, 'gen': 27, 'seconds': 7.0983771, 'peakPrivateGiB': 3.3175621032714844}
+[2026-11-29T14:50:49] store context at generation 27: {'points': {'asked': 12518, 'withContainer': 11645, 'newContainers': 9899, 'tilesRead': 18421, 'around': 1, 'seconds': 9.0031118, 'secondsTiles': 4.826879, 'secondsBlobs': 2.4429927, 'secondsWays': 0.8677939000000001, 'secondsMultipolygons': 0.7702502, 'homeTiles': 2689, 'blobsAsked': 249545, 'closedWaysSeen': 29554554, 'wayRefsSearched': 287345067, 'closedWaysPlaced': 29554554, 'ringsTested': 37840, 'ringSegments': 5773664, 'multipolygonsSeen': 1619109, 'multipolygonsInBox': 17384, 'multipolygonNodesMapped': 15526620, 'multipolygonSegments': 15533132}, 'gen': 27, 'seconds': 9.3091553, 'peakPrivateGiB': 7.695751190185547}
+[2026-11-29T14:51:34] old ways: 247,976 of 578,420 found at generation 27; old rows 498,813 of 4,641,854 changed keys
+[2026-11-29T14:52:04] timer: day.pkl save 19.7 s
+[2026-11-29T14:52:04] timer: day.pkl read back 9.2 s
+[2026-11-29T14:52:04] world prepare 2026-11-29: 219 s; {"read diff": 66, "old ways": 10, "places and old rows": 44, "store context before": 68}
+diff 5191.osc.gz: 4025819 nodes, 578420 ways, 31727 relations (4693657 objects in the file)
+node places before the day: 14425162834 nodes (or ids) in 0.0 s
+carried: 309778 ways, 8172 relations, 4501380 nodes; 3238887 needed nodes held, 242761 from the store before
+14 groups (cells of zoom 8, budget Some(512) MiB); 274626 member ways of changed relations carried for the relation store
+update to 2026-11-29: {"changedNodes":4015823,"changedWays":573539,"parentWays":61802,"relations":37925,"reachedBy":{"node":{"tiles":47608,"changed":47419,"changedBytes":3243969907},"way":{"tiles":87051,"changed":87029,"changedBytes":4015159624},"relation":{"tiles":119780,"changed":119780,"changedBytes":2392460981}},"tilesUnchanged":208,"gen":28,"day":"2026-11-29","diff":"C:\\Users\\kk\\Code\\.osm-data\\planet\\diffs\\5191.osc.gz","by":"tilestore update (Rust)","before":"C:\\Users\\kk\\Code\\sc-open-quests\\.scratch\\planet-day\\planet.loc","polygon":null,"world":true,"prunePairs":true,"groupZ":null,"groupMiB":512,"groups":14,"tilesReached":193773,"tilesWritten":192857,"tilesNew":2354,"tilesDropped":684,"bytes":6879282608,"relBytes":84778831,"relBlobs":28785,"tilesDecoded":290550,"secondsDiff":7.5,"secondsFind":53.1,"secondsReach":1.3,"secondsRule":123.4,"secondsWrite":111.3,"seconds":296.8}
+[2026-11-29T14:57:08] update 5191: exit 0 in 303 s
+[2026-11-29T14:57:22] timer: day.pkl load 13.8 s
+[2026-11-29T14:58:51] tilestore ways: 81.8 s
+[2026-11-29T15:00:18] store context at generation 28: {'ways': {'asked': 772946, 'fromTiles': 703411, 'fromRelationStore': 0, 'absent': 69535, 'withPrefixNodes': 1861, 'holdingRelations': 400165, 'tilesRead': 64773, 'seconds': 59.903889}, 'relations': {'asked': 58127, 'found': 47013, 'withBox': 46834, 'seconds': 3.5485442000000003}, 'nodes': {'asked': 21138, 'tagged': 21138, 'untagged': 0, 'absent': 0, 'onClosedWays': 1220, 'vertexWays': 0, 'tilesRead': 3556, 'seconds': 4.0257196}, 'points': {'asked': 22391, 'withContainer': 19674, 'newContainers': 13157, 'tilesRead': 22937, 'around': 1, 'seconds': 10.8251034, 'secondsTiles': 5.977679299999999, 'secondsBlobs': 2.5453197000000003, 'secondsWays': 1.1385953999999998, 'secondsMultipolygons': 1.0547895, 'homeTiles': 3453, 'blobsAsked': 300769, 'closedWaysSeen': 35209807, 'wayRefsSearched': 340766827, 'closedWaysPlaced': 35209807, 'ringsTested': 62759, 'ringSegments': 8942099, 'multipolygonsSeen': 2072429, 'multipolygonsInBox': 31015, 'multipolygonNodesMapped': 19310702, 'multipolygonSegments': 19317856}, 'gen': 28, 'seconds': 80.0178478, 'peakPrivateGiB': 7.944995880126953}
+[2026-11-29T15:00:38] store context at generation 28: {'crossing': {'segments': 1314263, 'tilesRead': 28147, 'waysTested': 14056679, 'waysCrossing': 13525, 'keys': ['bridge', 'building', 'man_made'], 'seconds': 16.4844594}, 'gen': 28, 'seconds': 16.7974597, 'peakPrivateGiB': 2.6408462524414062}
+[2026-11-29T15:00:54] store context at generation 28: {'relations': {'asked': 28805, 'found': 25520, 'withBox': 25502, 'seconds': 1.9430568}, 'nodes': {'asked': 597463, 'tagged': 16131, 'untagged': 581321, 'absent': 11, 'onClosedWays': 284861, 'vertexWays': 141734, 'tilesRead': 15604, 'seconds': 6.7201893}, 'crossing': {'segments': 28028, 'tilesRead': 3356, 'waysTested': 1087032, 'waysCrossing': 12966, 'keys': ['highway'], 'seconds': 1.1981993}, 'gen': 28, 'seconds': 10.2321842, 'peakPrivateGiB': 3.9701004028320312}
+[2026-11-29T15:01:59] world tier 2: 81 boxes over the 5000.0 km2 safety cap, outline only, largest 5649256 km2 (0 of them containers)
+[2026-11-29T15:02:20] world tier 2 cover: {'changed nodes': 4025819, 'changed ways': 578420, 'deleted ways': 69535, 'wanted relations: hiking': 351, 'wanted relations: multipolygon': 19409, 'wanted relations: street': 170, 'deleted relations': 5331, 'wanted relations: addressed relation': 1, 'wanted relations, no member geometry': 6, 'wanted relations: ferry': 7, 'store context: container boxes': 73249, 'store context: boxes, not containers': 25264, 'store context: relation holding a changed way': 470614, 'store context: road crossing a changed bridge': 24221, 'store context: way of a moved node': 102406, 'closed boxes': 409847, 'boxes marked whole: small': 383074, 'boxes marked whole: container': 4748, 'container: addressed area (AddHousenumber)': 116, 'container: area with an address on its outline (AddHousenumber)': 17, 'container: building (AddIsAmenityIndoor)': 12, 'container: mall or station (AddLevel, AddLevelThing)': 6, 'container: road under a bridge (AddMaxHeight)': 4597, 'boxes by outline': 22025, '  of them, old tags unknown': 0, 'km2 by outline': 25778635.7, 'boxes over the safety cap': 81, 'contained nodes: deleted, tags unknown': 10917, 'contained nodes: address': 23232, 'contained nodes: level': 925, 'contained nodes: charge point': 76, 'old rows': 498813, 'marked cells': 17163977}; marks by kind {'node': 4660728, 'way': 31107871, 'quest point': 1134490, 'relation': 16149806, 'street member node': 2893, 'quest point (relation holding a changed way)': 551711, 'relation holding a changed way': 28491731, 'quest point (road crossing a changed bridge)': 24298, 'quest point (way of a moved node)': 141208, 'box': 13439415, 'contained': 895748, 'old row': 498813}; relation types skipped {'route': 4041, 'boundary': 1070, 'restriction': 481, 'public_transport': 203, 'building': 194, 'waterway': 168}; seconds {'nodes': 1.4, 'ways': 26.2, 'relations': 11.8, 'boxes': 0.6, 'contained': 2.9, 'old rows': 0.0, 'unique': 17.4}
+[2026-11-29T15:03:54] world tier 2 rectangles: 4,404,070 runs (43.2 s), split into 1092 cells (1.3 s), 8,960 blocks merged to 230,398 (49.2 s, 22 processes; slowest block in f39c3: 1,354 runs in 10.6 s)
+[2026-11-29T15:11:18] engine room: tier 1: most 4 at once, waited 16 s summed (128 engines)
+[2026-11-29T15:13:38] tier 1: 439,734 rows of touched elements dropped, 685,887 added; 0 in no file; {'tagged nodes': 107245, 'tagged ways': 375282}
+[2026-11-29T15:13:42] tilestore read: 1.7 s
+[2026-11-29T15:13:47] tilestore read: 5.8 s
+[2026-11-29T15:13:51] tilestore read: 3.5 s
+[2026-11-29T15:14:02] tilestore read: 10.8 s
+[2026-11-29T15:14:21] tilestore read: 19.3 s
+[2026-11-29T15:14:25] tilestore read: 3.9 s
+[2026-11-29T15:14:37] tilestore read: 11.7 s
+[2026-11-29T15:14:46] tilestore read: 8.9 s
+[2026-11-29T15:15:00] tilestore read: 14.5 s
+[2026-11-29T15:15:11] tilestore read: 10.9 s
+[2026-11-29T15:15:29] tilestore read: 18.5 s
+[2026-11-29T15:15:47] tilestore read: 17.1 s
+[2026-11-29T15:15:50] tilestore read: 3.4 s
+[2026-11-29T15:15:53] tilestore read: 2.7 s
+[2026-11-29T15:16:19] tilestore read: 26.1 s
+[2026-11-29T15:16:29] tilestore read: 10.5 s
+[2026-11-29T15:16:31] tilestore read: 1.9 s
+[2026-11-29T15:16:48] tilestore read: 17.2 s
+[2026-11-29T15:16:55] tilestore read: 6.8 s
+[2026-11-29T15:17:00] tilestore read: 4.5 s
+[2026-11-29T15:17:05] tilestore read: 4.9 s
+[2026-11-29T15:17:13] tilestore read: 8.8 s
+[2026-11-29T15:17:19] tilestore read: 5.6 s
+[2026-11-29T15:17:23] tilestore read: 4.1 s
+[2026-11-29T15:17:36] tilestore read: 13.4 s
+[2026-11-29T15:17:40] tilestore read: 3.4 s
+[2026-11-29T15:17:46] tilestore read: 5.9 s
+[2026-11-29T15:17:50] tilestore read: 3.9 s
+[2026-11-29T15:17:54] tilestore read: 4.5 s
+[2026-11-29T15:17:59] tilestore read: 5.3 s
+[2026-11-29T15:18:06] tilestore read: 6.5 s
+[2026-11-29T15:18:09] tilestore read: 2.5 s
+[2026-11-29T15:18:12] tilestore read: 3.4 s
+[2026-11-29T15:18:18] tilestore read: 5.6 s
+[2026-11-29T15:18:27] tilestore read: 9.8 s
+[2026-11-29T15:18:32] tilestore read: 4.9 s
+[2026-11-29T15:18:45] tilestore read: 13.1 s
+[2026-11-29T15:19:02] tilestore read: 16.4 s
+[2026-11-29T15:19:10] tilestore read: 8.3 s
+[2026-11-29T15:19:15] tilestore read: 4.6 s
+[2026-11-29T15:19:20] tilestore read: 5.1 s
+[2026-11-29T15:19:27] tilestore read: 6.6 s
+[2026-11-29T15:19:28] tilestore read: 1.6 s
+[2026-11-29T15:19:40] tilestore read: 11.4 s
+[2026-11-29T15:19:50] tilestore read: 11.0 s
+[2026-11-29T15:19:55] tilestore read: 4.7 s
+[2026-11-29T15:20:03] tilestore read: 7.9 s
+[2026-11-29T15:20:10] tilestore read: 6.8 s
+[2026-11-29T15:20:19] tilestore read: 8.7 s
+[2026-11-29T15:20:22] tilestore read: 2.9 s
+[2026-11-29T15:20:26] tilestore read: 4.7 s
+[2026-11-29T15:20:36] tilestore read: 9.6 s
+[2026-11-29T15:20:48] tilestore read: 12.0 s
+[2026-11-29T15:20:53] tilestore read: 5.6 s
+[2026-11-29T15:21:03] tilestore read: 9.2 s
+[2026-11-29T15:21:04] tilestore read: 1.8 s
+[2026-11-29T15:21:06] tilestore read: 1.7 s
+[2026-11-29T15:21:09] tilestore read: 3.2 s
+[2026-11-29T15:21:15] tilestore read: 6.2 s
+[2026-11-29T15:21:17] tilestore read: 1.5 s
+[2026-11-29T15:21:22] tilestore read: 4.9 s
+[2026-11-29T15:21:25] tilestore read: 3.6 s
+[2026-11-29T15:21:31] tilestore read: 6.0 s
+[2026-11-29T15:21:36] tilestore read: 5.1 s
+[2026-11-29T15:21:41] tilestore read: 4.4 s
+[2026-11-29T15:21:46] tilestore read: 5.3 s
+[2026-11-29T15:21:52] tilestore read: 6.0 s
+[2026-11-29T15:21:58] tilestore read: 5.4 s
+[2026-11-29T15:22:00] tilestore read: 2.2 s
+[2026-11-29T15:22:15] tilestore read: 14.8 s
+[2026-11-29T15:22:18] tilestore read: 3.7 s
+[2026-11-29T15:22:22] tilestore read: 3.2 s
+[2026-11-29T15:22:34] tilestore read: 12.5 s
+[2026-11-29T15:22:40] tilestore read: 6.4 s
+[2026-11-29T15:22:50] tilestore read: 9.5 s
+[2026-11-29T15:22:56] tilestore read: 6.2 s
+[2026-11-29T15:23:11] tilestore read: 14.7 s
+[2026-11-29T15:23:14] tilestore read: 2.7 s
+[2026-11-29T15:23:16] tilestore read: 2.3 s
+[2026-11-29T15:23:26] tilestore read: 10.2 s
+[2026-11-29T15:23:31] tilestore read: 4.6 s
+[2026-11-29T15:23:34] tilestore read: 3.1 s
+[2026-11-29T15:23:37] tilestore read: 2.8 s
+[2026-11-29T15:23:45] tilestore read: 8.4 s
+[2026-11-29T15:23:48] tilestore read: 3.4 s
+[2026-11-29T15:23:51] tilestore read: 2.8 s
+[2026-11-29T15:23:59] tilestore read: 7.4 s
+[2026-11-29T15:24:07] tilestore read: 8.9 s
+[2026-11-29T15:24:12] tilestore read: 4.7 s
+[2026-11-29T15:24:23] tilestore read: 10.5 s
+[2026-11-29T15:24:36] tilestore read: 13.0 s
+[2026-11-29T15:24:40] tilestore read: 4.1 s
+[2026-11-29T15:24:44] tilestore read: 3.9 s
+[2026-11-29T15:24:49] tilestore read: 5.0 s
+[2026-11-29T15:24:54] tilestore read: 5.6 s
+[2026-11-29T15:24:59] tilestore read: 4.4 s
+[2026-11-29T15:25:02] tilestore read: 3.2 s
+[2026-11-29T15:25:17] tilestore read: 14.5 s
+[2026-11-29T15:25:18] tilestore read: 1.8 s
+[2026-11-29T15:25:22] tilestore read: 3.3 s
+[2026-11-29T15:25:32] tilestore read: 10.0 s
+[2026-11-29T15:25:39] tilestore read: 7.0 s
+[2026-11-29T15:25:44] tilestore read: 5.4 s
+[2026-11-29T15:25:48] tilestore read: 3.6 s
+[2026-11-29T15:25:52] tilestore read: 3.9 s
+[2026-11-29T15:26:08] tilestore read: 16.4 s
+[2026-11-29T15:26:23] tilestore read: 15.0 s
+[2026-11-29T15:26:30] tilestore read: 6.7 s
+[2026-11-29T15:26:40] tilestore read: 10.3 s
+[2026-11-29T15:26:43] tilestore read: 2.6 s
+[2026-11-29T15:26:56] tilestore read: 13.2 s
+[2026-11-29T15:26:58] tilestore read: 2.4 s
+[2026-11-29T15:27:10] tilestore read: 11.3 s
+[2026-11-29T15:27:17] tilestore read: 7.6 s
+[2026-11-29T15:27:30] tilestore read: 12.9 s
+[2026-11-29T15:27:52] tilestore read: 21.9 s
+[2026-11-29T15:27:58] tilestore read: 6.2 s
+[2026-11-29T15:28:12] tilestore read: 13.8 s
+[2026-11-29T15:28:29] tilestore read: 16.6 s
+[2026-11-29T15:28:42] tilestore read: 13.4 s
+[2026-11-29T15:28:51] tilestore read: 9.0 s
+[2026-11-29T15:28:58] tilestore read: 6.8 s
+[2026-11-29T15:29:01] tilestore read: 2.9 s
+[2026-11-29T15:29:14] tilestore read: 12.5 s
+[2026-11-29T15:29:21] tilestore read: 7.3 s
+[2026-11-29T15:29:29] tilestore read: 7.8 s
+[2026-11-29T15:30:05] tilestore read: 36.5 s
+[2026-11-29T15:30:05] tier 2 old: group f0 (35 MB) engine 16 s; 1 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f1 (92 MB) engine 30 s; 2 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f2 (44 MB) engine 31 s; 3 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f3 (132 MB) engine 57 s; 4 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f4 (236 MB) engine 87 s; 5 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f5 (51 MB) engine 24 s; 6 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f6 (149 MB) engine 70 s; 7 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f7 (29 MB) engine 25 s; 8 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f8 (171 MB) engine 49 s; 9 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f9 (96 MB) engine 35 s; 10 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f10 (222 MB) engine 76 s; 11 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f11 (196 MB) engine 68 s; 12 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f12 (66 MB) engine 33 s; 13 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f13 (31 MB) engine 32 s; 14 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f14 (180 MB) engine 58 s; 15 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f15 (83 MB) engine 44 s; 16 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f16 (2 MB) engine 8 s; 17 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f17 (119 MB) engine 60 s; 18 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f18 (28 MB) engine 17 s; 19 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f19 (26 MB) engine 36 s; 20 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f20 (38 MB) engine 42 s; 21 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f21 (104 MB) engine 48 s; 22 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f22 (53 MB) engine 25 s; 23 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f23 (26 MB) engine 24 s; 24 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f24 (127 MB) engine 61 s; 25 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f25 (7 MB) engine 10 s; 26 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f26 (11 MB) engine 18 s; 27 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f27 (30 MB) engine 18 s; 28 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f28 (40 MB) engine 35 s; 29 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f29 (29 MB) engine 28 s; 30 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f30 (52 MB) engine 27 s; 31 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f31 (27 MB) engine 22 s; 32 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f32 (10 MB) engine 21 s; 33 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f33 (66 MB) engine 21 s; 34 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f34 (77 MB) engine 40 s; 35 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f35 (23 MB) engine 24 s; 36 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f36 (100 MB) engine 59 s; 37 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f37 (208 MB) engine 50 s; 38 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f38 (73 MB) engine 30 s; 39 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f39 (16 MB) engine 28 s; 40 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f40 (4 MB) engine 9 s; 41 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f41 (71 MB) engine 51 s; 42 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f42 (3 MB) engine 7 s; 43 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f43 (78 MB) engine 61 s; 44 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f44 (146 MB) engine 46 s; 45 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f45 (34 MB) engine 26 s; 46 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f46 (30 MB) engine 14 s; 47 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f47 (44 MB) engine 20 s; 48 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f48 (147 MB) engine 70 s; 49 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f49 (12 MB) engine 25 s; 50 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f50 (48 MB) engine 37 s; 51 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f51 (30 MB) engine 22 s; 52 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f52 (24 MB) engine 33 s; 53 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f53 (52 MB) engine 21 s; 54 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f54 (48 MB) engine 38 s; 55 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f55 (6 MB) engine 10 s; 56 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f56 (20 MB) engine 14 s; 57 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f57 (16 MB) engine 27 s; 58 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f58 (82 MB) engine 32 s; 59 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f59 (4 MB) engine 12 s; 60 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f60 (32 MB) engine 19 s; 61 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f61 (25 MB) engine 19 s; 62 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f62 (56 MB) engine 30 s; 63 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f63 (20 MB) engine 29 s; 64 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f64 (10 MB) engine 27 s; 65 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f65 (55 MB) engine 37 s; 66 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f66 (23 MB) engine 21 s; 67 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f67 (28 MB) engine 26 s; 68 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f68 (14 MB) engine 14 s; 69 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f69 (108 MB) engine 76 s; 70 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f70 (13 MB) engine 26 s; 71 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f71 (2 MB) engine 36 s; 72 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f72 (62 MB) engine 51 s; 73 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f73 (74 MB) engine 24 s; 74 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f74 (125 MB) engine 51 s; 75 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f75 (38 MB) engine 30 s; 76 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f76 (160 MB) engine 60 s; 77 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f77 (8 MB) engine 18 s; 78 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f78 (3 MB) engine 12 s; 79 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f79 (70 MB) engine 33 s; 80 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f80 (5 MB) engine 13 s; 81 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f81 (33 MB) engine 37 s; 82 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f82 (33 MB) engine 26 s; 83 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f83 (76 MB) engine 65 s; 84 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f84 (18 MB) engine 15 s; 85 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f85 (4 MB) engine 6 s; 86 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f86 (11 MB) engine 28 s; 87 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f87 (122 MB) engine 49 s; 88 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f88 (1 MB) engine 9 s; 89 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f90 (185 MB) engine 42 s; 90 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f91 (70 MB) engine 54 s; 91 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f92 (26 MB) engine 19 s; 92 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f93 (25 MB) engine 23 s; 93 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f94 (34 MB) engine 22 s; 94 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f95 (39 MB) engine 21 s; 95 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f96 (11 MB) engine 26 s; 96 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f97 (8 MB) engine 16 s; 97 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f98 (177 MB) engine 61 s; 98 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f99 (1 MB) engine 10 s; 99 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f100 (7 MB) engine 13 s; 100 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f101 (113 MB) engine 43 s; 101 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f102 (129 MB) engine 61 s; 102 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f103 (27 MB) engine 39 s; 103 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f104 (24 MB) engine 13 s; 104 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f105 (35 MB) engine 11 s; 105 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f106 (91 MB) engine 42 s; 106 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f107 (92 MB) engine 59 s; 107 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f108 (5 MB) engine 22 s; 108 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f109 (45 MB) engine 72 s; 109 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f110 (8 MB) engine 27 s; 110 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f111 (131 MB) engine 42 s; 111 of 127 done
+[2026-11-29T15:30:05] tier 2 old: group f112 (2 MB) engine 8 s; 112 of 127 done
+[2026-11-29T15:30:07] tier 2 old: group f113 (174 MB) engine 49 s; 113 of 127 done
+[2026-11-29T15:30:07] tier 2 old: group f114 (66 MB) engine 26 s; 114 of 127 done
+[2026-11-29T15:30:42] tier 2 old: group f115 (174 MB) engine 68 s; 115 of 127 done
+[2026-11-29T15:31:06] tier 2 old: group f116 (59 MB) engine 86 s; 116 of 127 done
+[2026-11-29T15:31:06] tier 2 old: group f117 (30 MB) engine 25 s; 117 of 127 done
+[2026-11-29T15:31:06] tier 2 old: group f118 (223 MB) engine 56 s; 118 of 127 done
+[2026-11-29T15:31:06] tier 2 old: group f119 (13 MB) engine 52 s; 119 of 127 done
+[2026-11-29T15:31:27] tier 2 old: group f120 (162 MB) engine 45 s; 120 of 127 done
+[2026-11-29T15:31:50] tier 2 old: group f121 (196 MB) engine 49 s; 121 of 127 done
+[2026-11-29T15:31:50] tier 2 old: group f122 (84 MB) engine 29 s; 122 of 127 done
+[2026-11-29T15:31:50] tier 2 old: group f123 (34 MB) engine 24 s; 123 of 127 done
+[2026-11-29T15:32:11] tier 2 old: group f124 (112 MB) engine 44 s; 124 of 127 done
+[2026-11-29T15:32:12] tier 2 old: group f125 (52 MB) engine 42 s; 125 of 127 done
+[2026-11-29T15:32:12] tier 2 old: group f126 (91 MB) engine 29 s; 126 of 127 done
+[2026-11-29T15:32:45] tier 2 old: group f127 (35 MB) engine 55 s; 127 of 127 done
+[2026-11-29T15:32:45] engine room: tier 2 old: most 4 at once, waited 18 s summed (127 engines)
+[2026-11-29T15:34:17] tilestore read: 1.9 s
+[2026-11-29T15:34:23] tilestore read: 5.2 s
+[2026-11-29T15:34:26] tilestore read: 3.3 s
+[2026-11-29T15:34:36] tilestore read: 10.1 s
+[2026-11-29T15:34:55] tilestore read: 19.0 s
+[2026-11-29T15:34:58] tilestore read: 3.4 s
+[2026-11-29T15:35:10] tilestore read: 11.8 s
+[2026-11-29T15:35:16] tilestore read: 6.2 s
+[2026-11-29T15:35:32] tilestore read: 16.0 s
+[2026-11-29T15:35:42] tilestore read: 9.6 s
+[2026-11-29T15:36:01] tilestore read: 19.0 s
+[2026-11-29T15:36:17] tilestore read: 15.9 s
+[2026-11-29T15:36:20] tilestore read: 3.3 s
+[2026-11-29T15:36:25] tilestore read: 5.3 s
+[2026-11-29T15:36:46] tilestore read: 20.8 s
+[2026-11-29T15:36:59] tilestore read: 12.4 s
+[2026-11-29T15:37:00] tilestore read: 1.5 s
+[2026-11-29T15:37:12] tilestore read: 11.5 s
+[2026-11-29T15:37:18] tilestore read: 6.5 s
+[2026-11-29T15:37:24] tilestore read: 5.9 s
+[2026-11-29T15:37:30] tilestore read: 5.6 s
+[2026-11-29T15:37:38] tilestore read: 8.8 s
+[2026-11-29T15:37:45] tilestore read: 6.4 s
+[2026-11-29T15:37:49] tilestore read: 4.2 s
+[2026-11-29T15:37:59] tilestore read: 10.3 s
+[2026-11-29T15:38:04] tilestore read: 4.8 s
+[2026-11-29T15:38:08] tilestore read: 3.8 s
+[2026-11-29T15:38:13] tilestore read: 5.2 s
+[2026-11-29T15:38:18] tilestore read: 4.7 s
+[2026-11-29T15:38:21] tilestore read: 3.5 s
+[2026-11-29T15:38:27] tilestore read: 5.7 s
+[2026-11-29T15:38:31] tilestore read: 4.0 s
+[2026-11-29T15:38:34] tilestore read: 3.1 s
+[2026-11-29T15:38:41] tilestore read: 6.5 s
+[2026-11-29T15:38:46] tilestore read: 5.9 s
+[2026-11-29T15:38:54] tilestore read: 7.5 s
+[2026-11-29T15:39:08] tilestore read: 14.4 s
+[2026-11-29T15:39:25] tilestore read: 16.8 s
+[2026-11-29T15:39:34] tilestore read: 8.9 s
+[2026-11-29T15:39:36] tilestore read: 2.0 s
+[2026-11-29T15:39:37] tilestore read: 1.3 s
+[2026-11-29T15:39:44] tilestore read: 7.1 s
+[2026-11-29T15:39:51] tilestore read: 6.6 s
+[2026-11-29T15:40:03] tilestore read: 12.3 s
+[2026-11-29T15:40:19] tilestore read: 15.4 s
+[2026-11-29T15:40:24] tilestore read: 5.2 s
+[2026-11-29T15:40:28] tilestore read: 4.4 s
+[2026-11-29T15:40:35] tilestore read: 6.7 s
+[2026-11-29T15:40:44] tilestore read: 9.0 s
+[2026-11-29T15:40:47] tilestore read: 2.5 s
+[2026-11-29T15:40:50] tilestore read: 3.5 s
+[2026-11-29T15:40:55] tilestore read: 5.0 s
+[2026-11-29T15:41:08] tilestore read: 13.2 s
+[2026-11-29T15:41:15] tilestore read: 6.6 s
+[2026-11-29T15:41:23] tilestore read: 8.5 s
+[2026-11-29T15:41:27] tilestore read: 3.5 s
+[2026-11-29T15:41:30] tilestore read: 3.1 s
+[2026-11-29T15:41:32] tilestore read: 2.3 s
+[2026-11-29T15:41:39] tilestore read: 6.3 s
+[2026-11-29T15:41:40] tilestore read: 1.1 s
+[2026-11-29T15:41:43] tilestore read: 3.1 s
+[2026-11-29T15:41:49] tilestore read: 5.9 s
+[2026-11-29T15:41:55] tilestore read: 5.5 s
+[2026-11-29T15:41:58] tilestore read: 3.7 s
+[2026-11-29T15:42:05] tilestore read: 7.1 s
+[2026-11-29T15:42:15] tilestore read: 9.2 s
+[2026-11-29T15:42:18] tilestore read: 3.7 s
+[2026-11-29T15:42:22] tilestore read: 3.8 s
+[2026-11-29T15:42:26] tilestore read: 4.0 s
+[2026-11-29T15:42:40] tilestore read: 14.3 s
+[2026-11-29T15:42:45] tilestore read: 4.8 s
+[2026-11-29T15:42:50] tilestore read: 5.0 s
+[2026-11-29T15:42:59] tilestore read: 9.0 s
+[2026-11-29T15:43:05] tilestore read: 5.9 s
+[2026-11-29T15:43:17] tilestore read: 12.3 s
+[2026-11-29T15:43:24] tilestore read: 6.5 s
+[2026-11-29T15:43:38] tilestore read: 14.0 s
+[2026-11-29T15:43:41] tilestore read: 3.3 s
+[2026-11-29T15:43:44] tilestore read: 2.7 s
+[2026-11-29T15:43:52] tilestore read: 7.9 s
+[2026-11-29T15:43:54] tilestore read: 2.0 s
+[2026-11-29T15:43:57] tilestore read: 3.6 s
+[2026-11-29T15:44:02] tilestore read: 4.6 s
+[2026-11-29T15:44:13] tilestore read: 11.2 s
+[2026-11-29T15:44:17] tilestore read: 3.7 s
+[2026-11-29T15:44:20] tilestore read: 3.3 s
+[2026-11-29T15:44:25] tilestore read: 4.3 s
+[2026-11-29T15:44:37] tilestore read: 12.7 s
+[2026-11-29T15:44:40] tilestore read: 2.7 s
+[2026-11-29T15:44:51] tilestore read: 11.3 s
+[2026-11-29T15:45:06] tilestore read: 14.6 s
+[2026-11-29T15:45:10] tilestore read: 3.6 s
+[2026-11-29T15:45:12] tilestore read: 2.7 s
+[2026-11-29T15:45:17] tilestore read: 4.2 s
+[2026-11-29T15:45:20] tilestore read: 3.8 s
+[2026-11-29T15:45:29] tilestore read: 8.4 s
+[2026-11-29T15:45:33] tilestore read: 4.3 s
+[2026-11-29T15:45:49] tilestore read: 16.0 s
+[2026-11-29T15:45:52] tilestore read: 3.2 s
+[2026-11-29T15:45:55] tilestore read: 2.8 s
+[2026-11-29T15:46:03] tilestore read: 8.1 s
+[2026-11-29T15:46:11] tilestore read: 8.0 s
+[2026-11-29T15:46:22] tilestore read: 10.6 s
+[2026-11-29T15:46:25] tilestore read: 2.9 s
+[2026-11-29T15:46:28] tilestore read: 3.7 s
+[2026-11-29T15:46:40] tilestore read: 11.3 s
+[2026-11-29T15:46:54] tilestore read: 14.0 s
+[2026-11-29T15:47:01] tilestore read: 7.0 s
+[2026-11-29T15:47:12] tilestore read: 11.3 s
+[2026-11-29T15:47:16] tilestore read: 3.6 s
+[2026-11-29T15:47:25] tilestore read: 9.0 s
+[2026-11-29T15:47:29] tilestore read: 4.0 s
+[2026-11-29T15:47:41] tilestore read: 12.1 s
+[2026-11-29T15:47:48] tilestore read: 7.0 s
+[2026-11-29T15:48:03] tilestore read: 14.7 s
+[2026-11-29T15:48:28] tilestore read: 25.6 s
+[2026-11-29T15:48:32] tilestore read: 4.3 s
+[2026-11-29T15:48:45] tilestore read: 12.6 s
+[2026-11-29T15:48:58] tilestore read: 13.3 s
+[2026-11-29T15:49:09] tilestore read: 10.9 s
+[2026-11-29T15:49:24] tilestore read: 14.4 s
+[2026-11-29T15:49:27] tilestore read: 3.8 s
+[2026-11-29T15:49:31] tilestore read: 3.1 s
+[2026-11-29T15:49:45] tilestore read: 14.3 s
+[2026-11-29T15:49:51] tilestore read: 6.5 s
+[2026-11-29T15:50:02] tilestore read: 10.7 s
+[2026-11-29T15:50:32] engine room: t2/groups/f118/new waits: 28 GB commit left, 8 kept back, 3 of our engines alive (they can take 13.9 g more), t2/groups/f118/new needs 8.5 g
+[2026-11-29T15:50:32] engine room: t2/groups/f118/new starts after 0 s; 30 GB commit left, 3 alive
+[2026-11-29T15:50:38] tilestore read: 36.1 s
+[2026-11-29T15:50:38] tier 2 new: group f0 (35 MB) engine 14 s; 1 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f1 (92 MB) engine 32 s; 2 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f2 (44 MB) engine 30 s; 3 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f3 (132 MB) engine 45 s; 4 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f4 (236 MB) engine 81 s; 5 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f5 (52 MB) engine 22 s; 6 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f6 (149 MB) engine 61 s; 7 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f7 (30 MB) engine 22 s; 8 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f8 (171 MB) engine 46 s; 9 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f9 (97 MB) engine 35 s; 10 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f10 (222 MB) engine 77 s; 11 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f11 (196 MB) engine 63 s; 12 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f12 (66 MB) engine 31 s; 13 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f13 (32 MB) engine 34 s; 14 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f14 (180 MB) engine 57 s; 15 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f15 (83 MB) engine 47 s; 16 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f16 (2 MB) engine 10 s; 17 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f17 (119 MB) engine 53 s; 18 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f18 (28 MB) engine 17 s; 19 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f19 (26 MB) engine 28 s; 20 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f20 (39 MB) engine 45 s; 21 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f21 (104 MB) engine 45 s; 22 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f22 (53 MB) engine 27 s; 23 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f23 (26 MB) engine 21 s; 24 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f24 (127 MB) engine 63 s; 25 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f25 (7 MB) engine 8 s; 26 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f26 (12 MB) engine 18 s; 27 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f27 (30 MB) engine 24 s; 28 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f28 (40 MB) engine 33 s; 29 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f29 (29 MB) engine 25 s; 30 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f30 (52 MB) engine 29 s; 31 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f31 (27 MB) engine 20 s; 32 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f32 (10 MB) engine 13 s; 33 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f33 (66 MB) engine 21 s; 34 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f34 (77 MB) engine 46 s; 35 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f35 (23 MB) engine 24 s; 36 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f36 (100 MB) engine 65 s; 37 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f37 (208 MB) engine 49 s; 38 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f38 (73 MB) engine 38 s; 39 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f39 (16 MB) engine 22 s; 40 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f40 (4 MB) engine 10 s; 41 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f41 (71 MB) engine 51 s; 42 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f42 (3 MB) engine 5 s; 43 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f43 (78 MB) engine 67 s; 44 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f44 (146 MB) engine 46 s; 45 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f45 (34 MB) engine 26 s; 46 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f46 (30 MB) engine 15 s; 47 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f47 (44 MB) engine 25 s; 48 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f48 (147 MB) engine 70 s; 49 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f49 (12 MB) engine 23 s; 50 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f50 (49 MB) engine 36 s; 51 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f51 (30 MB) engine 21 s; 52 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f52 (24 MB) engine 31 s; 53 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f53 (52 MB) engine 22 s; 54 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f54 (48 MB) engine 37 s; 55 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f55 (6 MB) engine 7 s; 56 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f56 (20 MB) engine 17 s; 57 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f57 (16 MB) engine 25 s; 58 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f58 (82 MB) engine 40 s; 59 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f59 (4 MB) engine 11 s; 60 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f60 (32 MB) engine 21 s; 61 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f61 (25 MB) engine 22 s; 62 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f62 (56 MB) engine 37 s; 63 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f63 (20 MB) engine 27 s; 64 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f64 (10 MB) engine 27 s; 65 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f65 (55 MB) engine 28 s; 66 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f66 (23 MB) engine 15 s; 67 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f67 (28 MB) engine 29 s; 68 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f68 (14 MB) engine 10 s; 69 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f69 (109 MB) engine 82 s; 70 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f70 (13 MB) engine 22 s; 71 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f71 (2 MB) engine 29 s; 72 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f72 (62 MB) engine 54 s; 73 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f73 (74 MB) engine 24 s; 74 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f74 (125 MB) engine 50 s; 75 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f75 (38 MB) engine 32 s; 76 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f76 (160 MB) engine 54 s; 77 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f77 (8 MB) engine 19 s; 78 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f78 (3 MB) engine 12 s; 79 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f79 (70 MB) engine 32 s; 80 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f80 (5 MB) engine 16 s; 81 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f81 (33 MB) engine 32 s; 82 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f82 (33 MB) engine 20 s; 83 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f83 (76 MB) engine 59 s; 84 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f84 (18 MB) engine 19 s; 85 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f85 (4 MB) engine 13 s; 86 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f86 (11 MB) engine 23 s; 87 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f87 (122 MB) engine 54 s; 88 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f88 (1 MB) engine 5 s; 89 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f90 (186 MB) engine 46 s; 90 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f91 (70 MB) engine 61 s; 91 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f92 (26 MB) engine 19 s; 92 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f93 (25 MB) engine 21 s; 93 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f94 (34 MB) engine 22 s; 94 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f95 (40 MB) engine 27 s; 95 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f96 (11 MB) engine 28 s; 96 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f97 (8 MB) engine 13 s; 97 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f98 (177 MB) engine 60 s; 98 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f99 (1 MB) engine 5 s; 99 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f100 (7 MB) engine 15 s; 100 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f101 (113 MB) engine 47 s; 101 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f102 (129 MB) engine 58 s; 102 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f103 (29 MB) engine 39 s; 103 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f104 (24 MB) engine 14 s; 104 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f105 (36 MB) engine 14 s; 105 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f106 (91 MB) engine 49 s; 106 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f107 (92 MB) engine 59 s; 107 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f108 (5 MB) engine 17 s; 108 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f109 (45 MB) engine 76 s; 109 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f110 (8 MB) engine 24 s; 110 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f111 (131 MB) engine 39 s; 111 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f112 (2 MB) engine 10 s; 112 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f113 (174 MB) engine 54 s; 113 of 127 done
+[2026-11-29T15:50:38] tier 2 new: group f114 (66 MB) engine 28 s; 114 of 127 done
+[2026-11-29T15:51:10] tier 2 new: group f115 (174 MB) engine 66 s; 115 of 127 done
+[2026-11-29T15:51:44] tier 2 new: group f116 (60 MB) engine 94 s; 116 of 127 done
+[2026-11-29T15:51:44] tier 2 new: group f117 (30 MB) engine 19 s; 117 of 127 done
+[2026-11-29T15:51:44] tier 2 new: group f118 (223 MB) engine 53 s; 118 of 127 done
+[2026-11-29T15:51:44] tier 2 new: group f119 (13 MB) engine 49 s; 119 of 127 done
+[2026-11-29T15:51:55] tier 2 new: group f120 (162 MB) engine 45 s; 120 of 127 done
+[2026-11-29T15:52:12] tier 2 new: group f121 (196 MB) engine 51 s; 121 of 127 done
+[2026-11-29T15:52:12] tier 2 new: group f122 (84 MB) engine 29 s; 122 of 127 done
+[2026-11-29T15:52:12] tier 2 new: group f123 (34 MB) engine 16 s; 123 of 127 done
+[2026-11-29T15:52:38] tier 2 new: group f124 (113 MB) engine 43 s; 124 of 127 done
+[2026-11-29T15:52:38] tier 2 new: group f125 (52 MB) engine 41 s; 125 of 127 done
+[2026-11-29T15:52:38] tier 2 new: group f126 (91 MB) engine 29 s; 126 of 127 done
+[2026-11-29T15:53:10] tier 2 new: group f127 (35 MB) engine 58 s; 127 of 127 done
+[2026-11-29T15:53:10] engine room: tier 2 new: most 4 at once, waited 19 s summed (127 engines)
+[2026-11-29T15:54:35] tier 2 groups: 127, map data 8,025 MB at D-1 and 8,039 MB at D
+[2026-11-29T15:59:15] tier 2: 230,398 rectangles, 238,375.5 km2; recount rows 46,184,512 at D-1, 46,489,857 at D; {'changed': 246200, 'removed': 89080, 'added': 325306, 'removed, the state lacked it': 68716, 'added, the state had it': 244774, 'changed, the state lacked it (kept out)': 5, 'rows added': 773848, 'unrouted': 0, 'rows dropped': 715135}
+[2026-11-29T16:06:56] engine room: notes: most 4 at once, waited 9 s summed (128 engines)
+[2026-11-29T16:09:20] day 2026-11-29 done: {"read diff": 66.3, "old ways": 9.8, "places and old rows": 44.4, "store context before": 68.2, "member ways": 83.1, "store context after": 133.2, "cover": 75.0, "rectangles": 93.8, "engine files": 123.3, "tier 1: small pbf": 20.6, "tier 1: engines": 300.1, "tier 1: ingest": 9.0, "tier 1: rewrite": 131.0, "tier 1": 460.6, "tier 2 reads": 1967.2, "tier 2 engine": 490.0, "tier 2 delta: changed groups": 74.3, "tier 2 delta: first pass": 64.8, "tier 2 delta: second pass": 138.6, "tier 2 delta: rewrite": 118.0, "tier 2 delta": 279.7, "sets save": 9.7, "notes": 82.6, "counts: note engines": 156.3, "counts: sets save": 0.0, "counts: count files": 198.1, "counts: save": 14.0, "counts and note quests": 368.7, "touched and rects": 143.3}
+[2026-11-29T16:09:26] world finish 2026-11-29: 4324 s; {"read diff": 66.3, "old ways": 9.8, "places and old rows": 44.4, "store context before": 68.2, "member ways": 83.1, "store context after": 133.2, "cover": 75.0, "rectangles": 93.8, "engine files": 123.3, "tier 1: small pbf": 20.6, "tier 1: engines": 300.1, "tier 1: ingest": 9.0, "tier 1: rewrite": 131.0, "tier 1": 460.6, "tier 2 reads": 1967.2, "tier 2 engine": 490.0, "tier 2 delta: changed groups": 74.3, "tier 2 delta: first pass": 64.8, "tier 2 delta: second pass": 138.6, "tier 2 delta: rewrite": 118.0, "tier 2 delta": 279.7, "sets save": 9.7, "notes": 82.6, "counts: note engines": 156.3, "counts: sets save": 0.0, "counts: count files": 198.1, "counts: save": 14.0, "counts and note quests": 368.7, "touched and rects": 143.3}
+[2026-11-29T16:09:37] engine heap, gate europe-west: -Xmx49g (what the machine can spare now; at least 12g)
+[2026-11-29T16:10:34] gate: europe-west counted on europe-2026-11-29.osm.pbf in 57 s
+[2026-11-29T16:10:34] gate heap: europe-west given 50,176 MB, peak 47,975 MB (96% of it)
+[2026-11-29T16:10:34] engine heap, gate europe-central: -Xmx50g (what the machine can spare now; at least 27g)
+[2026-11-29T16:12:21] gate: europe-central counted on europe-2026-11-29.osm.pbf in 107 s
+[2026-11-29T16:12:21] gate heap: europe-central given 51,200 MB, peak 35,609 MB (70% of it)
+[2026-11-29T16:12:21] engine heap, gate europe-east: -Xmx50g (what the machine can spare now; at least 12g)
+[2026-11-29T16:12:59] gate: europe-east counted on europe-2026-11-29.osm.pbf in 39 s
+[2026-11-29T16:12:59] gate heap: europe-east given 51,200 MB, peak 36,195 MB (71% of it)
+[2026-11-29T16:12:59] engine heap, gate europe-msk: -Xmx50g (what the machine can spare now; at least 12g)
+[2026-11-29T16:13:43] gate: europe-msk counted on europe-2026-11-29.osm.pbf in 44 s
+[2026-11-29T16:13:43] gate heap: europe-msk given 51,200 MB, peak 41,721 MB (81% of it)
+[2026-11-29T16:13:46] gate 2026-11-29: PASS; 19 of 32 cities equal in every quest and measure; open quests clip 19,351,658, world 19,351,680 (+22); worst city 0.00384%; missing []
+[2026-11-29T16:13:46]   athens: open 188,666 / 188,669; 3 quests: {"AddMaxSpeed": [[6061, 0, 6061, 0, 0], [6062, 0, 6062, 0, 0]], "AddRoadSmoothness": [[7315, 0, 7315, 0, 53], [7316, 0, 7316, 0, 53]], "AddRoadWidth": [[2442, 0, 2442, 0, 0], [2443, 0, 2443, 0, 0]]}
+[2026-11-29T16:13:46]   barcelona: open 492,527 / 492,526; 1 quests: {"AddHousenumber": [[8284, 0, 8024, 260, 0], [8283, 0, 8023, 260, 0]]}
+[2026-11-29T16:13:46]   bratislava: open 282,975 / 282,980; 2 quests: {"AddBarrierOnRoad": [[34, 34, 0, 0, 0], [33, 33, 0, 0, 0]], "AddCycleway": [[0, 0, 0, 0, 0], [6, 0, 6, 0, 2]]}
+[2026-11-29T16:13:46]   budapest: open 621,563 / 621,564; 1 quests: {"AddHousenumber": [[8686, 0, 8650, 36, 0], [8687, 0, 8651, 36, 0]]}
+[2026-11-29T16:13:46]   helsinki: open 332,881 / 332,883; 1 quests: {"AddMaxHeight": [[1708, 83, 1625, 0, 0], [1710, 83, 1627, 0, 0]]}
+[2026-11-29T16:13:46]   istanbul: open 2,086,150 / 2,086,150; 2 quests: {"AddHousenumber": [[124004, 0, 123921, 83, 0], [124005, 0, 123922, 83, 0]], "AddIsAmenityIndoor": [[593, 593, 0, 0, 0], [592, 592, 0, 0, 0]]}
+[2026-11-29T16:13:46]   kobenhavn: open 190,532 / 190,531; 1 quests: {"AddCrossing": [[181, 181, 0, 0, 0], [180, 180, 0, 0, 0]]}
+[2026-11-29T16:13:46]   krakow: open 438,161 / 438,160; 1 quests: {"AddMaxHeight": [[1104, 631, 473, 0, 0], [1103, 631, 472, 0, 0]]}
+[2026-11-29T16:13:46]   lisboa: open 303,047 / 303,048; 1 quests: {"AddHousenumber": [[10617, 0, 10532, 85, 0], [10618, 0, 10533, 85, 0]]}
+[2026-11-29T16:13:46]   london-gb: open 3,837,045 / 3,837,043; 1 quests: {"AddHousenumber": [[243967, 0, 243480, 487, 0], [243965, 0, 243478, 487, 0]]}
+[2026-11-29T16:13:46]   munchen: open 386,648 / 386,649; 1 quests: {"AddHousenumber": [[1680, 0, 1672, 8, 0], [1681, 0, 1673, 8, 0]]}
+[2026-11-29T16:13:46]   sofia: open 338,202 / 338,215; 3 quests: {"AddHousenumber": [[3968, 0, 3953, 15, 0], [3969, 0, 3954, 15, 0]], "CheckShopExistence": [[6625, 5938, 687, 0, 6625], [6636, 5949, 687, 0, 6636]], "MarkCompletedBuildingConstruction": [[683, 0, 683, 0, 683], [684, 0, 684, 0, 684]]}
+[2026-11-29T16:13:46]   zagreb: open 370,375 / 370,376; 1 quests: {"AddHousenumber": [[17852, 0, 17850, 2, 0], [17853, 0, 17851, 2, 0]]}
+diff 5191.osc.gz: 4025819 nodes, 578420 ways, 31727 relations (4693657 objects in the file)
+loc advance 2026-11-28T00:00:00Z -> 2026-11-29T00:00:00Z: 4025819 nodes in the diff, 3313721 placed (2668816 new, 597463 moved), 712098 emptied; file 115401302672 -> 115424428800 bytes; 33.9 s (7.4 s the diff)
+[2026-11-29T16:14:20] loc advance 5191: exit 0 in 34 s
+loc check C:\Users\kk\Code\sc-open-quests\.scratch\planet-day\planet.loc (holds 2026-11-29T00:00:00Z) against C:\Users\kk\Code\.osm-data\europe\europe-2026-11-29.osm.pbf: 128278760 nodes, 0 differ (0 of them absent from the file) in 177.0 s
+[2026-11-29T16:17:20] loc check against europe-2026-11-29.osm.pbf: exit 0 in 179 s
+read: 128278760 nodes (11843383 tagged), 21447702 ways (168743734 refs), 527405 relations (12934480 members, 439568 kept)
+  read: 7.7 s
+  place: 2.1 s
+tile pairs: 176138606 node, 22669847 way, 572520 relation copies
+  tilePairs: 3.2 s
+  tiles: 7.0 s
+  pairIndexes: 0.3 s
+  relationStore: 1.3 s
+cut 2026-11-29: 59192 tiles, 1.87 GiB; relation store 439568 relations, 1764062 member ways, 219 MiB; 21.6 s in all
+[2026-11-29T16:17:42] cut of europe-2026-11-29.osm.pbf: exit 0 in 22 s
+[2026-11-29T16:18:31] subcmp generation 28: exit 1 in 49 s
+[2026-11-29T16:18:31] subcmp: interior 14005, same 13968, differ 32, only planet 5, only clip 0
+[2026-11-29T16:18:32] why: exit 0 in 1 s
+[2026-11-29T16:18:32] why: 37 of 37 explained; extra ways [153021227, 172152780, 1091714367, 1117929203]
+[2026-11-29T16:18:50] engines, notes: 128 in 506 s summed (median 4 s, longest 12 s, the five longest 10%); map data 0 s, quests 0 s, main pass 0 s; heap up to 2,078 MB; CPU 1,226 s (128 engines)
+[2026-11-29T16:18:50] engines, t1: 128 in 915 s summed (median 7 s, longest 15 s, the five longest 7%); map data 0 s, quests 0 s, main pass 379 s; heap up to 3,687 MB; CPU 5,241 s (128 engines)
+[2026-11-29T16:18:50] engines, t2 new: 127 in 3,737 s summed (median 24 s, longest 77 s, the five longest 10%); map data 87 s, quests 713 s, main pass 925 s; heap up to 5,690 MB; CPU 20,690 s (127 engines)
+[2026-11-29T16:18:50] engines, t2 old: 127 in 3,794 s summed (median 25 s, longest 80 s, the five longest 10%); map data 97 s, quests 746 s, main pass 931 s; heap up to 5,550 MB; CPU 20,623 s (127 engines)
+[2026-11-29T16:18:50] timer: engines harvest 18.3 s
+pack 0: 232.59 GiB written, 169.43 GiB live (27.2% dead), 29413032 rows
+pack 23: 49.35 GiB written, 36.10 GiB live (26.9% dead), 1833653 rows: copied
+pack 26: 22.14 GiB written, 16.26 GiB live (26.6% dead), 615371 rows: copied
+pack 27: 7.43 GiB written, 4.89 GiB live (34.2% dead), 167927 rows: copied
+pack 28: 6.41 GiB written, 6.41 GiB live (0.0% dead), 192857 rows
+rel 0: 12.63 GiB written, 11.62 GiB live (8.0% dead), 12049778 rows
+rel 25: 0.47 GiB written, 0.36 GiB live (24.3% dead), 220220 rows
+rel 26: 0.68 GiB written, 0.64 GiB live (5.9% dead), 442053 rows
+rel 27: 0.09 GiB written, 0.06 GiB live (26.7% dead), 36518 rows: copied
+rel 28: 0.08 GiB written, 0.08 GiB live (0.0% dead), 28785 rows
+pack: 2616951 copied into pack-0028, 6879282608 -> 68343271899 bytes
+rel: 36518 copied into rel-0028, 84778831 -> 151694367 bytes
+compact generation 28: 80.01 GiB of files removed in 774.1 s; {"gen":28,"seconds":770.1,"minDead":0.25,"copied":{"pack":{"rows":2616951,"from":[23,26,27]},"rel":{"rows":36518,"from":[27]}},"before":{"pack":{"0":{"bytes":249740431977,"live":181926068001,"rows":29413032,"dead":0.272,"copied":false},"23":{"bytes":52988251675,"live":38758807165,"rows":1833653,"dead":0.269,"copied":true},"26":{"bytes":23770066611,"live":17456903097,"rows":615371,"dead":0.266,"copied":true},"27":{"bytes":7982152700,"live":5248279029,"rows":167927,"dead":0.342,"copied":true},"28":{"bytes":6879282608,"live":6879282608,"rows":192857,"dead":0.0,"copied":false}},"rel":{"0":{"bytes":13564497476,"live":12478064986,"rows":12049778,"dead":0.08,"copied":false},"25":{"bytes":508353631,"live":385060759,"rows":220220,"dead":0.243,"copied":false},"26":{"bytes":726865059,"live":683682633,"rows":442053,"dead":0.059,"copied":false},"27":{"bytes":91305959,"live":66915536,"rows":36518,"dead":0.267,"copied":true},"28":{"bytes":84778831,"live":84778831,"rows":28785,"dead":0.0,"copied":false}}}}
+[2026-11-29T16:31:45] compact: exit 0 in 774 s
+[2026-11-29T16:31:45] timer: day's work deleted beside compact 63.3 s
+[2026-11-29T16:31:45] pins: added [], removed ['europe-2026-11-29.osm.pbf']
+[2026-11-29T16:31:45] timer: day's rest deleted 0.0 s
+[2026-11-29T16:31:45] punch skipped: 216 GiB free (it runs under 60)
+[2026-11-29T16:31:45] == day 2026-11-29 done: generation 28; the world at 2026-11-29T00:00:00Z
