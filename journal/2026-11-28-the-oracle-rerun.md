@@ -130,3 +130,9 @@ gives no allowance for the hand-typed codes. It found the DC difference above at
 10 min for four cities on a built checkout (engine 20-60 s, oracle 20-105 s each), heap 24 GB engine, 20 GB oracle,
 never beside the world day. Exit code 0 only when all pass, so it can go behind REPIN section 4 and after any
 engine change. Until the gating fix, Washington fails under `--gate` by design of the typed path.
+
+## Ontario region with both verify switches, 19:10-19:41
+
+`-Dopenquests.matchCache=verify -Dopenquests.verifyFast=true`, all 53 Ontario cities of config/cities.json,
+`ontario-2026-11-24.osm.pbf`, `-Xmx24g`: exit 0 in 30 min 38 s (area pass 1,795 s with ports beside twins). "area: fast
+twins matched their ports on 689 map data runs"; the match cache met no element on which it and the full ask differ.
