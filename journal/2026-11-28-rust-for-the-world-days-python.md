@@ -143,3 +143,22 @@ answer but for a collision); rowscmp with 5190 and seed 2 on f60, f4, f61: tier 
 and the old rows equal. `rows` op hidden (notes_day._hidden_file): the world's own clip, 11-28 back to 11-21 so flags
 flip (552), on copies of the same three files: files and counts equal, 13.8 s to 7.1 s; forward (11-21 to 11-28) no
 flag changes, also equal. Full suite 486 passed, 1 skipped.
+
+**Rectangles and the cover's marks (20:47-21:10; owner, about 20:45: "Yes, keep going").**
+- **Rectangles** (`tilestore rects`, `rects.rs`). merge_rects_overlap keeps the first best neighbour among equal gains
+  while walking Python sets of rectangle ids, and ties are common on the grid, so equality needs CPython's set
+  iteration order. Emulated: an int's hash is itself; the table, the 9-slot linear probes, perturb >>= 5, the resize
+  at fill * 5 >= mask * 3 to used * 4, insert_clean on resize, discard leaving a dummy. A first emulation took the first
+  dummy seen and failed once sets grew; CPython 3.14 reuses the last one (a fetched read of setobject.c), and keeps a
+  small table untouched when it has no dummies; with both, 0 mismatches against real sets over 1,200 random add and
+  discard runs. Floats follow Python's floor division (floatobject.c's), builtin min/max (first on ties) and
+  np.maximum/minimum (x1 on ties); the cell widths come from numpy. rectcmp with 5190's live changed nodes: 5% (166,695
+  cells, 37,177 rectangles) and all (1,472,692 cells, 775,557 runs, 67,984 rectangles in 1,038 cells) equal bit for bit
+  in the same order; 20.5 s to 1.4 s.
+- **The cover's marks** (`tilestore marks`, `world_tier2.DeferredMarks`). 11-28's cover: ways 81 s, relations 46 s, the
+  unique 24 s. The cover keeps its rules and per-line loops; what it marks is handed over (segment steps worked out by
+  numpy as before, cell widths from numpy) and Rust makes the codes. markscmp on 5190 with the planet's node file, no
+  store hooks: 5,718,585 codes, the stats and the marks by kind equal; 180 s to 80 s, numpy first on a cold node file
+  (its 'nodes' 21.5 s against 2.8 s), so the true gain is smaller. Left in 'ways' (57 s): _lines and _quest_points, a
+  Python loop per line; _quest_points sums with numpy's pairwise sum, so it moves with the rules and the store context.
+- Full suite 488 passed, 1 skipped (21:06).
