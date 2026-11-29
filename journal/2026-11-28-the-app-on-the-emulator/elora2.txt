@@ -1,0 +1,205 @@
+tiles z16 [18125, 23908, 18126, 23911] = bbox -80.4364013,43.675818,-80.425415,43.6917079; app download 2026-11-28T23:33:23Z (device zone America/New_York, locale en-US, app locales 'Locales for de.westnordost.streetcomplete.debug for user 0 are [en-CA]'); API fetch 2026-11-28T23:36:34Z, 16 s later (device clock -175 s off the host's); engine --today 2026-11-28T23:33:23Z in America/New_York
+app quests: 1921 rows in osm_quests (0 with a position outside the tile box)
+
+== input: app database 10017 elements, API answer 10036 (19 relations ignoreRelation drops)
+   only in the API answer: 0 []
+   only in the app: 0 []
+   different version: 0 []
+
+== quests per type: app osm_quests vs engine (no notes)
+quest type                                  app engine only app only eng
+AddAcceptsCards                              54     54        0        0
+AddAddressStreet                              1      1        0        0
+AddAirConditioning                           23     23        0        0
+AddBabyChangingTable                         20     20        0        0
+AddBarrierOpening                             1      1        0        0
+AddBenchBackrest                              4      4        0        0
+AddBenchStatusOnBusStop                       3      3        0        0
+AddBicycleRepairStationServices               1      1        0        0
+AddBikeParkingCapacity                        2      2        0        0
+AddBikeParkingCover                           2      2        0        0
+AddBikeParkingType                            1      1        0        0
+AddBinStatusOnBusStop                         3      3        0        0
+AddBoardName                                  2      2        0        0
+AddBoardType                                  1      1        0        0
+AddBuildingLevels                           153    153        0        0
+AddBuildingType                              56     56        0        0
+AddBusStopLit                                 3      3        0        0
+AddBusStopShelter                             1      1        0        0
+AddChargingStationSocket                      3      3        0        0
+AddCrossing                                  13     13        0        0
+AddCrossingIsland                            21     21        0        0
+AddCrossingMarkings                          11     11        0        0
+AddCrossingSignals                            8      8        0        0
+AddCycleway                                  94     94        0        0
+AddDoctorType                                 1      1        0        0
+AddDrinkingWaterType                          1      1        0        0
+AddFireHydrantPosition                        4      4        0        0
+AddForestLeafType                             9      9        0        0
+AddGeneralAccess                              6      6        0        0
+AddGlutenFree                                25     25        0        0
+AddGritBinSeasonal                            1      1        0        0
+AddHalal                                     23     23        0        0
+AddHandrail                                   1      1        0        0
+AddHandwashing                                1      1        0        0
+AddHousenumber                              147    146        1        0  <--
+AddInternetAccess                             5      5        0        0
+AddIsAmenityIndoor                            1      1        0        0
+AddKerbHeight                                14     14        0        0
+AddKosher                                    23     23        0        0
+AddLaneMarkings                              12     12        0        0
+AddMaxSpeed                                  54     54        0        0
+AddMaxWeight                                  1      1        0        0
+AddOpeningHours                              69     69        0        0
+AddParkingAccess                              8      8        0        0
+AddParkingCharge                              1      1        0        0
+AddParkingType                                3      3        0        0
+AddPathSmoothness                            33     33        0        0
+AddPathSurface                               71     71        0        0
+AddPitchLit                                   2      2        0        0
+AddPitchSurface                               2      2        0        0
+AddPostboxCollectionTimes                     3      3        0        0
+AddRoadName                                   3      3        0        0
+AddRoadSmoothness                           135    135        0        0
+AddRoadSurface                               32     32        0        0
+AddRoadWidth                                 11     11        0        0
+AddRoofShape                                168    168        0        0
+AddSeating                                   22     22        0        0
+AddSelfServiceLaundry                         2      2        0        0
+AddSidewalk                                  82     82        0        0
+AddSidewalkSurface                            4      4        0        0
+AddSmoking                                   18     18        0        0
+AddStepCount                                  2      2        0        0
+AddStepsIncline                               1      1        0        0
+AddStepsRamp                                  1      1        0        0
+AddTactilePavingBusStop                       3      3        0        0
+AddTactilePavingCrosswalk                    25     25        0        0
+AddTactilePavingKerb                         14     14        0        0
+AddTactilePavingSteps                         1      1        0        0
+AddTrafficSignalsButton                       4      4        0        0
+AddTrafficSignalsSound                        8      8        0        0
+AddTrafficSignalsVibration                    9      9        0        0
+AddTreeLeafType                              16     16        0        0
+AddVegan                                      2      2        0        0
+AddVegetarian                                17     17        0        0
+AddWayLit                                   198    198        0        0
+AddWheelchairAccessBusiness                  70     70        0        0
+AddWheelchairAccessToilets                    1      1        0        0
+CheckExistence                                3      3        0        0
+CheckShopExistence                           66     66        0        0
+SpecifyShopType                               1      1        0        0
+total                                      1921   1920        1        0
+
+== every difference (quest, element, position app / engine, element edited between the downloads?)
+only app    AddHousenumber way/1446014097 at 43.6917072,-80.4293552
+
+== same quest, different position (> 1e-7 deg): 0
+
+== engine with the app's map data box (area padding 14 m instead of 1 km): 1921 quests; only app 0, only engine 0
+   box-dependent (1 km box lacks it): AddHousenumber way/1446014097
+
+== notes: app 0 [], API 0 []
+   app quests at a note's position (hidden on the map): 0; engine with --notes: 1920 matches vs 1920 without
+   app after hiding vs engine --notes: only app 1, only engine 0
+   note quests: app (shouldShowAsQuest on osm_notes) 0 []; engine 0
+
+== the app's log
+   Starting download (1.5 km², bbox: 43.675818,-80.4364013,43.6917079,-80.425415)
+   Downloaded 0 notes in 33.9s
+   Unable to download
+   Starting download (1.5 km², bbox: 43.675818,-80.4364013,43.6917079,-80.425415)
+   Downloaded 0 notes in 8.4s
+   Downloaded 8970 nodes, 1044 ways and 3 relations in 145.8s
+   AddHousenumber: Found 147 quests in 898ms
+   AddBusStopShelter: Found 1 quests in 59ms
+   AddBenchStatusOnBusStop: Found 3 quests in 145ms
+   AddBinStatusOnBusStop: Found 3 quests in 156ms
+   AddTactilePavingBusStop: Found 3 quests in 106ms
+   CheckShopExistence: Found 66 quests in 1483ms
+   AddOpeningHours: Found 69 quests in 1494ms
+   AddBusStopLit: Found 3 quests in 207ms
+   AddBenchBackrest: Found 4 quests in 168ms
+   AddPitchLit: Found 2 quests in 47ms
+   AddPitchSurface: Found 2 quests in 217ms
+   AddParkingType: Found 3 quests in 161ms
+   AddParkingCharge: Found 1 quests in 184ms
+   AddParkingAccess: Found 8 quests in 466ms
+   AddHandrail: Found 1 quests in 152ms
+   AddStepsIncline: Found 1 quests in 103ms
+   AddStepsRamp: Found 1 quests in 243ms
+   AddTactilePavingSteps: Found 1 quests in 206ms
+   AddCrossing: Found 13 quests in 111ms
+   AddTactilePavingKerb: Found 14 quests in 495ms
+   AddCrossingSignals: Found 8 quests in 313ms
+   AddKerbHeight: Found 14 quests in 499ms
+   AddCrossingMarkings: Found 11 quests in 106ms
+   AddCrossingIsland: Found 21 quests in 120ms
+   AddTactilePavingCrosswalk: Found 25 quests in 111ms
+   AddTrafficSignalsButton: Found 4 quests in 22ms
+   AddPoliceType: Skipped because it is disabled for this country
+   AddPostboxCollectionTimes: Found 3 quests in 39ms
+   AddGritBinSeasonal: Found 1 quests in 15ms
+   AddTrafficSignalsSound: Found 8 quests in 115ms
+   AddBoardType: Found 1 quests in 20ms
+   AddBoardName: Found 2 quests in 9ms
+   AddTrafficSignalsVibration: Found 9 quests in 187ms
+   AddSelfServiceLaundry: Found 2 quests in 42ms
+   AddSeating: Found 22 quests in 53ms
+   AddGeneralAccess: Found 6 quests in 81ms
+   AddDrinkingWaterType: Found 1 quests in 17ms
+   AddFireHydrantDiameter: Skipped because it is disabled for this country
+   AddFireHydrantRef: Skipped because it is disabled for this country
+   AddFirewood: Skipped because it is disabled for this country
+   AddFireHydrantPosition: Found 4 quests in 86ms
+   AddBikeParkingCover: Found 2 quests in 145ms
+   AddBikeParkingType: Found 1 quests in 52ms
+   AddBicycleRepairStationServices: Found 1 quests in 22ms
+   SpecifyShopType: Found 1 quests in 11ms
+   AddBikeParkingCapacity: Found 2 quests in 160ms
+   AddAddressStreet: Found 1 quests in 80ms
+   AddPostboxRoyalCypher: Skipped because it is disabled for this country
+   AddChargingStationSocket: Found 3 quests in 104ms
+   AddMaxWeight: Found 1 quests in 127ms
+   AddRoadName: Found 3 quests in 32ms
+   AddEntranceReference: Skipped because it is disabled for this country
+   AddMopedAccess: Skipped because it is disabled for this country
+   AddSummitCross: Skipped because it is disabled for this country
+   AddTreeLeafType: Found 16 quests in 21ms
+   AddForestLeafType: Found 9 quests in 206ms
+   AddAirConditioning: Found 23 quests in 91ms
+   AddSmoking: Found 18 quests in 328ms
+   AddWheelchairAccessToilets: Found 1 quests in 14ms
+   CheckExistence: Found 3 quests in 5937ms
+   AddVegan: Found 2 quests in 91ms
+   AddKosher: Found 23 quests in 52ms
+   AddDoctorType: Found 1 quests in 10ms
+   AddGlutenFree: Found 25 quests in 51ms
+   AddWheelchairAccessBusiness: Found 70 quests in 222ms
+   AddHalal: Found 23 quests in 382ms
+   AddAcceptsCash: Skipped because it is disabled for this country
+   AddVegetarian: Found 17 quests in 431ms
+   AddHandwashing: Found 1 quests in 6ms
+   AddAcceptsCards: Found 54 quests in 70ms
+   AddFuelSelfService: Skipped because it is disabled for this country
+   AddInternetAccess: Found 5 quests in 377ms
+   AddIsAmenityIndoor: Found 1 quests in 1063ms
+   AddLaneMarkings: Found 12 quests in 84ms
+   AddRoadSurface: Found 32 quests in 179ms
+   AddRoadSmoothness: Found 135 quests in 108ms
+   AddBabyChangingTable: Found 20 quests in 409ms
+   AddPathSmoothness: Found 33 quests in 114ms
+   AddRoadWidth: Found 11 quests in 151ms
+   AddPathSurface: Found 71 quests in 82ms
+   AddMaxSpeed: Found 54 quests in 12ms
+   AddSidewalkSurface: Found 4 quests in 22ms
+   AddBuildingLevels: Found 153 quests in 17ms
+   AddBuildingType: Found 56 quests in 87ms
+   AddSidewalk: Found 82 quests in 532ms
+   AddStepCount: Found 2 quests in 173ms
+   AddBarrierOpening: Found 1 quests in 526ms
+   AddWayLit: Found 198 quests in 328ms
+   AddRoofShape: Found 168 quests in 721ms
+   AddCycleway: Found 94 quests in 7183ms
+   Created 1921 quests for bbox in 7.9s
+   Persisted 1921 new and removed 0 already resolved quests in 0.5s
+   Finished download (1.5 km², bbox: 43.675818,-80.4364013,43.6917079,-80.425415) in 162.5s

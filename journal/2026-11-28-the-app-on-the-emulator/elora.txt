@@ -1,0 +1,92 @@
+tiles z16 [18123, 23909, 18124, 23911] = bbox -80.4473876,43.675818,-80.4364013,43.6877358; app download 2026-11-28T23:22:36Z (device zone America/New_York, locale en-US, app locales 'Locales for de.westnordost.streetcomplete.debug for user 0 are [en-CA]'); API fetch 2026-11-28T23:25:57Z, 26 s later (device clock -175 s off the host's); engine --today 2026-11-28T23:22:36Z in America/New_York
+app quests: 101 rows in osm_quests (0 with a position outside the tile box)
+
+== input: app database 5074 elements, API answer 5081 (7 relations ignoreRelation drops)
+   only in the API answer: 0 []
+   only in the app: 0 []
+   different version: 0 []
+
+== quests per type: app osm_quests vs engine (no notes)
+quest type                                  app engine only app only eng
+AddAddressStreet                              1      1        0        0
+AddAmenityCover                               6      6        0        0
+AddBabyChangingTable                          1      1        0        0
+AddBoardName                                  1      1        0        0
+AddBoardType                                  1      1        0        0
+AddBuildingLevels                             8      8        0        0
+AddBuildingType                               4      4        0        0
+AddCycleway                                   5      5        0        0
+AddForestLeafType                             1      1        0        0
+AddGeneralAccess                              6      6        0        0
+AddHandwashing                                4      4        0        0
+AddMaxSpeed                                   1      1        0        0
+AddParkingAccess                              1      1        0        0
+AddParkingType                                1      1        0        0
+AddPathSmoothness                             3      3        0        0
+AddPathSurface                                3      3        0        0
+AddPostboxCollectionTimes                     1      1        0        0
+AddRoadSmoothness                             7      7        0        0
+AddRoadSurface                                4      4        0        0
+AddRoofShape                                  8      8        0        0
+AddSidewalk                                   2      2        0        0
+AddStepCount                                  2      2        0        0
+AddWayLit                                    20     20        0        0
+AddWheelchairAccessBusiness                   2      2        0        0
+AddWheelchairAccessToilets                    1      1        0        0
+CheckExistence                                7      7        0        0
+total                                       101    101        0        0
+
+== every difference (quest, element, position app / engine, element edited between the downloads?)
+
+== same quest, different position (> 1e-7 deg): 0
+
+== engine with the app's map data box (area padding 14 m instead of 1 km): 101 quests; only app 0, only engine 0
+
+== notes: app 2 [3292735, 5394073], API 2 [3292735, 5394073]
+   app quests at a note's position (hidden on the map): 0; engine with --notes: 101 matches vs 101 without
+   app after hiding vs engine --notes: only app 0, only engine 0
+   note quests: app (shouldShowAsQuest on osm_notes) 0 []; engine 0
+
+== the app's log
+   Starting download (1.1 km², bbox: 43.675818,-80.4473876,43.6877358,-80.4364013)
+   Downloaded 2 notes in 10.8s
+   Downloaded 4896 nodes, 176 ways and 2 relations in 22.4s
+   AddParkingType: Found 1 quests in 7ms
+   AddParkingAccess: Found 1 quests in 380ms
+   AddPoliceType: Skipped because it is disabled for this country
+   AddBoardType: Found 1 quests in 86ms
+   AddBoardName: Found 1 quests in 47ms
+   AddPostboxCollectionTimes: Found 1 quests in 145ms
+   AddGeneralAccess: Found 6 quests in 286ms
+   AddFireHydrantDiameter: Skipped because it is disabled for this country
+   AddFireHydrantRef: Skipped because it is disabled for this country
+   AddFirewood: Skipped because it is disabled for this country
+   AddAddressStreet: Found 1 quests in 254ms
+   AddPostboxRoyalCypher: Skipped because it is disabled for this country
+   AddEntranceReference: Skipped because it is disabled for this country
+   AddMopedAccess: Skipped because it is disabled for this country
+   AddSummitCross: Skipped because it is disabled for this country
+   AddForestLeafType: Found 1 quests in 379ms
+   AddWheelchairAccessToilets: Found 1 quests in 30ms
+   AddWheelchairAccessBusiness: Found 2 quests in 27ms
+   AddAcceptsCash: Skipped because it is disabled for this country
+   AddHandwashing: Found 4 quests in 0ms
+   AddFuelSelfService: Skipped because it is disabled for this country
+   AddRoadSurface: Found 4 quests in 10ms
+   AddBabyChangingTable: Found 1 quests in 56ms
+   AddSidewalk: Found 2 quests in 292ms
+   AddRoadSmoothness: Found 7 quests in 56ms
+   AddPathSmoothness: Found 3 quests in 44ms
+   AddPathSurface: Found 3 quests in 25ms
+   AddMaxSpeed: Found 1 quests in 7ms
+   AddBuildingType: Found 4 quests in 2ms
+   AddBuildingLevels: Found 8 quests in 8ms
+   AddStepCount: Found 2 quests in 40ms
+   AddWayLit: Found 20 quests in 394ms
+   AddRoofShape: Found 8 quests in 1367ms
+   CheckExistence: Found 7 quests in 8831ms
+   AddAmenityCover: Found 6 quests in 8034ms
+   AddCycleway: Found 5 quests in 8877ms
+   Created 101 quests for bbox in 9.4s
+   Persisted 101 new and removed 0 already resolved quests in 0.0s
+   Finished download (1.1 km², bbox: 43.675818,-80.4473876,43.6877358,-80.4364013) in 38.5s
