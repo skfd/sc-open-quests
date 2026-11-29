@@ -12,7 +12,11 @@ Files:
   Same source set and package.
 - `build.gradle.kts.snippet` — the `dumpQuestFilters` and `checkCustomQuests` JavaExec tasks to append to SC's `app/build.gradle.kts`.
   It borrows the unit-test task's classpath, the same way SC's own `printQuestFiltersAsOverpassQL` does on
-  master.
+  master. Also `writeCheckClasspath`, which writes that classpath to `app/build/sc-open-quests/check-classpath.txt`
+  for `tools/oracle_check.py` (below).
+
+**Where the checkout lives** (since 2026-11-28): `C:/Users/kk/AppData/Local/sc-oracle/sc-v64.1`, outside `%TEMP%`.
+The 11-03 checkout in `%TEMP%/sc-v64.1` was emptied by Windows' temp clean-up (only empty folders left on 11-23).
 
 Nothing in SC is changed other than adding these files and tasks. The SC checkout is scratch.
 
@@ -84,6 +88,14 @@ Notes:
   FileCollection already carries the compile dependencies.
 - `elementFilter` keeps the string exactly as SC holds it, including the leading newline and indentation
   of Kotlin raw strings. Trim if you need to; SC's parser doesn't care.
+
+## v64.1 oracle rerun (2026-11-28)
+
+- New checkout outside `%TEMP%` (above); first build 13 min 30 s (Gradle cache warm). `compileAndroidHostTestKotlinAndroid`
+  is no task name at v64.1; the first `checkCustomQuests` builds what it needs. Then `writeCheckClasspath` (343 entries).
+- Recompiling after a change to `CheckCustomQuests.kt`: `:app:compileAndroidHostTest`, 6 min 20 s with `--no-daemon`.
+- Results: journal/2026-11-28-the-oracle-rerun.md (all custom and filter sets equal in Guelph, Bremerhaven,
+  Matsuyama, Washington; with `-PcheckGate=true` Washington's AddCycleway differs by 53, the engine's typed gating).
 
 ## v64.1 run (2026-11-03)
 
@@ -174,6 +186,17 @@ stderr gives the drops per quest and reason.
 - `-PcheckBbox=south,west,north,east` (optional) is the downloaded area. It becomes the map data's
   `boundingBox` and the centre rule above applies. Without it the box covers every `lat`/`lon` in the
   input and nothing is dropped for position.
+- `-PcheckZone=<IANA zone>` (optional): the JVM's `user.timezone`, which `older today` reads.
+- `-PcheckGate=true` (optional): country gating as `OsmQuestController.createQuestsForBBox` does it, with SC's
+  own `CountryBoundariesImpl` over the checkout's `boundaries.ser`: a quest type whose `enabledInCountries` does
+  not meet the box is skipped (`intersects`), a quest whose centre is not in them is dropped (`isInAny`).
+- Any `OsmElementQuestType` of the registry can be named, filter quests too: `OsmFilterQuestType`'s
+  `getApplicableElements` is `mapData.filter(elementFilter)` with SC's unpatched filter code.
+
+**The whole check for a city** is `tools/oracle_check.py <city>` (engine dump, oracle, per-quest diff, verdict;
+its docstring has the options). It starts the oracle's JVM itself from `writeCheckClasspath`'s file rather than
+through Gradle: `gradlew --stop` in any other checkout stops every daemon of that Gradle version, a single-use
+`--no-daemon` one mid-run too.
 
 Output is a sorted TSV with columns `quest`, `type`, `id` (header row included), type `node`/`way`/`relation`. Counts per quest go to
 stderr. Unknown quest names fail before the input is read. 6.9 million lines (1.1 GB, Toronto with every
@@ -182,8 +205,12 @@ sets 20 GB).
 
 Caveats:
 
-- Date filters use the wall clock, as the app does. Run the port against the same day.
-- Country gating is not applied. The app also drops quests outside `enabledInCountries`
+- Date filters use the wall clock, as the app does. Run the port against the same **quarter of the day** in
+  the city's zone, not just the same day: SC's parser makes a year 365.25 days and a month 30.5, and
+  `RelativeDate` subtracts whole hours from now, so `older today -1 years` is the date of now - 365 d 6 h and a
+  cut-off moves at 00:00, 06:00, 12:00 and 18:00 local (an hour off for an interval reaching back across a DST
+  change). `tools/oracle_check.py` checks this.
+- Country gating is not applied unless `-PcheckGate=true`. The app drops quests outside `enabledInCountries`
   (`OsmQuestController.mayCreateQuest`), e.g. `AddPostboxCollectionTimes` is `NoCountriesExcept(..., "CA", ...)`.
   Default-disabled quests (`AddRoadWidth`, and `AddMaxPhysicalHeight` without AR) are listed anyway.
 - The registry is built as the app builds it, except for the AR checker, which is a mock.

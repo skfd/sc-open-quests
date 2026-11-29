@@ -58,3 +58,75 @@ installed one (jar built 11-26 09:08, after the last engine commit 1650e0cad 08:
 `bremen-2026-11-24.osm.pbf`, `-Xmx16g`: exit 0 in 6 min 10 s (area pass 348 s with the ports run beside their twins).
 "area: fast twins matched their ports on 30 map data runs"; the match cache found no element on which it and the
 full ask differ (it stops at the first).
+
+## Guelph, Bremerhaven, Washington, 18:33-19:10 (`--kind all`: 52 custom + 140 filter quests)
+
+- Engine steps at 18:33-18:35 with `--today 2026-11-29T00:15:00Z` (19:15 EST, 01:15 CET), so that the oracle, run
+  after 19:01, falls in the same quarter-day with an hour to spare on either side (these zones have DST). Engine
+  wall times: Bremerhaven 18 s, Washington 52 s, Guelph 44 s (`ontario-2026-11-24`, the whole province read for one
+  city). Oracle 20-105 s a run. Inputs: Guelph 837,313 element lines (104,488 context), Bremerhaven 314,427
+  (24,873), Washington 2,246,942 (33,021).
+- Each city twice: as the oracle always ran (no gating; quests off in the city's `countryCodes` allowed for), then
+  with `--gate` (the oracle gates by SC's own boundaries, no allowance).
+
+| city | custom quests | filter quests | ungated | gated |
+|---|---:|---:|---|---|
+| Guelph (CA, CA-ON) | 33,765 | 139,922 | PASS (oracle +1,969 in quests off in CA) | PASS |
+| Bremerhaven (DE) | 20,423 | 45,600 | PASS (oracle +1,697 off in DE) | PASS |
+| Washington (US, US-DC) | 238,210 | 350,927 | PASS (oracle +7,917 off in US) | **DIFF: AddCycleway +53 engine only** |
+| Matsuyama (JP), above | 62,515 | 167,724 | PASS | PASS |
+
+  Every custom and filter set is equal element for element in all four cities without gating. Against 11-03 (Guelph
+  33,311, Bremerhaven 20,413 custom quests on the 11-02 extracts) the custom totals are close and not empty, so the
+  passes compare real sets. 37-42 custom and 94-109 filter quests are non-empty per city.
+
+## The one difference: Washington's AddCycleway, typed countryCodes against SC's boundaries
+
+- With SC's own gating, the oracle drops 267 AddCycleway results "not enabled in the country", 53 of them inside the
+  city polygon; the engine counts those 53 (9,576 against 9,523, +0.56%). The engine's `regionids` at their positions:
+  52 `US-MD,US`, 1 `US-VA,US`. They lie inside OSM's District of Columbia boundary (relation 162069) but outside SC's
+  simplified `US-DC` in `boundaries.ser`; AddCycleway is `NoCountriesExcept(..., US-DC, ...)` with no US-MD or US-VA.
+- **Cause: the engine, not a port.** `Gating.gateOf` decides a city with typed `countryCodes` as a whole
+  (`city.countryCodes?.let { return if (countries.isEnabledIn(it)) Gate.ON else Gate.OFF }`), while the app asks
+  `countryBoundaries.isInAny(position, enabledInCountries)` of each quest (`OsmQuestController.mayCreateQuest`). The
+  two differ wherever a city's OSM polygon reaches past SC's simplified border and a quest's list tells the two
+  regions apart.
+- **Proof of the other path**: the same run with Washington's `countryCodes` removed (as the world day's cells are)
+  gives 589,084 = the gated oracle's 589,084, PASS. DC's box meets US-MD and US-VA, so AddCycleway is
+  `Gate.BY_POSITION` there: this exercises the per-position branch of `gateOf`, the one the world day uses.
+- **Fix, not made (engine code)**: in `gateOf`, let typed `countryCodes` decide only where SC's boundaries agree for
+  the whole box, or drop the shortcut and gate every city as a cell (box first, then position; `questStatus` would
+  then say "not-in-region" only where no region of the list meets the box). `CountriesTest` keeps checking that the
+  typed codes are SC's ids at the city's centre. Where it matters: only runs over config/cities.json with typed codes
+  (region runs, the oracle, and the daily gate's direct engine runs of 32 European cities if those carry codes),
+  not the world day's cells. Which config cities have such a sliver is a question for SC's boundaries per city
+  (`gateOf` with and without codes, cheap); the gate's 0.1% bar would hide a gap this size.
+
+## Scope: the oracle beyond the custom quests
+
+**(a) The 140 filter quests against SC's unpatched filter code: built, no new code.** `CheckCustomQuests` accepts any
+`OsmElementQuestType`, filter quests included; `tools/oracle_check.py --kind filter|all` names them. Four cities
+pass (above), so the seven patches (`clock, multiplier, nolazy, fastreject, zone, onepoint, pairs`) change no set
+there at the default settings. Not covered yet, by size:
+- agedOnly and the resurvey settings 0.5 and 2: the oracle runs at multiplier 1 only. SC's `RelativeDate.MULTIPLIER`
+  is a settable companion var, so a `-Dsc.multiplier` in the harness plus `--resurvey-multiplier` on the engine side
+  would check them: about 1 h. agedOnly (the engine's clock at 1900) has no app equivalent to compare with.
+- The note quest (`OsmNoteQuestType`) and notes hiding quests: outside `getApplicableElements`; a second small harness
+  over SC's `NoteController`-side filter: half a day, and it belongs with check 3 (the emulator).
+- `fastreject` and `onepoint` are only as exercised as the four cities' data exercise them; Toronto (1.1 GB input)
+  is the next size up, minutes on both sides.
+
+**(b) Country gating: built (`-PcheckGate=true`, `--gate`).** The oracle now gates with SC's own
+`CountryBoundariesImpl` as `createQuestsForBBox` does (`intersects` on the box, `isInAny` on each centre); the diff then
+gives no allowance for the hand-typed codes. It found the DC difference above at once. Left:
+- A cell that crosses a country border, with no `countryCodes`, so `Gate.BY_POSITION` meets two countries (DC only
+  met subdivisions). No stored extract crosses one: Geofabrik's Ontario, Monaco and Liechtenstein polygons hug the
+  border. Take one world-day cell file that does (Basel, Görlitz, Baarle-Nassau/Hertog), a box "city" without codes
+  in tools/oracle_cities.json, `--kind all --gate`: 1-2 h once the file is found, minutes to run.
+- `enabledInCountries` per position is checked; default-disabled quests (AddRoadWidth, AddMaxPhysicalHeight) are
+  listed by both sides alike and stay out of scope (check 3, the app's settings).
+
+**Standing check.** `python tools/oracle_check.py guelph bremerhaven matsuyama washington --kind all --gate`: about
+10 min for four cities on a built checkout (engine 20-60 s, oracle 20-105 s each), heap 24 GB engine, 20 GB oracle,
+never beside the world day. Exit code 0 only when all pass, so it can go behind REPIN section 4 and after any
+engine change. Until the gating fix, Washington fails under `--gate` by design of the typed path.
