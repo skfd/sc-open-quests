@@ -2,7 +2,7 @@
 
     python tools/oracle_check.py guelph [bremerhaven ...] [--cities FILE ...] [--pbf FILE] [--work DIR]
         [--engine DIR] [--sc DIR] [--heap GB] [--quests FILE] [--kind custom|filter|all] [--only Name,Name]
-        [--engine-opts "-D..."] [--steps engine,oracle,diff]
+        [--engine-opts "-D..."] [--today ISO] [--gate] [--via-gradle] [--steps engine,oracle,diff]
 
 For each city:
 1. engine: the installed engine counts the city alone (`--area-unit city`), with `--dump-elements`/`--dump-city`
@@ -12,9 +12,11 @@ For each city:
    pass's bounding box.
 2. oracle: `:app:checkCustomQuests` in the SC checkout (tools/sc-harness/README.md) on that input, with that box as
    `-PcheckBbox` and the city's zone as `-PcheckZone`.
-3. diff: per quest, the engine's set against the oracle's. The oracle applies no country gating, so a quest that is
-   off in the city's `countryCodes` (its `enabledInCountries` in the registry, as the engine's Gating.kt decides it)
-   must be empty on the engine's side and is reported as gated, not as a difference.
+3. diff: per quest, the engine's set against the oracle's. Without `--gate` the oracle applies no country gating, so
+   a quest that is off in the city's `countryCodes` (its `enabledInCountries` in the registry, as the engine's
+   Gating.kt decides it) must be empty on the engine's side and is reported as gated, not as a difference. With
+   `--gate` the oracle gates by SC's own boundaries at each quest's position (`-Dsc.gate=true`), and every set must be
+   equal as it is: this also checks the engine's gating instead of trusting the hand-typed codes.
 
 Verdict per city: PASS (every quest's set equal), DIFF (any quest differs; the elements are in <work>/diff.tsv),
 CLOCK (the two sides read the clock in different quarter-days of the city's zone, see below), FAIL (a step failed).

@@ -24,6 +24,16 @@ class QuarterTest(unittest.TestCase):
         self.assertNotEqual(oc.quarter(a, "Europe/Berlin"), oc.quarter(b, "Europe/Berlin"))
 
 
+    def test_dst_zones_keep_an_hour_clear_of_a_mark(self):
+        # 18:30 Toronto (23:30Z): an hour back is 17:30, the quarter before; Tokyo has no DST, so no margin
+        near = datetime(2026, 11, 28, 23, 30, tzinfo=timezone.utc)
+        self.assertEqual(len(oc.quarters_of([near], "America/Toronto")), 2)
+        self.assertEqual(len(oc.quarters_of([near], "Asia/Tokyo")), 1)
+        a = datetime(2026, 11, 29, 0, 30, tzinfo=timezone.utc)   # 19:30 Toronto
+        b = datetime(2026, 11, 29, 3, 30, tzinfo=timezone.utc)   # 22:30 Toronto
+        self.assertEqual(oc.quarters_of([a, b], "America/Toronto"), {("2026-11-28", 3)})
+
+
 class GatingTest(unittest.TestCase):
     def test_as_the_engines_countries(self):
         self.assertTrue(oc.is_enabled({"type": "AllCountries"}, ["JP"]))

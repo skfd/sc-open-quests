@@ -136,3 +136,22 @@ engine change. Until the gating fix, Washington fails under `--gate` by design o
 `-Dopenquests.matchCache=verify -Dopenquests.verifyFast=true`, all 53 Ontario cities of config/cities.json,
 `ontario-2026-11-24.osm.pbf`, `-Xmx24g`: exit 0 in 30 min 38 s (area pass 1,795 s with ports beside twins). "area: fast
 twins matched their ports on 689 map data runs"; the match cache met no element on which it and the full ask differ.
+
+## Checks before the hand-back, 19:45
+
+- The oracle's checkout is at f8a754b1674a316d2fd01b7870d69ff371cf74e2, the `commit=` of engine/SC-VERSION.txt.
+- `-Dopenquests.matchCache=verify` took effect: `MATCH_CACHE` reads the property and `Engine.offerInZone` calls
+  `verifySettled` for every settled element when it is `verify`; no log line on success, so "no difference met".
+- **Where the typed path runs** (the DC gap above): the world day's cells carry `countryCodes: None`
+  (tools/world_cells.py, tools/stream/world_tier2.py), so they gate by position as the app does. The daily gate's
+  direct side (tools/stream/world_gate.py `clip_side` -> `run.region_cities`) cuts config/cities.json with its typed
+  codes. So the gate compares typed gating (clip) with position gating (world): a city whose OSM outline reaches past
+  SC's simplified border shows a DC-like gap there, inside the 0.1% bar, and the `gate-beyond-europe` branch would
+  meet the same for cities outside Europe (Washington: AddCycleway +53 on the clip side).
+- Nothing reads data/boundaries by glob (only by the paths in a cities file), so the two new boundary files are inert
+  outside the oracle.
+- SC's unpatched `RelativeDate.MULTIPLIER` is a plain `var MULTIPLIER: Float = 1f` in the companion, so the
+  resurvey-setting check (scope above) can set it from the harness.
+- Left: no Gradle daemon (`gradlew --status`: none; no `--stop` run, since it reaches every checkout's daemons), no
+  java process. The shikoku and district-of-columbia extracts stay in the shared store, unpinned (14-day retention).
+  Run files (about 3 GB) in C:/Users/kk/AppData/Local/sc-oracle/runs, the built checkout beside them.
