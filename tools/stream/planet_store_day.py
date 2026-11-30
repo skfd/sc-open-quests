@@ -590,16 +590,22 @@ def run_notes_dump() -> Path | None:
     return runmod.notes_dump()
 
 
+DONE = {"days": 0}   # the days this run has done so far, kept by `days` as each ends
+
+
 def days(max_days: int, day=None) -> int:
     """day after day until one says there is no more to do (`day`: one_day; a test gives its own); the days done.
     run.MemoryBusy ends the run and is not a STOP: it comes from the gate before an engine starts (world_gate.
     clip_side), with the store and the world at D, `finished` written and the node file at D-1, which is the state
     one_day resumes from ("resuming", then the gate only: gate.json is not there yet, the regions already counted
     keep their `done`), so the next run does the gate again and nothing else of the day twice."""
-    n = 0
+    n = DONE["days"] = 0
     try:
-        while n < max_days and (day or one_day)():
+        # guarded: a failure outside the day's own steps (store_tail's JSON reads, record_work's copy, the diff's
+        # hard link) is a stop too, not an exit 1 with no STOPPED (H9); Paused and MemoryBusy pass through as before
+        while n < max_days and guarded("the day, outside its steps,", day or one_day):
             n += 1
+            DONE["days"] = n   # main's end line counts the days done after a stop too (H4)
     except WG.run.MemoryBusy as e:
         # not the text "STOPPED:" in this line: store_lock.run_going reads that in the log as a run's end by a stop
         log(f"not now: {e}. No STOPPED written, since nothing failed and nothing is half written; the next run "
@@ -652,6 +658,65 @@ def end_orphans(pid: int) -> None:
         log(f"orphans: none of the run that is gone (pid {pid}) left")
 
 
+def refuse_if_stopped() -> None:
+    """L1: STOPPED says the last run stopped: refuse, exit 1, nothing else"""
+    if STOPPED.exists():
+        log(f"refusing: {STOPPED} says {STOPPED.read_text().strip()}")
+        sys.exit(1)
+
+
+def running_pid(text: str) -> int | None:
+    try:
+        return int(text.split()[1])
+    except (IndexError, ValueError):
+        return None
+
+
+def claim_running() -> bool:
+    """RUNNING made by this run, "<iso> <pid>", created exclusively: two runs starting together cannot both pass
+    (H2; it used to be checked, then written after the binary's copy). One that names a live process or no readable
+    pid is another run's (the scheduled task beside a catch-up started by hand): False, `not starting`. One left by
+    a run that is gone is taken over: its orphans ended, then moved aside under a name of this run's own and read
+    back, so of two runs taking over the same file only the one that moved that very file goes on."""
+    me = f"{dt.datetime.now().isoformat(timespec='seconds')} {os.getpid()}\n"
+    for _ in range(2):
+        try:
+            with open(RUNNING, "x", encoding="utf-8") as f:
+                f.write(me)
+            return True
+        except FileExistsError:
+            pass
+        try:
+            text = RUNNING.read_text(encoding="utf-8")
+        except FileNotFoundError:
+            continue   # gone between the two: try to make it again
+        pid = running_pid(text)
+        alive = pid is not None and str(pid) in subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/NH"],
+                                                                capture_output=True, text=True).stdout
+        if alive or pid is None:
+            log(f"another run holds {RUNNING} ({text.strip()}): not starting")
+            return False
+        log(f"{RUNNING} left by a run that is gone (pid {pid}): taking over")
+        end_orphans(pid)
+        aside = RUNNING.with_name(f"{RUNNING.name}.gone-{pid}-by-{os.getpid()}")
+        try:
+            os.replace(RUNNING, aside)
+            moved = aside.read_text(encoding="utf-8")
+        except FileNotFoundError:
+            moved = None
+        if moved != text:   # another run took it over first and made its own: put that back, leave it to it
+            if moved is not None:
+                try:
+                    os.rename(aside, RUNNING)
+                except OSError:
+                    pass
+            log(f"another run took {RUNNING} over first: not starting")
+            return False
+        aside.unlink(missing_ok=True)
+    log(f"{RUNNING} could not be made: not starting")
+    return False
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--max-days", type=int, default=40)
@@ -660,9 +725,7 @@ def main():
     a = ap.parse_args()
     if not a.console:
         own_output()
-    if STOPPED.exists():
-        log(f"refusing: {STOPPED} says {STOPPED.read_text().strip()}")
-        sys.exit(1)
+    refuse_if_stopped()
     waited = 0
     while not a.no_wait and daily_run_going() and waited < 180:
         if waited == 0:
@@ -686,28 +749,22 @@ def main():
             return
         time.sleep(60)
         waited += 1
-    if RUNNING.exists():  # another run (the scheduled task beside a catch-up started by hand) is moving the store
-        try:
-            pid = int(RUNNING.read_text(encoding="utf-8").split()[1])
-        except (IndexError, ValueError):
-            pid = None
-        alive = pid is not None and str(pid) in subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/NH"],
-                                                                capture_output=True, text=True).stdout
-        if alive or pid is None:
-            log(f"another run holds {RUNNING} ({RUNNING.read_text(encoding='utf-8').strip()}): not starting")
-            return
-        log(f"{RUNNING} left by a run that is gone (pid {pid}): taking over")
-        end_orphans(pid)
-    shutil.copy2(EXE_SRC, EXE)  # a rebuild of tilestore/ while this runs does not touch the binary in use
+    refuse_if_stopped()  # a stop written during the waits (up to 12 h) holds too (H1)
+    if not claim_running():
+        return
+    try:
+        shutil.copy2(EXE_SRC, EXE)  # a rebuild of tilestore/ while this runs does not touch the binary in use
+    except BaseException:
+        RUNNING.unlink(missing_ok=True)
+        raise
     log(f"planet store run started; binary {EXE_SRC} copied")
     qos.start(log)  # the switch SCOQ_QOS / data/qos.txt: this run's processes off power throttling (qos.py); never raises
-    n = 0
-    RUNNING.write_text(f"{dt.datetime.now().isoformat(timespec='seconds')} {os.getpid()}\n", encoding="utf-8")
+    DONE["days"] = 0
     try:
-        n = days(a.max_days)
+        days(a.max_days)
     finally:
         RUNNING.unlink(missing_ok=True)
-        log(f"planet store run ended: {n} days")
+        log(f"planet store run ended: {DONE['days']} days")
         publish()
 
 
