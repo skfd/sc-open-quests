@@ -183,6 +183,14 @@ equal in the shadow days; H6 is the Rust loop's own.
    `WS.route`; tier 2's `rect_rows` and `rect_groups` around `tilestore read`; the parts of `T2.after_cover` not yet
    Rust; `world_notes` and `N.notes_table`; the gate's `compare`; snapshot and restore. Any order taken from
    CPython's dict or set iteration is reproduced, as for the cover and the rectangles.
+   **Split (11-29), by whether a whole-day comparison could say where a difference came from:**
+   - its own command and proof: the engines' dumps to rows (**done 11-29**: `tilestore ingest`, rehearsal dumps
+     equal on the rehearsal's and the planet's table; no planet dumps exist, a day deletes its work), `WS.route`,
+     `rect_groups`, `notes_table` with `open_keys`, the gate's `compare`, what is left of `after_cover`;
+   - left to the skeleton's whole-day comparison: `changed_keys`, the overlay, snapshot and restore, `sets.save`;
+   - `notes_day.empty_pbf` (the last pyosmium on the daily path): proven by equal note-engine output, not equal
+     PBF bytes.
+   No order by cost for these: 11-29's timings are main's Python, and the branch has no planet day yet.
 3. The hazards' tests and their Python fixes (H1-H5, H7-H9), owner's word first for each that changes live code.
 4. The Rust skeleton: `tilestore day` running the steps in-process, the engines and the glue as children; the
    markers, the clocks and the log as above; `day.pkl` replaced by a JSON day file (owner's call: it changes the

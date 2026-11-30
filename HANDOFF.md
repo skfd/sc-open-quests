@@ -62,27 +62,26 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 - **Four tasks done 11-27 evening (owner chose them, 20:45):** the share card redraws monthly (merged); the Overture
   tool's same-name gap (merged, class `same-name-kept`); the horizon guard (branch `horizon-guard`, Next 4); the history
   cut rehearsed on Berlin (merged; findings in BACKLOG's release-2 entry).
-- **Rust port (as of 11-29 18:40):** branch `rust-world-day` (head ca72bd023), worktree `../sc-open-quests-rust-day`,
-  not merged; suites there pass (529 Python, 1 skipped; Rust 13). Twelve steps in `tilestore`, each behind
+- **Rust port (as of 11-29 20:15):** branch `rust-world-day` (head 1c54bd8c8), worktree `../sc-open-quests-rust-day`,
+  not merged; suites there pass (536 Python, 1 skipped; Rust 13). Thirteen steps in `tilestore`, each behind
   `SCOQ_RUST_*=0` with a Python fallback, each proven equal on real data: the diff read, tier 1's small PBF, the row
   files, the counts, touched and rects, the engine files, the rectangles, the cover's marks, the whole cover, the store
-  context's asks (dayctx). Every switch on equals every switch off on the replayed rehearsal day (6,947 outputs).
-  **The true D-1 planet check passed on 11-29** (5191 at generation 27, run by hand after both scheduled runs refused
-  on a path bug, fixed): the cover's 16.4M codes equal (Python 174 s, Rust 48 s); the store context's 170 files equal
-  once `context.rs` read the vertex ways' tiles in key order (the order had been random per process; dayctx 219 s
-  Python, 246 s Rust). Story and numbers: journal/2026-11-28-rust-for-the-world-days-python.md. **Keep
-  `.scratch/r1/eu`** (the rehearsal day the proofs stand on). **The worktree's `.scratch` holds two junctions into
-  main's (`r1`, `world-places`): unlink them, never delete through them, before removing the worktree.** **Merged only
-  once the whole world day is in Rust (owner, 11-28 01:55)**; at the merge, `cargo build --release` in main's
-  `tilestore/` first. **Next, waiting on the owner's word:** the loop's rules are written,
-  [design/topics/the-world-loop-in-rust-what-it-must-keep.md](design/topics/the-world-loop-in-rust-what-it-must-keep.md)
-  (30 rules; 9 hazards not to copy). **Step 1 done 11-29 (owner: "yes"):** `tests/test_loop_rules.py`, 39 tests
-  pinning the rules no test pinned (start, RUNNING, publish, HOLD, PAUSE, every resume branch, a day's order,
-  gate.json after compaction, store_lock, `day_steps` on 11-29's real log), each of three deliberate breaks of the
-  loop caught; still unpinned: engines never killed (L22). The proposed order from here: the data work still in Python between the ported steps (dump_rows and place-set numbering,
-  changed_keys, the node overlay, rect_rows, notes_table, the gate's compare, the diff as dicts), each ported and
-  proven; the hazards' Python fixes (each with the owner's word); the Rust skeleton (`day.pkl` to JSON, owner's call);
-  shadow days (a planet copy, disk unsized); the merge between days.
+  context's asks (dayctx), and since 11-29 the engines' dumps into rows (`tilestore ingest`). Every switch on equals
+  every switch off on the replayed rehearsal day (6,947 outputs). **The true D-1 planet check passed on 11-29** (5191
+  at generation 27): the cover's 16.4M codes equal (Python 174 s, Rust 48 s), the store context's 170 files equal.
+  Story and numbers: journal/2026-11-28-rust-for-the-world-days-python.md. **Keep `.scratch/r1/eu`** (the rehearsal
+  day the proofs stand on). **The worktree's `.scratch` holds two junctions into main's (`r1`, `world-places`):
+  unlink them, never delete through them, before removing the worktree.** **Merged only once the whole world day is
+  in Rust (owner, 11-28 01:55)**; at the merge, `cargo build --release` in main's `tilestore/` first. **The loop**
+  ([design/topics/the-world-loop-in-rust-what-it-must-keep.md](design/topics/the-world-loop-in-rust-what-it-must-keep.md),
+  30 rules, 9 hazards): step 1 done 11-29 (`tests/test_loop_rules.py`, 39 tests; unpinned: L22, engines never
+  killed). **Step 2 under way (owner, 11-29: "go ahead"):** the Python data work between the Rust steps. Done:
+  `tilestore ingest` (tier 1 and 2's dumps into rows with place-set numbering; rehearsal dumps equal on the
+  rehearsal's and the planet's 369 MB table; tier 2's 4.5M rows 23 s to 5 s; no planet dumps exist to test on). Left,
+  each its own command and proof: `WS.route`, `rect_groups`, `notes_table`/`open_keys`, the gate's `compare`, the rest
+  of `after_cover`, `empty_pbf` (the last pyosmium; proven by equal note-engine output). Left to the skeleton's
+  whole-day comparison: `changed_keys`, the overlay, snapshot/restore, `sets.save`. Then the hazards' fixes (owner's
+  word each), the skeleton (`day.pkl` to JSON, owner's call), shadow days (disk unsized), the merge between days.
 - **Worktrees (as of 11-27):** `.claude/worktrees/agent-a9b152efd4c2e1246` (P3's 28.6 GB rehearsal data, kept for three
   traces) and `../sc-open-quests-place-ids` (branch `place-ids`, merged). Leave both.
 
