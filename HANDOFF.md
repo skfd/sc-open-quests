@@ -62,8 +62,8 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 - **Four tasks done 11-27 evening (owner chose them, 20:45):** the share card redraws monthly (merged); the Overture
   tool's same-name gap (merged, class `same-name-kept`); the horizon guard (branch `horizon-guard`, Next 4); the history
   cut rehearsed on Berlin (merged; findings in BACKLOG's release-2 entry).
-- **Rust port (as of 11-30 13:55):** branch `rust-world-day` (head d6effdbd5), worktree `../sc-open-quests-rust-day`,
-  not merged; suites there pass (556 Python, 1 skipped; Rust 13). Sixteen steps in `tilestore`, each behind
+- **Rust port (as of 11-30 17:30):** branch `rust-world-day` (head 056f28b6f, main merged in), worktree
+  `../sc-open-quests-rust-day`, not merged; suites there pass (593 Python, 1 skipped; Rust 13). Sixteen steps in `tilestore`, each behind
   `SCOQ_RUST_*=0` with a Python fallback, each proven equal on real data: the diff read, tier 1's small PBF, the row
   files, the counts, touched and rects, the engine files, the rectangles, the cover's marks, the whole cover, the store
   context's asks (dayctx), and since 11-29 the dumps into rows, the rows to files, the empty PBF, the gate's compare. Every switch on equals
@@ -84,12 +84,11 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   `rect_groups`, the rest of `after_cover`. **Decided (owner, 11-30 13:51):** H1-H5 and H7-H9 fixed in
   main's Python loop (test first, one commit each, between days only); `day.pkl` becomes JSON in the Rust loop only;
   shadow days: measure a hard-linked planet copy's disk first; `notes_table`/`open_keys` ported too.
-  **Hazard fixes built, not merged (as of 11-30 14:10):** branch `loop-hazards` (head 757ce04e6), worktree
-  `../sc-open-quests-hazards`, off main: the 39 loop tests cherry-picked, `tests/test_loop_hazards.py` (each failed
-  on the loop before its fix), suite 547 passed. Merge into main only after 11-30's `publish: exit` line, with no
-  STOPPED and nothing under `.scratch/planet-day/world-days/`; then the suite in main, main into `rust-world-day`,
-  the rules doc (L3, L5, L7) updated. If restarted: check those three, then `git merge --ff-only loop-hazards`. Then the
-  skeleton, the tests on both loops, shadow days, the merge between days.
+  **Hazard fixes merged into main (11-30 17:10, after 11-30's publish)**, suite in main 549 passed; the rules doc's
+  L1-L7 and §7 say what changed. **First live run with them: 12-01 14:45. Check after it:** `planet-store.log` has
+  world_day's own lines (e.g. `tilestore rows`), the ended line says `1 days`, no `RUNNING.gone-*` left beside the
+  store. Next: port `notes_table`/`open_keys`, measure the shadow-day disk, then the skeleton, the tests on both
+  loops, shadow days, the merge between days.
 - **Worktrees (as of 11-27):** `.claude/worktrees/agent-a9b152efd4c2e1246` (P3's 28.6 GB rehearsal data, kept for three
   traces) and `../sc-open-quests-place-ids` (branch `place-ids`, merged). Leave both.
 
