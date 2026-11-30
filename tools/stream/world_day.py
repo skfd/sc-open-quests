@@ -52,6 +52,14 @@ def _log(msg):
     print(f"[{time.strftime('%H:%M:%S')}] {msg}", flush=True)
 
 
+def write_replace(path: Path, text: str) -> None:
+    """a file other steps read written whole: a temporary name beside it, then replaced (H3; as day_cache's markers)"""
+    tmp = path.with_name(path.name + ".writing")
+    tmp.write_text(text, encoding="utf-8")
+    os.replace(tmp, path)
+
+
+
 def quiet(ahead_minutes: int = 0):
     """no wait: the world day kept out of the city run's window (world_cells.quiet, backfill_history.QUIET, 11:55-14:15
     local) while that run counted the cities at 12:15; its task was deleted on 2026-11-26 and the world's day counts the
@@ -936,21 +944,28 @@ def finish(day: Day) -> dict:
            "tier2": t2s, "notes": dict(nst), "seconds": {k: round(v, 1) for k, v in T.items()}}
     if kept:   # a resumed finish: these steps' seconds are the stopped run's (the cover's) or not in the day's
         rec["kept"] = kept
+    rec = record_day(w, day.work, t2w, meta, rec, T,
+                     lambda: T2.changed_keys(day.last_node, day.last_way, day.last_rel))
+    log(f"day {day.today[:10]} done: {json.dumps(rec['seconds'])}")
+    return rec
+
+
+def record_day(w: Path, work: Path, t2w: Path, meta: dict, rec: dict, T: dict, changed_keys) -> dict:
+    """the day's record: world.json with the day appended and its clock moved (written whole: H3), then what the
+    check splits differences by (every key a day touched, every rectangle: touched.npy, rects.npy, timed), then
+    work/day.json, whole too and with those seconds (H8; world.json's record is written before they are known)"""
     meta["days"].append(rec)
-    (w / WS.WORLD_META).write_text(json.dumps(meta, indent=1), encoding="utf-8")
-    (day.work / "day.json").write_text(json.dumps(rec, indent=1), encoding="utf-8")
-    # what the check splits differences by: every key a day touched, every rectangle
+    write_replace(w / WS.WORLD_META, json.dumps(meta, indent=1))
     t = time.time()
     tf = w / "touched.npy"
-    keys = T2.changed_keys(day.last_node, day.last_way, day.last_rel)
+    keys = changed_keys()
     np.save(tf, np.union1d(np.load(tf), keys) if tf.exists() else keys)
     rf = w / "rects.npy"
     rn = np.load(t2w / "rects.npy") if (t2w / "rects.npy").exists() else np.zeros((0, 5))
     np.save(rf, np.concatenate([np.load(rf), rn]) if rf.exists() else rn)
-    # timed after day.json and world.json were written: in the day's log line and the record returned, not in them
     T["touched and rects"] = time.time() - t
-    rec["seconds"]["touched and rects"] = round(T["touched and rects"], 1)
-    log(f"day {day.today[:10]} done: {json.dumps(rec['seconds'])}")
+    rec = {**rec, "seconds": {**rec["seconds"], "touched and rects": round(T["touched and rects"], 1)}}
+    write_replace(work / "day.json", json.dumps(rec, indent=1))
     return rec
 
 

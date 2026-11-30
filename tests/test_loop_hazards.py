@@ -138,6 +138,53 @@ class Days(TLR.Loop):
 
 
 
+class Records(unittest.TestCase):
+    def setUp(self):
+        import tempfile
+        self.t = tempfile.TemporaryDirectory()
+        self.addCleanup(self.t.cleanup)
+        d = Path(self.t.name)
+        self.w, self.work, self.t2w = d / "w", d / "work", d / "work" / "t2"
+        for x in (self.w, self.t2w):
+            x.mkdir(parents=True)
+        self.old = {"clock": "2026-11-29T00:00:00Z", "days": [{"today": "2026-11-29T00:00:00Z"}]}
+        (self.w / "world.json").write_text(json.dumps(self.old, indent=1), encoding="utf-8")
+        np.save(self.w / "touched.npy", np.array([1, 5], np.int64))
+        np.save(self.w / "rects.npy", np.ones((1, 5)))
+        np.save(self.t2w / "rects.npy", np.full((2, 5), 2.0))
+
+    def record(self):
+        meta = json.loads((self.w / "world.json").read_text(encoding="utf-8"))
+        meta["clock"] = "2026-11-30T00:00:00Z"
+        rec = {"today": "2026-11-30T00:00:00Z", "seconds": {"cover": 1.0}}
+        return WD.record_day(self.w, self.work, self.t2w, meta, rec, {}, lambda: np.array([3, 5], np.int64))
+
+    def test_h8_day_json_has_the_touched_and_rects_seconds(self):
+        rec = self.record()
+        day = json.loads((self.work / "day.json").read_text(encoding="utf-8"))
+        self.assertIn("touched and rects", day["seconds"])
+        self.assertEqual(day, rec)
+        world = json.loads((self.w / "world.json").read_text(encoding="utf-8"))
+        self.assertEqual(world["days"][-1], {"today": "2026-11-30T00:00:00Z", "seconds": {"cover": 1.0}})
+        self.assertEqual(world["clock"], "2026-11-30T00:00:00Z")
+        self.assertEqual(np.load(self.w / "touched.npy").tolist(), [1, 3, 5])
+        self.assertEqual(np.load(self.w / "rects.npy").shape, (3, 5))
+        self.assertEqual([p.name for p in self.w.iterdir() if p.name.endswith(".writing")], [])
+
+    def test_h3_a_write_that_fails_leaves_world_json_whole(self):
+        def fails(src, dst):
+            raise OSError("disk full")
+        with mock.patch.object(WD.os, "replace", fails), self.assertRaises(OSError):
+            self.record()
+        self.assertEqual(json.loads((self.w / "world.json").read_text(encoding="utf-8")), self.old)
+        self.assertFalse((self.work / "day.json").exists())
+
+    def test_h3_finish_writes_through_record_day(self):
+        src = inspect.getsource(WD.finish)
+        self.assertIn("record_day(", src)
+        self.assertNotIn("WORLD_META).write_text", src)
+        self.assertNotIn('"day.json").write_text', src)
+
 
 
 if __name__ == "__main__":
