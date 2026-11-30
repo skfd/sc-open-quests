@@ -170,6 +170,10 @@ CUT `.scratch/planet-cut/`, DD `.scratch/planet-day/world-days/<D>/`, W the worl
 Each is a change of behaviour, so it lands in Python too when it is cheap (H1-H5, H7-H9), to keep the two loops
 equal in the shadow days; H6 is the Rust loop's own.
 
+**Decided (owner, 11-30 13:51):** all of H1-H5 and H7-H9 go into the live Python loop on main, a failing test first,
+one commit each, made between days (never beside a running day); the branch then takes main. H6 is the Rust loop's
+only.
+
 ### 8. Order of the work (proposed, owner's call)
 
 1. The missing tests (every "Pinned: none", L28 with a real day's log), against the Python, on the branch. Tests
@@ -193,7 +197,8 @@ equal in the shadow days; H6 is the Rust loop's own.
      snapshots, a FAIL among them; `counts.npz` read without zip sizes, which move to the zip64 extra past 2^31-1
      bytes, proven on a synthetic 2.16 GB `m.npy`; each entry read to its end and its CRC-32 checked, as
      zipfile does);
-   - its own command and proof, left: `notes_table` with `open_keys`
+   - its own command and proof, left (**ported too: owner, 11-30**, so the merge rule stays literal): `notes_table`
+     with `open_keys`
      (rebuilt only when the notes clip changes, cached as `.npz`: nothing gained a day, and its 6-decimal truncation
      of parsed floats needs a float parse that rounds as Python's does);
    - left to the skeleton's whole-day comparison: `changed_keys`, the overlay, snapshot and restore, `sets.save`,
@@ -202,8 +207,9 @@ equal in the shadow days; H6 is the Rust loop's own.
    No order by cost for these: 11-29's timings are main's Python, and the branch has no planet day yet.
 3. The hazards' tests and their Python fixes (H1-H5, H7-H9), owner's word first for each that changes live code.
 4. The Rust skeleton: `tilestore day` running the steps in-process, the engines and the glue as children; the
-   markers, the clocks and the log as above; `day.pkl` replaced by a JSON day file (owner's call: it changes the
-   resume files).
+   markers, the clocks and the log as above; `day.pkl` replaced by a JSON day file. **Decided (owner, 11-30): JSON
+   in the Rust loop only**; the Python loop keeps its pickle until the merge, which happens between days.
 5. The tests pointed at both loops; the rehearsal world's replayed day (`replayday.py`) through the Rust loop.
-6. Shadow days on a planet copy under a HOLD (its disk cost not yet sized; owner's call); then the merge, between
-   days.
+6. Shadow days on a planet copy under a HOLD; then the merge, between days. **Decided (owner, 11-30): measure
+   first** what a planet copy needs (read-only big files hard-linked, as `replayday.py` does) and bring the number
+   before anything is copied.

@@ -317,3 +317,13 @@ the daily path.
   for the world day's other modules. Suite 556 passed, 1 skipped; cargo test 13; the synthetic 2.16 GB case equal
   again. .scratch/rust-gate/out-1129 (137 MB, the rerun's snapshots) kept as the proof's input, rerunnable while
   W/counts/2026-11-29 exists.
+
+## 2026-11-30 13:51: the loop's decisions
+
+The owner answered the four asks ("Loop decisions"):
+- Hazards: all three groups into the live loop on main: start/stop (H1 H2 H4 H9), safe writes (H3), records (H5 H7
+  H8). Tests first, one commit each, between days.
+- day.pkl: "JSON, Rust loop only".
+- Shadow days: "Measure, then decide" (a hard-linked planet copy's disk, before anything is copied).
+- notes_table / open_keys: "Port it too".
+Recorded 13:55, 50 minutes before the 11-30 day; no fix made beside it.

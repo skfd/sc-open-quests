@@ -62,7 +62,7 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 - **Four tasks done 11-27 evening (owner chose them, 20:45):** the share card redraws monthly (merged); the Overture
   tool's same-name gap (merged, class `same-name-kept`); the horizon guard (branch `horizon-guard`, Next 4); the history
   cut rehearsed on Berlin (merged; findings in BACKLOG's release-2 entry).
-- **Rust port (as of 11-29 22:45):** branch `rust-world-day` (head d6effdbd5), worktree `../sc-open-quests-rust-day`,
+- **Rust port (as of 11-30 13:55):** branch `rust-world-day` (head d6effdbd5), worktree `../sc-open-quests-rust-day`,
   not merged; suites there pass (556 Python, 1 skipped; Rust 13). Sixteen steps in `tilestore`, each behind
   `SCOQ_RUST_*=0` with a Python fallback, each proven equal on real data: the diff read, tier 1's small PBF, the row
   files, the counts, touched and rects, the engine files, the rectangles, the cover's marks, the whole cover, the store
@@ -80,9 +80,11 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   rehearsal's and the planet's 369 MB table; tier 2's 4.5M rows 23 s to 5 s; no planet dumps exist to test on),
   `tilestore rows` route (231M planet rows), `tilestore emptypbf` (equal note-engine output; pyosmium is then off the
   planet's daily path), `tilestore gate` (the gate's compare; 11-29's real gate and two shifted days equal, 1.3 s
-  against 2.0). Left with its own proof: `notes_table`/`open_keys` (nothing gained a day). Left to the skeleton's whole-day comparison: `changed_keys`, the overlay, snapshot/restore, `sets.save`,
-  `rect_groups`, the rest of `after_cover`. Then the hazards' fixes (owner's word each), the skeleton (`day.pkl` to
-  JSON, owner's call), shadow days (disk unsized), the merge between days.
+  against 2.0). Left with its own proof: `notes_table`/`open_keys`. Left to the skeleton's whole-day comparison: `changed_keys`, the overlay, snapshot/restore, `sets.save`,
+  `rect_groups`, the rest of `after_cover`. **Decided (owner, 11-30 13:51):** H1-H5 and H7-H9 fixed in
+  main's Python loop (test first, one commit each, between days only); `day.pkl` becomes JSON in the Rust loop only;
+  shadow days: measure a hard-linked planet copy's disk first; `notes_table`/`open_keys` ported too. Then the
+  skeleton, the tests on both loops, shadow days, the merge between days.
 - **Worktrees (as of 11-27):** `.claude/worktrees/agent-a9b152efd4c2e1246` (P3's 28.6 GB rehearsal data, kept for three
   traces) and `../sc-open-quests-place-ids` (branch `place-ids`, merged). Leave both.
 
