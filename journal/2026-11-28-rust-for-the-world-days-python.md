@@ -268,3 +268,20 @@ rect_to_cell, the note quest dropped) and the callers' np.unique. Ported as `til
   6,947 outputs equal; the on side logged `tilestore ingest: 0.1 s`.
 Seen on the way: note_quests' empty PBF is still written by pyosmium (notes_day.empty_pbf), so pyosmium is still on
 the daily path.
+
+## 2026-11-29 evening: step 2, the round trip, route and the empty PBF
+
+- ingest on the planet's table (369 MB: 1,814,639 parts, 7,779,129 sets): the first wiring wrote the whole table
+  out and back each call (5.4 s; Python's tier 1 ingest is 9 s a planet day). Now the binary reads place-sets.json
+  itself with a reader of its own (not a serde Value) and only what was interned since goes either way: 2.5 s a call.
+  Equal again everywhere, now through WD.ingest_rust (the real path), in two calls (the second given what the first
+  interned). The full suite caught test_day_cache's kept-group test faking dump_rows with no table: it now pins
+  SCOQ_RUST_INGEST off.
+- world_state.route as `tilestore rows` route (branch 811ae2f62): 231,063,474 planet rows against the planet's 128
+  rects (numpy 83 s, Rust 15 s) and 222,111,690 against the rehearsal's 16 (38,951,770 in none) equal.
+- notes_day.empty_pbf as `tilestore emptypbf` (a9f027da9): the note engines of the rehearsal's f0, f5, f9 on the
+  pyosmium file and on Rust's give the same counts and snapshots, the run's seconds and the input file's sha256 aside.
+- Replays of 2026-11-10, every switch off against on: 6,947 outputs equal after ingest, again after route.
+- Moved to the skeleton's whole-day comparison: rect_groups and the rest of after_cover (glue whose outputs the
+  day's files show). Left with own proofs: the gate's compare, notes_table/open_keys (cached per clip; a Rust float
+  parse would have to round as Python's at its 6-decimal truncation).

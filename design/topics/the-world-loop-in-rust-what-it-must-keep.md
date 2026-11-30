@@ -184,12 +184,17 @@ equal in the shadow days; H6 is the Rust loop's own.
    Rust; `world_notes` and `N.notes_table`; the gate's `compare`; snapshot and restore. Any order taken from
    CPython's dict or set iteration is reproduced, as for the cover and the rectangles.
    **Split (11-29), by whether a whole-day comparison could say where a difference came from:**
-   - its own command and proof: the engines' dumps to rows (**done 11-29**: `tilestore ingest`, rehearsal dumps
-     equal on the rehearsal's and the planet's table; no planet dumps exist, a day deletes its work), `WS.route`,
-     `rect_groups`, `notes_table` with `open_keys`, the gate's `compare`, what is left of `after_cover`;
-   - left to the skeleton's whole-day comparison: `changed_keys`, the overlay, snapshot and restore, `sets.save`;
-   - `notes_day.empty_pbf` (the last pyosmium on the daily path): proven by equal note-engine output, not equal
-     PBF bytes.
+   - its own command and proof, **done 11-29**: the engines' dumps to rows (`tilestore ingest`: rehearsal dumps
+     equal on the rehearsal's and the planet's 369 MB table; no planet dumps exist, a day deletes its work),
+     `WS.route` (`tilestore rows` route: 231M planet rows equal), `notes_day.empty_pbf` (`tilestore emptypbf`,
+     proven by equal note-engine output on three plan files; pyosmium is then off the planet's daily path, by
+     reading the code: the fallbacks and a region's sparse node index still use it);
+   - its own command and proof, left: the gate's `compare` (reads `counts.npz`); `notes_table` with `open_keys`
+     (rebuilt only when the notes clip changes, cached as `.npz`: nothing gained a day, and its 6-decimal truncation
+     of parsed floats needs a float parse that rounds as Python's does);
+   - left to the skeleton's whole-day comparison: `changed_keys`, the overlay, snapshot and restore, `sets.save`,
+     and (moved here 11-29: glue whose outputs a day's files show directly) `rect_groups` and what is left of
+     `after_cover` (the plan's cells, the place boxes' cache, the areas and quantiles, `rects.npy`).
    No order by cost for these: 11-29's timings are main's Python, and the branch has no planet day yet.
 3. The hazards' tests and their Python fixes (H1-H5, H7-H9), owner's word first for each that changes live code.
 4. The Rust skeleton: `tilestore day` running the steps in-process, the engines and the glue as children; the
