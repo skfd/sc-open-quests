@@ -137,6 +137,16 @@ class Days(TLR.Loop):
             self.assertFalse(PSD.STOPPED.exists())
 
 
+class WorldDayLog(TLR.Loop):
+    def test_h5_the_world_days_own_lines_reach_the_loops_log(self):
+        WD._log("tilestore rows held: 1.2 s")
+        self.assertIn("tilestore rows held: 1.2 s", self.lines)
+
+    def test_h5_without_the_loop_they_are_printed(self):
+        with mock.patch.object(WD, "LOG_HOOK", None), mock.patch("builtins.print") as p:
+            WD._log("alone")
+        self.assertIn("alone", p.call_args[0][0])
+
 
 class Records(unittest.TestCase):
     def setUp(self):
@@ -185,6 +195,33 @@ class Records(unittest.TestCase):
         self.assertNotIn("WORLD_META).write_text", src)
         self.assertNotIn('"day.json").write_text', src)
 
+
+class CoverMarker(unittest.TestCase):
+    def setUp(self):
+        import tempfile
+        self.t = tempfile.TemporaryDirectory()
+        self.addCleanup(self.t.cleanup)
+        self.t2w = Path(self.t.name) / "t2"
+        self.clock = "2026-11-30T00:00:00Z"
+
+    def test_h7_the_marker_names_its_files_and_is_none_without_them(self):
+        DC.mark(self.t2w, {"clock": self.clock, **WD.T2_FILES})
+        for f in WD.T2_FILES.values():
+            (self.t2w / f).write_text("x")
+        self.assertIsNotNone(DC.done(self.t2w, self.clock, needs=WD.T2_NEEDS))
+        (self.t2w / "rects.npy").unlink()
+        self.assertIsNone(DC.done(self.t2w, self.clock, needs=WD.T2_NEEDS))
+
+    def test_h7_a_marker_of_before_the_fix_is_none(self):
+        """a marker written by the loop before H7 names no files: the cover runs again, as with no marker"""
+        DC.mark(self.t2w, {"clock": self.clock, "cstats": {}, "rinfo": {}, "seconds": {}})
+        self.assertIsNone(DC.done(self.t2w, self.clock, needs=WD.T2_NEEDS))
+
+    def test_h7_finish_marks_and_asks_with_the_files(self):
+        src = inspect.getsource(WD.finish)
+        self.assertIn("DC.done(t2w, day.today, needs=T2_NEEDS)", src)
+        self.assertIn("**T2_FILES})", src)
+        self.assertEqual(set(WD.T2_FILES.values()), {"codes.npy", "rects.npy", "cities.json"})
 
 
 if __name__ == "__main__":

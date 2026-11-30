@@ -90,6 +90,7 @@ except Exception as _e:  # noqa: BLE001
         day_done = staticmethod(lambda keep, log=None: None)
 
 WD.EXE = EXE  # the world day's store reads and lookups by the run's own copy of the binary
+WD.LOG_HOOK = lambda m: log(m)  # and every line it logs by its own default reaches this log, not only the .out (H5)
 
 
 def log(msg):

@@ -48,7 +48,13 @@ NOTE_QUEST = "OsmNoteQuestType"
 engine_room.ROOM.stop_check = DC.check_pause   # an engine waiting for room stops waiting when PAUSE is placed
 
 
+LOG_HOOK = None   # the loop's log (planet_store_day sets it): the lines logged by this module's default go there (H5)
+
+
 def _log(msg):
+    if LOG_HOOK is not None:
+        LOG_HOOK(msg)
+        return
     print(f"[{time.strftime('%H:%M:%S')}] {msg}", flush=True)
 
 
@@ -58,6 +64,11 @@ def write_replace(path: Path, text: str) -> None:
     tmp.write_text(text, encoding="utf-8")
     os.replace(tmp, path)
 
+
+# the cover's marker in t2/ names the files tier 2 and the day's record read from there: a marker whose files are gone
+# is no marker, and the cover runs again (H7)
+T2_FILES = {"codes": "codes.npy", "rects": "rects.npy", "cities": "cities.json"}
+T2_NEEDS = tuple(T2_FILES)
 
 
 def quiet(ahead_minutes: int = 0):
@@ -781,7 +792,7 @@ def finish(day: Day) -> dict:
     # the cover and its rectangles: kept in t2/ with their numbers once after_cover has ended; without its marker
     # t2/ is emptied (tier 2's groups hang on these rectangles)
     t2w = day.work / "t2"
-    plan_done = DC.done(t2w, day.today)
+    plan_done = DC.done(t2w, day.today, needs=T2_NEEDS)
     if plan_done is not None:
         cstats, rinfo = plan_done["cstats"], plan_done["rinfo"]
         T.update(plan_done["seconds"])
@@ -833,7 +844,7 @@ def finish(day: Day) -> dict:
         T["rectangles"] = TT.get("rectangles", 0)
         T["engine files"] = TT.get("engine files", 0)
         DC.mark(t2w, {"clock": day.today, "cstats": {k: int(v) for k, v in cstats.items()}, "rinfo": rinfo,
-                      "seconds": {k: v for k, v in T.items() if t_plan.get(k) != v}})
+                      "seconds": {k: v for k, v in T.items() if t_plan.get(k) != v}, **T2_FILES})
     added: dict[str, set] = defaultdict(set)
 
     # tier 1: the touched elements' last versions through the engine, every cell a city with its parts
