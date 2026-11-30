@@ -62,11 +62,11 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 - **Four tasks done 11-27 evening (owner chose them, 20:45):** the share card redraws monthly (merged); the Overture
   tool's same-name gap (merged, class `same-name-kept`); the horizon guard (branch `horizon-guard`, Next 4); the history
   cut rehearsed on Berlin (merged; findings in BACKLOG's release-2 entry).
-- **Rust port (as of 11-29 19:45):** branch `rust-world-day` (head a9f027da9), worktree `../sc-open-quests-rust-day`,
-  not merged; suites there pass (540 Python, 1 skipped; Rust 13). Fifteen steps in `tilestore`, each behind
+- **Rust port (as of 11-29 23:10):** branch `rust-world-day` (head 1f554ffa8), worktree `../sc-open-quests-rust-day`,
+  not merged; suites there pass (555 Python, 1 skipped; Rust 13). Sixteen steps in `tilestore`, each behind
   `SCOQ_RUST_*=0` with a Python fallback, each proven equal on real data: the diff read, tier 1's small PBF, the row
   files, the counts, touched and rects, the engine files, the rectangles, the cover's marks, the whole cover, the store
-  context's asks (dayctx), and since 11-29 the dumps into rows, the rows to files, the empty PBF. Every switch on equals
+  context's asks (dayctx), and since 11-29 the dumps into rows, the rows to files, the empty PBF, the gate's compare. Every switch on equals
   every switch off on the replayed rehearsal day (6,947 outputs). **The true D-1 planet check passed on 11-29** (5191
   at generation 27): the cover's 16.4M codes equal (Python 174 s, Rust 48 s), the store context's 170 files equal.
   Story and numbers: journal/2026-11-28-rust-for-the-world-days-python.md. **Keep `.scratch/r1/eu`** (the rehearsal
@@ -79,8 +79,8 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   11-29, each proven equal: `tilestore ingest` (dumps into rows with place-set numbering; rehearsal dumps on the
   rehearsal's and the planet's 369 MB table; tier 2's 4.5M rows 23 s to 5 s; no planet dumps exist to test on),
   `tilestore rows` route (231M planet rows), `tilestore emptypbf` (equal note-engine output; pyosmium is then off the
-  planet's daily path). Left with their own proof: the gate's `compare`, `notes_table`/`open_keys` (nothing gained a
-  day). Left to the skeleton's whole-day comparison: `changed_keys`, the overlay, snapshot/restore, `sets.save`,
+  planet's daily path), `tilestore gate` (the gate's compare; 11-29's real gate and two shifted days equal, 1.3 s
+  against 2.0). Left with its own proof: `notes_table`/`open_keys` (nothing gained a day). Left to the skeleton's whole-day comparison: `changed_keys`, the overlay, snapshot/restore, `sets.save`,
   `rect_groups`, the rest of `after_cover`. Then the hazards' fixes (owner's word each), the skeleton (`day.pkl` to
   JSON, owner's call), shadow days (disk unsized), the merge between days.
 - **Worktrees (as of 11-27):** `.claude/worktrees/agent-a9b152efd4c2e1246` (P3's 28.6 GB rehearsal data, kept for three

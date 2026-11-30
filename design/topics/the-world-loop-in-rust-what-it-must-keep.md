@@ -188,8 +188,11 @@ equal in the shadow days; H6 is the Rust loop's own.
      equal on the rehearsal's and the planet's 369 MB table; no planet dumps exist, a day deletes its work),
      `WS.route` (`tilestore rows` route: 231M planet rows equal), `notes_day.empty_pbf` (`tilestore emptypbf`,
      proven by equal note-engine output on three plan files; pyosmium is then off the planet's daily path, by
-     reading the code: the fallbacks and a region's sparse node index still use it);
-   - its own command and proof, left: the gate's `compare` (reads `counts.npz`); `notes_table` with `open_keys`
+     reading the code: the fallbacks and a region's sparse node index still use it), and the gate's `compare`
+     (`tilestore gate`: gate.json's text equal on 11-29's real gate and on 11-28's and 11-27's counts against its
+     snapshots, a FAIL among them; `counts.npz` read without zip sizes, which move to the zip64 extra past 2^31-1
+     bytes, proven on a synthetic 2.16 GB `m.npy`);
+   - its own command and proof, left: `notes_table` with `open_keys`
      (rebuilt only when the notes clip changes, cached as `.npz`: nothing gained a day, and its 6-decimal truncation
      of parsed floats needs a float parse that rounds as Python's does);
    - left to the skeleton's whole-day comparison: `changed_keys`, the overlay, snapshot and restore, `sets.save`,

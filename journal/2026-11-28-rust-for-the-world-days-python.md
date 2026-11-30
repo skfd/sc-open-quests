@@ -287,3 +287,25 @@ the daily path.
   parse would have to round as Python's at its 6-decimal truncation).
 - The replay again with EMPTYPBF among the switches (19:51): 6,947 outputs equal; the on side's 16 note engines read
   Rust's empty PBF (113 bytes), the off side's pyosmium's (102).
+
+## 2026-11-29 late evening: step 2, the gate's compare
+
+- Owner, 22:24: "continue" (after the ask "port the gate's compare, or decide the Rust loop's open questions?"),
+  taken as the gate's compare; the loop's decisions still wait on the owner. The loop idle: 11-29 done 16:31,
+  published 16:44, next day 11-30 at 14:45.
+- The day's gate engines are deleted with its work folder, so they were run again on europe-2026-11-29 into
+  .scratch/rust-gate/out-1129 (22:25-22:30; 49, 91, 36, 40 s). compare_py over them is the kept
+  W/days/2026-11-29/gate.json, its timings aside: 19 of 32 equal, open 19,351,658 against 19,351,680.
+- `tilestore gate` (branch 1f554ffa8), world_gate.compare_rust, compare_py the fallback (SCOQ_RUST_GATE=0, no
+  binary, or a refusal: compare_py then raises what it raised). The advisor's catch: numpy writes counts.npz with
+  zip64 local headers (sizes 0xFFFFFFFF, seen on the planet's file), and CPython's zipfile moves an entry's sizes in
+  the central directory to the zip64 extra past 2^31-1 bytes; m.npy is 1,999,785,944 bytes at 11-29, about 29.8M
+  rows from the cliff. So no size is read from the zip: an entry is found by name and read for its npy shape.
+- Equal as json.dumps(indent=1) text (tools/stream/tilecheck/gatecmp.py, compare_rust called itself, never the
+  fallback): 11-29 (7,678 chars; numpy 2.0 s, Rust 1.3 s); 11-28's counts against 11-29's snapshots, clock relabelled
+  (0 of 32 equal, 36,730 chars, a PASS); 11-27's the same way (a FAIL: open 19,346,980 against 19,351,658); synthetic
+  counts of 30M rows with m.npy 2,160,000,128 bytes (its central directory entry checked: sizes 0xFFFFFFFF, 20-byte
+  zip64 extra). tests/test_rust_gate.py, 15: a missing city, a clip with no open quests, a quest on one side, 7
+  differing, 31 cities, rows and parts listed twice, a city in two snapshots, no clock, nothing open, and the
+  refusals (another clock, a float measure, a missing snapshot) falling back to numpy's raise or result. Suite 555
+  passed, 1 skipped.
