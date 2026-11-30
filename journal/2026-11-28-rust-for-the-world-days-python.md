@@ -309,3 +309,11 @@ the daily path.
   differing, 31 cities, rows and parts listed twice, a city in two snapshots, no clock, nothing open, and the
   refusals (another clock, a float measure, a missing snapshot) falling back to numpy's raise or result. Suite 555
   passed, 1 skipped.
+- Correction: m.npy at 11-29 is 27.77M rows; the zip64 cliff (2^31-1 bytes, 72 bytes a row) is at about 29.83M,
+  so about 2.05M rows (7%) away, not "29.8M rows from the cliff".
+- The advisor's other catches, done (d6effdbd5): the binary now reads every entry to its end and checks its CRC-32
+  (zipfile raises on a bad one; a test flips m.npy's), draining m.npy past the last gate city's row costs nothing
+  measurable (1.2 s, 11-29 still equal); planet_store_day sets WG.EXE to the run's copy of the binary, as it does
+  for the world day's other modules. Suite 556 passed, 1 skipped; cargo test 13; the synthetic 2.16 GB case equal
+  again. .scratch/rust-gate/out-1129 (137 MB, the rerun's snapshots) kept as the proof's input, rerunnable while
+  W/counts/2026-11-29 exists.

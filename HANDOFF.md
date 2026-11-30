@@ -62,8 +62,8 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 - **Four tasks done 11-27 evening (owner chose them, 20:45):** the share card redraws monthly (merged); the Overture
   tool's same-name gap (merged, class `same-name-kept`); the horizon guard (branch `horizon-guard`, Next 4); the history
   cut rehearsed on Berlin (merged; findings in BACKLOG's release-2 entry).
-- **Rust port (as of 11-29 23:10):** branch `rust-world-day` (head 1f554ffa8), worktree `../sc-open-quests-rust-day`,
-  not merged; suites there pass (555 Python, 1 skipped; Rust 13). Sixteen steps in `tilestore`, each behind
+- **Rust port (as of 11-29 22:45):** branch `rust-world-day` (head d6effdbd5), worktree `../sc-open-quests-rust-day`,
+  not merged; suites there pass (556 Python, 1 skipped; Rust 13). Sixteen steps in `tilestore`, each behind
   `SCOQ_RUST_*=0` with a Python fallback, each proven equal on real data: the diff read, tier 1's small PBF, the row
   files, the counts, touched and rects, the engine files, the rectangles, the cover's marks, the whole cover, the store
   context's asks (dayctx), and since 11-29 the dumps into rows, the rows to files, the empty PBF, the gate's compare. Every switch on equals
