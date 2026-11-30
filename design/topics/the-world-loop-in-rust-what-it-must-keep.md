@@ -27,14 +27,22 @@ CUT `.scratch/planet-cut/`, DD `.scratch/planet-day/world-days/<D>/`, W the worl
 
 - L1. STOPPED exists: log `refusing: CUT/STOPPED says <text>`, exit 1, nothing else. Pinned: test_loop_rules `RunStartAndEnd`.
 - L2. Wait for the daily run (up to 3 h, `logs/scheduler.log`), the inputs (up to 1 h, `data/inputs.lock` with a live
-  pid), the monthly planet job (up to 8 h, then "no days this run", return with no publish). Pinned: test_loop_rules `RunStartAndEnd`.
-- L3. RUNNING exists: its text is `"<iso> <pid>"`. Pid alive or unreadable: log `another run holds ...: not
-  starting`, return (exit 0, no publish). Pid gone: log `taking over`, `end_orphans(pid)` (pinned in
-  test_day_cache for its choice of processes), go on. Pinned: test_loop_rules `RunStartAndEnd` (unreadable, live, dead).
-- L4. Copy the binary (`tilestore.exe` to the run's own copy, so a rebuild does not touch the one in use), log
-  `planet store run started; binary ... copied`, start QoS, write RUNNING = `"<iso> <pid>\n"`. Pinned: test_loop_rules `RunStartAndEnd`.
-- L5. In `finally`, always and in this order: remove RUNNING, log `planet store run ended: <n> days`, run the
-  publish (also after a stop; not after L1-L3's early returns). Pinned: test_loop_rules `RunStartAndEnd`.
+  pid), the monthly planet job (up to 8 h, then "no days this run", return with no publish). STOPPED is checked
+  again after the waits (H1, since 11-30): a stop written during them refuses as L1. Pinned: test_loop_rules
+  `RunStartAndEnd`, test_loop_hazards `Start`.
+- L3. RUNNING is made exclusively (`open(..., "x")`, `claim_running`) as `"<iso> <pid>\n"`, before anything else
+  of the run (H2, since 11-30; it used to be checked, then written after the binary's copy). If it exists: pid alive
+  or unreadable: log `another run holds ...: not starting`, return (exit 0, no publish). Pid gone: log `taking
+  over`, `end_orphans(pid)` (pinned in test_day_cache for its choice of processes), move it aside to
+  `RUNNING.gone-<pid>-by-<mypid>` and read it back; the text changed (another run took over first): put it back,
+  log `... took ... over first: not starting`, return; else make RUNNING again. Pinned: test_loop_rules
+  `RunStartAndEnd` (unreadable, live, dead), test_loop_hazards `Start` (two runs at once, two takeovers).
+- L4. Copy the binary (`tilestore.exe` to the run's own copy, so a rebuild does not touch the one in use; a failed
+  copy removes RUNNING), log `planet store run started; binary ... copied`, point WD's own log at the loop's log
+  (H5: set by the run, never on import), start QoS. Pinned: test_loop_rules `RunStartAndEnd`.
+- L5. In `finally`, always and in this order: remove RUNNING, log `planet store run ended: <n> days` (n: the days
+  done, also after a stop: H4, since 11-30), run the publish (also after a stop; not after L1-L3's early returns).
+  Pinned: test_loop_rules `RunStartAndEnd`, test_loop_hazards `Days`.
 - L6. RUNNING's format is read by six others: PSD (`split()[1]`), `overture_switch.loop_alive` (`split()[-1]`),
   `rename_places`, `state_checkpoint`, `run.py redraw_card`, `tilecheck/d1window.sh`. Two tokens, ISO then pid.
 
@@ -50,9 +58,12 @@ CUT `.scratch/planet-cut/`, DD `.scratch/planet-day/world-days/<D>/`, W the worl
 - L7. **Any failure inside a day is a stop:** `guarded` (PSD 278-292) turns every exception, KeyboardInterrupt
   included, into STOPPED with the reason, a log line `STOPPED: <reason>`, the traceback appended raw, exit 1; an
   earlier STOPPED's reason is kept. `Paused` and `MemoryBusy` pass through: no STOPPED, no `STOPPED:` text, exit 0.
-  Any child process with a non-zero exit is a stop (`run()`, PSD 148), except `subcmp` (0 or 1). **Not all:** code
-  outside `guarded` (`store_tail`'s JSON reads, `record_work`'s copy, the diff's hard link in `one_day`) exits 1
-  with no STOPPED (H9). Pinned: test_loop_safety `GuardedAndDays`, test_day_cache (Paused), test_loop_rules `Guarded` (the first reason).
+  Any child process with a non-zero exit is a stop (`run()`, PSD 148), except `subcmp` (0 or 1). Once a day is
+  taken, its tail is a step too (H9, since 11-30): `guarded("store tail <day>", store_tail, ...)` at its three
+  calls (`store_tail`'s JSON reads, `record_work`'s copy) and `guarded("keep the diff <seq>", keep_diff, osc)`.
+  **On purpose not:** a read before a day is taken (`store.json`, the diff list) leaves nothing half done; it exits 1
+  with no STOPPED and the next run tries again. Pinned: test_loop_safety `GuardedAndDays`, test_day_cache (Paused),
+  test_loop_rules `Guarded` (the first reason), test_loop_hazards `Days` (the tail, the pre-day read).
 - L8. **`STOPPED:` appears in the log only on a real stop:** `store_lock.run_going` reads a run as ended at the
   first `STOPPED:` after `planet store run started` (SL 32-40). Pinned: test_loop_safety (the gate's no-memory line), test_loop_rules `StoreLock`.
 - L9. HOLD is checked before the resume branches, so it holds a half-done day too. Pinned: test_loop_rules `OneDay`.
@@ -174,6 +185,14 @@ equal in the shadow days; H6 is the Rust loop's own.
 one commit each, made between days (never beside a running day); the branch then takes main. H6 is the Rust loop's
 only.
 
+**Done (11-30, merged after 11-30's publish):** H1-H5 and H7-H9 are in the Python loop, each with a test that failed
+on the loop before (`tests/test_loop_hazards.py`); four commits by group (start and stop, the record written whole,
+the log and the cover's marker, the review's narrowing), not one each, as some share lines. What changed from the
+list above: H3 writes `day.json` beside `world.json` first, as before, and again with the seconds (H8), so a stop
+leaves no state the loop did not know; H9 guards only what runs once a day is taken (L7); H7's marker names
+`codes.npy`, `rects.npy`, `cities.json`, so a day stopped before 11-30 and resumed after reruns its cover (slower,
+same result). The Rust loop copies these as rules now (L1-L7), not as hazards.
+
 ### 8. Order of the work (proposed, owner's call)
 
 1. The missing tests (every "Pinned: none", L28 with a real day's log), against the Python, on the branch. Tests
@@ -206,6 +225,7 @@ only.
      `after_cover` (the plan's cells, the place boxes' cache, the areas and quantiles, `rects.npy`).
    No order by cost for these: 11-29's timings are main's Python, and the branch has no planet day yet.
 3. The hazards' tests and their Python fixes (H1-H5, H7-H9), owner's word first for each that changes live code.
+   **Done 11-30** (§7).
 4. The Rust skeleton: `tilestore day` running the steps in-process, the engines and the glue as children; the
    markers, the clocks and the log as above; `day.pkl` replaced by a JSON day file. **Decided (owner, 11-30): JSON
    in the Rust loop only**; the Python loop keeps its pickle until the merge, which happens between days.
