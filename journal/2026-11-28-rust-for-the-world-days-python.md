@@ -285,3 +285,5 @@ the daily path.
 - Moved to the skeleton's whole-day comparison: rect_groups and the rest of after_cover (glue whose outputs the
   day's files show). Left with own proofs: the gate's compare, notes_table/open_keys (cached per clip; a Rust float
   parse would have to round as Python's at its 6-decimal truncation).
+- The replay again with EMPTYPBF among the switches (19:51): 6,947 outputs equal; the on side's 16 note engines read
+  Rust's empty PBF (113 bytes), the off side's pyosmium's (102).
