@@ -83,7 +83,12 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   against 2.0). Left with its own proof: `notes_table`/`open_keys`. Left to the skeleton's whole-day comparison: `changed_keys`, the overlay, snapshot/restore, `sets.save`,
   `rect_groups`, the rest of `after_cover`. **Decided (owner, 11-30 13:51):** H1-H5 and H7-H9 fixed in
   main's Python loop (test first, one commit each, between days only); `day.pkl` becomes JSON in the Rust loop only;
-  shadow days: measure a hard-linked planet copy's disk first; `notes_table`/`open_keys` ported too. Then the
+  shadow days: measure a hard-linked planet copy's disk first; `notes_table`/`open_keys` ported too.
+  **Hazard fixes built, not merged (as of 11-30 14:10):** branch `loop-hazards` (head 757ce04e6), worktree
+  `../sc-open-quests-hazards`, off main: the 39 loop tests cherry-picked, `tests/test_loop_hazards.py` (each failed
+  on the loop before its fix), suite 547 passed. Merge into main only after 11-30's `publish: exit` line, with no
+  STOPPED and nothing under `.scratch/planet-day/world-days/`; then the suite in main, main into `rust-world-day`,
+  the rules doc (L3, L5, L7) updated. If restarted: check those three, then `git merge --ff-only loop-hazards`. Then the
   skeleton, the tests on both loops, shadow days, the merge between days.
 - **Worktrees (as of 11-27):** `.claude/worktrees/agent-a9b152efd4c2e1246` (P3's 28.6 GB rehearsal data, kept for three
   traces) and `../sc-open-quests-place-ids` (branch `place-ids`, merged). Leave both.
