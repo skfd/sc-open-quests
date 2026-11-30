@@ -110,24 +110,32 @@ class Days(TLR.Loop):
             self.main()
         self.assertIn("planet store run ended: 2 days", self.text())
 
-    def test_h9_a_failure_outside_the_steps_is_a_stop(self):
-        """H9: an exception outside `guarded` (a JSON read in store_tail, record_work's copy) writes STOPPED with its
-        reason, as any failure inside a day does (L7); the run still ends with its line"""
-        def day():
-            raise OSError("[WinError 32] the file is in use: day.json")
-        with mock.patch.object(PSD, "one_day", day), self.assertRaises(SystemExit) as e:
-            self.main()
-        self.assertEqual(e.exception.code, 1)
-        self.assertIn("the day, outside its steps, failed: OSError: [WinError 32]", PSD.STOPPED.read_text())
-        self.assertIn("STOPPED: the day, outside its steps, failed", self.text())
-        self.assertIn("planet store run ended: 0 days", self.text())
+    def test_h9_once_a_day_is_taken_its_tail_and_the_kept_diff_are_guarded(self):
+        """H9: what ran outside `guarded` once a day was taken (store_tail's JSON reads, record_work's copy, the
+        diff's hard link) is a step now: a failure there writes STOPPED with its reason (L7)"""
+        import re
+        src = inspect.getsource(PSD.one_day)
+        self.assertEqual(re.findall(r"(?<!guarded\(f\"store tail \{\w{3}\}\", )store_tail\(", src), [])
+        self.assertEqual(len(re.findall(r'guarded\(f"store tail \{\w+\}", store_tail, ', src)), 3)
+        self.assertIn('guarded(f"keep the diff {seq}", keep_diff, osc)', src)
 
-    def test_h9_a_stop_inside_keeps_its_own_reason(self):
-        with mock.patch.object(PSD, "one_day", lambda: PSD.stop("compact failed (exit 101)")), \
-                self.assertRaises(SystemExit):
+    def test_h9_a_tail_that_fails_writes_stopped(self):
+        def tail(*a):
+            raise OSError("[WinError 32] the file is in use: day.json")
+        with mock.patch.object(PSD, "store_tail", tail), self.assertRaises(SystemExit) as e:
+            PSD.guarded("store tail 2026-11-30", PSD.store_tail, None)
+        self.assertEqual(e.exception.code, 1)
+        self.assertIn("store tail 2026-11-30 failed: OSError: [WinError 32]", PSD.STOPPED.read_text())
+
+    def test_h9_a_failed_read_before_a_day_is_taken_is_no_stop(self):
+        """not H9: a read before a day is taken (store.json, the diff list) leaves nothing half done; it exits as it
+        did, with no STOPPED, and the next run tries again"""
+        def day():
+            raise OSError("[WinError 32] the file is in use: store.json")
+        with mock.patch.object(PSD, "one_day", day), self.assertRaises(OSError):
             self.main()
-        self.assertIn("compact failed (exit 101)", PSD.STOPPED.read_text())
-        self.assertNotIn("outside its steps", PSD.STOPPED.read_text())
+        self.assertFalse(PSD.STOPPED.exists())
+        self.assertIn("planet store run ended: 0 days", self.text())
 
     def test_h9_paused_and_memory_busy_are_no_stop(self):
         for e in (DC.Paused("PAUSE found"), PSD.WG.run.MemoryBusy("not enough memory")):
@@ -138,9 +146,25 @@ class Days(TLR.Loop):
 
 
 class WorldDayLog(TLR.Loop):
-    def test_h5_the_world_days_own_lines_reach_the_loops_log(self):
-        WD._log("tilestore rows held: 1.2 s")
+    def test_h5_the_world_days_own_lines_reach_the_loops_log_during_a_run(self):
+        (self.d / "tilestore.exe").write_bytes(b"exe")
+
+        def day():
+            WD._log("tilestore rows held: 1.2 s")
+            return False
+        with mock.patch.object(PSD, "one_day", day), mock.patch.object(PSD, "publish", lambda: None), \
+                mock.patch.object(sys, "argv", ["planet_store_day.py", "--console", "--no-wait"]):
+            PSD.main()
         self.assertIn("tilestore rows held: 1.2 s", self.lines)
+
+    def test_h5_importing_the_loop_sets_no_hook(self):
+        import importlib
+        import subprocess
+        code = ("import sys; sys.path.insert(0, 'tools/stream'); import planet_store_day, world_day; "
+                "print(world_day.LOG_HOOK)")
+        out = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True)
+        self.assertEqual(out.stdout.strip(), "None", out.stderr[-500:])
+        del importlib
 
     def test_h5_without_the_loop_they_are_printed(self):
         with mock.patch.object(WD, "LOG_HOOK", None), mock.patch("builtins.print") as p:
@@ -180,6 +204,15 @@ class Records(unittest.TestCase):
         self.assertEqual(np.load(self.w / "touched.npy").tolist(), [1, 3, 5])
         self.assertEqual(np.load(self.w / "rects.npy").shape, (3, 5))
         self.assertEqual([p.name for p in self.w.iterdir() if p.name.endswith(".writing")], [])
+
+    def test_h8_a_stop_after_world_json_finds_day_json(self):
+        """day.json is written beside world.json first, as it always was: a stop before the seconds leaves it"""
+        def fails(*a, **k):
+            raise OSError("disk full")
+        with mock.patch.object(WD.np, "save", fails), self.assertRaises(OSError):
+            self.record()
+        day = json.loads((self.work / "day.json").read_text(encoding="utf-8"))
+        self.assertEqual(day, {"today": "2026-11-30T00:00:00Z", "seconds": {"cover": 1.0}})
 
     def test_h3_a_write_that_fails_leaves_world_json_whole(self):
         def fails(src, dst):

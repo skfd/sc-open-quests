@@ -962,11 +962,13 @@ def finish(day: Day) -> dict:
 
 
 def record_day(w: Path, work: Path, t2w: Path, meta: dict, rec: dict, T: dict, changed_keys) -> dict:
-    """the day's record: world.json with the day appended and its clock moved (written whole: H3), then what the
-    check splits differences by (every key a day touched, every rectangle: touched.npy, rects.npy, timed), then
-    work/day.json, whole too and with those seconds (H8; world.json's record is written before they are known)"""
+    """the day's record: world.json with the day appended and its clock moved, and work/day.json, each written whole
+    (H3); then what the check splits differences by (every key a day touched, every rectangle: touched.npy,
+    rects.npy, timed), and day.json again with those seconds (H8; world.json's record is written before they are
+    known). Every state a stop can leave is one the loop knew before: day.json is there from the start"""
     meta["days"].append(rec)
     write_replace(w / WS.WORLD_META, json.dumps(meta, indent=1))
+    write_replace(work / "day.json", json.dumps(rec, indent=1))   # where it always was: a stop below finds it
     t = time.time()
     tf = w / "touched.npy"
     keys = changed_keys()

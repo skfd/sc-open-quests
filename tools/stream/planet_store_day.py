@@ -90,7 +90,6 @@ except Exception as _e:  # noqa: BLE001
         day_done = staticmethod(lambda keep, log=None: None)
 
 WD.EXE = EXE  # the world day's store reads and lookups by the run's own copy of the binary
-WD.LOG_HOOK = lambda m: log(m)  # and every line it logs by its own default reaches this log, not only the .out (H5)
 
 
 def log(msg):
@@ -459,7 +458,7 @@ def one_day():
             guarded(f"world finish {day}", world_finish, dd, day)
             (dd / "finished").write_text("", encoding="utf-8")
         guarded(f"world gate {day}", world_gate, dd, day, oracle)
-        store_tail(dd, day, seq, osc, oracle, gen)
+        guarded(f"store tail {day}", store_tail, dd, day, seq, osc, oracle, gen)
         return True
     if not (loc_at == day == w_at):
         stop(f"the store is at {day}, the node file at {loc_at}, the world at {w_at}: not a state a day starts or "
@@ -469,7 +468,7 @@ def one_day():
         if seq is not None and (WDAYS / day / "finished").exists():
             log(f"== day {day}: the store's checks and compaction, resumed")
             guarded(f"world gate {day}", world_gate, WDAYS / day, day, oracle)
-            store_tail(WDAYS / day, day, seq, osc, oracle, gen)
+            guarded(f"store tail {day}", store_tail, WDAYS / day, day, seq, osc, oracle, gen)
     nxt = (dt.date.fromisoformat(day) + dt.timedelta(days=1)).isoformat()
     seq, osc, oracle = diff_to(nxt)
     if seq is None:
@@ -493,14 +492,7 @@ def one_day():
         stop(f"the newest quests file is {run_quests().name}, the world's is {QUESTS}: a new StreetComplete release "
              f"means a reseed (DESIGN.md, 'Before release 1, two rules')")
     # keep the diff: osm-extracts deletes diffs once no pass or clip needs them
-    KEEP.mkdir(parents=True, exist_ok=True)
-    for f in (osc, osc.with_name(osc.name.replace(".osc.gz", ".state.txt"))):
-        k = KEEP / f.name
-        if not k.exists():
-            try:
-                k.hardlink_to(f)
-            except OSError:
-                shutil.copy2(f, k)
+    guarded(f"keep the diff {seq}", keep_diff, osc)
     log(f"== day {nxt}: diff {seq} on generation {gen}; the world at {wclock}; check against {oracle.name}")
     dd = WDAYS / nxt
     dd.mkdir(parents=True, exist_ok=True)
@@ -532,13 +524,25 @@ def one_day():
     guarded(f"world finish {nxt}", world_finish, dd, nxt)
     (dd / "finished").write_text("", encoding="utf-8")
     guarded(f"world gate {nxt}", world_gate, dd, nxt, oracle)
-    store_tail(dd, nxt, seq, osc, oracle, gen + 1)
+    guarded(f"store tail {nxt}", store_tail, dd, nxt, seq, osc, oracle, gen + 1)
     try:  # the day's steps, whatever ran them, read off this log (day_metrics.py); never a stop
         DM.write_steps(WORLD, nxt, LOG, log)
     except Exception as e:  # noqa: BLE001
         log(f"steps: not recorded ({type(e).__name__}: {e})")
     write_facts()
     return True
+
+
+def keep_diff(osc: Path) -> None:
+    """the day's diff and its state file hard-linked (else copied) into KEEP"""
+    KEEP.mkdir(parents=True, exist_ok=True)
+    for f in (osc, osc.with_name(osc.name.replace(".osc.gz", ".state.txt"))):
+        k = KEEP / f.name
+        if not k.exists():
+            try:
+                k.hardlink_to(f)
+            except OSError:
+                shutil.copy2(f, k)
 
 
 def gate_clips_or_none() -> list[dict] | None:
@@ -602,9 +606,7 @@ def days(max_days: int, day=None) -> int:
     keep their `done`), so the next run does the gate again and nothing else of the day twice."""
     n = DONE["days"] = 0
     try:
-        # guarded: a failure outside the day's own steps (store_tail's JSON reads, record_work's copy, the diff's
-        # hard link) is a stop too, not an exit 1 with no STOPPED (H9); Paused and MemoryBusy pass through as before
-        while n < max_days and guarded("the day, outside its steps,", day or one_day):
+        while n < max_days and (day or one_day)():
             n += 1
             DONE["days"] = n   # main's end line counts the days done after a stop too (H4)
     except WG.run.MemoryBusy as e:
@@ -759,6 +761,9 @@ def main():
         RUNNING.unlink(missing_ok=True)
         raise
     log(f"planet store run started; binary {EXE_SRC} copied")
+    # world_day's lines logged by its own default reach this log, not only the .out (H5); set by the run, not on
+    # import, so a tool or test importing this module does not write into the loop's log
+    WD.LOG_HOOK = lambda m: log(m)
     qos.start(log)  # the switch SCOQ_QOS / data/qos.txt: this run's processes off power throttling (qos.py); never raises
     DONE["days"] = 0
     try:

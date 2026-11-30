@@ -42,6 +42,7 @@ class Loop(unittest.TestCase):
                    WORLD=d / "world", KEEP=d / "keep", EXE=d / "tilestore-daily.exe", EXE_SRC=d / "tilestore.exe",
                    log=self.lines.append, qos=SimpleNamespace(start=lambda log: None, day_done=lambda k, log=None: None))
         self.patch(DC, PAUSE=d / "PAUSE")
+        self.patch(PSD.WD, LOG_HOOK=None)   # main() sets it to the loop's log: put back after each test
 
     def patch(self, target, **kw):
         for name, value in kw.items():
@@ -106,7 +107,8 @@ class RunStartAndEnd(Loop):
         self.assertLess(started[0], ended[0])
 
     def test_a_stop_inside_the_days_still_removes_running_logs_ended_and_publishes(self):
-        """L5: the publish runs after a stop too, RUNNING gone first, the ended line logged (H4: it says 0 days)"""
+        """L5: the publish runs after a stop too, RUNNING gone first, the ended line logged (0 days: this fake
+        `days` counts none; test_loop_hazards counts real ones, H4)"""
         def stopping(max_days, day=None):
             self.calls.append(("days", None))
             raise SystemExit(1)
