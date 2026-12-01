@@ -1,0 +1,17 @@
+# Third-party packages the Python tools and tests import, at the versions installed in the
+# global Python 3.14 on 2026-12-01. Dependabot proposes bumps here (see .github/dependabot.yml);
+# merging one changes nothing on the machine until `python -m pip install -r requirements.txt`
+# is run, and that waits for a gap in the loop.
+#
+# Not listed: timezonefinder (tools/world_cells.py), not installed globally; DuckDB 2.0.0 and
+# numpy 2.5.4 in .scratch/overture/.venv, which is set up separately.
+duckdb==1.5.6
+numpy==2.4.2
+osmium==4.3.1
+pandas==3.0.0
+pillow==12.3.0
+playwright==1.63.0
+pyarrow==23.0.0
+pyproj==3.7.2
+pytest==9.0.3
+shapely==2.1.2

@@ -2,9 +2,6 @@
 # only proposed once it has been public for 14 days, so a bad or hijacked
 # release has time to be caught and yanked first. Security updates are not
 # delayed by the cooldown.
-#
-# engine/ (Gradle) is left out on purpose: its Kotlin and library versions are
-# kept in step with the pinned StreetComplete tag, and move when that tag moves.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -27,4 +24,32 @@ updates:
       default-days: 14
     groups:
       cargo:
+        patterns: ["*"]
+
+  # requirements.txt pins what the global Python has; a merged bump installs nothing by itself.
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 14
+    groups:
+      pip:
+        patterns: ["*"]
+
+  # engine/: only osmpbf, JUnit and the Gradle wrapper. Kotlin and the libraries
+  # that match the pinned StreetComplete tag move when that tag moves, not here.
+  - package-ecosystem: gradle
+    directory: /engine
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 14
+    ignore:
+      - dependency-name: "org.jetbrains.kotlin*"
+      - dependency-name: "org.jetbrains.kotlinx:*"
+      - dependency-name: "de.westnordost:*"
+      - dependency-name: "com.charleskorn.kaml:*"
+    groups:
+      gradle:
         patterns: ["*"]
