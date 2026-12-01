@@ -179,9 +179,11 @@ Each entry: what you see, why, what to do. "Then resume" means the five steps in
 - **No day taken:** `day D not taken: N GiB free ... done for now`. A new day needs 115 GiB free (75 for its low
   point, plus tilestore's 40 GiB floor). Nothing frees space by itself; free some (section 6, "Freeing disk") and the
   next run takes the day.
-- **`STOPPED` at `compact`, `update` or `loc advance` with exit 101, "under the disk floor: nothing written":**
-  tilestore refuses under 40 GiB free. Nothing was written, so the store is whole. Free space, delete STOPPED, start:
-  it resumes "the store's checks and compaction".
+- **`STOPPED` at `compact` or `update` with exit 101, "under the disk floor: nothing written":** tilestore's
+  `update`, `compact` and `loc build` refuse under 40 GiB free. Nothing was written, so the store is whole. Free space,
+  delete STOPPED, start: it resumes "the store's checks and compaction". Exit 101 is Rust's code for any panic, so
+  read the message in the `.out`: every tilestore refusal exits 101. `loc advance` has no floor check (the comment
+  beside `DISK_FLOOR_GB` in the loop says it has).
 - **`IOException: There is not enough space on the disk` in an engine:** usually hard links that pin old rows. On 11-21
   `.scratch/planet/checkpoint/<date>/` held links to every `world.bin` (about 54 GB), which the loop then replaced. The
   checkpoint tool now removes its links after upload and refuses `link` without room; any other hard link into W pins
