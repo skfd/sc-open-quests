@@ -130,8 +130,9 @@ and nothing else.
 (`python tools/site_quests.py take <a quests.json>`, then `build`). The world keeps each element's quest rows from
 its seed and recounts only what a day touches
 ([design/topics/the-stream-its-state.md](../design/topics/the-stream-its-state.md)). So a logic change reaches
-the other elements only at a reseed. No design topic says how to roll out an engine change that moves counts;
-ask the owner.
+the other elements only at a reseed. So a change that moves any count is installed only with the monthly reseed
+(the Overture switch on the 1st); between reseeds an engine change must move no count
+([design/topics/engine-fixes-ride-the-monthly-reseed.md](../design/topics/engine-fixes-ride-the-monthly-reseed.md)).
 
 **Needs.** No big machine to build, test and run the oracle on a small city. Installing the engine that the loop
 runs is a swap between days (OPERATING.md §5).

@@ -100,8 +100,9 @@ the design topics, indexed in [DESIGN.md](DESIGN.md), say why.
 - Issues and pull requests: [github.com/skfd/sc-open-quests](https://github.com/skfd/sc-open-quests).
 - `main` moves every day (the publish commits site data), so rebase onto it before you send. The owner merges.
 - Say which suites you ran and what they printed. For a count change, say which places and quests move and why
-  (an oracle or app check if you can: [contributing/testing.md](contributing/testing.md)). How a count change
-  reaches the published numbers is still the owner's call: the world keeps rows counted by the engine of its seed.
+  (an oracle or app check if you can: [contributing/testing.md](contributing/testing.md)). A change that moves
+  counts is installed with the next monthly reseed, on the 1st, not the next day: the world keeps rows counted by the
+  engine of its seed ([design/topics/engine-fixes-ride-the-monthly-reseed.md](design/topics/engine-fixes-ride-the-monthly-reseed.md)).
 - If the app itself is wrong, that is StreetComplete's to fix: report it
   [upstream](https://github.com/streetcomplete/StreetComplete/issues); this project follows the app.
 - Keep a pull request to one change; the operator installs at most one change to the world day per day, so a failed

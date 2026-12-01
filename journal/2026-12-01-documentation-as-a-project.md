@@ -173,3 +173,13 @@ runs the new one); the whole rebuild-from-nothing sequence (never run as one pro
 
 The owner: "1. tell me more 2. leave it 3. sure". The rebuild-from-nothing sequence stays unwritten (OPERATING §11 says
 so). `pytest.ini` added with `testpaths = tests`; collection not run beside the loop (12-01's day was running).
+
+## How an engine fix ships: decided (about 15:35)
+
+Explained to the owner: the world carries each untouched row from its seed's engine; a count-changing fix installed
+mid-world makes a blend that drifts as mappers edit; the gate (today's engine from scratch on the Europe clip) stops a
+big fix and lets a small one pass unnoticed; nothing records the seed's engine. Options: ride the monthly reseed, a
+reseed on demand, recount the affected quests, accept the blend. The owner chose **"Ride the monthly reseed"**.
+Written to design/topics/engine-fixes-ride-the-monthly-reseed.md; CONTRIBUTING and recipes §3 say so. The guard (the
+seed's engine in `W/world.json`, the loop refusing a changed engine unless declared count-neutral) is to build after
+the switch, not today: it touches the running loop and tonight's cutover path.

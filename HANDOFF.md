@@ -74,8 +74,10 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   structures, code map, testing, site, recipes), `tilestore/README.md`, `tools/stream/README.md`. Look at the Mermaid
   diagrams on GitHub (not render-checked). Eight code findings, not changed, are in the journal's last section
   (e.g. the text sort of `v*.json` in `notes_day`/`stream`; a new city before a reseed breaks the publish). A
-  newcomer review's fixes are in. Open, the owner's: how a count-changing engine fix ships (being discussed); the
-  rebuild-from-nothing sequence left unwritten (owner). `pytest.ini` added; check `python -m pytest --collect-only -q`
+  newcomer review's fixes are in. Decided (owner, 15:35): count-changing engine fixes ride the monthly reseed; **to
+  build after the 12-01 switch:** the seed's engine recorded in `W/world.json` and a loop guard against a changed engine
+  ([design/topics/engine-fixes-ride-the-monthly-reseed.md](design/topics/engine-fixes-ride-the-monthly-reseed.md)).
+  The rebuild-from-nothing sequence left unwritten (owner). `pytest.ini` added; check `python -m pytest --collect-only -q`
   finds the same tests in a gap. Then: data reusers or site visitors.
   [journal/2026-12-01-documentation-as-a-project.md](journal/2026-12-01-documentation-as-a-project.md)
 - **Glance at the share-preview Worker's requests and CPU** in the Cloudflare dashboard over the first days (as of

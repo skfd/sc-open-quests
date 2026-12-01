@@ -134,3 +134,4 @@ code comment citing `DESIGN.md, "<heading>"` still finds its topic here. A cited
 - The world loop in Rust: what it must keep (2026-11-29; owner: "yes", rules before code; decisions 11-30; the hazard fixes done 11-30) → [design/topics/the-world-loop-in-rust-what-it-must-keep.md](design/topics/the-world-loop-in-rust-what-it-must-keep.md)
 - Checking our counts against StreetComplete: three questions, three checks (2026-11-28; owner: "c") → [design/topics/checking-counts-against-streetcomplete.md](design/topics/checking-counts-against-streetcomplete.md)
 - Documentation for contributors (2026-12-01; owner: "both, layered", Mermaid) → [design/topics/documentation-for-contributors.md](design/topics/documentation-for-contributors.md)
+- Engine fixes ride the monthly reseed (2026-12-01; owner: "Ride the monthly reseed"; the guard not built) → [design/topics/engine-fixes-ride-the-monthly-reseed.md](design/topics/engine-fixes-ride-the-monthly-reseed.md)
