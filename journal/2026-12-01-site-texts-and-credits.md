@@ -48,3 +48,14 @@ check now passes `worldNames(...)` as `worldSeries`' third argument (a list of q
 country code). `check_world.py` passes: 61 checks, exit 0. `tests/fixtures/places/` is stale in the same way and
 more: `make_test_site.py` copies docs/ and then the fixture's `places/` and `data/parts/`, both of which docs/ now
 publishes itself, and its shards use the old ids; it needs a rebuild, not done.
+
+Morning of 12-01 (owner: "y" to rebuilding it): the places fixture is retired, not rebuilt. Everything it made up
+(name shards, Toronto's parts and their counts in a copy of the snapshot) is published in docs/ now, so
+`make_test_site.py`, `make_places_fixture.py` and the shards are gone, and `check_site.py` serves the repo root
+like `check_world.py` and reads the real docs/places and docs/data on the 11-25 ids. World numbers come from
+`tests/fixtures/world/none/` (no latest.json: "Could not load Blind River's numbers"), or from the world fixture,
+which has latest.json but no file for Blind River: "The daily world count has no numbers for Blind River". What
+changed since it last ran: a place with history opens its city's page (`city=toronto`, `city=berlin`; a part as
+`city=toronto&part=…`); the parts card is "Neighbourhoods and other parts of Toronto" and loads on scroll; the
+scope select takes uppercase country codes; the "history" chip is a city's, not its parts' (Toronto has it,
+Annex does not). It passes: 14 pages and 4 searches, no console errors, exit 0.
