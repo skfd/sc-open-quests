@@ -307,8 +307,8 @@ W, DD and CUT are OPERATING.md's shorthands (see Operations).
 - **Snapshot (world)** (sense 2). The day's first step: W hard-linked into `DD/before/` (log line `world snapshot`).
   → [tools/stream/planet_store_day.py, `snapshot`](../tools/stream/planet_store_day.py)
 - **State row** (REC, WREC, MATCH, DUE, HIDDEN). A 24-byte record per (element, quest): key, lat/lon at 1e-7, quest,
-  flags, kind, due; WREC adds the place set. A MATCH row is open now (bits per setting and aged); a DUE row opens on its
-  date. → [the-stream-its-state.md, "Engine --dump-state"](../design/topics/the-stream-its-state.md);
+  flags, kind, due; WREC (28 bytes, what `world.bin` holds) adds the place set as a u4. MATCH and DUE are values of
+  `kind`: a MATCH row is open now (`flags` has bits per setting and aged, and HIDDEN); a DUE row opens on its date. → [the-stream-its-state.md, "Engine --dump-state"](../design/topics/the-stream-its-state.md);
   [tools/stream/place_counts.py, module docstring](../tools/stream/place_counts.py)
 - **Store** (the tile store, CUT`store/`). The planet as z14 tiles, one generation a day; answers "the map data of these
   boxes at D or D-1". Never delete it. → [tools/stream/tiles.py, module docstring](../tools/stream/tiles.py);
