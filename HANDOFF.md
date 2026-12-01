@@ -62,10 +62,13 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 
 ## Waiting on the owner
 
-- **Read OPERATING.md (as of 12-01 13:45).** Docs as a project, operator first (owner's choices: operator docs first,
-  repo Markdown only, legacy text in one file). Done: [design/legacy-city-run.md](design/legacy-city-run.md) and
-  [OPERATING.md](OPERATING.md), the operator's runbook; README and this file point to it. Its §10 lists stale text
-  elsewhere, not fixed yet. Then: which reader next (contributors, data reusers, site visitors).
+- **Read the new docs (as of 12-01 13:45).** Docs as a project (owner's choices: operator first, then contributors,
+  "both, layered", repo Markdown only, Mermaid). Done: [OPERATING.md](OPERATING.md),
+  [CONTRIBUTING.md](CONTRIBUTING.md) and the guides in `contributing/` (architecture, glossary, data flows, data
+  structures, code map, testing, site, recipes), `tilestore/README.md`, `tools/stream/README.md`. Look at the Mermaid
+  diagrams on GitHub (not render-checked). Eight code findings, not changed, are in the journal's last section
+  (e.g. the text sort of `v*.json` in `notes_day`/`stream`; a new city before a reseed breaks the publish). A
+  newcomer review is running (read-only). Then: data reusers or site visitors.
   [journal/2026-12-01-documentation-as-a-project.md](journal/2026-12-01-documentation-as-a-project.md)
 - **Glance at the share-preview Worker's requests and CPU** in the Cloudflare dashboard over the first days (as of
   11-27 20:40; $5 limit, past it the home page fails with error 1103). Telegram showed a neighbourhood link right

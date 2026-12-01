@@ -117,3 +117,36 @@ Stale or contradicting text the glossary agent found, for the fix-up pass (newer
 11. Node file size: 107 GiB (11-14 topic) vs about 115 GB (`locfile.rs`).
 12. Note quest filter: DATA-FORMAT.md has only `#surveyme`; engine/README adds `#surveyneeded` since v64.1.
 13. Four tools' docstrings hard-code `world-1101`; REPIN.md §6 describes only the city run's recount.
+
+## The contributor docs written (13:40)
+
+Committed: `CONTRIBUTING.md`; `contributing/{architecture,glossary,data-flows,data-structures,code-map,testing,site,recipes}.md`;
+`tilestore/README.md`; `tools/stream/README.md`; the engine README's status line. Every relative link and anchor in
+them resolves (a stdlib check). Not checked: whether the Mermaid diagrams render. A headless parse with mermaid from a
+CDN was refused by the session's permission check; look at them on GitHub after the push.
+
+Corrected on the way, each checked against the code:
+
+- OPERATING.md: `loc advance` has no disk floor (only `update`, `compact`, `loc build`); exit 101 is Rust's code for
+  any panic. `JAVA_HOME` does steer the day's tier 1, tier 2 and notes engines; only the gate and the switch force the
+  jbr. Mid-day re-imports are wider than two modules.
+- README: tests run with `python -m pytest` (eight test files are plain pytest functions `unittest` does not find);
+  Python 3.14 with `requirements.txt`, not "3.11+, standard library only".
+- architecture.md rule 7: few dependencies, all in `requirements.txt`, not "standard library only".
+- glossary: WREC is 28 bytes; MATCH and DUE are values of `kind`.
+
+Found in the code, not changed (for the owner; none is urgent today):
+
+1. `notes_day.note_quests`, `stream.engine` and `notes_check.py` pick the quests file with a text sort of `v*.json`; the
+   loop and the gate use `run.newest_quests_file` (by version). A `v64.10` beside `v64.9` would split them.
+2. Adding a city to `config/cities.json` before a reseed counts it breaks `world_publish build` ("cities the world
+   does not count"), `run.py history` ("no day up to ... has <city>"), and for a `europe-*` city the gate
+   (`len(want) == 32`). `osm-<city>` parts are made only at `world_cells.py plan`, inside `overture_switch prepare`.
+3. Two engine tests skip by default: `-PscBoundaries` in `engine/build.gradle.kts` points at `%TEMP%/sc-v64.1`, which
+   moved to `AppData/Local/sc-oracle/sc-v64.1`.
+4. The comment beside `DISK_FLOOR_GB` in `planet_store_day.py` says `loc advance` refuses under the floor; it does not.
+5. `overture_switch.py adopt` prints "Commit data/place-ids", a folder that is not tracked.
+6. DATA-FORMAT.md says the widgets read `cities.json`, `quests.json`, `parts/`; `open-quests.js` reads
+   `widget-quests.json` and sc-data. The stable-paths topic says unbuilt files are deleted; `daily` keeps them.
+7. `W/world.json`'s `scVersion` (rule L27) is written by nothing; the publish falls back to `docs/data/quests.json`.
+8. `tools/clip_notes.py` is live (the world day runs it), though it looks like the city run's.
