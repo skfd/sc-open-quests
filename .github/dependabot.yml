@@ -1,0 +1,30 @@
+# Dependabot version updates. Every update waits a 14-day cooldown: a release is
+# only proposed once it has been public for 14 days, so a bad or hijacked
+# release has time to be caught and yanked first. Security updates are not
+# delayed by the cooldown.
+#
+# engine/ (Gradle) is left out on purpose: its Kotlin and library versions are
+# kept in step with the pinned StreetComplete tag, and move when that tag moves.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directories:
+      - /cloudflare
+      - /cloudflare/bench
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 14
+    groups:
+      npm:
+        patterns: ["*"]
+
+  - package-ecosystem: cargo
+    directory: /tilestore
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 14
+    groups:
+      cargo:
+        patterns: ["*"]
