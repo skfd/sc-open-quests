@@ -32,7 +32,7 @@ const WORLD = "https://sc-data.comentality.com";
 const DEFAULT_CITY = "Toronto";
 const VERSION = "0.1.0";
 // The commit of this copy; tools/apps-page.js stamps it into the published one.
-const BUILD = "7b88bef";
+const BUILD = "a9bb74f";
 
 // ---------------------------------------------------------------------------------------------------
 // Model: plain JavaScript, no Scriptable API, so Node can test it.
@@ -451,6 +451,8 @@ function traceBegin(state, param, family, now) {
     at: last.steps.length ? last.steps[last.steps.length - 1][0] : "the start",
     after: last.steps.length ? last.steps[last.steps.length - 1][1] : 0,
     when: last.start,
+    // How long after the stopped run this one began: a short gap may mean that run was still going, not ended.
+    next: now - last.start,
     steps: last.steps,
   } : s.stopped || null;
   const diagnose = !!unfinished;
@@ -576,8 +578,11 @@ function reportText({ what, param, family, steps, device }) {
 
 /** A new issue's address, its title and [body] filled in, kept short enough for a link. */
 function issueUrl(title, body) {
-  const b = body.length > 4000 ? body.slice(0, 4000) + "\n… (cut)" : body;
-  return `${ISSUES}?labels=bug&title=${encodeURIComponent(title)}&body=${encodeURIComponent(b)}`;
+  // GitHub refuses links of about 8 KB and more; encoding grows the text, so the link itself is measured.
+  const head = `${ISSUES}?labels=bug&title=${encodeURIComponent(title)}&body=`;
+  let b = body;
+  while (head.length + encodeURIComponent(b).length > 6000) b = body.slice(0, Math.floor(b.length * 0.9)) + "\n… (cut)";
+  return head + encodeURIComponent(b);
 }
 
 /** The report for a failure of this run, as { title, url }; the steps so far when it is a widget run. */
@@ -1056,7 +1061,7 @@ function newWidget(accessory) {
 function stoppedWidget(stopped, family) {
   const accessory = !!(family && family.startsWith("accessory"));
   const w = newWidget(accessory);
-  const what = `the refresh stopped at ${stopped.at} after ${seconds(stopped.after)} (iOS ended it)`;
+  const what = `the refresh stopped at ${stopped.at} after ${seconds(stopped.after)}; the next began ${seconds(stopped.next || 0)} after it`;
   buildStopped(w, stopped, accessory, reportFor(what, null, family, stopped.steps || []));
   w.refreshAfterDate = new Date(Date.now() + 15 * 60 * 1000);
   return w;
@@ -1143,9 +1148,10 @@ function traceFailure(s) {
     const at = r.steps.length ? r.steps[r.steps.length - 1] : ["the start", 0];
     return { what: `stopped at ${at[0]} after ${seconds(at[1])} (${clock(r.start)})`, steps: r.steps };
   }
-  if (s.stopped) {
-    return { what: `stopped at ${s.stopped.at} after ${seconds(s.stopped.after)} (${clock(s.stopped.when)})`,
-      steps: s.stopped.steps || [] };
+  // A stop is remembered for the app's list, but once a later refresh went well it is not a failure to report.
+  if (s.stopped && !(r && r.kind === "real" && r.done)) {
+    return { what: `stopped at ${s.stopped.at} after ${seconds(s.stopped.after)} (${clock(s.stopped.when)}); ` +
+      `the next began ${seconds(s.stopped.next || 0)} after it`, steps: s.stopped.steps || [] };
   }
   return null;
 }

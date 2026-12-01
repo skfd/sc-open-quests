@@ -70,14 +70,17 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 ## Waiting on the owner
 
 - **The iPhone widgets (Kyiv, Guelph) are empty (white) on the home screen, but a bad city name's error tile draws
-  at once (as of 12-01 12:45).** The first diagnostic (widget 0a80f93) showed Guelph's run dying while fetching the
-  742 KB `quests.json` (12:27). The second (ca01ed3) says how long that request had waited and fetches the 5 KB
-  `latest.json` first. Widget 7b88bef (owner: production fails loudly) adds honest error tiles and "Tap to report",
-  a filled-in issue on skfd/sc-open-quests; it is `~/Dropbox/my-apps/open-quests-debug-0.1.0-7b88bef.js` (beside the
-  restored 11-25 `open-quests.js`) and the apps page (deploys with the next `site` run, with the privacy page's new
-  paragraph). On the phone: swap the widget's script to 7b88bef in Edit Widget, wait two refreshes, read the tile. Stopped on
-  `latest` too: no request gets through in a widget run. Past `latest`, dying on `quests` quickly: memory, so the
-  widget must not fetch the big file (refresh it in the app run, or a small file from the site).
+  at once (as of 12-01 12:50).** The first diagnostic (widget 0a80f93) showed Guelph's run dying while fetching the
+  742 KB `quests.json` (12:27). Then (ca01ed3) a request's step keeps its waiting time and the 5 KB `latest.json`
+  goes first; then (7b88bef, a9bb74f; owner: production fails loudly) honest error tiles and "Tap to report", a
+  filled-in issue on skfd/sc-open-quests. Build a9bb74f: `~/Dropbox/my-apps/open-quests-debug-0.1.0-a9bb74f.js`
+  (beside the restored 11-25 `open-quests.js`) and the apps page, **committed into `docs/apps` with the privacy page's
+  new paragraph: it goes live with today's publish (about 17:00) unless reverted (0036d3848 and the next commit);
+  owner asked.** On the phone: swap the widget's script to a9bb74f, wait two refreshes, send the tile; tap it once
+  (the issue page must open filled in). "fetching" without "still waiting" means Scriptable's Timer never fired.
+  Stopped on `latest` too: no request gets through in a widget run. Past `latest`, dying on `quests`: memory or
+  time, so the widget must not fetch the big file (refresh it in the app run, or a small file from the site).
+  Decide after the diagnosis: the widget run's `latest.json` fetch on every refresh (`trace ? 0 : 2 h`) was a probe.
   [journal/2026-11-28-iphone-widgets-blank-or-timing-out.md](journal/2026-11-28-iphone-widgets-blank-or-timing-out.md)
 - **Glance at the share-preview Worker's requests and CPU** in the Cloudflare dashboard over the first days (as of
   11-27 20:40; $5 limit, past it the home page fails with error 1103). Telegram showed a neighbourhood link right
