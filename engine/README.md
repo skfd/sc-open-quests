@@ -23,13 +23,14 @@ cd engine; ./gradlew.bat installDist; cd ..
 
 # from the repo root; paths are relative to the working directory
 engine/build/install/sc-open-quests-engine/bin/sc-open-quests-engine.bat count `
-    --pbf C:\Users\kk\Code\.osm-data\ontario\ontario-2026-10-10.osm.pbf `
-    --quests data/quests/v64.1.json --cities config/cities.json --out docs/data `
-    --source-meta C:\Users\kk\Code\.osm-data\ontario\ontario-2026-10-10.meta.json
+    --pbf <extract>.osm.pbf `
+    --quests data/quests/v64.1.json --cities config/cities.json --out .scratch/engine-try `
+    --source-meta <extract>.meta.json
 ```
 
-- Writes `<out>/snapshots/<asOfDate>.json` and `<out>/quests.json`; `run.py` passes
-  `--out data/archive/<region>`. Exit code 1 on any error.
+- Writes `<out>/snapshots/<asOfDate>.json` and `<out>/quests.json`. Keep `--out` outside `docs/` (that folder is
+  the published site); the retired city run passed `--out data/archive/<region>`. Any `.osm.pbf` with a replication
+  timestamp works; `--cities` takes any cities file of the same shape (DATA-FORMAT.md, "Inputs"). Exit code 1 on any error.
 - `--source-meta`: the extract's metadata. Both the osm-extracts `<file>.meta.json` (`sha256`) and the
   toronto-streets-osm `meta.json` (`pbf_sha256`) work. The engine hashes the PBF while reading it and
   fails if the meta describes a different file. Without it, `source.url`/`lastModified` are null.
@@ -53,7 +54,7 @@ dated file, not `ontario-latest.osm.pbf`. The store keeps 14 days of extracts, p
 ## How a count is made
 
 1. **Quests**: every `kind: "filter"` entry of the registry dump (`tools/sc-harness`), parsed with SC's
-   `toElementFilterExpression()`; plus the 12 custom quests ported in `openquests/custom/` and the 39
+   `toElementFilterExpression()`; plus the 12 custom quests ported in `openquests/custom/` and the 40
    generated into `ported/` (see below; AddHousenumber, AddCycleway and AddRoofShape use SC's country
    metadata); and with `--notes`, the note quest (see "Notes").
    At start-up the engine checks that no filter or per-element port matches an untagged element, then
@@ -215,7 +216,7 @@ vendored `commonMain` helpers they use (`osm/Places.kt`, `osm/sidewalk/*`, `osm/
 
 ## Area quests
 
-39 custom quests decide where they apply from the map data around an element (crossings of roads and
+40 custom quests decide where they apply from the map data around an element (crossings of roads and
 footways, kerbs, entrances on building outlines, ways below bridges, nodes of ferry routes...). They are
 **generated**, not hand-transcribed: `engine/port_area_quests.py --sc <checkout> <Name>...` copies the
 quest's file, keeps the imports (minus Compose and resources), everything outside the class, every

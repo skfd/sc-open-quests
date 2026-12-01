@@ -7,7 +7,8 @@ in the world, every day, with StreetComplete's own code, and publishes them at
 
 ## What you can work on without the big machine
 
-The daily world count needs a large machine with a local planet store ([HARDWARE.md](HARDWARE.md)). Most useful
+The daily world count needs a large Windows machine with a local planet store (about 200 GiB free on a good day and
+a large commit charge: [OPERATING.md](OPERATING.md); the 11-06 hardware plan is [HARDWARE.md](HARDWARE.md)). Most useful
 changes don't:
 
 - **The site** (`docs/`: plain HTML and JavaScript, no build step). Serve the repo root, open `/docs/`, point it at the
@@ -29,17 +30,21 @@ machine that runs it: say what you changed and why, and the operator lands it be
 |---|---|
 | Python tools and tests | Python 3.14, `python -m pip install -r requirements.txt` (no venv) |
 | The engine | JDK 21 (the project uses Android Studio's bundled JBR); `cd engine; .\gradlew.bat installDist` |
-| The tile store | Rust stable (MSVC on Windows); `cargo build --release` in `tilestore/` |
+| The tile store | Rust stable, MSVC (Windows only); `cargo build --release` in `tilestore/` |
 | The Worker's tests | Node; `npm install` in `cloudflare/` |
 | The site | a browser and `python -m http.server` |
-| The full pipeline | all of the above, Docker (osmium), the owner's osm-extracts tool next to this repo (not public), and the machine in [HARDWARE.md](HARDWARE.md) |
+| The full pipeline | all of the above, Docker (osmium), the owner's osm-extracts tool next to this repo (not public), rclone and wrangler set up for Cloudflare, and the prerequisites in [OPERATING.md](OPERATING.md), "Prerequisites of the machine" |
 
-The project is developed on Windows; paths in the docs use forward slashes.
+**What runs where.** The project is developed and run on Windows. The site, the Python tests and the docs work
+anywhere (Python tests that need the built engine or tilestore skip without them). The engine is plain Kotlin on the JVM, but its launcher is a `.bat` and its Gradle build defaults to the
+owner's paths (`osmData`, a 24 GB test heap in `engine/build.gradle.kts`): on macOS or Linux, run it through
+`./gradlew` and pass your own paths. The tile store builds on Windows only (it calls Windows' disk APIs), and the
+world day and its scheduled tasks are Windows-only too.
 
 ## Run the tests
 
 ```bash
-python -m pytest                      # Python, from the repo root (not unittest: it misses eight files)
+python -m pytest tests                # Python, from the repo root (not unittest: it misses eight files)
 cd engine && ./gradlew.bat test       # the engine
 cd tilestore && cargo test            # the tile store
 ```
@@ -49,21 +54,31 @@ There is no CI: run the suites that cover your change before you send it. What e
 
 ## Read in this order
 
-1. [contributing/architecture.md](contributing/architecture.md): the parts, what each owns, the rules they keep.
-2. [contributing/glossary.md](contributing/glossary.md): the project's words (tier 2, cell, gate, generation, part...).
-3. [contributing/data-flows.md](contributing/data-flows.md): how data moves, one diagram per flow.
-4. [contributing/data-structures.md](contributing/data-structures.md): the internal formats.
-   [DATA-FORMAT.md](DATA-FORMAT.md) is the published JSON.
-5. [contributing/code-map.md](contributing/code-map.md): every folder and tool, where to start reading, where to
-   change what.
-6. The component guides: [engine/README.md](engine/README.md), [tilestore/README.md](tilestore/README.md),
-   [tools/stream/README.md](tools/stream/README.md), [contributing/site.md](contributing/site.md),
-   [cloudflare/README.md](cloudflare/README.md), [tools/sc-harness/README.md](tools/sc-harness/README.md).
-7. [contributing/recipes.md](contributing/recipes.md) for a task, [contributing/testing.md](contributing/testing.md)
-   before you send it.
+**To fix the site or a quest's count:**
 
-Running the pipeline is [OPERATING.md](OPERATING.md); moving to a new StreetComplete release is
-[REPIN.md](REPIN.md). Why things are as they are: the design topics, indexed in [DESIGN.md](DESIGN.md).
+1. [contributing/architecture.md](contributing/architecture.md): the parts and the rules they keep (ten minutes).
+2. For the site, [contributing/site.md](contributing/site.md). For a count,
+   [engine/README.md](engine/README.md) ("Build, run, test", "How a count is made") and
+   [contributing/recipes.md](contributing/recipes.md) (investigating a count, porting a quest).
+3. [contributing/testing.md](contributing/testing.md) before you send it.
+
+Look words up in [contributing/glossary.md](contributing/glossary.md) as you meet them; don't read it first.
+
+**To take over the pipeline:**
+
+1. [contributing/architecture.md](contributing/architecture.md).
+2. [HANDOFF.md](HANDOFF.md) (what is live now) and [OPERATING.md](OPERATING.md) (how to run, stop, resume, repair).
+3. [contributing/data-flows.md](contributing/data-flows.md), the world day first.
+4. The component guides: [tools/stream/README.md](tools/stream/README.md), [tilestore/README.md](tilestore/README.md),
+   [engine/README.md](engine/README.md), [cloudflare/README.md](cloudflare/README.md),
+   [tools/sc-harness/README.md](tools/sc-harness/README.md).
+5. [contributing/data-structures.md](contributing/data-structures.md) as a reference for the formats;
+   [DATA-FORMAT.md](DATA-FORMAT.md) for the published JSON.
+6. [contributing/recipes.md](contributing/recipes.md) for tasks; [REPIN.md](REPIN.md) for a new StreetComplete
+   release.
+
+For either: [contributing/code-map.md](contributing/code-map.md) says where everything is and where to change what;
+the design topics, indexed in [DESIGN.md](DESIGN.md), say why.
 
 ## The rules
 
@@ -83,8 +98,12 @@ Running the pipeline is [OPERATING.md](OPERATING.md); moving to a new StreetComp
 ## Sending a change
 
 - Issues and pull requests: [github.com/skfd/sc-open-quests](https://github.com/skfd/sc-open-quests).
+- `main` moves every day (the publish commits site data), so rebase onto it before you send. The owner merges.
 - Say which suites you ran and what they printed. For a count change, say which places and quests move and why
-  (an oracle or app check if you can: [contributing/testing.md](contributing/testing.md)).
+  (an oracle or app check if you can: [contributing/testing.md](contributing/testing.md)). How a count change
+  reaches the published numbers is still the owner's call: the world keeps rows counted by the engine of its seed.
+- If the app itself is wrong, that is StreetComplete's to fix: report it
+  [upstream](https://github.com/streetcomplete/StreetComplete/issues); this project follows the app.
 - Keep a pull request to one change; the operator installs at most one change to the world day per day, so a failed
   gate has one suspect.
 - By contributing you agree your work is licensed under the [GPL-3.0](LICENSE), like the rest of the code. The

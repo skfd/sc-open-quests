@@ -438,3 +438,31 @@ Things this file had to correct elsewhere, still to fix at the source (as of 12-
   `world_publish.py`); `archive_backup.py`'s omits `--only place-ids`.
 - The 11-30 hazard fixes are H1–H5 and H7–H9 in the design topic; H6 (an engine kill reaches only `cmd.exe`, and a
   sibling's `hs_err` file can be taken for this engine's) is still open, left for the Rust loop.
+
+## 11. Prerequisites of the machine
+
+What the world day and its tasks need on a machine, as of 12-01. Each item names the code that needs it.
+
+| Need | Used by |
+|---|---|
+| Windows (Task Scheduler, `conhost.exe --headless`, Windows disk APIs in tilestore) | everything scheduled |
+| Python 3.14 with `requirements.txt` installed globally (no venv) | the loop, the publish, the facts, the tests |
+| `timezonefinder` (not in `requirements.txt`) | `tools/world_cells.py` (a plan, at a reseed) |
+| JDK 21: Android Studio's bundled JBR at `C:\Program Files\Android\Android Studio\jbr` | the engine; the gate and the switch use this path whatever `JAVA_HOME` says |
+| The engine installed: `engine\gradlew.bat installDist` | every engine run |
+| Rust (MSVC) and `cargo build --release` in `tilestore/` | the store; the loop copies the exe at start |
+| Docker Desktop, running before 11:15 | osmium, through osm-extracts (the Europe clip) |
+| osm-extracts at `~/Code/osm-extracts` (the owner's, not public) and its store `~/Code/.osm-data` | the inputs, the Europe clips, the diffs, the notes dump |
+| `.scratch/overture/.venv` with DuckDB 2 | `overture_release.py`, `overture_switch.py` |
+| rclone and node on PATH; `npm install` in `cloudflare/` (wrangler) | `cloud_publish.py`, `world_publish.py`, `archive_backup.py` |
+| `~/.config/sc-open-quests/cloudflare.env` (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`); rclone's R2 keys are derived from it, no rclone config | every R2 write and the deploy |
+| `gh`, logged in | `run.py check-release` (the repin issue) |
+| The `claude` CLI, logged in, and Sky Session Claude's `SessionCli.exe` | the Overture judge and its operator session |
+| The four scheduled tasks (section 1); three exist only in Task Scheduler, exports in `~/Code/.task-backups` | the daily runs |
+| An Android emulator with the app (optional) | `tools/app_check.py` |
+
+**Not written down yet:** standing the store and the world up from nothing on a new disk (a planet history file, `tilestore
+scut`, `loc build`, a seed, the gated days restored from the archive bucket). The pieces are in section 6 and in
+[design/topics/the-planet-cut-designed.md](design/topics/the-planet-cut-designed.md) and
+[design/topics/the-world-state-store.md](design/topics/the-world-state-store.md); the whole sequence has never been
+run as one procedure.
