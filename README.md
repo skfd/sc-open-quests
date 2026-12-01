@@ -69,7 +69,8 @@ python run.py history    # docs/data/history/<city>.json, cities.json, compare/<
 python run.py check-release   # open the repin issue if StreetComplete has a newer stable release
 ```
 
-Tests: `python -m unittest`.
+Tests: `python -m pytest` (eight test files are plain pytest functions that `python -m unittest` does not find;
+[contributing/testing.md](contributing/testing.md)).
 
 To preview the site, serve the repo root (`python -m http.server`) and open `/docs/`. Before the
 engine has published `docs/data/`, point it at the fixture:
