@@ -69,9 +69,12 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 
 ## Waiting on the owner
 
-- **The iPhone widgets (Kyiv, Guelph) stay black on the home screen, preview fine in Scriptable (as of 11-28 02:15).**
-  Not the network, not our data; others report the same on iOS 26. On the phone, in order: remove a widget and add it
-  again; restart the phone; update (or reinstall) Scriptable and re-download the script, which now has the time cap.
+- **The iPhone widgets (Kyiv, Guelph) are empty (white) on the home screen, but a bad city name's error tile draws
+  at once (as of 12-01 12:30).** So our script's path for a real city fails, not Scriptable; suspect memory on the
+  742 KB `quests.json`, unproven. A diagnostic script (widget 0a80f93) makes the next refresh say where the last one
+  stopped. On the phone: replace the script with `~/Dropbox/my-apps/open-quests.js` (or the apps page after the
+  next `site` run), wait for two refreshes, read the tile; or run the script in Scriptable, whose first alert lists
+  each widget's last refresh. Then fix the step it names.
   [journal/2026-11-28-iphone-widgets-blank-or-timing-out.md](journal/2026-11-28-iphone-widgets-blank-or-timing-out.md)
 - **Glance at the share-preview Worker's requests and CPU** in the Cloudflare dashboard over the first days (as of
   11-27 20:40; $5 limit, past it the home page fails with error 1103). Telegram showed a neighbourhood link right

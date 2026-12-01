@@ -36,3 +36,25 @@
   `ios/open-quests.js`); once spent a fetch fails at once and the saved copy is drawn, so a slow network gives the
   saved numbers or "Couldn't reach the site" instead of a run iOS ends. Widget repo 96ef164 (22 Scriptable tests,
   `check.js --no-gradle` all ok), apps page 4807719f0, deployed by the 11:15 `site` run.
+
+## 2026-12-01, about 12:00: white now, and the error tile draws
+
+- **The owner:** "its now a white screen, if i edit it and change city name to something nonexistant it immediatly
+  showa City ABC does not exists. I tried removing widget and adding it again -- still white fill". It used to draw
+  on the home screen at some point (owner, asked).
+- **What that settles:** Scriptable widgets do run on the phone, so not iOS 26 or Scriptable in general (the 11-28
+  guess); the fault is on the path a real city takes. White against 11-28's black is most likely light mode against
+  dark: the same empty tile. The error path reads only `cities.json` (46 KB); a real city goes on to
+  `quests.json` (742 KB, fetched again once its saved copy is a day old), `latest.json`, its world file (Kyiv
+  15 KB, 30 days), the icon index (22 KB), up to nine icons, the sparkline. Suspect: the widget's memory (about 30 MB
+  for the whole process) on the 742 KB parse; not proven, and 11-28's run with every file saved should have avoided it.
+- **Built, owner's "Build the diagnostic":** widget 0a80f93. Each widget run writes its steps (with ms) to
+  `open-quests/trace-<parameter>-<size>.json`; the next run, finding the last one unfinished, draws "The last refresh
+  stopped at <step> after N s" and the one after tries again; running the script in the app lists every widget's
+  last refreshes in the first alert. A throw while drawing is an error tile now, not an empty one. 23 Scriptable
+  tests, `check.js --no-gradle` all ok; a three-run simulation of the real entry point (run 1 hung on quests.json)
+  drew the stopped tile, then finished in 1.0 s. Apps page 9b7934982 (deploys with the next `site` run);
+  `~/Dropbox/my-apps/open-quests.js` replaced (the 11-25 copy, c3cf6d6, was there: likely what the phone has, without
+  11-28's network budget).
+- **Read it:** if the tile says it stopped at a step, that step is the cause; if the app says a refresh "finished"
+  while the tile stays empty, iOS fails after the script, drawing what it was given (the images then).
