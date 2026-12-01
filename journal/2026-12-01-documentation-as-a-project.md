@@ -62,3 +62,20 @@ Task Scheduler (exports in `~/Code/.task-backups`). `OSM_DATA_DIR` and `JAVA_HOM
 OPERATING.md §10 lists the stale text elsewhere, left for the owner to see before it is fixed.
 
 HANDOFF's task lines now point to OPERATING.md, keeping only what is live.
+
+## Step 3: the fact check (13:45)
+
+- Task Scheduler, read with `Get-ScheduledTask`: planetstore 14:45 (no arguments, PT12H), inputs 11:15 (PT3H), overture
+  09:30 with plain `python`, not the venv's (PT6H), spend hourly (PT10M), planet disabled, d1window already gone. The
+  table and HANDOFF corrected to match.
+- `relationCache` and `areaIndex` both read in `AreaPass.kt`; both undo binaries exist; the right one for the 11-26
+  `points` fix is `.scratch/perf-review/tilestore-before-points-fix.exe`.
+- A passing `DD/gate/gate.json` still makes the loop skip the gate (`planet_store_day.py`, `one_day`); OPERATING.md
+  now says accepting a failed gate is the owner's call.
+- The healthy-day block now uses 11-29's real facts, ended and publish lines (publish 728 s) from the live log.
+- Every flag in OPERATING.md §7 exists in its tool's argparse.
+- Dropped from OPERATING.md: the `scut` exit-101 clean-up (recut advice, not a daily step).
+- HANDOFF Next 3 now says to update OPERATING.md's world-1101 lines after `adopt`.
+
+Not checked: the failure entries' steps were not rehearsed (none can be without a failure); PAUSE through the real task
+is still untested, as the design topic says.

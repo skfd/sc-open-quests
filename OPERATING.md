@@ -38,11 +38,13 @@ reads "Running". `kk-SCOpenQuests` (the city run) was deleted 11-26, and the one
 - Only the inputs task can be rebuilt from the repo (`schedule-inputs-add.ps1`, as Administrator). The planetstore,
   overture and spend tasks exist only in Task Scheduler: see each with `schtasks /query /tn <name> /v /fo list`;
   exported definitions are in `~/Code/.task-backups`.
-- The other `schedule-*.ps1` scripts belong to the retired city run ([design/legacy-city-run.md](design/legacy-city-run.md)).
+- `schedule-add.ps1`/`schedule-remove.ps1` belong to the retired city run and `schedule-planet-*.ps1` to the disabled
+  monthly planet job ([design/legacy-city-run.md](design/legacy-city-run.md)).
 
 ## 2. A healthy day
 
-The 11-29 day, from the log (also kept as `tests/fixtures/planet-store-2026-11-29.log`):
+The 11-29 day, from the log, shortened (the day's part, 14:48 to 16:31, is kept whole as
+`tests/fixtures/planet-store-2026-11-29.log`):
 
 ```
 14:45  planet store run started; binary ...tilestore.exe copied
@@ -61,9 +63,9 @@ The 11-29 day, from the log (also kept as `tests/fixtures/planet-store-2026-11-2
 16:31  compact: exit 0 in 774 s                        <- an outlier; usually far shorter
 16:31  punch skipped: 216 GiB free (it runs under 60)
 16:31  == day 2026-11-29 done: generation 28; the world at 2026-11-29T00:00:00Z
-       facts: exit 0 in 9 s; ...
-       planet store run ended: 1 days
-16:44  publish: exit 0 in 897 s (logs/site.log)
+16:31  facts: exit 0 in 13 s; [facts] world 2026-11-29: 27,774,803 rows, 1,813,275 places, ...
+16:31  planet store run ended: 1 days
+16:44  publish: exit 0 in 728 s (logs/site.log)
 ```
 
 What to look for:
@@ -73,7 +75,7 @@ What to look for:
   0.004%; the bar is 0.1% in total and per city.
 - `only clip 0` and `why: N of N explained`.
 - No `STOPPED:`, `waits:` or `failed for memory` line; the engine room says "most 4 at once" with seconds of waiting.
-- Typical times: the day done 16:30–16:55, published 16:44–17:11, the publish 13–16 min. finish takes 4,300–5,700 s.
+- Typical times: the day done 16:30–16:55, published 16:44–17:11, the publish 12–16 min. finish takes 4,300–5,700 s.
 - Free disk after a day: about 180–216 GiB.
 - From 12-01 (the 11-30 hazard fixes): world_day's own lines (such as `tilestore rows`) are in the log, not only in
   the `.out`; the ended line counts the days done, even after a stop; no `RUNNING.gone-*` is left in CUT.
@@ -158,8 +160,9 @@ Each entry: what you see, why, what to do. "Then resume" means the five steps in
 - **Do:** read `DD/gate/gate.json` per city. Margins that move inside the bar are known and harmless: ways near the
   Austrian border aging into a 4-year resurvey (Bratislava), a city whose world cell runs in another time zone (Sofia),
   and 11 known cell-against-city differences from the seed. If the failure follows a change, undo that change first
-  (section 5, "The 11-26 speed-ups"). If the difference is understood and accepted: set `"ok": true` in
-  `DD/gate/gate.json`, delete STOPPED, start; the run goes on from the gate. Write down why in the journal.
+  (section 5, "The 11-26 speed-ups"). **Accepting a failed gate is the owner's call**, not a session's: once the
+  owner agrees, set `"ok": true` in `DD/gate/gate.json`, delete STOPPED and start; a passing `gate.json` there makes
+  the run skip the gate and go on (`planet_store_day.py`, `one_day`). Write down why in the journal.
 
 ### A file the engines need is missing
 
@@ -178,8 +181,7 @@ Each entry: what you see, why, what to do. "Then resume" means the five steps in
   next run takes the day.
 - **`STOPPED` at `compact`, `update` or `loc advance` with exit 101, "under the disk floor: nothing written":**
   tilestore refuses under 40 GiB free. Nothing was written, so the store is whole. Free space, delete STOPPED, start:
-  it resumes "the store's checks and compaction". An exit 101 at `scut` also leaves `store/work` and `cut-*.nodes`:
-  delete both and rerun.
+  it resumes "the store's checks and compaction".
 - **`IOException: There is not enough space on the disk` in an engine:** usually hard links that pin old rows. On 11-21
   `.scratch/planet/checkpoint/<date>/` held links to every `world.bin` (about 54 GB), which the loop then replaced. The
   checkpoint tool now removes its links after upload and refuses `link` without room; any other hard link into W pins
@@ -423,9 +425,8 @@ Legacy commands (`download`, `count`, `backfill`, `update`, `planet`) are in
 
 Things this file had to correct elsewhere, still to fix at the source (as of 12-01):
 
-- HANDOFF says `data/cities.paused` keeps `WD.quiet(20)` from waiting; `quiet()` has waited for nothing since 11-27. The
-  docstring of the loop says the same old thing.
-- HANDOFF lists `logs/site.log` among the inputs task's logs; the inputs' `site` writes into `logs/inputs.log`.
+- The loop's docstring still says `WD.quiet` waits out the city run's window; `quiet()` has waited for nothing since
+  11-27.
 - `run.py site`'s help says a new gated day deploys the site; `site_due` deploys only when `docs/` or `config/` changed.
 - `schedule-inputs-add.ps1` mentions the city run's 17:15 UTC slot.
 - [HARDWARE.md](HARDWARE.md)'s Disk section is the 11-06 plan, not the machine today.

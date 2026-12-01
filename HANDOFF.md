@@ -55,13 +55,6 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   tests on both loops, shadow days, the merge between days. Never beside a running day (14:45 until publish). Plan:
   [design/topics/the-world-loop-in-rust-what-it-must-keep.md](design/topics/the-world-loop-in-rust-what-it-must-keep.md)
   §8; story: [journal/2026-11-28-rust-for-the-world-days-python.md](journal/2026-11-28-rust-for-the-world-days-python.md)
-- **Docs as a project, operator first (as of 12-01 13:30).** Owner's choices: operator docs first, repo Markdown only,
-  legacy text in one file. Done: [design/legacy-city-run.md](design/legacy-city-run.md) and
-  [OPERATING.md](OPERATING.md) (tasks, a healthy day, PAUSE/HOLD/resume, failure entries mined from the journal,
-  changing code, procedures, commands, switches, paths); README and this file point to it. **Waiting on the owner:**
-  read OPERATING.md; its §10 lists stale text elsewhere still to fix. Next readers after that: contributors, data
-  reusers, site visitors (not chosen yet).
-  [journal/2026-12-01-documentation-as-a-project.md](journal/2026-12-01-documentation-as-a-project.md)
 - **Worktrees (as of 11-30):** `.claude/worktrees/agent-a9b152efd4c2e1246` (P3's 28.6 GB rehearsal data, kept for three
   traces), `.claude/worktrees/agent-ac85a897205a71a0d` (`gate-beyond-europe`, merges after 12-01),
   `../sc-open-quests-place-ids` (branch `place-ids`, merged), `../sc-open-quests-rust-day` (`rust-world-day`). Leave
@@ -69,6 +62,11 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 
 ## Waiting on the owner
 
+- **Read OPERATING.md (as of 12-01 13:45).** Docs as a project, operator first (owner's choices: operator docs first,
+  repo Markdown only, legacy text in one file). Done: [design/legacy-city-run.md](design/legacy-city-run.md) and
+  [OPERATING.md](OPERATING.md), the operator's runbook; README and this file point to it. Its §10 lists stale text
+  elsewhere, not fixed yet. Then: which reader next (contributors, data reusers, site visitors).
+  [journal/2026-12-01-documentation-as-a-project.md](journal/2026-12-01-documentation-as-a-project.md)
 - **The iPhone widgets (Kyiv, Guelph) are empty (white) on the home screen, but a bad city name's error tile draws
   at once (as of 12-01 12:50).** The first diagnostic (widget 0a80f93) showed Guelph's run dying while fetching the
   742 KB `quests.json` (12:27). Then (ca01ed3) a request's step keeps its waiting time and the 5 KB `latest.json`
@@ -106,7 +104,8 @@ every quest, never an easier subset (DESIGN.md, "Don't").
    with `python tools/detach.py logs/switch.log . .scratch/overture/.venv/Scripts/python.exe -u tools/overture_switch.py
    cutover 2026-11-18.0`, as 11-27's `prepare` was) (writes the HOLD, refuses while the loop runs or
    publishes, or the store's day is not the world's gated day; about 4.5 h: storecut, notes, canary, count, seed, counts, gate, join,
-   compare), then `adopt 2026-11-18.0`, commit what it names, and the owner lifts the HOLD (before midnight). After the new
+   compare), then `adopt 2026-11-18.0`, commit what it names, and the owner lifts the HOLD (before midnight). Then update
+   OPERATING.md's world-1101 lines (W, the missing-file entry, §9's world-places row, the horizon). After the new
    world's gate at D passes, the old world's `world.bin` files go (owner, 11-26). Disk: 197 GiB free on 11-30; the
    cut peaks +80 GB, the new world keeps about 65 GB. **Paths (checked 11-27 16:10):** world-2026-11-18.0 points
    only into itself and `.scratch/world-places/2026-11-18.0/geo/`, all present; world-1101 into

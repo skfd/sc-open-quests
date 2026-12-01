@@ -83,8 +83,8 @@ A daily Task Scheduler job counts the world and publishes (`tools/stream/planet_
 `logs\planet-store.log`, `logs\site.log`); smaller daily jobs fetch the inputs and watch for Overture releases. The
 task names, times and logs are in [OPERATING.md](OPERATING.md), "The daily picture"; what each is doing today is in
 [HANDOFF.md](HANDOFF.md). `schedule-inputs-add.ps1` registers the
-inputs job (run it as Administrator); the other `schedule-*.ps1` scripts belong to the retired city run
-([design/legacy-city-run.md](design/legacy-city-run.md)).
+inputs job (run it as Administrator); `schedule-add.ps1`/`schedule-remove.ps1` belong to the retired city run
+([design/legacy-city-run.md](design/legacy-city-run.md)) and `schedule-planet-*.ps1` to the disabled monthly planet job.
 
 ## Goals: the original brief
 
