@@ -9,97 +9,69 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 
 ## Now
 
+- **World dailies (as of 11-30 17:10): every day since the HOLD was lifted (11-27) published.** Task
+  `kk-SCOpenQuests-planetstore`, daily 14:45 (12 h limit), log `logs/planet-store.log`; then the publish (`logs/site.log`).
+  11-28 (generation 27) done 16:55, gate PASS +12 (worst city 0.00177%), published 17:11; 11-29 (28) done 16:31,
+  PASS +22 (0.00384%), published 16:44, its compact 774 s (55x its median); 11-30 (29) done 16:52, PASS +22
+  (0.00177%), published 17:07, tier 2's reads 2,950 s (2.3x).
+  197 GiB free on 11-30 17:30. **Keep `.scratch/planet/world-places/files/` and `geo/` while world-1101 is live** (11-27
+  stopped on a deleted cell folder). A stopped day resumes at its markers; PAUSE stops a running day at its next step,
+  a HOLD takes no day ([design/topics/the-world-day-resumable.md](design/topics/the-world-day-resumable.md)).
+  **The loop's hazard fixes are live from 12-01 14:45** (merged 11-30 17:10; rules in
+  [design/topics/the-world-loop-in-rust-what-it-must-keep.md](design/topics/the-world-loop-in-rust-what-it-must-keep.md)
+  L1-L7). **Check after 12-01's run:** `planet-store.log` has world_day's own lines (e.g. `tilestore rows`), the ended
+  line says `1 days`, no `RUNNING.gone-*` beside the store. A day stopped before 11-30 and resumed after reruns its
+  cover (H7; slower, same result). [journal/2026-11-30-loop-hazards.md](journal/2026-11-30-loop-hazards.md)
+- **Power-throttling trial on the world day: its four days run 12-01 (as of 11-30 17:30).** `tools/stream/qos.py`
+  sets the day's processes off power throttling when `data/qos.txt` (gitignored) says `high`, and records each
+  process (`logs/qos/<run>-procs.csv`), the cores (`W/days/<D>/cores.csv`, `qos.json`) and each engine's CPU seconds.
+  11-28 default (1,899 processes, 0 set), 11-29 high (2,055 set, 0 failed), 11-30 high (2,048 set, 0 failed), 12-01
+  default, then the bare `default`. python.exe reads `below normal` on both modes (Task Scheduler's default), so `high`
+  changes throttling only, not priority. Way back: edit that file, or `SCOQ_QOS=off`. Judged on 12-02 (Next 5).
+  [design/topics/the-world-day-off-power-throttling.md](design/topics/the-world-day-off-power-throttling.md)
 - **Checks against StreetComplete (as of 11-28 20:10; owner chose "a").** Merged into main: `tools/oracle_check.py`
   (SC's own classes against the engine; four cities equal for all 52 custom and 140 filter quests) and
-  `tools/app_check.py` (the real app in the emulator against the engine; 3,317 of 3,317). Neither runs on its own yet.
-  **`gate-beyond-europe` merges after the 12-01 switch** (owner): branch head 558674fcd, worktree
-  `.claude/worktrees/agent-ac85a897205a71a0d` (keep), `.scratch/gbe` 6 GB (keep); then seed the `gate-world` clip,
-  a week report-only, then `"mode": "gate"`; its design topic lists the open decisions (all 111 Canadian cities,
-  the seed tool into osm-extracts, canada-germany). Follow-ups, not built: `Gating.gateOf` per position for typed
-  codes (DC AddCycleway +53), Toronto's -13 AddHousenumber, a border-crossing world cell through the oracle, an
-  upstream SC report of the address-grid quirk (owner's OK first). Oracle checkout and runs in
-  `~/AppData/Local/sc-oracle` (1.7 GB).
+  `tools/app_check.py` (the real app in the emulator against the engine; 3,317 of 3,317). Neither runs on its own yet;
+  their follow-ups are in BACKLOG. **`gate-beyond-europe` merges after the 12-01 switch** (owner): branch head
+  558674fcd, worktree `.claude/worktrees/agent-ac85a897205a71a0d` (keep), `.scratch/gbe` 6 GB (keep); then seed the
+  `gate-world` clip, a week report-only, then `"mode": "gate"`; its design topic lists the open decisions. Oracle
+  checkout and runs in `~/AppData/Local/sc-oracle` (1.7 GB).
   [design/topics/checking-counts-against-streetcomplete.md](design/topics/checking-counts-against-streetcomplete.md)
-- **World dailies running again (as of 11-27 09:21).** The owner, 09:20: "start the day"; HOLD moved to
-  `.scratch/planet-cut/hold-history/HOLD-lifted-20261127-0921`, `kk-SCOpenQuests-planetstore` run by hand (daily 14:45,
-  12 h limit). 09:20 log: "day 2026-11-26: resuming": the finish is skipped (R2's), then gate, store_tail, facts, publish,
-  and 11-27 if its inputs allow. **11-26 done 09:33 (117 GiB free after store_tail), published 09:48 (exit 0)**; "no diff
-  to 2026-11-27 on disk yet". **11-27 done (as of 11-27 18:20):** STOPPED 14:51 on the deleted cell folder (2,244 outlines restored,
-  3.2 MB; **keep `.scratch/planet/world-places/files/` and `geo/` while world-1101 is live**), resumed 15:49 with the
-  cover kept, gate PASS 17:19 (+12, worst city 0.00177%), done 17:27, published 17:42 (exit 0). 181 GiB free after.
-  **11-28 done 16:55 (7,476 s), published 17:11 (exit 0).** Next day: 11-29 at 14:45. Stop: put back a HOLD (no day) or PAUSE (stops the running day at its next step).
-  [journal/2026-11-26-the-world-day-resumable.md](journal/2026-11-26-the-world-day-resumable.md)
-- **Power-throttling trial on the world day (as of 11-28 00:30; owner via osmium-windows-fast, brief
-  `~/Code/osmium-windows-fast/journal/2026-11-28-sc-open-quests-throttling-brief.md`).** `tools/stream/qos.py`
-  (bc7d5e680): a watcher in the world day sets every process of it off power throttling when the switch says
-  `high`, and in every mode records each process (`logs/qos/<run>-procs.csv`), the fast/slow cores every 15 s
-  (`W/days/<D>/cores.csv`, `qos.json`) and each engine's CPU seconds (`engines.json` "cpu s"). Days in
-  `data/qos.txt` (gitignored): **11-28 default, 11-29 high, 11-30 high, 12-01 default**, then default. Way back:
-  edit that file, or `SCOQ_QOS=off`. Check after a day: `qos: ...` line in `logs/planet-store.log`, and
-  `processes ... failed 0`, and that the first row (python.exe) of 11-28's `logs/qos/*-procs.csv` reads `below
-  normal`: the task has no `<Priority>`, so Task Scheduler's default 7 (BELOW_NORMAL) is expected, not yet seen. If it
-  reads `normal`, `high` on 11-29/11-30 changes priority as well as throttling: say so when judging (Next 5).
-  `qos.json`/`cores.csv` are written after the day's done line (resumed days too). Probe on a real engine passed;
-  untried inside a scheduled run until 14:45 today.
-  [design/topics/the-world-day-off-power-throttling.md](design/topics/the-world-day-off-power-throttling.md)
-- **The world day is resumable (as of 11-27; built c3b998fd1, proven on 11-26).** A stopped finish resumes from what it
-  left done behind markers (about 18 min late in the day, not 2.8 h); PAUSE stops a running day at its next step.
-  `design/topics/the-world-day-resumable.md` (what is proven, what only mocked).
-  [journal/2026-11-26-the-world-day-resumable.md](journal/2026-11-26-the-world-day-resumable.md)
-- **Task `kk-SCOpenQuests-overture`, daily 09:30 from 11-27 (as of 11-26 13:30):** `overture_release.py watch >>
-  logs/overture.log`. 11-18.0 is already judged and staged, so it should find nothing new before 12-16.0 (unconfirmed
-  until its first run). It opens an operator session (SessionCli) only when the judge leaves exceptions.
+- **Task `kk-SCOpenQuests-overture`, daily 09:30 (as of 11-30):** `overture_release.py watch >> logs/overture.log`.
+  Every run since 11-27 says 11-18.0 is staged and goes live at the next reseed; nothing new expected before 12-16.0.
+  It opens an operator session (SessionCli) only when the judge leaves exceptions.
   [journal/2026-11-26-the-overture-release-tool.md](journal/2026-11-26-the-overture-release-tool.md)
-- **Task `kk-SCOpenQuests-inputs`, daily 11:15 (as of 11-26):** `run.py inputs` (Europe clip, diff, notes) then
-  `run.py site` for what the loop could not publish; `site` **pushes main** even when nothing deploys (main was 19
-  commits ahead of origin at 01:20 on 11-27). Log `logs/inputs.log`, `logs/site.log`.
-- **Gone or off (as of 11-26):** the city run's task `kk-SCOpenQuests` deleted 11:15 on 11-26 (the world's day counts the
-  cities; `docs/data`'s city files end 11-25, `config/city-files.json`); `kk-SCOpenQuests-planet` (monthly) disabled.
-  **`data/cities.paused` placed 11-27 14:50 (owner: "fix the wait"; gitignored, keep it):** the loop's `WD.quiet(20)` before
-  the store's update still waited out the deleted city run's window (`backfill_history.QUIET`, 11:55-14:15 local); 11-27
-  stood still 11:54-14:15 in it. The marker skips that wait; the wait's code goes with the city run's clean-up.
+- **Task `kk-SCOpenQuests-inputs`, daily 11:15 (as of 11-30, last exit 0):** `run.py inputs` (Europe clip, diff,
+  notes) then `run.py site` for what the loop could not publish; `site` **pushes main** even when nothing deploys.
+  Log `logs/inputs.log`, `logs/site.log`. `kk-SCOpenQuests-spend` (hourly) is the hosting spend breaker
+  ([design/topics/spend-breaker-50-a-month-at-most.md](design/topics/spend-breaker-50-a-month-at-most.md)).
+- **Gone or off (as of 11-30):** the city run's task `kk-SCOpenQuests` deleted 11:15 on 11-26 (the world's day counts the
+  cities; `docs/data`'s city files end 11-25, `config/city-files.json`); `kk-SCOpenQuests-planet` (monthly) disabled;
+  `kk-SCOpenQuests-d1window` was a one-off (ran 11-29 12:40, the D-1 check, no next run): delete it when convenient.
+  **Keep `data/cities.paused`** (gitignored; owner 11-27: "fix the wait"): it skips the deleted city run's window that
+  the loop's `WD.quiet(20)` still waited out; the wait's code goes with the city run's clean-up (Next 8).
   [journal/2026-11-26-the-city-runs-clean-up-after-the-world-dailies-run-well.md](journal/2026-11-26-the-city-runs-clean-up-after-the-world-dailies-run-well.md)
-- **Four tasks done 11-27 evening (owner chose them, 20:45):** the share card redraws monthly (merged); the Overture
-  tool's same-name gap (merged, class `same-name-kept`); the horizon guard (branch `horizon-guard`, Next 4); the history
-  cut rehearsed on Berlin (merged; findings in BACKLOG's release-2 entry).
-- **Rust port (as of 11-30 17:30):** branch `rust-world-day` (head 056f28b6f, main merged in), worktree
-  `../sc-open-quests-rust-day`, not merged; suites there pass (593 Python, 1 skipped; Rust 13). Sixteen steps in `tilestore`, each behind
-  `SCOQ_RUST_*=0` with a Python fallback, each proven equal on real data: the diff read, tier 1's small PBF, the row
-  files, the counts, touched and rects, the engine files, the rectangles, the cover's marks, the whole cover, the store
-  context's asks (dayctx), and since 11-29 the dumps into rows, the rows to files, the empty PBF, the gate's compare. Every switch on equals
-  every switch off on the replayed rehearsal day (6,947 outputs). **The true D-1 planet check passed on 11-29** (5191
-  at generation 27): the cover's 16.4M codes equal (Python 174 s, Rust 48 s), the store context's 170 files equal.
-  Story and numbers: journal/2026-11-28-rust-for-the-world-days-python.md. **Keep `.scratch/r1/eu`** (the rehearsal
-  day the proofs stand on). **The worktree's `.scratch` holds two junctions into main's (`r1`, `world-places`):
-  unlink them, never delete through them, before removing the worktree.** **Merged only once the whole world day is
-  in Rust (owner, 11-28 01:55)**; at the merge, `cargo build --release` in main's `tilestore/` first. **The loop**
-  ([design/topics/the-world-loop-in-rust-what-it-must-keep.md](design/topics/the-world-loop-in-rust-what-it-must-keep.md),
-  30 rules, 9 hazards): step 1 done 11-29 (`tests/test_loop_rules.py`, 39 tests; unpinned: L22, engines never
-  killed). **Step 2 under way (owner, 11-29: "go ahead"):** the Python data work between the Rust steps. Done
-  11-29, each proven equal: `tilestore ingest` (dumps into rows with place-set numbering; rehearsal dumps on the
-  rehearsal's and the planet's 369 MB table; tier 2's 4.5M rows 23 s to 5 s; no planet dumps exist to test on),
-  `tilestore rows` route (231M planet rows), `tilestore emptypbf` (equal note-engine output; pyosmium is then off the
-  planet's daily path), `tilestore gate` (the gate's compare; 11-29's real gate and two shifted days equal, 1.3 s
-  against 2.0). Left with its own proof: `notes_table`/`open_keys`. Left to the skeleton's whole-day comparison: `changed_keys`, the overlay, snapshot/restore, `sets.save`,
-  `rect_groups`, the rest of `after_cover`. **Decided (owner, 11-30 13:51):** H1-H5 and H7-H9 fixed in
-  main's Python loop (test first, one commit each, between days only); `day.pkl` becomes JSON in the Rust loop only;
-  shadow days: measure a hard-linked planet copy's disk first; `notes_table`/`open_keys` ported too.
-  **Hazard fixes merged into main (11-30 17:10, after 11-30's publish)**, suite in main 549 passed; the rules doc's
-  L1-L7 and §7 say what changed. **First live run with them: 12-01 14:45. Check after it:** `planet-store.log` has
-  world_day's own lines (e.g. `tilestore rows`), the ended line says `1 days`, no `RUNNING.gone-*` left beside the
-  store. Next: port `notes_table`/`open_keys`, measure the shadow-day disk, then the skeleton, the tests on both
-  loops, shadow days, the merge between days.
-- **Worktrees (as of 11-27):** `.claude/worktrees/agent-a9b152efd4c2e1246` (P3's 28.6 GB rehearsal data, kept for three
-  traces) and `../sc-open-quests-place-ids` (branch `place-ids`, merged). Leave both.
+- **Rust port of the world day (as of 11-30 17:30):** branch `rust-world-day` (head 056f28b6f, main merged in),
+  worktree `../sc-open-quests-rust-day`; suites pass (593 Python, 1 skipped; Rust 13). Sixteen steps in `tilestore`,
+  each behind `SCOQ_RUST_*=0` with a Python fallback, each proven equal on real data (the D-1 planet check passed 11-29).
+  **Merged only once the whole world day is in Rust (owner, 11-28)**, with `cargo build --release` in main's
+  `tilestore/` first. **Keep `.scratch/r1/eu`** (the proofs' rehearsal day). **The worktree's `.scratch` holds
+  junctions into main's (`r1`, `world-places`): unlink them, never delete through them, before removing it.** Decided
+  (owner, 11-30): `day.pkl` becomes JSON in the Rust loop only; shadow days after measuring a hard-linked planet copy's
+  disk; `notes_table`/`open_keys` ported too. **Next:** that port, the disk measure, the skeleton (`tilestore day`), the
+  tests on both loops, shadow days, the merge between days. Never beside a running day (14:45 until publish). Plan:
+  [design/topics/the-world-loop-in-rust-what-it-must-keep.md](design/topics/the-world-loop-in-rust-what-it-must-keep.md)
+  §8; story: [journal/2026-11-28-rust-for-the-world-days-python.md](journal/2026-11-28-rust-for-the-world-days-python.md)
+- **Worktrees (as of 11-30):** `.claude/worktrees/agent-a9b152efd4c2e1246` (P3's 28.6 GB rehearsal data, kept for three
+  traces), `.claude/worktrees/agent-ac85a897205a71a0d` (`gate-beyond-europe`, merges after 12-01),
+  `../sc-open-quests-place-ids` (branch `place-ids`, merged), `../sc-open-quests-rust-day` (`rust-world-day`). Leave
+  all four.
 
 ## Waiting on the owner
 
 - **The iPhone widgets (Kyiv, Guelph) stay black on the home screen, preview fine in Scriptable (as of 11-28 02:15).**
-  Still black with every file saved, so not the network, not our data. Others report the same on iOS 26 (Scriptable
-  and other apps). On the phone, in order: remove a widget and add it again; restart the phone; update Scriptable
-  (or delete and reinstall it, then re-download the script). The time cap the owner approved is built (widget
-  96ef164) and on the apps page (4807719f0, deploys with the 11:15 `site` run): it stops "request timed out" tiles,
-  not black ones; the phone needs the script downloaded again after that run.
+  Not the network, not our data; others report the same on iOS 26. On the phone, in order: remove a widget and add it
+  again; restart the phone; update (or reinstall) Scriptable and re-download the script, which now has the time cap.
   [journal/2026-11-28-iphone-widgets-blank-or-timing-out.md](journal/2026-11-28-iphone-widgets-blank-or-timing-out.md)
 - **Glance at the share-preview Worker's requests and CPU** in the Cloudflare dashboard over the first days (as of
   11-27 20:40; $5 limit, past it the home page fails with error 1103). Telegram showed a neighbourhood link right
@@ -110,62 +82,53 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 ## Next, in order
 
 1. **The 12-01 switch: `prepare` done, a one-file canary run; the cutover chain and `adopt` never run on real data
-   (as of 11-27 11:00).** The owner chose the start time (Next 3) and no dress rehearsal: "we will do it live".
-   `prepare 2026-11-18.0` done 10:26 (every step; `status` shows them): 1,073,190 places, plan check equal (128 files,
-   2,244 cells), partcache 5.8 GB. Canary rehearsed on f47 at 11-26, old against new place list on the same cut
-   (`.scratch/switch/2026-11-18.0/canary.py`, `REPORT.txt`): 212 of 13,405 parts differ (1.6%), open quests +0.015%.
-   Publish: the name layer changes 729 place files and at most 563 children files; 630 published places end (kept
-   frozen); with ~1.6% of places moving, the first day after the switch is about 16k files above a normal day's ~60k,
-   under DAY_CAP 200k (estimate from one file of 128, which has no cities; the events cache rebuilds once, the release
-   stamp changes). Full suite 460 passed, 1 skipped (11-27 22:00, after the evening merges).
+   (as of 11-30).** No dress rehearsal (owner: "we will do it live"). `prepare 2026-11-18.0` done 11-27 (`status`
+   shows every step): 1,073,190 places, plan check equal. Canary on f47: 1.6% of parts differ, open quests +0.015%;
+   the first day after the switch about 16k files above a normal day's ~60k, under DAY_CAP 200k; 630 published places
+   end (kept frozen). Full suite 549 passed, 1 skipped (11-30 17:10; RUNNING's format, which the switch reads, unchanged).
    [journal/2026-11-26-the-12-01-switch-to-overture-11-18-0-mapped-not-built.md](journal/2026-11-26-the-12-01-switch-to-overture-11-18-0-mapped-not-built.md)
-2. **The first world day after the HOLD is lifted (take 11-28, not 11-27: 11-27 resumed after a stop, its timers part
-   kept, and the old window held it 2.4 h (window removed: 7c2ee1f7f); nor 11-26: 11-26's finish ran in the proof, its lines are in
-   `.scratch/resume-proof/R2.log`, not `logs/planet-store.log`, and a resumed day writes no steps.json):** check it with the list "To check on the first world day after the HOLD
-   is lifted" (the four speed-ups installed 11-26: engine room waits, `points` seconds, timers, the day's wall against
-   11-25's 12,643 s), then `rename_places.py check` (as of 11-26). 11-28 runs with the qos watcher observing only (`default`, as of 11-28).
+2. **The checks on a clean world day, not done yet (as of 11-30):** take 11-28 (not resumed, qos `default`; 11-26
+   and 11-27 resumed and write no steps.json). The list "To check on the first world day after the HOLD is lifted"
+   (the four speed-ups installed 11-26: engine room waits, `points` seconds, timers, the day's wall against 11-25's
+   12,643 s), then `rename_places.py check`.
    [journal/2026-11-26-performance-review-of-the-traces-and-logs.md](journal/2026-11-26-performance-review-of-the-traces-and-logs.md)
-3. **The 12-01 cutover to Overture 11-18.0: on 12-01, after the loop's 12-01 publish line (about 18:35), at D = 12-01,
-   watched by the owner (owner, 11-27 10:45).** From the main checkout, detached (background jobs die at 2 h; start it
+3. **The 12-01 cutover to Overture 11-18.0: on 12-01, after the loop's 12-01 publish line (planned about 18:35; the
+   last three landed 16:44-17:11), at D = 12-01, watched by the owner (owner, 11-27 10:45).** From the main checkout, detached (background jobs die at 2 h; start it
    with `python tools/detach.py logs/switch.log . .scratch/overture/.venv/Scripts/python.exe -u tools/overture_switch.py
    cutover 2026-11-18.0`, as 11-27's `prepare` was) (writes the HOLD, refuses while the loop runs or
    publishes, or the store's day is not the world's gated day; about 4.5 h: storecut, notes, canary, count, seed, counts, gate, join,
    compare), then `adopt 2026-11-18.0`, commit what it names, and the owner lifts the HOLD (before midnight). After the new
-   world's gate at D passes, the old world's `world.bin` files go (owner, 11-26). Disk: 178 GiB free on 11-27 10:50 after
-   `.scratch/planet/world-places/files/` went (58 GB, owner 10:48; its `cells/` restored after 11-27 stopped on them, see
-   Now); the cut peaks +80 GB, the new world keeps about 65 GB. **Paths (checked 11-27 16:10):** world-2026-11-18.0 points
+   world's gate at D passes, the old world's `world.bin` files go (owner, 11-26). Disk: 197 GiB free on 11-30; the
+   cut peaks +80 GB, the new world keeps about 65 GB. **Paths (checked 11-27 16:10):** world-2026-11-18.0 points
    only into itself and `.scratch/world-places/2026-11-18.0/geo/`, all present; world-1101 into
    `.scratch/planet/world-places/files/*/cells` and `geo/`: those go with the old world.bin, not before. Ended places' files stay frozen (`daily` keep-gone; adopt-names `keep_ended`). `config/parts` not rebuilt (follow-up).
    **First time on real data:** every cutover step (storecut..compare) and all of `adopt`; prepare failed three times on
-   first contact (11-27). The count is one engine at a time (11-17: 127 of 128 starts, 2.4 h at 57 GiB commit free;
-   11-27's canary saw 43 GiB, a 30 GB heap fits). **Abort rule:** a step fails, or compare is not reached by about 23:00:
+   first contact (11-27). The count is one engine at a time (about 2.4 h). **Abort rule:** a step fails, or compare is not reached by about 23:00:
    leave the HOLD, `adopt` not run, so the old world stays live; a rerun resumes at the markers (`status`). If the store
    moved meanwhile, the seed-day check stops it: clear the switch markers from `seed-day` on and `cut/storecut.json`, then rerun.
    [journal/2026-11-26-the-12-01-switch-to-overture-11-18-0-mapped-not-built.md](journal/2026-11-26-the-12-01-switch-to-overture-11-18-0-mapped-not-built.md)
 4. **Merge branch `horizon-guard` after the 12-01 switch, and before 12-28 whatever happens (as of 11-27 21:30).**
-   `tools/stream/area_horizon.py`: seed day from `data/world.json` `seeded`; `world_publish.daily` publishes no day past
-   seed + 64 (seed + 64 itself still complete) and exits 1, `--past-horizon` overrides; the loop's publish logs a warning
-   from 7 days before. world-1101 ends 2027-01-04 (warns from 12-28), so if the cutover aborts it is needed by then;
-   world-2026-11-18.0 seeded at 12-01 ends 2027-02-03. 29 tests; full suite 471 passed, 3 skipped in the worktree; merges
-   cleanly onto main at 11-27. Open: days joined from the old world after a late switch are judged by the new seed.
-   [journal/2026-11-27-the-horizon-guard.md](journal/2026-11-27-the-horizon-guard.md) (on the branch)
-5. **Judge the power-throttling trial on 12-02 (as of 11-28):** per engine key (`engines.json` "cpu s", "total s")
+   `world_publish.daily` publishes no day past seed + 64 and exits 1 (`--past-horizon` overrides); the loop's publish
+   warns 7 days before. world-1101 ends 2027-01-04 (warns from 12-28), so if the cutover aborts it is needed by then.
+   29 tests; merged cleanly onto main at 11-27. Open: days joined from the old world after a late switch are judged by
+   the new seed. [journal/2026-11-27-the-horizon-guard.md](journal/2026-11-27-the-horizon-guard.md) (on the branch)
+5. **Judge the power-throttling trial on 12-02 (as of 11-30):** per engine key (`engines.json` "cpu s", "total s")
    and per step (`steps.json`) for 11-29/11-30 (`high`) against 11-28/12-01 (`default`), plus the slow cores'
    share in each day's `cores.csv`; the compare script is not written yet. Then leave the result in
    osmium-windows-fast's README "Cause 3", "who is affected" (a scheduled headless pipeline), and decide the bare
    line of `data/qos.txt`.
 6. **Release day (12-01 at the earliest):** redraw the share card (`python design/project_card.py && python
-   design/render_share_card.py`, in a loop gap), look at `docs/img/share-card.png`, commit; from then on `run.py site(card=True)`
-   (inputs' 11:15 run only) redraws it when the world has a day in a later month (merged 11-27; first automatic
-   redraw 12-02, headless Edge under Task Scheduler unchecked). `share-previews` itself was merged 11-26 (as of 11-26).
+   design/render_share_card.py`, in a loop gap), look at `docs/img/share-card.png`, commit. From then on the 11:15
+   `site` run redraws it when the world has a day in a later month (first automatic redraw 12-02, headless Edge
+   under Task Scheduler unchecked) (as of 11-27).
    [journal/2026-11-10-idea-share-previews-for-links.md](journal/2026-11-10-idea-share-previews-for-links.md)
 7. **Share previews, after the 12-01 switch (as of 11-27 20:20):** rerun `node cloudflare/test/parity.mjs docs
    https://sc-data.comentality.com/` (4,091 of 4,091 on 11-27). Live since 11-27; the daily `site` run deploys the
    Worker (`wrangler.jsonc`), the way back is `wrangler.static.jsonc` (`cloudflare/README.md`, "Share previews").
-8. **The city run's clean-up**, not before the HOLD is lifted and a few world days publish cleanly ("docs/ and config/ are
-   as deployed; nothing to do", no data commit): `run.py`'s `update`/`download`/`count`/`backfill`, their tests,
-   `schedule-add.ps1`, README's Scheduling part; decide `kk-SCOpenQuests-planet` on the way (as of 11-26; owner: "handoff
-   the further cleanup").
+8. **The city run's clean-up, after the 12-01 switch** (its condition is met: 11-27 to 11-30 published cleanly; as of
+   11-30). "docs/ and config/ are as deployed; nothing to do", no data commit: `run.py`'s `update`/`download`/`count`/`backfill`, their tests,
+   `schedule-add.ps1`, README's Scheduling part, `WD.quiet`'s wait and `data/cities.paused`; decide
+   `kk-SCOpenQuests-planet` on the way (owner, 11-26: "handoff the further cleanup").
    [journal/2026-11-26-the-city-runs-clean-up-after-the-world-dailies-run-well.md](journal/2026-11-26-the-city-runs-clean-up-after-the-world-dailies-run-well.md)
 9. **Overture 12-16.0, the first unattended monthly release:** the watcher prepares it (`narrow`, `propose`, `auto`, the
    judge: `claude-opus-5-5` at high effort), the operator gets only exceptions; switch on 2027-01-01 (as of 11-26; owner,
@@ -179,16 +142,15 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 ## Parked
 
 One line each in [BACKLOG.md](BACKLOG.md): the world's monthly backfill (release 2) and doing it on several machines,
-retiring the Python tile store, porting the world day's Python steps to Rust, a native Windows osmium, other validators' backlogs, the blog, ended-place pages and
+retiring the Python tile store, a native Windows osmium, the StreetComplete checks' follow-ups, other validators' backlogs, the blog, ended-place pages and
 successor links, the performance review's leftovers, and statistics on a map.
 
 ## Where things are
 
-- [journal/](journal/README.md): history, append-only, one file per topic or day. Its README lists every heading of the
-  old 500 KB HANDOFF.md (split 2026-11-27); a code comment citing `HANDOFF, "<phrase>"` resolves with
+- [journal/](journal/README.md): history, append-only; a code comment citing `HANDOFF, "<phrase>"` resolves with
   `grep -rn '<phrase>' journal/`.
-- [DESIGN.md](DESIGN.md): settled design, an index of [design/topics/](design/topics/) (one file per decision, old
-  heading text kept, so `DESIGN.md, "<heading>"` still resolves). Not under `docs/`: that folder is the published site.
+- [DESIGN.md](DESIGN.md): settled design, an index of [design/topics/](design/topics/); `DESIGN.md, "<heading>"`
+  resolves there. Not under `docs/`: that folder is the published site.
 - [BACKLOG.md](BACKLOG.md): parked ideas and later work.
 - [REPIN.md](REPIN.md): moving to a new StreetComplete version.
 - [DATA-FORMAT.md](DATA-FORMAT.md): the published JSON.

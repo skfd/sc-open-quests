@@ -1,7 +1,12 @@
 ## Rust for the world day's Python: the world day only, later (2026-11-28)
 
 Owner, 11-28 about 00:05: "we need to consider replacing all python code with rust please"; chose at 00:33 "World day
-only, later". The survey and its numbers: journal/2026-11-28-rust-for-the-world-days-python.md. Nothing built.
+only, later". The survey and its numbers: journal/2026-11-28-rust-for-the-world-days-python.md.
+
+**Since (as of 11-30):** under way on branch `rust-world-day`, not merged: sixteen steps in `tilestore`, each proven
+equal on real data behind a `SCOQ_RUST_*` switch; the loop's rules and the order of the rest in
+[the-world-loop-in-rust-what-it-must-keep.md](the-world-loop-in-rust-what-it-must-keep.md). Merged only once the whole
+world day is in Rust (owner, 11-28 01:55).
 
 - **Only the world day's data work is a candidate** (~8.8k lines: `tools/stream/` `world_day`, `world_tier2`,
   `world_state`, `tier2`, `store_context`, `stream`, `notes_day`, `planet_store_day` and the rest it reaches, plus

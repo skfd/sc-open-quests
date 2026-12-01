@@ -97,6 +97,12 @@ engine has published `docs/data/`, point it at the fixture:
 
 ## Scheduling (Windows)
 
+**What runs now (as of 2026-11-30):** `kk-SCOpenQuests-planetstore` daily at 14:45 (the world day,
+`tools/stream/planet_store_day.py`, then the publish; `logs\planet-store.log`), `kk-SCOpenQuests-inputs` daily at 11:15
+(below), `kk-SCOpenQuests-overture` daily at 09:30 (`tools/overture_release.py watch`) and `kk-SCOpenQuests-spend`
+hourly (`tools/spend_breaker.py`). `kk-SCOpenQuests` is deleted and `kk-SCOpenQuests-planet` disabled. HANDOFF.md
+says what each is doing. The rest of this section is the city run's, kept until its clean-up.
+
 Two PowerShell scripts manage a Task Scheduler entry. Run them as Administrator.
 
 ```powershell
