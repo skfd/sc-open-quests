@@ -44,8 +44,9 @@ The per-city run that counted the cities until 2026-11-26 is retired; its comman
 
 ## Setup
 
-- Python 3.11+ (standard library only, no venv needed) for `run.py` and most tools; the Overture tools run in
-  `.scratch/overture/.venv` (DuckDB).
+- Python 3.14 with `requirements.txt` (`python -m pip install -r requirements.txt`; no venv). `run.py` itself needs
+  only the standard library; the world day, the publish and the facts need the listed packages. The Overture tools run
+  in `.scratch/overture/.venv` (DuckDB).
 - JDK 21 for the engine. `run.py` uses Android Studio's bundled JBR
   (`C:\Program Files\Android\Android Studio\jbr`) when it exists, otherwise your `JAVA_HOME`.
   `count` builds the engine (`engine\gradlew.bat installDist`) when it is missing or older than its
