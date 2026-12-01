@@ -29,9 +29,9 @@ pip (`requirements.txt`), Gradle (`engine/`), Cargo (`tilestore/`) and npm. It r
 
 | Suite | Where | Run | Needs |
 |---|---|---|---|
-| Python | `tests/` | `python -m pytest` (or one file: `python -m pytest tests/test_world_publish.py`) | Python, `numpy`, `pytest` (`requirements.txt`) |
+| Python | `tests/` | `python -m pytest tests` (or one file: `python -m pytest tests/test_world_publish.py`) | Python, `numpy`, `pytest` (`requirements.txt`) |
 | Engine (Kotlin) | `engine/src/test/` | `.\gradlew.bat test` in `engine/` | JDK 21; the test JVM's heap is 24 GB |
-| tile store (Rust) | `tilestore/src/` | `cargo test` in `tilestore/` | Rust |
+| tile store (Rust) | `tilestore/src/` | `cargo test` in `tilestore/` | Rust, on Windows (it calls Windows disk APIs and builds nowhere else) |
 | Share previews (JS) | `cloudflare/test/` | `node --test cloudflare/test/preview.test.mjs` | Node |
 
 ### Python: `tests/`
@@ -40,11 +40,12 @@ pip (`requirements.txt`), Gradle (`engine/`), Cargo (`tilestore/`) and npm. It r
 cases make the run a little longer. The last counts written down, both from HANDOFF.md: **549 passed, 1 skipped** on
 main (2026-11-30 17:10), and **593 Python, 1 skipped** on the branch `rust-world-day` (2026-11-30 17:30).
 
-**Run them with `python -m pytest`.** README.md says `python -m unittest`, and 16 files say so in their docstring,
-but eight files are pytest-style functions with no `unittest.TestCase`, and `unittest` silently finds nothing in
-them: `test_archive_backup.py`, `test_cloud_publish.py`, `test_day_metrics.py`, `test_facts.py`, `test_qos.py`,
-`test_spend_breaker.py`, `test_state_checkpoint.py` and `test_world_cells.py`. pytest runs both kinds. One unittest
-file alone: `python -m unittest tests.test_loop_rules`.
+**Run them with `python -m pytest tests`.** Name the `tests` folder: nothing pins pytest's search path, and a bare
+`python -m pytest` at the root also walks `data/`, most of which is not in git. 16 files still say
+`python -m unittest` in their docstring, but eight files are pytest-style functions with no `unittest.TestCase`, and
+`unittest` silently finds nothing in them: `test_archive_backup.py`, `test_cloud_publish.py`, `test_day_metrics.py`,
+`test_facts.py`, `test_qos.py`, `test_spend_breaker.py`, `test_state_checkpoint.py` and `test_world_cells.py`. pytest
+runs both kinds. One file alone: `python -m pytest tests/test_loop_rules.py`.
 
 No test needs the network, Docker, Java or the engine: they say so ("No network", "no docker", "no engine, no
 Gradle") and stand in for those (see "Writing a new test"). Two need other programs and skip without them, and a few

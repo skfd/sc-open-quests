@@ -59,8 +59,9 @@ sc-open-quests/
   twins, tested equal). Beside `src/`: `SC-VERSION.txt` and `PORTED-QUESTS.txt`, the pins.
 - **Build:** `cd engine; ./gradlew.bat installDist` with JDK 21 (Android Studio's jbr); tests `./gradlew.bat test`.
   The binary lands in `engine/build/install/` (not in git). Details: [../engine/README.md](../engine/README.md).
-- **Never:** edit `sc/` or `ported/` by hand; write a quest filter by hand (rule 1); run `installDist` beside a
-  running day: it replaces the engine the loop starts ([../OPERATING.md](../OPERATING.md), section 5).
+- **Never:** edit `sc/` or `ported/` by hand; write a quest filter by hand ([architecture.md](architecture.md) rule
+  1); run `installDist` beside a running day: it replaces the engine the loop starts
+  ([../OPERATING.md](../OPERATING.md), section 5).
 
 ### The registry dump (`tools/sc-harness/`)
 
@@ -75,8 +76,9 @@ sc-open-quests/
 - **Key files:** `update.rs` (a diff into a new generation), `read.rs` (boxes out as one PBF), `ways.rs` (old
   geometry of changed ways), `context.rs` (what tier 2 asks), `compact.rs` and `punch.rs` (space back), `locfile.rs`
   (the node file), `stream.rs` (the planet cut), `nodefile.rs` (its `FLOOR`: the 40 GiB disk floor).
-- **Build:** `cargo build --release` in `tilestore/`; `cargo test` runs the few unit tests in the sources. The loop runs
-  a copy of `tilestore/target/release/tilestore.exe` (not in git).
+- **Build:** on Windows only (Windows disk APIs in `nodefile.rs`, `punch.rs`): `cargo build --release` in `tilestore/`;
+  `cargo test` runs the few unit tests in the sources. The loop runs a copy of `tilestore/target/release/tilestore.exe`
+  (not in git).
 - **Never:** change the store layout alone: it is the Python prototype's (`tools/stream/tilestore.py`), checked tile
   for tile by `tools/stream/tilecheck/storecmp.py`. No rebuild beside a running day.
 
@@ -141,15 +143,18 @@ sc-open-quests/
 
 ### The widgets (`docs/apps/`)
 
-- **Start at** `docs/apps/open-quests.js` (Scriptable): `summarize`, `movers`, `worldHistory`.
-- **Files:** `docs/apps/index.html` (the page listing the versions), `docs/apps/open-quests.js`. It reads sc-data and
-  `docs/data/widget-quests.json`.
-- **Never:** edit the Scriptable header lines at the top of `open-quests.js` (they say so).
+- **Where it lives:** the separate repository `sc-open-quests-widget`. `docs/apps/` here (the page and
+  `open-quests.js`) is its published output, copied in: change the widget there, never here.
+- **Start at** `open-quests.js` (Scriptable): `summarize`, `movers`, `worldHistory`. Read it here; change it there.
+- **Files here:** `docs/apps/index.html` (the page listing the versions), `docs/apps/open-quests.js`. The script
+  reads sc-data and `docs/data/widget-quests.json`, which this repository builds (`tools/site_quests.py`).
+- **Never:** edit `docs/apps/` here (the next copy from the widget repository overwrites it); edit the Scriptable
+  header lines at the top of `open-quests.js` (they say so).
 
 ### The checks and tests (`tests/`, `tools/oracle_check.py`, `tools/app_check.py`)
 
 - **Start at** the test named after the file you change (47 `tests/test_*.py`).
-- **Run:** `python -m unittest` at the root; the site fixture is rebuilt by `tests/fixtures/make_site_fixture.py`.
+- **Run:** `python -m pytest tests` at the root; the site fixture is rebuilt by `tests/fixtures/make_site_fixture.py`.
   Guide: [testing.md](testing.md).
 - **Never:** run tests beside a running day (they take memory the engines need).
 
@@ -354,11 +359,9 @@ vendored files reach for; engine/README.md, "SC patches and stubs").
 | The hosting spend cap | `tools/spend_breaker.py` `TRIP_USD` |
 | Browser cache times | `docs/_headers`; place files: `tools/world_publish.py` `CACHE_FILE` |
 | An Overture release | `tools/overture_release.py` `watch`, `propose`, `apply`; the switch: `tools/overture_switch.py` `prepare`, `cutover`, `adopt` |
-| The widget | `docs/apps/open-quests.js` `summarize`, `movers`; its quest list: `tools/site_quests.py` `widget_document` |
+| The widget | In the repository `sc-open-quests-widget` (`open-quests.js` `summarize`, `movers`); `docs/apps/` here is its published copy. Its quest list: `tools/site_quests.py` `widget_document` |
 
 ## Docs map
-
-"Being written" means the file is not in git yet.
 
 | Doc | For whom, and what |
 |---|---|
@@ -369,7 +372,7 @@ vendored files reach for; engine/README.md, "SC patches and stubs").
 | [../DESIGN.md](../DESIGN.md) | maintainers: the index of settled decisions |
 | [../DATA-FORMAT.md](../DATA-FORMAT.md) | data reusers and site authors: the published JSON |
 | [../REPIN.md](../REPIN.md) | a maintainer at a new StreetComplete release |
-| [../HARDWARE.md](../HARDWARE.md) | whoever sizes the machine |
+| [../HARDWARE.md](../HARDWARE.md) | whoever sizes a machine: the hardware plan of 2026-11-06 (the machine as it runs: OPERATING.md §11) |
 | [../PRIOR-ART.md](../PRIOR-ART.md), [../BACKLOG.md](../BACKLOG.md) | the curious; maintainers (parked ideas) |
 | [../CLAUDE.md](../CLAUDE.md) | automated coding sessions: how to keep the docs |
 | [architecture.md](architecture.md) | contributors: the parts, the rules, where state lives |

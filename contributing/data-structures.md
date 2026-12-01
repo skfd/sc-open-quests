@@ -5,8 +5,7 @@ The internal files the parts write for each other, deep enough to read or write 
 [architecture.md](architecture.md)'s; words are in [glossary.md](glossary.md); paths and what never to delete are in
 [OPERATING.md §9](../OPERATING.md#9-paths-and-what-never-to-delete). As of 2026-12-01.
 
-Short names, as in OPERATING.md: **CUT** is `.scratch/planet-cut/`, **W** is the world folder `data/world.json`
-names (today `.scratch/planet/world-1101`), **DD** is a day's work folder `.scratch/planet-day/world-days/<D>/`.
+Short names ([glossary.md](glossary.md)): **W** the world folder, **D** the day, **CUT** `.scratch/planet-cut/`, **DD** `.scratch/planet-day/world-days/<D>/`.
 
 ## Conventions
 
@@ -154,8 +153,9 @@ after the one there, and writes the state last (through `.tmp`). The loop reads 
 file's day, and runs `loc advance` only when the state is not yet D's instant (`store_tail`).
 
 Not to be confused with `nodefile.rs`, the streaming cut's temporary file (`scut --nodes`): latitude plus 2^31 first,
-so zero bytes mean "no node" and the file can be sparse. Both share the 40 GiB disk floor (`nodefile::under_floor`)
-under which update, loc advance and compact refuse.
+so zero bytes mean "no node" and the file can be sparse. Both use the 40 GiB disk floor (`nodefile::under_floor`),
+under which update, compact, the streaming cut and `loc build` refuse. `loc advance` has no floor check: it writes
+into the existing file in place.
 
 ## 3. The world folder W
 
@@ -364,7 +364,7 @@ region's engine logs to `log.txt`.
 | `data/quests/v<SC>.json` | every quest of the pinned SC build, resolved | `tools/sc-harness/DumpQuestFilters.kt`, at a repin |
 | `config/site-quests.json` | the site's quest list | `tools/site_quests.py take`, from an engine's `quests.json` |
 | `engine/SC-VERSION.txt` | the vendored SC tag, commit, patches and file hashes | `engine/sync-sc.ps1` |
-| `engine/PORTED-QUESTS.txt` | SC files transcribed rather than vendored, with their upstream hashes | by hand; `engine/sync-sc.ps1` checks it |
+| `engine/PORTED-QUESTS.txt` | SC files transcribed rather than vendored, with their upstream hashes | `engine/port_area_quests.py` (adds and updates the lines of the files it ports) and `engine/pin_ports.py` (re-pins every hash at a repin); `engine/sync-sc.ps1` checks it |
 
 The registry: `{"scVersion", "scCommit", "generatedAt", "generator", "questCount", "quests": [...]}`. Each quest
 has `name`, `order`, `kind` (`filter`, `custom` or `note`), `class`, `defaultDisabled`, `wikiLink` and more; a

@@ -42,8 +42,8 @@ flowchart LR
   R2S --> READERS
 ```
 
-All of it runs on one machine ([HARDWARE.md](../HARDWARE.md)), driven by Windows scheduled tasks
-([OPERATING.md](../OPERATING.md)). The parts talk through **files on disk**, not services: each step writes a folder
+All of it runs on one Windows machine, driven by Windows scheduled tasks ([OPERATING.md](../OPERATING.md); what the
+machine needs is its §11, and [HARDWARE.md](../HARDWARE.md) is the hardware plan of 2026-11-06). The parts talk through **files on disk**, not services: each step writes a folder
 or a file that the next one reads.
 
 ## The parts
@@ -58,7 +58,7 @@ or a file that the next one reads.
 | **The publishers** | `tools/world_publish.py`, `tools/cloud_publish.py`, `run.py site` | Python, rclone, wrangler | The place files on sc-data (from the gated days), and the site (`docs/`) on Cloudflare. |
 | **The site** | `docs/` | HTML, JS (no build) | The page readers see: a place's counts and series, the quest list, compare, the map. Reads sc-data and `docs/data/`. |
 | **The Worker** | `cloudflare/` | JS | Serving the site, and share previews (a text and card per place). |
-| **The widgets** | `docs/apps/` | JS (Scriptable) | Open Quests, a home-screen widget of a place's counts. The page lists the Android and native iPhone versions (in progress). |
+| **The widgets** | `docs/apps/` (published copy; the source is the repository `sc-open-quests-widget`) | JS (Scriptable) | Open Quests, a home-screen widget of a place's counts. The page lists three versions: Android and the iPhone Scriptable script (both in progress), and a native iPhone app (planned). |
 | **The orchestrator** | `run.py` | Python | The operator's commands: `inputs`, `site`, `history`, `check-release`; and the retired city run. |
 | **The checks** | `tools/oracle_check.py`, `tools/app_check.py`, `tests/` | Python | The engine against SC's own classes and against the real app in an emulator; the unit tests. |
 

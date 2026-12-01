@@ -9,12 +9,12 @@ the day's flow step by step, [data-flows.md](../../contributing/data-flows.md); 
 
 Once a day, `planet_store_day.py` moves three things from day D-1 to day D together, by the planet's daily diff:
 the **tile store** (its last generation and day, `store.json`), the **node file** (`planet.loc`, its day in
-`planet.loc.state`) and the **world** (the state rows and counts per place, clock in `world.json`). W, the world
-folder, is whatever `data/world.json` names (today `.scratch/planet/world-1101`). The three clocks are the whole
-state: a run reads them to decide whether to start a new day, resume a stopped one, or stop. The world day itself
-(`world_day.py`) recounts with the engine only what the diff touched: tier 1 (the changed elements), tier 2 (area
-quests in rectangles around the changes, at D-1 and at D) and the notes. Then it writes the counts per place, and
-the gate holds 32 European cities against the engine on the Europe clip of the same instant.
+`planet.loc.state`) and the **world** (the state rows and counts per place, clock in `world.json`). W is the world
+folder and D the day ([glossary.md](../../contributing/glossary.md)). The three clocks are the whole state: a run
+reads them to decide whether to start a new day, resume a stopped one, or stop. `world_day.py` holds one day's
+`prepare` and `finish`: it recounts with the engine only what the diff touched, tier 1 (the changed elements), tier 2
+(area quests in rectangles around the changes, at D-1 and at D) and the notes. Then it writes the counts per place,
+and the gate holds 32 European cities against the engine on the Europe clip of the same instant.
 
 Every change keeps the rules in
 [the world loop: what it must keep](../../design/topics/the-world-loop-in-rust-what-it-must-keep.md) (its line
@@ -138,19 +138,9 @@ ways`, the changed ways' old refs); the node places as `world_tier2.NodeFile` wi
 `world_tier2.changed_keys`; `store_context.DayContext.before` (`tilestore context` at D-1); `old_rows_of`, the
 state's rows of every changed key. It returns a `Day`, which is pickled to `day.pkl`.
 
-**`world_day.finish`**, in this order (L15):
-
-1. **The cover** (marker in `work/t2`): `way_lookup` for the changed relations' member ways at D,
-   `DayContext.after` and `hooks`, `world_tier2.cover`, `world_tier2.after_cover` (the rectangles, `cities.json`,
-   `parts`, `rects.npy`).
-2. **Tier 1** (marker in `work/t1`): `stream.write_small_pbf` (`touched.osm.pbf`). Then one `engine_dump` per plan
-   file, then `dump_rows`, `world_state.tier1_mask`, `world_state.route`, `tier1_rewrite`.
-3. **Tier 2:** `rect_rows` for `old` (generation D-1 at D-1's clock), then `new` (generation D at D's clock). Each
-   reads every group with `tilestore read` and runs one `engine_dump` per group. Then `delta_w`, then `sets.save`.
-4. **The notes:** `world_notes`, then `notes_day.hidden_files` with `notes_day.notes_table`.
-5. **The counts:** `counts_at`, which runs `notes_day.note_quests` per file, then `place_counts.count_files` and
-   `place_counts.write`.
-6. **The record:** `record_day` writes `world.json` (clock D), `work/day.json`, `touched.npy` and `rects.npy`.
+**`world_day.finish`** runs six steps in a fixed order (L15): the cover (its marker in `work/t2`), tier 1 (its marker
+in `work/t1`), tier 2, the notes, the counts and the record. What each step calls, reads and writes is the table in
+[data-flows.md, "Inside `finish`"](../../contributing/data-flows.md#inside-finish).
 
 ## How engines are run from here
 
@@ -235,8 +225,8 @@ tier-1-only `world_state.py apply` and is no rehearsal of today's day.
 
 ## Tests
 
-From the repo root: `python -m unittest tests.test_<x>` (several at once: `python -m unittest tests.test_loop_rules
-tests.test_loop_hazards`). Only between days.
+From the repo root: `python -m pytest tests/test_<x>.py` (several at once: `python -m pytest tests/test_loop_rules.py
+tests/test_loop_hazards.py`; the whole suite: `python -m pytest tests`). Only between days.
 
 | Module | Tests that import it |
 |---|---|

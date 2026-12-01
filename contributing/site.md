@@ -30,8 +30,7 @@ Everything the reader gets is the folder [`docs/`](../docs/), served as static f
 **No build step, no framework.** You edit `app.js` and reload. Where this comes from:
 
 - README's goals ask for a "simple static frontend" on static hosting ([README.md](../README.md), goal 6).
-- The architecture's rule 6: "Static output. The site has no build step and no server of its own"
-  ([architecture.md](architecture.md)).
+- [architecture.md](architecture.md) rule 6: "Static output. The site has no build step and no server of its own".
 - The first decisions put static JSON in `docs/` on GitHub Pages
   ([design/topics/decisions.md](../design/topics/decisions.md)). The site moved to Cloudflare static assets later,
   and stayed files only ([design/topics/hosting-on-cloudflare.md](../design/topics/hosting-on-cloudflare.md)).
@@ -292,7 +291,7 @@ world publisher for sc-data. Document the field in [DATA-FORMAT.md](../DATA-FORM
 read it in `app.js` where that file is used: `cities` and `quests` are global after `main`; a series field passes
 through `joinWorld`, `partHistory` and `worldSeries`, which build their outputs field by field. Rerun
 `make_site_fixture.py` so the fixture has it. If the share preview should show it, update `preview.js` and its
-tests (`node --test cloudflare/test/`, `python -m unittest tests.test_preview_worker`).
+tests (`node --test cloudflare/test/`, `python -m pytest tests/test_preview_worker.py`).
 
 **Change the chart.** `lineChart` builds the uPlot options. Series colours come from `css("--series-…")`, the
 release lines from `releaseLayer`, the break lines and step marks from the `draw` hook. The text under the chart is

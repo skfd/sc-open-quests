@@ -15,7 +15,7 @@ Three rules hold for every recipe that touches what the world day runs:
   ([design/topics/checking-counts-against-streetcomplete.md](../design/topics/checking-counts-against-streetcomplete.md)).
 
 "The world folder" means the folder `data/world.json` names; it changes at each Overture switch, so don't
-hard-code it. DD is the open day's folder, `.scratch/planet-day/world-days/<D>/`.
+hard-code it. D is the day being taken and DD its folder, `.scratch/planet-day/world-days/<D>/` ([glossary.md](glossary.md)).
 
 A recipe marked **partial** or **blocked** has its parts in place, but nobody has run it whole since the city run
 retired on 2026-11-26. Read it as a map of the hazards, and ask the owner first.
@@ -37,8 +37,10 @@ from the next reseed, not from the next day.
 
 1. `python tools/add_city.py <relation> --region <r> --country-codes <codes> --time-zone <tz> --population <n>`
    fetches the boundary from Overpass into `data/boundaries/<relation>.json` and writes the entry into
-   `config/cities.json` (its docstring explains the id, `countryCodes` and land area). `--out FILE` writes elsewhere,
-   which is how to try a city without touching the config (`tools/oracle_check.py --cities FILE` reads such a file).
+   `config/cities.json` (its docstring explains the id, `countryCodes` and land area). `--region` is required: a
+   Geofabrik extract id, from the retired city run. `--out FILE` puts the entry in another cities file
+   (`tools/oracle_check.py --cities FILE` reads one), but the boundary still goes to the tracked
+   `data/boundaries/<relation>.json`, so even a trial changes a tracked file.
 2. Keep the change on a branch until a reseed counts the city. On main, it breaks the daily publish:
    - `tools/world_publish.py` `build` stops with `cities the world does not count: [...]`;
    - `run.py history` (part of every deploy, and a change under `config/` makes `run.py site` deploy) stops with
@@ -166,7 +168,7 @@ no longer feeds the site (OPERATING.md §4, "A new StreetComplete release"). For
   says when to change `QUESTS`. Plan it with the owner, probably together with a monthly switch.
 
 **Test.** `engine\gradlew.bat test` (`CountriesTest` and `CustomQuestsTest` read the new dump; update the file
-name in them), `python -m unittest` (`tests/test_first_release.py` fails for a quest missing from
+name in them), `python -m pytest tests` (`tests/test_first_release.py` fails for a quest missing from
 `docs/data/quest-releases.json`), the oracle.
 
 **Published.** New quests on the site and in `latest.json`'s `questsFrom` (a quest added after `first` has no
@@ -295,7 +297,7 @@ day: edit in a worktree. Branch `rust-world-day` is porting the loop to Rust (me
 Rust, owner 11-28), so a Python change made now must be made there too (HANDOFF.md).
 
 **Test.** The four loop test files above, `tests/test_planet_world_day.py`, `tests/test_world_day.py`, then the
-whole suite (`python -m unittest`).
+whole suite (`python -m pytest tests`).
 
 **Published.** Nothing directly, unless the step changes counts. The gate checks that.
 
@@ -367,19 +369,22 @@ is 12-01.
 
 ## 12. Run a part without the big machine
 
-What works on an ordinary computer, and what doesn't.
+What works on an ordinary computer, and what doesn't. Assume a Windows one: tilestore builds only on Windows (it
+calls `GetDiskFreeSpaceExW` in `nodefile.rs` and `DeviceIoControl` in `punch.rs`), the tools start the engine through
+its `.bat` launcher, and `engine/build.gradle.kts` defaults to the owner's paths (`osmData` is
+`C:/Users/kk/Code/.osm-data`; pass `-PosmData=`, `-Ppbf=` or `-PscBoundaries=` to point elsewhere).
 
 | Part | Without the big machine | How |
 |---|---|---|
 | The site | yes | Serve the repo root (`python -m http.server`) and open `/docs/?data=../tests/fixtures/data`; world pages with `?world=../tests/fixtures/world/`. `python tests/fixtures/make_site_fixture.py` remakes the city fixture. [site.md](site.md) |
-| Python tests | yes, mostly | `python -m unittest` with the packages in `requirements.txt`. Tests that need the built tilestore skip without it. |
-| Engine tests | yes | `engine\gradlew.bat test` on JDK 21. The tests write their own tiny PBFs (`TestPbf.kt`); `SnapshotReproductionTest` and `TorontoRegressionTest` skip when the shared store's extract is missing. |
-| The engine on real data | yes, on a small extract | `count --pbf <file> --quests data/quests/v64.1.json --cities <file> --out <dir>` ([engine/README.md](../engine/README.md)). The cities file has `config/cities.json`'s shape; `tools/add_city.py --out` writes one. A Geofabrik city or small-region extract is enough. |
+| Python tests | yes, mostly | `python -m pytest tests` with the packages in `requirements.txt`. Tests that need the built tilestore skip without it, and a few need Windows. |
+| Engine tests | yes | `engine\gradlew.bat test` on JDK 21. The test JVM's heap is capped at 24 GB (`maxHeapSize`). The tests write their own tiny PBFs (`TestPbf.kt`); `SnapshotReproductionTest` and `TorontoRegressionTest` skip when the shared store's extract is missing. |
+| The engine on real data | yes, on a small extract | `count --pbf <file> --quests data/quests/v64.1.json --cities <file> --out <dir>` ([engine/README.md](../engine/README.md)). The cities file has `config/cities.json`'s shape; `tools/add_city.py --out` writes one, but it also writes the boundary into the tracked `data/boundaries/`. A Geofabrik city or small-region extract is enough. |
 | The oracle | yes | `tools/oracle_check.py <city> --pbf <file>`, with an SC checkout built once (JDK 25). |
 | The app check | yes | An Android emulator with SC's debug build; `tools/app_check.py`. |
-| tilestore | yes, on a clip | `cargo build --release`, `cargo test`; `tilestore cut` of a small PBF makes a store. |
+| tilestore | on Windows, on a clip | `cargo build --release`, `cargo test`; `tilestore cut` of a small PBF makes a store. It does not build elsewhere. |
 | The registry dump | yes | An SC checkout and the harness (`tools/sc-harness/README.md`). |
-| A world day, the gate, the publish | no | They need the planet tile store (`.scratch/planet-cut/store/`), the node file, the shared store `~/Code/.osm-data`, a commit charge of about 110 GB and 115 GiB of free disk ([HARDWARE.md](../HARDWARE.md)). The publish also needs the Cloudflare token. |
+| A world day, the gate, the publish | no | They need the planet tile store (`.scratch/planet-cut/store/`), the node file, the shared store `~/Code/.osm-data`, a commit charge of about 110 GB and 115 GiB of free disk ([OPERATING.md](../OPERATING.md) §4, "Memory and the commit charge" and "Disk"). The publish also needs the Cloudflare token. |
 
 The project never downloads an extract itself. On the big machine, extracts come from `~/Code/.osm-data`, which
 only osm-extracts writes. On your own machine, any PBF you pass with `--pbf` will do.

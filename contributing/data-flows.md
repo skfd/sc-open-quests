@@ -4,13 +4,9 @@ How data moves between the parts named in [architecture.md](architecture.md): on
 diagram and a step list (what runs, what it reads, what it writes, when). For the words, see [glossary.md](glossary.md);
 for running and repairing the daily day, [OPERATING.md](../OPERATING.md). As of 2026-12-01.
 
-Shorthand, as in OPERATING.md:
+Shorthand ([glossary.md](glossary.md)):
 
-- **W** is the live world folder, the folder `data/world.json` names. As of 2026-12-01 that is
-  `.scratch/planet/world-1101` (seeded 2026-11-01); the Overture switch's `adopt` points it at a new folder.
-- **D** is the day being taken; the world, the tile store and the node file all start it at D-1.
-- **CUT** is `.scratch/planet-cut/`, the tile store's folder. **DD** is `.scratch/planet-day/world-days/<D>/`, the open
-  day's work folder.
+- **W** the world folder, **D** the day being taken, **CUT** `.scratch/planet-cut/`, **DD** `.scratch/planet-day/world-days/<D>/`.
 - **The store** is the tile store, `CUT/store/`. **The node file** is `.scratch/planet-day/planet.loc`.
 - **The shared store** is `~/Code/.osm-data/`, written only by the sibling repo osm-extracts.
 - **The loop** is [tools/stream/planet_store_day.py](../tools/stream/planet_store_day.py). It runs tilestore from its
@@ -57,7 +53,8 @@ run (backups, `check-release`, `site`) is in flows 2, 5 and 7.
 
 ### Before a day (the loop's `one_day`)
 
-In this order; only the last three write anything:
+In this order. Besides the log, three steps write: 3 (`pins.json`, when the set of pins changes), 6 (W's notes, flow
+4) and 8 (the hard links). The disk check (5) comes before the day's own writes: the notes, the kept diff, `before/`.
 
 1. No `CUT/PAUSE` or `CUT/HOLD`.
 2. The three clocks: `CUT/store/store.json`, `planet.loc.state`, `W/world.json`'s `clock`. All three at D-1 start a
@@ -361,4 +358,4 @@ re-upload). Restores: OPERATING.md §6.
 | `tools/site_quests.py check` | `quests.json` and `widget-quests.json` as `build` would write them | by hand | after a repin | exit 1 |
 | [tools/oracle_check.py](../tools/oracle_check.py) | the engine against SC's own quest classes, element for element | by hand | at a repin, after a port changes | a verdict per city |
 | [tools/app_check.py](../tools/app_check.py) | the engine against the real app's stored quests in an emulator | by hand | rarely | a report |
-| `tests/` (Python unittest), `engine/gradlew test`, `node --test cloudflare/test/preview.test.mjs` | the loop's rules (`test_loop_rules.py`, `test_loop_hazards.py`, `test_loop_safety.py`), the publisher (`test_world_publish.py`), the counts, the notes, the switch; the engine's ports | by hand | before a merge, never beside a running day | |
+| `python -m pytest tests`, `engine/gradlew test`, `node --test cloudflare/test/preview.test.mjs` | the loop's rules (`test_loop_rules.py`, `test_loop_hazards.py`, `test_loop_safety.py`), the publisher (`test_world_publish.py`), the counts, the notes, the switch; the engine's ports | by hand | before a merge, never beside a running day | |
