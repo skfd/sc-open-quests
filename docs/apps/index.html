@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="../img/streetcomplete.svg">
-<title>Open Quests apps: the StreetComplete widget on Android and iPhone</title>
-<meta name="description" content="Open Quests puts a city's open StreetComplete quests on your home screen. What is released, what is in progress, and which features each version has.">
+<title>Open Quests: a home-screen widget for StreetComplete quest counts (Android, iPhone)</title>
+<meta name="description" content="Open Quests puts a city's open StreetComplete quests on your home screen. What is in progress, and which features each version has.">
 <script data-goatcounter="https://osm-ontario.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
 :root{color-scheme:light;--page:#f2f2f4;--surface:#fff;--ink:#111;--ink-2:#4f5250;--muted:#8e9291;--grid:#e6e6ea;
@@ -61,21 +61,21 @@ td.planned .note{color:var(--muted)}
     <a class="back" href="../">← StreetComplete statistics</a>
     <h1>Open Quests</h1>
     <p class="lede">A home-screen widget: how many StreetComplete quests are open in a city, or for one quest
-      type in it, and how that has moved. The numbers are this site's, a day or more old, and they belong to the
-      place, not to you.</p>
+      type in it, and how that has moved. The numbers are this site's, a day or more old. They count every open
+      quest in the place, not your own answers.</p>
   </div>
 </header>
 <main class="wrap">
 <section class="products">
 <article class="card product">
   <div class="product-head"><h2>Android</h2><span class="status in_progress">In progress</span></div>
-  <p class="kind">Home-screen widget, from Google Play</p>
-  <p>A debug build runs on the emulator. The Play release waits on a developer account and its 14-day closed test with 12 testers.</p>
+  <p class="kind">Home-screen widget; a Google Play release is planned</p>
+  <p>Works on the Android emulator; not released yet.</p>
 </article>
 <article class="card product">
   <div class="product-head"><h2>iPhone, Scriptable</h2><span class="status in_progress">In progress</span></div>
   <p class="kind">A script for the free Scriptable app, no App Store release</p>
-  <p>Runs on the owner's iPhone. Its numbers are tested against the same files as Android's.</p><p><a class="button" href="open-quests.js" download="open-quests.js">Download open-quests.js</a></p><ol class="steps"><li>Install <a href="https://scriptable.app/">Scriptable</a> from the App Store (free).</li><li>Tap the button above, then in Files move open-quests.js from Downloads to iCloud Drive › Scriptable (open Scriptable once first, so the folder exists).</li><li>Add a Scriptable widget to the home screen: small, medium or large.</li><li>Long-press it › Edit Widget, choose the script, and type a city as the Parameter: <code>Berlin</code>, <code>Toronto/Parkdale</code> for a neighbourhood, and <code>; bus stop shelter</code> after either for one quest type. Empty shows Toronto.</li></ol>
+  <p>Works in Scriptable's preview. On iOS 26 the home-screen widget can stay black; this is being looked into. Its numbers are tested against the same files as Android's.</p><p><a class="button" href="open-quests.js" download="open-quests.js">Download open-quests.js</a></p><ol class="steps"><li>Install <a href="https://scriptable.app/">Scriptable</a> from the App Store (free).</li><li>Tap the button above, then in Files move open-quests.js from Downloads to iCloud Drive › Scriptable (open Scriptable once first, so the folder exists).</li><li>Add a Scriptable widget to the home screen: small, medium or large.</li><li>Long-press it › Edit Widget, choose the script, and type a city as the Parameter: <code>Berlin</code>, <code>Toronto/Parkdale</code> for a neighbourhood, and <code>; bus stop shelter</code> after either for one quest type. Empty shows Toronto.</li></ol>
 </article>
 <article class="card product">
   <div class="product-head"><h2>iPhone, native</h2><span class="status planned">Planned</span></div>
@@ -85,7 +85,7 @@ td.planned .note{color:var(--muted)}
 </section>
 
 <h2 id="features">What each version does</h2>
-<p class="legend">Every version should do every feature. ✓ done, ◐ partly, ✕ can't (and why); the rest is planned.</p>
+<p class="legend">✓ done, ◐ partly (why in the note), · planned</p>
 <div class="card table-card">
 <table>
 <thead><tr><th scope="col">Feature</th><th scope="col">Android</th><th scope="col">iPhone, Scriptable</th><th scope="col">iPhone, native</th></tr></thead>
@@ -105,16 +105,19 @@ td.planned .note{color:var(--muted)}
 <tr><th scope="row">&quot;as of&quot; turns red when the data is more than 3 days old</th><td class="done"><span class="mark" title="Done">✓</span></td><td class="done"><span class="mark" title="Done">✓</span></td><td class="planned"><span class="mark" title="Planned">·</span><span class="note">planned</span></td></tr>
 <tr><th scope="row">Tap opens that city, and quest, on the site</th><td class="done"><span class="mark" title="Done">✓</span></td><td class="done"><span class="mark" title="Done">✓</span></td><td class="planned"><span class="mark" title="Planned">·</span><span class="note">planned</span></td></tr>
 <tr><th scope="row">Keeps the last good numbers when a refresh fails; conditional requests</th><td class="done"><span class="mark" title="Done">✓</span></td><td class="done"><span class="mark" title="Done">✓</span></td><td class="planned"><span class="mark" title="Planned">·</span><span class="note">planned</span></td></tr>
-<tr><th scope="row">A quest type no longer counted in the city says so, instead of waiting forever</th><td class="done"><span class="mark" title="Done">✓</span></td><td class="done"><span class="mark" title="Done">✓</span></td><td class="planned"><span class="mark" title="Planned">·</span><span class="note">planned</span></td></tr>
+<tr><th scope="row">A quest type with no count in the place yet says so, instead of waiting forever</th><td class="done"><span class="mark" title="Done">✓</span></td><td class="done"><span class="mark" title="Done">✓</span></td><td class="planned"><span class="mark" title="Planned">·</span><span class="note">planned</span></td></tr>
 <tr><th scope="row">Says where the numbers come from, privacy, and credits</th><td class="done"><span class="mark" title="Done">✓</span></td><td class="partial"><span class="mark" title="Partly">◐</span><span class="note">On this page and in the script's header; Scriptable gives a script no screen of its own.</span></td><td class="planned"><span class="mark" title="Planned">·</span><span class="note">planned</span></td></tr>
 <tr><th scope="row">A line in words: cheer when it falls, &quot;mostly resurveys coming due&quot; when aging drives it up</th><td class="planned"><span class="mark" title="Planned">·</span><span class="note">planned</span></td><td class="planned"><span class="mark" title="Planned">·</span><span class="note">planned</span></td><td class="planned"><span class="mark" title="Planned">·</span><span class="note">planned</span></td></tr>
 </tbody>
 </table>
 </div>
 
-<p class="foot">Open Quests is GPL-3.0. Quest names and symbols are StreetComplete's (Tobias Zwick and
-  contributors, CC-BY-SA 4.0). It is not made by the StreetComplete project. It fetches only from this site and
-  collects nothing: <a href="../privacy/">Privacy</a> · <a href="../terms/">Terms of use</a>.</p>
+<p class="foot">Open Quests is GPL-3.0. Quest symbols are StreetComplete's, © Tobias Zwick and
+  <a href="../icons/authors.txt">contributors</a>, mostly under CC-BY-SA 4.0; the app icon is from elegantthemes under
+  GPL 2.0; authors.txt gives each file's author and licence. The widget's short quest names are made from the app's
+  quest class names. Numbers made from OpenStreetMap data, © OpenStreetMap contributors, ODbL. Open Quests is not
+  made by or affiliated with the StreetComplete project. It fetches only from this site and its data host,
+  sc-data.comentality.com, and collects nothing: <a href="../privacy/">Privacy</a> · <a href="../terms/">Terms of use</a>.</p>
 </main>
 </body>
 </html>

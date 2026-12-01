@@ -30,7 +30,7 @@
       <img class="app-icon" src="img/streetcomplete.svg" alt="" width="64" height="64">
       <div>
         <h1>Open StreetComplete quests around the world</h1>
-        <p class="lede">What a <a href="https://streetcomplete.app/">StreetComplete</a> user would see in each city,
+        <p class="lede">What a <a href="https://streetcomplete.app/">StreetComplete</a> user would see in each place,
           with the app's default settings, counted daily from OpenStreetMap.</p>
       </div>
     </div>
@@ -78,7 +78,7 @@
             <button type="button" data-range="recent" aria-pressed="true">Last 90 days</button>
             <button type="button" data-range="all" aria-pressed="false">All</button>
           </div>
-          <label class="field check small" title="Leaves each quest out until the release that first offered it, so the line steps up where quests were added. Counts are today's rules on that date's map.">
+          <label class="field check small" title="Leaves each quest out until the release that first offered it, so the line steps up where quests were added. Counts use recent rules on that date's map.">
             <input type="checkbox" id="as-then"> Only quests the app had then
           </label>
           <label class="field check small">
@@ -107,8 +107,8 @@
         </div>
       </div>
       <p class="sub">Tick the quests you care about: the totals and the chart above count only those. Pin a
-        quest to chart it on its own. Quests not counted in this city, such as
-        ones the app offers only in other countries, are listed greyed at the bottom under the reason.</p>
+        quest to chart it on its own. Quests the app doesn't offer in this country are listed greyed at the
+        bottom, under the reason.</p>
       <div class="table-wrap">
         <table class="data" id="quest-table">
           <thead><tr>
@@ -157,7 +157,7 @@
 
   <section id="view-map" hidden>
     <article class="card">
-      <div class="card-head"><h2>Where we count</h2></div>
+      <div class="card-head"><h2>Cities with history</h2></div>
       <p class="sub" id="map-sub"></p>
       <div id="coverage-map"></div>
     </article>
@@ -194,23 +194,25 @@
 
 <footer class="page-foot" id="foot">
   <p id="foot-data"></p>
-  <p><a href="apps/">Open Quests</a>: these numbers as a home-screen widget, on Android and iPhone.</p>
+  <p><a href="apps/">Open Quests</a>: these numbers as a home-screen widget, in progress.</p>
   <p>
     <a href="https://github.com/skfd/sc-open-quests">Source</a> ·
-    <a href="https://github.com/skfd/sc-open-quests/blob/main/DESIGN.md">How it's counted</a> ·
+    <a href="https://github.com/skfd/sc-open-quests#how-it-works">How it's counted</a> ·
     <a href="https://github.com/skfd/sc-open-quests/blob/main/DATA-FORMAT.md">Data format</a> ·
-    Code under <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL-3.0</a>, built on StreetComplete's own quest code.
+    Code under <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL-3.0</a>, built on the quest code of
+    <a href="https://github.com/streetcomplete/StreetComplete">StreetComplete</a> (© Tobias Zwick and contributors, GPL-3.0).
   </p>
   <p>An independent project, not affiliated with or endorsed by StreetComplete or OpenStreetMap. No cookies, no
     accounts: <a href="privacy/">Privacy</a> · <a href="terms/">Terms of use</a>.
     The counts are open data under the <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>.</p>
   <p>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL.
     Extracts before November 2026 by <a href="https://download.geofabrik.de/">Geofabrik</a>. Place names from
-    <a href="https://docs.overturemaps.org/guides/divisions/">Overture Maps divisions</a>, ODbL, filed under
-    countries where StreetComplete applies their rules; the site takes no position on borders.</p>
-  <p>Quest icons and the app icon are StreetComplete's, © Tobias Zwick and
-    <a href="icons/authors.txt">contributors</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC-BY-SA 4.0</a>;
-    quest titles are the app's own English strings. Release dates from <a href="https://github.com/streetcomplete/StreetComplete/releases">GitHub</a>.</p>
+    <a href="https://docs.overturemaps.org/guides/divisions/">Overture Maps divisions</a>, © Overture Maps Foundation,
+    ODbL, filed under countries where StreetComplete applies their rules; the site takes no position on borders.</p>
+  <p>Quest icons are StreetComplete's, © Tobias Zwick and <a href="icons/authors.txt">contributors</a>, mostly under
+    <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC-BY-SA 4.0</a>; the app icon is from elegantthemes under
+    GPL 2.0; authors.txt gives each file's author and licence. Quest titles are the app's own English strings,
+    © Tobias Zwick and contributors, GPL-3.0. Release dates from <a href="https://github.com/streetcomplete/StreetComplete/releases">GitHub</a>.</p>
 </footer>
 </body>
 </html>

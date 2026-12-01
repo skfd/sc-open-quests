@@ -79,6 +79,30 @@ function humanize(name) {
 // The quest's title as the app asks it ("Does this bench have a backrest?"), else its class name humanized.
 function questTitle(name) { return (icons[name] && icons[name].title) || humanize(name); }
 
+// The title, and where several quests share it, the words of the class name the others lack:
+// "Is this place wheelchair accessible? (toilets)". Nothing is added where those words run out (AddParkingFee).
+let labelCache = null;
+function questLabel(name) {
+  if (!labelCache) {
+    labelCache = new Map();
+    const byTitle = new Map();
+    for (const q of quests.quests) {
+      const t = questTitle(q.name);
+      if (!byTitle.has(t)) byTitle.set(t, []);
+      byTitle.get(t).push(q.name);
+    }
+    const words = (n) => humanize(n).toLowerCase().split(" ");
+    for (const [t, names] of byTitle) {
+      const shared = words(names[0]).filter((w) => names.every((n) => words(n).includes(w)));
+      for (const n of names) {
+        const own = names.length > 1 ? words(n).filter((w) => !shared.includes(w)).join(" ") : "";
+        labelCache.set(n, own ? `${t} (${own})` : t);
+      }
+    }
+  }
+  return labelCache.get(name) || questTitle(name);
+}
+
 function questIcon(name, cls = "q-icon") {
   const i = icons[name];
   return i && i.icon ? el("img", { class: cls, src: `icons/${i.icon}`, alt: "", loading: "lazy", width: 32, height: 32 }) : null;
@@ -420,7 +444,7 @@ function breaks(h, { questSet = false } = {}) {
       short.push(b.scVersion);
     }
     if (a.resurveyMultiplier !== b.resurveyMultiplier) {
-      what.push(`resurvey ×${a.resurveyMultiplier} → ×${b.resurveyMultiplier}`);
+      what.push("resurvey intervals changed");
       short.push(`×${b.resurveyMultiplier}`);
     }
     // absent on snapshots that held no area quests, so only a change between two set values counts
@@ -430,7 +454,7 @@ function breaks(h, { questSet = false } = {}) {
     }
     // with notes, quests on an open note's position are hidden, as in the app
     if (!!a.notes !== !!b.notes) {
-      what.push(b.notes ? "open notes now hide the quests at their position" : "open notes no longer modelled");
+      what.push(b.notes ? "open notes now hide the quests at their position" : "open notes no longer hide quests");
       short.push(b.notes ? "notes" : "no notes");
     }
     if (what.length) out.push({ i, date: h.dates[i], label: what.join(", "), short: short.join(" ") });
@@ -457,9 +481,10 @@ function releaseLayer(xs, { note = null, idle = true } = {}) {
     (r.ts === ts ? "; it came out that day." : `, out since ${day(r.ts)}.`);
   const idleText = rel.length && idle
     ? "The faint vertical lines are StreetComplete major releases" +
-      "; move along the chart to see which was current. " + (state.asThen
-        ? `Quests join at the first date on or after their release, and every count uses the rules of v${cities.scVersion}.`
-        : `Every count here uses the quests of v${cities.scVersion}, whatever the date.`)
+      "; move along the chart to see which was current. " +
+      (state.asThen ? "Quests join at the first date on or after their release. " : "") +
+      "Older dates are counted with recent quest rules, not the release current on that date; " +
+      "a marked line shows where the rules' version changes."
     : "";
   if (note) note.innerHTML = idleText;
   return {
@@ -744,7 +769,7 @@ function renderCityCharts(full) {
     (h.dates.length === 1 ? "One count so far; the line starts here." :
       h !== full ? `The last ${RECENT_DAYS} days, ${h.dates.length} counts.` :
       `${h.dates.length} counts since ${h.dates[0]}` + (full.part && !long ? "; neighbourhoods are counted daily from 2026-11-01." : ".")) +
-    (state.asThen ? " Each quest counts from the release that first offered it, by today's rules. Quests since removed from the app are not in these counts." : "");
+    (state.asThen ? " Each quest counts from the release that first offered it, by recent rules. Quests since removed from the app are not in these counts." : "");
   lineChart($("#chart-total"), h, tot, { height: 300, questSetBreaks: true, note: $("#release-note"), marks });
   $("#breaks").replaceChildren(...breaks(h, { questSet: true }).map((b) => el("li", {}, `│ ${b.date}: ${b.label}. Totals on either side are not directly comparable.`)),
     ...marks.map((f) => el("li", {}, stepText(f))),
@@ -753,8 +778,9 @@ function renderCityCharts(full) {
 
   const box = $("#multiples");
   box.replaceChildren();
+  const groupOfRow = new Map(questRows(h).map((r) => [r.q.name, r.group]));
   for (const qn of state.pinned) {
-    const q = questByName.get(qn), s = questSeries(h, qn);
+    const q = questByName.get(qn), s = questSeries(h, qn), g = groupOfRow.get(qn);
     const target = el("div", { class: "chart" });
     const note = el("p", { class: "hover-note", "aria-live": "polite" });
     const card = el("article", { class: "card" },
@@ -762,7 +788,7 @@ function renderCityCharts(full) {
         el("button", { type: "button", title: "Unpin", "aria-label": `Unpin ${questTitle(qn)}`,
                        onclick: () => togglePin(qn) }, "×")),
       el("p", { class: "sub" }, s ? (q && q.usesAge ? "Mapping and aged series." : "This quest has no resurvey age, so nothing ages into it.")
-                                  : "Not counted here."),
+                                  : g && g !== "not-in-region" ? `${GROUPS[g].head(h)}.` : "Not offered here."),
       target, s ? note : null);
     box.append(card);
     if (s) lineChart(target, h, s, { height: 190, showAged: !!(q && q.usesAge), note, noteIdle: false });
@@ -771,9 +797,11 @@ function renderCityCharts(full) {
 
 // Uncounted rows sink below the counted ones, one group per reason, each under its own heading.
 const GROUPS = {
-  missing: { rank: 1, head: () => "No count in the latest run" },          // counted per quests.json, but absent from this city's snapshot
-  "not-in-region": { rank: 2, head: (h) => `Not offered in ${h.name}` },   // enabledInCountries leaves this city out
-  unsupported: { rank: 3, head: () => "Not counted yet" },                 // custom logic this site doesn't model yet
+  // a world place: the app offers the quest only in some of the country's provinces or states, and the place's file
+  // has nothing for it; a city: counted per quests.json, but no number on the newest day
+  missing: { rank: 1, head: (h) => (h.world ? `Offered only in some parts of ${countryName(h.cc)}; none open here` : "No count here") },
+  "not-in-region": { rank: 2, head: (h) => `Not offered in ${h.name}` },   // enabledInCountries leaves this place out
+  unsupported: { rank: 3, head: () => "Not counted here" },                // not in the counted quests (quests.json, latest.json)
 };
 
 const regionNames = new Intl.DisplayNames(["en"], { type: "region" });
@@ -897,7 +925,7 @@ function questRow(h, r) {
   return el("tr", { class: [r.counted ? "" : "off", sel ? "" : "unselected", pinned ? "pinned" : ""].join(" ").trim() || null },
       el("td", { class: "c-pick" }, el("input", { type: "checkbox", checked: sel, disabled: !r.counted,
                                                   "aria-label": `Count ${name} in the totals`,
-                                                  title: r.counted ? null : `Not counted in ${h.name}, so the tick does nothing here`,
+                                                  title: r.counted ? null : `${r.group === "not-in-region" ? "Not offered" : "No count"} in ${h.name}, so the tick does nothing here`,
                                                   onchange: () => toggleSelect(r.q.name) })),
       el("td", { class: "c-pin" }, r.counted ? el("button", { type: "button", class: "pin-btn", "aria-pressed": pinned ? "true" : "false",
                                                               title: pinned ? "Unpin: take its chart away" : "Pin: chart this quest on its own",
@@ -1094,10 +1122,10 @@ async function newestTotals() {
 async function renderCompare() {
   const sel = $("#compare-quest");
   if (!sel.options.length) {
-    sel.append(el("option", { value: "" }, "All counted quests (app defaults)"));
+    sel.append(el("option", { value: "" }, "All quests on by default"));
     const counted = quests.quests.filter((q) => Object.values(q.status || {}).includes("counted"))
-      .sort((a, b) => humanize(a.name).localeCompare(humanize(b.name)));
-    for (const q of counted) sel.append(el("option", { value: q.name }, humanize(q.name) + (q.defaultDisabled ? " (off by default)" : "")));
+      .sort((a, b) => questLabel(a.name).localeCompare(questLabel(b.name)));
+    for (const q of counted) sel.append(el("option", { value: q.name }, questLabel(q.name) + (q.defaultDisabled ? " (off by default)" : "")));
   }
   sel.value = state.compareQuest;
 
@@ -1123,9 +1151,9 @@ async function renderCompare() {
   const kinds = cities.cities.map((c) => countedIn(c.id).length);
   const lo = Math.min(...kinds), hi = Math.max(...kinds);
   const off = rows.filter((r) => r.notOffered).length;
-  $("#compare-sub").textContent = `${state.compareQuest ? humanize(state.compareQuest) : "All counted quests the app turns on by default"}, ${cities.asOfDate}. ` +
+  $("#compare-sub").textContent = `${state.compareQuest ? questLabel(state.compareQuest) : "All quests the app turns on by default"}, ${cities.asOfDate}. ` +
     "Raw counts follow city size, so the table ranks by density. Click a column to rank by it; the bar shows the ranked column." +
-    (state.compareQuest && cities.dates ? " Trends are shown for all counted quests only." : "") +
+    (state.compareQuest && cities.dates ? " Trends are shown for all quests together only." : "") +
     (state.compareQuest && off ? ` The app doesn't offer this quest in ${off} of these cities; they are listed last.` : "") +
     (!state.compareQuest && lo < hi ? ` The app offers some quests only in some countries, so a city's total covers ${lo}–${hi} quest types depending on where it is.` : "");
   $("#compare-table tbody").replaceChildren(...rows.map((r, i) => {
@@ -1153,7 +1181,6 @@ async function renderCompare() {
 // other place in the region file `in` names. Region ids and file names are the index's, used as given.
 
 const PLACES = "places";
-const ASK_URL = "https://github.com/skfd/sc-open-quests/issues";
 const SUBTYPE = ["country", "dependency", "region", "county", "local admin area", "locality", "borough",
                  "macrohood", "neighbourhood", "microhood"];
 const SHOW_CHILDREN = 120;            // per subtype, before "Show all"
@@ -1448,7 +1475,7 @@ function sheetStart() {
   const countries = [...byCountry.values()].sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
   return [
     ...(recent.length ? sheetSection("Recent", "open quests", recent.map((c) => sheetCity(c))) : []),
-    ...sheetSection("Counted cities by country", null, countries.map((k) =>
+    ...sheetSection("Cities with history, by country", null, countries.map((k) =>
       el("button", { type: "button", class: "sheet-row", onclick: () => browseCountry(k) },
         el("span", { class: "sheet-name" }, k.name),
         el("span", { class: "sheet-value" }, `${nf.format(k.n)} ${k.n > 1 ? "cities" : "city"} ›`)))),
@@ -1484,9 +1511,9 @@ function sheetHits(text, q) {
   const hits = cities.cities.map((c) => ({ c, rank: cityRank(c, q) })).filter((h) => h.rank != null)
     .sort((a, b) => a.rank - b.rank || b.c.open - a.c.open);
   const cc = sheetCountry ? sheetCountry.cc : cityCC(cityById(state.city));
-  const head = !hits.length ? "No counted city matches" :
-    hits.length > MAX_RESULTS ? `The first ${MAX_RESULTS} of ${nf.format(hits.length)} counted cities` :
-    `Counted cities · ${hits.length}`;
+  const head = !hits.length ? "No city with history matches" :
+    hits.length > MAX_RESULTS ? `The first ${MAX_RESULTS} of ${nf.format(hits.length)} cities with history` :
+    `Cities with history · ${hits.length}`;
   return [
     ...sheetSection(head, hits.length ? "open quests" : null, hits.slice(0, MAX_RESULTS).map((h) => sheetCity(h.c))),
     el("ul", { class: "sheet-list sheet-more" }, el("li", {},
@@ -1567,7 +1594,8 @@ async function runSearch() {
   const offer = (ref, keys, counted) => {
     let rank = null;
     for (const k of keys) { const r = matchRank(k, q); if (r != null && (rank == null || r < rank)) rank = r; }
-    if (rank != null) hits.push({ ref, rank, counted: !!counted, st: refSt(ref), name: refName(ref) });
+    // a city with history (not one of its parts, whose series start with the world's)
+    if (rank != null) hits.push({ ref, rank, history: !!counted && !counted.includes("/"), st: refSt(ref), name: refName(ref) });
   };
   for (const c of idx.countries) {
     offer({ kind: "country", country: c }, [fold(c.name), fold(c.en)]);
@@ -1580,11 +1608,11 @@ async function runSearch() {
     if (!sh) continue;
     for (let i = 0; i < sh.rows.length; i++) if (i !== sh.self) offer(rowRef(sh, i), sh.keys[i], sh.rows[i][R.counted]);
   }
-  hits.sort((a, b) => a.rank - b.rank || b.counted - a.counted || a.st - b.st ||
+  hits.sort((a, b) => a.rank - b.rank || b.history - a.history || a.st - b.st ||
     a.name.length - b.name.length || a.name.localeCompare(b.name));
   box.replaceChildren(...hits.slice(0, MAX_RESULTS).map((h) => {
     return el("li", {}, placeLink(h.ref),
-      h.counted ? el("span", { class: "chip counted" }, "counted") : null,
+      h.history ? el("span", { class: "chip counted", title: "A city with its own outline and history back to 2017" }, "history") : null,
       el("span", { class: "place-kind" }, SUBTYPE[h.st] || ""),
       el("span", { class: "place-chain" }, chainText(h.ref)));
   }));
@@ -1604,7 +1632,7 @@ async function renderPlaces() {
   const idx = await placesIndex();
   if (seq !== placeSeq) return;
   if (!idx) {
-    page.replaceChildren(el("p", { class: "notice" }, "Place names are not published yet."));
+    page.replaceChildren(el("p", { class: "notice" }, "Could not load place names."));
     return;
   }
   fillScope(idx);
@@ -1629,7 +1657,7 @@ async function renderPlaces() {
     return;
   }
   if (state.placeScope !== ref.country.cc) { state.placeScope = ref.country.cc; $("#place-scope").value = ref.country.cc; }
-  const wh = await worldPlace(ref).catch(() => null);   // counted by the world: numbers; else as before
+  const wh = await worldPlace(ref).catch(() => null);   // the world's numbers; else why there are none
   if (seq !== placeSeq) return;
   if (wh) {
     hist = wh;
@@ -1637,11 +1665,13 @@ async function renderPlaces() {
     await renderWorld(seq);
     return;
   }
+  const why = await worldMissing(ref);
+  if (seq !== placeSeq) return;
   const head = placeHead(ref);
   const slot = el("div", {}, el("p", { class: "notice" }, ref.kind === "country" ? `Loading ${enName(ref.country)}'s places…` : "Loading…"));
   page.replaceChildren(head, slot);
   if (ref.kind === "country") page.append(countryChildren(ref, []) || "");
-  const sections = await placeSections(ref);
+  const sections = await placeSections(ref, why);
   if (seq !== placeSeq) return;
   slot.replaceChildren(...sections.filter(Boolean));
 }
@@ -1650,7 +1680,7 @@ function countriesCard(idx) {
   return el("article", { class: "card" },
     el("h2", {}, "Countries"),
     el("p", { class: "sub" }, "Every named place, from Overture Maps' divisions. Choose a country, then a region, " +
-      "and on down; places this site counts link to their numbers, and any other can be asked for."),
+      "and on down, to see a place's numbers."),
     el("p", { class: "sub" }, "Places are filed where StreetComplete applies that country's rules, so a few " +
       "appear under two countries. This site describes the app; it takes no position on borders."),
     el("ul", { class: "place-grid" }, idx.countries.map((c) => el("li", {},
@@ -1682,7 +1712,8 @@ function childRows(ref) {
   return sh.kids[ref.i];
 }
 
-async function placeSections(ref) {
+// The page of a place without the world's numbers (why: worldMissing's answer).
+async function placeSections(ref, why) {
   const counted = refCounted(ref);
   const out = [];
   if (ref.kind === "country") {
@@ -1691,17 +1722,17 @@ async function placeSections(ref) {
     const old = $("#place-page > .card.children");
     if (old && card) old.replaceWith(card);
     else if (card) out.push(card);
-    out.unshift(rollupCard(ref, shards));
+    out.unshift(noCountCard(ref, why), rollupCard(ref, shards));
     return out;
   }
-  // a counted place whose city is not in cities.json yet (counted ones open the place page)
-  if (counted) out.push(el("article", { class: "card" }, el("h2", {}, "Counted"),
-    el("p", { class: "sub" }, `${refName(ref)} is counted; its numbers arrive with the next published count.`)));
-  else if (ref.kind === "region") out.push(rollupCard(ref, [ref.shard]));
+  // a city with history (or a part of one) that cities.json does not list: the two files are out of step
+  // (cities with history open the place page)
+  if (counted) out.push(el("article", { class: "card" }, el("h2", {}, "No numbers"),
+    el("p", { class: "sub" }, `Could not load ${refName(ref)}'s numbers; try reloading.`)));
   else {
-    out.push(askCard(ref));
-    const inside = descendants(ref, null);
-    if (inside[0].idx.some((i) => ref.shard.rows[i][R.counted])) out.push(rollupCard(ref, [ref.shard]));
+    out.push(noCountCard(ref, why));
+    if (ref.kind === "region" || descendants(ref, null)[0].idx.some((i) => ref.shard.rows[i][R.counted]))
+      out.push(rollupCard(ref, [ref.shard]));
   }
   out.push(childrenCard(ref, childRows(ref).map((i) => ({ ref: rowRef(ref.shard, i) }))));
   return out;
@@ -1717,13 +1748,12 @@ function countryChildren(ref, shards) {
   ]);
 }
 
-// A region or country is the sum of nothing: it says how many of its places are counted and lists them.
+// The cities with history inside a region or country (and parts of cities outside it), listed; null when there are
+// none. Their numbers are their own and do not add up to the place.
 function rollupCard(ref, shards) {
   const inside = descendants(ref, shards);
-  let m = 0;
   const found = [];
   for (const { sh, idx } of inside) {
-    m += idx.length;
     for (const i of idx) if (sh.rows[i][R.counted]) found.push({ sh, i, c: sh.rows[i][R.counted] });
   }
   const cityIds = new Set(found.filter((f) => !f.c.includes("/")).map((f) => f.c));
@@ -1735,20 +1765,19 @@ function rollupCard(ref, shards) {
   // a city's parts are on its own page; parts whose city is outside this place are listed here
   const listed = found.filter((f) => !f.c.includes("/") || !cityIds.has(f.c.split("/")[0]));
   listed.sort((a, b) => rowName(a.sh.rows[a.i]).localeCompare(rowName(b.sh.rows[b.i])));
-  const name = refName(ref);
+  if (!listed.length) return null;
+  const name = refName(ref), n = cityIds.size;
   return el("article", { class: "card" },
-    el("h2", {}, `${nf.format(found.length)} of ${nf.format(m)} places counted`),
-    el("p", { class: "sub" }, found.length
-      ? `${name} itself is not counted: the numbers are each counted place's own, and they do not add up to ${name}.`
-      : `Nothing in ${name} is counted yet. Open a place to ask for it.`),
-    listed.length ? el("ul", { class: "counted-list" }, listed.map((f) => {
+    el("h2", {}, n ? `${nf.format(n)} ${n > 1 ? "cities" : "city"} with history` : "Parts of cities with history"),
+    el("p", { class: "sub" }, `Each has its own outline and its own numbers; they do not add up to ${name}.`),
+    el("ul", { class: "counted-list" }, listed.map((f) => {
       const r = rowRef(f.sh, f.i), city = !f.c.includes("/") && cityById(f.c), parts = partsOf.get(f.c);
       return el("li", {}, placeLink(r),
         el("span", { class: "place-kind" }, SUBTYPE[refSt(r)] || ""),
         city ? el("span", { class: "num" }, `${nf.format(city.open)} open`) : null,
-        parts ? el("span", { class: "place-chain" }, `${parts} part${parts > 1 ? "s" : ""} counted`) : null,
+        parts ? el("span", { class: "place-chain" }, `${parts} part${parts > 1 ? "s" : ""} on its page`) : null,
         el("span", { class: "place-chain" }, chainText(r, 1, ref)));
-    })) : null,
+    })),
     cityIds.size ? el("p", { class: "sub" }, `Open quests as of each city's newest count, with the quests the app turns on by default.`) : null);
 }
 
@@ -1765,9 +1794,10 @@ function childrenCard(ref, items) {
     const list = groups.get(st).sort((a, b) => refName(a.ref).localeCompare(refName(b.ref)));
     const ul = el("ul", { class: "place-grid" });
     const fill = (n) => ul.replaceChildren(...list.slice(0, n).map((it) => {
-      const c = refCounted(it.ref);
+      const c = refCounted(it.ref), history = !!c && !c.includes("/");
       const kids = it.ref.kind === "row" ? it.ref.shard.kids[it.ref.i].length : 0;
-      return el("li", {}, placeLink(it.ref), c ? el("span", { class: "chip counted" }, "counted") : null,
+      return el("li", {}, placeLink(it.ref),
+        history ? el("span", { class: "chip counted", title: "A city with its own outline and history back to 2017" }, "history") : null,
         it.n != null ? el("span", { class: "place-n" }, nf.format(it.n)) : kids ? el("span", { class: "place-n" }, nf.format(kids)) : null);
     }));
     fill(SHOW_CHILDREN);
@@ -1781,19 +1811,14 @@ function childrenCard(ref, items) {
     el("p", { class: "sub" }, "The number beside a place is how many places it holds."), body);
 }
 
-function askCard(ref) {
-  const name = refName(ref), id = refId(ref);
-  const path = chain(ref).reverse().map(refName).filter(Boolean).join(" / ");
-  const p = new URLSearchParams({ template: "place-request.yml", title: `Count ${name} (${enName(ref.country)})`,
-                                  "place-id": id, "place-name": name, "place-path": path });
-  const search = new URLSearchParams({ q: `is:issue label:"place request" ${id}` });
-  return el("article", { class: "card ask" },
-    el("h2", {}, "Not counted yet"),
-    el("p", {}, `This site does not count the quests in ${name} yet. Places are added when someone asks.`),
-    el("p", {}, el("a", { class: "btn primary", href: `${ASK_URL}/new?${p}` }, "Ask for this place"),
-      " ", el("span", { class: "sub" }, "opens a short GitHub form with the place filled in.")),
-    el("p", { class: "sub" }, "Someone may have asked already: ",
-      el("a", { href: `${ASK_URL}?${search}` }, "look for a request"), ", and a 👍 on it is a vote."));
+// Why a place without numbers has none (worldMissing).
+function noCountCard(ref, why) {
+  const name = refName(ref);
+  return el("article", { class: "card" },
+    el("h2", {}, why === "load" ? "Could not load the numbers" : `No count for ${name}`),
+    el("p", { class: "sub" }, why === "load" ? `Could not load ${name}'s numbers; try reloading.`
+      : why === "whole" ? `The daily world count has no numbers for ${name} as a whole; open a place inside it.`
+      : `The daily world count has no numbers for ${name}.`));
 }
 
 // The parts' counts in the city's published snapshot, when the world's host does not answer.
@@ -1841,19 +1866,19 @@ async function partsCard(cityId, current) {
 // shape of a city's, so the place page draws it as it draws a city. Its children's numbers come from
 // children/<self>. The paths are stable: every file but latest.json is asked with ?v=<latest.v>, the token
 // of the publish, so it takes the browser's cache until the next one; latest.json is asked afresh. A file
-// that is missing, or a host that does not answer, is null: the place then shows as it did before,
-// "Not counted yet".
+// that is missing, or a host that does not answer, is null: the place then says why it has no numbers (worldMissing).
 
 const worldCache = new Map();   // path (with its ?v) -> promise of JSON or null
+const worldNotFound = new Set(); // paths (without ?v) the host answered 404 for
 // v is the publish token of the latest.json in hand; without it the file is latest.json itself, asked afresh.
 function worldJSON(path, v = null) {
   if (WORLD === "/") return Promise.resolve(null);  // no world host yet (WORLD_HOST), and no ?world=
-  const fresh = v == null;
+  const fresh = v == null, base = path;
   if (!fresh) path += `?v=${encodeURIComponent(v)}`;
   if (!worldCache.has(path)) {
     const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 8000);
     const p = fetch(WORLD + path, { cache: fresh ? "no-cache" : "default", signal: ctl.signal })
-      .then((r) => (r.status === 404 ? null : r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+      .then((r) => (r.status === 404 ? (worldNotFound.add(base), null) : r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
       // a 404 is kept; a failure is tried again next time, latest.json's after 5 minutes (each try logs an error)
       .catch(() => { setTimeout(() => worldCache.delete(path), fresh ? 300000 : 0); return null; })
       .finally(() => clearTimeout(timer));
@@ -1936,6 +1961,16 @@ async function worldPlace(ref) {
   return { ...s, id, placeIn: state.placeIn, ref, cc, latest, name: refName(ref) };
 }
 
+// Why worldPlace has no series for a place: "whole" for a country addressed by its code (AC, EA, ...), which has no
+// world file of its own, only its places; "none" when the host answered that it has no file for the place; else
+// "load": the host did not answer, or a file could not be read.
+async function worldMissing(ref) {
+  const id = refId(ref);
+  if (!/^[0-9a-f]{12}$/.test(id)) return "whole";
+  const latest = await worldLatest();
+  return latest && worldNotFound.has(latest.place + worldShard(id)) ? "none" : "load";
+}
+
 // Is the page showing the world place the state names?
 const worldShown = () => state.view === "places" && !!state.place && !!hist && !!hist.world &&
   hist.id === state.place && hist.placeIn === state.placeIn;
@@ -1991,7 +2026,7 @@ function worldKidsCard(h, items, cf) {
   if (!rows.length) return null;
   const since = back === addDays(date, -WEEKS4) ? "Last 4 weeks" : `Since ${shortDate(back)}`;
   return el("article", { class: "card" },
-    el("h2", {}, `Counted places inside ${h.name}`),
+    el("h2", {}, `Places inside ${h.name} by open quests`),
     el("p", { class: "sub" }, `Open quests in each on ${shortDate(date)}, counting ${selectionText()}. ` +
       "Places overlap and leave gaps, so they need not add up to the place they are in."),
     el("div", { class: "table-wrap" }, el("table", { class: "data parts" },
@@ -2006,7 +2041,7 @@ function worldKidsCard(h, items, cf) {
 
 // ---------- map view ----------
 // What is counted, on a map: each city's boundary from coverage.json (DATA-FORMAT.md), joined by id to
-// cities.json for its name and count. Everything not coloured is not counted. A city is a few pixels at
+// cities.json for its name and count. Everything not coloured has the world's daily count only. A city is a few pixels at
 // the zoom that shows both continents, so it also has a dot, and each dot goes the moment its own city
 // covers more of the screen than the dot does — small cities keep theirs longer than big ones.
 // Leaflet is the one page's library, so it loads with the tab. It and uPlot are served from vendor/, the
@@ -2103,16 +2138,15 @@ async function buildMap() {
 }
 
 async function renderMap() {
-  const countries = new Set(cities.cities.map(cityCountry)).size;
-  const land = cities.cities.reduce((sum, c) => sum + (c.landAreaKm2 || 0), 0);
+  // every city's history starts 2017-01-01 (docs/data/history)
   $("#map-sub").replaceChildren(
-    `The coloured areas are counted: ${nf.format(cities.cities.length)} cities in ${nf.format(countries)} countries, ` +
-    `${nf.format(Math.round(land))} km² of land. The rest of the world is not counted yet; `,
+    `The coloured areas are the ${nf.format(cities.cities.length)} cities with their own outlines and history back to 2017; ` +
+    "other places are counted daily since 1 November 2026: ",
     el("a", { href: queryString({ ...state, view: "places" }), onclick: (e) => {
       if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
       setView("places");
-    } }, "find a place"), " to ask for it.");
+    } }, "find a place"), ".");
   coverageMap ||= buildMap().catch((e) => { coverageMap = null; throw e; });
   (await coverageMap).invalidateSize();
 }
@@ -2154,7 +2188,8 @@ function renderFooter() {
   const city = cities.cities.find((c) => c.id === state.city);
   $("#foot-data").textContent =
     `Data as of ${cities.asOfDate} (OpenStreetMap at 00:00 UTC that day) · StreetComplete ${cities.scVersion} quest definitions · ` +
-    `resurvey multiplier ×${cities.resurveyMultiplier ?? 1} · ${cities.cities.length} cities` +
+    `${(cities.resurveyMultiplier ?? 1) === 1 ? "default resurvey intervals" : `resurvey intervals ×${cities.resurveyMultiplier}`} · ` +
+    `${cities.cities.length} cities with history` +
     (city && city.asOfDate !== cities.asOfDate ? ` · ${city.name} last counted ${city.asOfDate}` : "");
 }
 
@@ -2175,7 +2210,7 @@ async function main() {
   try {
     [cities, quests] = await Promise.all([getJSON("cities.json"), getJSON("quests.json")]);
   } catch (e) {
-    setStatus(`No data yet (${e.message}). The first daily run publishes it.`);
+    setStatus(`Could not load the data (${e.message}). Try reloading.`);
     return;
   }
   questByName = new Map(quests.quests.map((q) => [q.name, q]));

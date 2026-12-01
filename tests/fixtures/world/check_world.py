@@ -154,7 +154,7 @@ with sync_playwright() as p:
         f["from"] = 2
         return f
     with_file(later, "from 2")
-    check(page.is_visible("#view-places") and "Not counted yet" in text("#place-page"), "from 2, past latest.date: not counted")
+    check(page.is_visible("#view-places") and "Could not load" in text("#place-page"), "from 2, past latest.date: could not load")
 
     # Plauen: its children from children/<self>
     go(f"{W}&place={PLAUEN}&in={SX}")
@@ -196,11 +196,11 @@ with sync_playwright() as p:
 
     # not counted by the world: as before (only the 404 for its place file in the console)
     go(f"{W}&place={VOGT}&in={SX}")
-    check(page.is_visible("#view-places") and "Not counted yet" in text("#place-page"), "Vogtlandkreis: not counted, as before")
+    check(page.is_visible("#view-places") and "No count for Vogtlandkreis" in text("#place-page"), "Vogtlandkreis: no world file, no count")
     check(all(load_error(e) for e in errors), f"Vogtlandkreis: only the missing file in the console {errors}")
     # the world host does not answer
     go(f"world=http://127.0.0.1:9/&place={THIER}&in={SX}", settle=1000)
-    check(page.is_visible("#view-places") and "Not counted yet" in text("#place-page"), "no world host: not counted, as before")
+    check(page.is_visible("#view-places") and "Could not load" in text("#place-page"), "no world host: could not load")
     check(all(load_error(e) for e in errors), f"no world host: only the failed request in the console {errors}")
 
     # a world page, then a counted city: the city's own numbers

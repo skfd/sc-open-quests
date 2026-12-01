@@ -15,8 +15,10 @@
 // neighbourhood, and "; Bus stop shelter" after either for one quest type. No parameter shows Toronto.
 // Small, medium and large work, and the lock screen's rectangular and inline slots.
 //
-// A port of the Android widget's model (Summary.kt, Movers.kt), pinned on the same fixtures by
-// ios/test/model.test.js. GPL-3.0. Quest names are StreetComplete's (Tobias Zwick and contributors).
+// A port of the Android widget's model, tested against the same fixtures. GPL-3.0. Quest symbols are
+// StreetComplete's, © Tobias Zwick and contributors, mostly CC-BY-SA 4.0
+// (https://street-complete-statistics.comentality.com/icons/authors.txt). The short quest names are
+// made from StreetComplete's quest class names.
 //
 // Not made by the StreetComplete project. The script fetches only from the two hosts below and sends
 // nothing about you: https://street-complete-statistics.comentality.com/privacy/ and .../terms/
@@ -145,7 +147,7 @@ function summarize(h, defaultOn, quest = null, windowDays = WINDOW_DAYS) {
   };
 }
 
-// "Moving this week" (README, Movers.kt): the newest date against 7 days before (6, else 8), quests on
+// "Moving this week": the newest date against 7 days before (6, else 8), quests on
 // by default counted at both ends; a rise shows at max(20, 5% of max(start, 200)), a drop at
 // max(50, 5% of max(start, 500)); quests that moved together (same sign, within 25% of the lead's
 // change, day-to-day steps correlated at r >= 0.9) are one group.
@@ -528,10 +530,10 @@ async function load(param) {
   let quest = null;
   if (p.quest) {
     quest = findQuest(h, p.quest);
-    if (!quest) return { error: `No quest “${p.quest}” in ${place}.`, hint: "Try its name as on the site" };
+    if (!quest) return { error: `No quest “${p.quest}” in ${place}.`, hint: "Try a short name, like “bus stop shelter”" };
   }
   const summary = summarize(h, defaultOn, quest);
-  if (!summary && quest) return { error: `${questLabel(quest)} is not counted in ${place} now.`, hint: "Long-press › Edit Widget to pick another" };
+  if (!summary && quest) return { error: `${questLabel(quest)} has no count in ${place} yet.`, hint: "Long-press › Edit Widget to pick another" };
   if (!summary) return { error: `No data for ${place} yet.` };
   const week = quest ? null : movers(h, defaultOn);
   const wanted = quest ? [quest]
