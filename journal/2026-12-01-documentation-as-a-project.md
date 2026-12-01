@@ -38,3 +38,27 @@ not the current state (22 say something was superseded); hand-typed figures ("3,
 README's legacy paragraph, the 40 GB setup line, the legacy command block with its paragraph and the retired
 `schedule-*.ps1` sentence went byte for byte to `design/legacy-city-run.md`. DATA-FORMAT.md was left as it is, for
 the reason above; it belongs to the data reusers' pass.
+
+## Step 2: OPERATING.md (13:30)
+
+Three read-only agents mined the sources in parallel: the journal's storage and Overture entries (11-16 to 11-26), the
+world loop's entries (11-23 to 11-30, plus HANDOFF), and the code (`run.py`, the loop, the gate, the publishers,
+the `.ps1` scripts) for tasks, commands, markers, paths, log lines and exit codes. About 60 incidents and procedures
+came back; OPERATING.md keeps the ones that still apply, symptom first, and names the world by `data/world.json`
+because tonight's switch replaces world-1101.
+
+Checked against the code before writing, because they contradict HANDOFF or the README:
+
+- `world_day.quiet()` returns at once since 11-27, so `data/cities.paused` guards only the legacy `backfill_history`.
+- The loop reads `logs/scheduler.log` (`daily_run_going`) with no existence check: deleting it kills every run before
+  RUNNING unless `--no-wait`.
+- `site_due` deploys only when `docs/` or `config/` changed; a new day goes to sc-data alone.
+- `-Dopenquests.areaIndex` and `-Dopenquests.relationCache` are both read in `engine/.../AreaPass.kt`.
+- One agent's claim that HANDOFF's "L1-L7" was wrong did not hold: L1-L7 are the rules the H fixes uphold.
+
+Found along the way: only the inputs task can be rebuilt from the repo; planetstore, overture and spend live only in
+Task Scheduler (exports in `~/Code/.task-backups`). `OSM_DATA_DIR` and `JAVA_HOME` do not steer the world day.
+`config/regions.json`, `data/cities/` and `data/archive/` look legacy but are read by the gate and by `site`.
+OPERATING.md §10 lists the stale text elsewhere, left for the owner to see before it is fixed.
+
+HANDOFF's task lines now point to OPERATING.md, keeping only what is live.

@@ -10,7 +10,7 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 ## Now
 
 - **World dailies (as of 11-30 17:10): every day since the HOLD was lifted (11-27) published.** Task
-  `kk-SCOpenQuests-planetstore`, daily 14:45 (12 h limit), log `logs/planet-store.log`; then the publish (`logs/site.log`).
+  `kk-SCOpenQuests-planetstore` (schedule, logs, healthy lines: [OPERATING.md](OPERATING.md)).
   11-28 (generation 27) done 16:55, gate PASS +12 (worst city 0.00177%), published 17:11; 11-29 (28) done 16:31,
   PASS +22 (0.00384%), published 16:44, its compact 774 s (55x its median); 11-30 (29) done 16:52, PASS +22
   (0.00177%), published 17:07, tier 2's reads 2,950 s (2.3x).
@@ -37,19 +37,12 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   `gate-world` clip, a week report-only, then `"mode": "gate"`; its design topic lists the open decisions. Oracle
   checkout and runs in `~/AppData/Local/sc-oracle` (1.7 GB).
   [design/topics/checking-counts-against-streetcomplete.md](design/topics/checking-counts-against-streetcomplete.md)
-- **Task `kk-SCOpenQuests-overture`, daily 09:30 (as of 11-30):** `overture_release.py watch >> logs/overture.log`.
-  Every run since 11-27 says 11-18.0 is staged and goes live at the next reseed; nothing new expected before 12-16.0.
-  It opens an operator session (SessionCli) only when the judge leaves exceptions.
-  [journal/2026-11-26-the-overture-release-tool.md](journal/2026-11-26-the-overture-release-tool.md)
-- **Task `kk-SCOpenQuests-inputs`, daily 11:15 (as of 11-30, last exit 0):** `run.py inputs` (Europe clip, diff,
-  notes) then `run.py site` for what the loop could not publish; `site` **pushes main** even when nothing deploys.
-  Log `logs/inputs.log`, `logs/site.log`. `kk-SCOpenQuests-spend` (hourly) is the hosting spend breaker
-  ([design/topics/spend-breaker-50-a-month-at-most.md](design/topics/spend-breaker-50-a-month-at-most.md)).
-- **Gone or off (as of 11-30):** the city run's task `kk-SCOpenQuests` deleted 11:15 on 11-26 (the world's day counts the
-  cities; `docs/data`'s city files end 11-25, `config/city-files.json`); `kk-SCOpenQuests-planet` (monthly) disabled;
-  `kk-SCOpenQuests-d1window` was a one-off (ran 11-29 12:40, the D-1 check, no next run): delete it when convenient.
-  **Keep `data/cities.paused`** (gitignored; owner 11-27: "fix the wait"): it skips the deleted city run's window that
-  the loop's `WD.quiet(20)` still waited out; the wait's code goes with the city run's clean-up (Next 8).
+- **The other tasks (as of 12-01):** their schedule and logs are in [OPERATING.md](OPERATING.md), "The daily picture".
+  Live: the Overture watcher has said since 11-27 that 11-18.0 is staged; nothing new expected before 12-16.0.
+  `kk-SCOpenQuests-d1window` was a one-off: delete it when convenient. `kk-SCOpenQuests-planet` is disabled, its fate
+  decided in the city run's clean-up (Next 8). **Keep `data/cities.paused`** (owner 11-27) until that clean-up; note
+  that `WD.quiet` has waited for nothing since 11-27, so the file now guards only the legacy `backfill_history`, and
+  the loop still reads `logs/scheduler.log` (keep it too).
   [journal/2026-11-26-the-city-runs-clean-up-after-the-world-dailies-run-well.md](journal/2026-11-26-the-city-runs-clean-up-after-the-world-dailies-run-well.md)
 - **Rust port of the world day (as of 11-30 17:30):** branch `rust-world-day` (head 056f28b6f, main merged in),
   worktree `../sc-open-quests-rust-day`; suites pass (593 Python, 1 skipped; Rust 13). Sixteen steps in `tilestore`,
@@ -62,11 +55,12 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   tests on both loops, shadow days, the merge between days. Never beside a running day (14:45 until publish). Plan:
   [design/topics/the-world-loop-in-rust-what-it-must-keep.md](design/topics/the-world-loop-in-rust-what-it-must-keep.md)
   §8; story: [journal/2026-11-28-rust-for-the-world-days-python.md](journal/2026-11-28-rust-for-the-world-days-python.md)
-- **Docs as a project, operator first (as of 12-01 12:45).** Owner's choices: operator docs first, repo Markdown only,
-  legacy text in one file. Done: the README's legacy city-run text moved to
-  [design/legacy-city-run.md](design/legacy-city-run.md). Doing: `OPERATING.md` (task table, checking a day,
-  PAUSE/HOLD, failure entries mined from the journal, commands, paths); the task table then leaves this file. If
-  restarted: rerun the journal mining (read-only) and write it.
+- **Docs as a project, operator first (as of 12-01 13:30).** Owner's choices: operator docs first, repo Markdown only,
+  legacy text in one file. Done: [design/legacy-city-run.md](design/legacy-city-run.md) and
+  [OPERATING.md](OPERATING.md) (tasks, a healthy day, PAUSE/HOLD/resume, failure entries mined from the journal,
+  changing code, procedures, commands, switches, paths); README and this file point to it. **Waiting on the owner:**
+  read OPERATING.md; its §10 lists stale text elsewhere still to fix. Next readers after that: contributors, data
+  reusers, site visitors (not chosen yet).
   [journal/2026-12-01-documentation-as-a-project.md](journal/2026-12-01-documentation-as-a-project.md)
 - **Worktrees (as of 11-30):** `.claude/worktrees/agent-a9b152efd4c2e1246` (P3's 28.6 GB rehearsal data, kept for three
   traces), `.claude/worktrees/agent-ac85a897205a71a0d` (`gate-beyond-europe`, merges after 12-01),
@@ -163,6 +157,7 @@ successor links, the performance review's leftovers, and statistics on a map.
   `grep -rn '<phrase>' journal/`.
 - [DESIGN.md](DESIGN.md): settled design, an index of [design/topics/](design/topics/); `DESIGN.md, "<heading>"`
   resolves there. Not under `docs/`: that folder is the published site.
+- [OPERATING.md](OPERATING.md): running, watching, stopping and repairing the world day; the task schedule.
 - [BACKLOG.md](BACKLOG.md): parked ideas and later work.
 - [REPIN.md](REPIN.md): moving to a new StreetComplete version.
 - [DATA-FORMAT.md](DATA-FORMAT.md): the published JSON.

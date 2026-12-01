@@ -57,7 +57,8 @@ The per-city run that counted the cities until 2026-11-26 is retired; its comman
 
 ## Usage
 
-The operator's commands; `site` (and the two that end with it) commits, pushes and deploys:
+Running, watching, stopping and repairing the daily world count: [OPERATING.md](OPERATING.md). The main commands;
+`site` (and the two that end with it) commits, pushes and deploys:
 
 ```bash
 python tools/stream/planet_store_day.py   # the world day: every day the store lacks, gated, then run.py site
@@ -80,7 +81,8 @@ engine has published `docs/data/`, point it at the fixture:
 
 A daily Task Scheduler job counts the world and publishes (`tools/stream/planet_store_day.py`, then `run.py site`;
 `logs\planet-store.log`, `logs\site.log`); smaller daily jobs fetch the inputs and watch for Overture releases. The
-task names, times and what each is doing are in [HANDOFF.md](HANDOFF.md). `schedule-inputs-add.ps1` registers the
+task names, times and logs are in [OPERATING.md](OPERATING.md), "The daily picture"; what each is doing today is in
+[HANDOFF.md](HANDOFF.md). `schedule-inputs-add.ps1` registers the
 inputs job (run it as Administrator); the other `schedule-*.ps1` scripts belong to the retired city run
 ([design/legacy-city-run.md](design/legacy-city-run.md)).
 
