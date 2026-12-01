@@ -126,3 +126,13 @@ store's day D).**
   cutover and the new world have no path into anything deleted; the restored cells matter only while world-1101 is live.
 - **Repointing world-1101's cities.json to its own cells: not done.** It is a write into the live world for a world that
   retires at 12-01's adopt; the 3.2 MB stay until then and go with the old world's world.bin once the new gate at D passes.
+
+## 2026-12-01: the cutover started
+
+- 18:20: the loop's 12-01 day done 17:15 (generation 30, 8,675 s), gate PASS +18 (worst city 0.00177%), published
+  17:34; the store and world both at 12-01; nothing running. 182 GiB free.
+- Owner, about 18:28: "Start the cutover".
+- 18:29:32, first try: `detach.py` failed with WinError 2: CreateProcess does not resolve the relative
+  `.scratch/overture/.venv/Scripts/python.exe` against the given cwd. Rerun with the absolute Windows path: PID 29516.
+- 18:29:39 HOLD written; cutover 2026-11-18.0 at 2026-12-01 (193 GB free); step pin (added
+  `europe-2026-12-01.osm.pbf`), 18:29:40 step storecut.

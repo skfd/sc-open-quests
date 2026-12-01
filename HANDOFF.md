@@ -9,6 +9,11 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 
 ## Now
 
+- **The cutover to Overture 11-18.0 is running (as of 12-01 18:30; owner: "Start the cutover").** Detached, PID 29516,
+  started 18:29:32 from the main checkout, log `logs/switch.log`; the HOLD written 18:29:39, at D = 12-01; first step
+  storecut. About 4.5 h; abort rule in Next 3 (compare not reached by about 23:00: leave the HOLD, no `adopt`). If
+  restarted: `tail logs/switch.log`, `tasklist /FI "PID eq 29516"`; a dead run resumes at its markers (`status`). Note:
+  `detach.py` needs the interpreter's absolute Windows path (a relative `.scratch/...` one fails with WinError 2).
 - **World dailies (as of 11-30 17:10): every day since the HOLD was lifted (11-27) published.** Task
   `kk-SCOpenQuests-planetstore` (schedule, logs, healthy lines: [OPERATING.md](OPERATING.md)).
   11-28 (generation 27) done 16:55, gate PASS +12 (worst city 0.00177%), published 17:11; 11-29 (28) done 16:31,
@@ -19,8 +24,9 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   a HOLD takes no day ([design/topics/the-world-day-resumable.md](design/topics/the-world-day-resumable.md)).
   **The loop's hazard fixes are live from 12-01 14:45** (merged 11-30 17:10; rules in
   [design/topics/the-world-loop-in-rust-what-it-must-keep.md](design/topics/the-world-loop-in-rust-what-it-must-keep.md)
-  L1-L7). **Check after 12-01's run:** `planet-store.log` has world_day's own lines (e.g. `tilestore rows`), the ended
-  line says `1 days`, no `RUNNING.gone-*` beside the store. A day stopped before 11-30 and resumed after reruns its
+  L1-L7). **12-01 (generation 30), the first run under them, checked 12-01 18:20:** done 17:15 (8,675 s), gate PASS
+  +18 (0.00177%), published 17:34; world_day's own lines are in `planet-store.log`, the ended line says `1 days`, no
+  `RUNNING.gone-*`. A day stopped before 11-30 and resumed after reruns its
   cover (H7; slower, same result). [journal/2026-11-30-loop-hazards.md](journal/2026-11-30-loop-hazards.md)
 - **Power-throttling trial on the world day: its four days run 12-01 (as of 11-30 17:30).** `tools/stream/qos.py`
   sets the day's processes off power throttling when `data/qos.txt` (gitignored) says `high`, and records each
