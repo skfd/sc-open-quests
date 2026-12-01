@@ -13,7 +13,8 @@ standing in that place would see with the app's default settings.
   [tools/stream/](tools/stream/) (the daily world day), [tilestore/](tilestore/) (the planet tile store, Rust),
   [docs/](docs/) (the site, no build step) and [DATA-FORMAT.md](DATA-FORMAT.md) (the published JSON).
 - **Contributing:** the full pipeline needs a large machine and a local OSM planet store, so most contributions are
-  to the site and the quest logic.
+  to the site and the quest logic: [CONTRIBUTING.md](CONTRIBUTING.md), then the guides in
+  [contributing/](contributing/architecture.md).
 
 This project is **read-only**: it never edits OpenStreetMap.
 

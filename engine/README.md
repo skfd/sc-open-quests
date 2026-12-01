@@ -2,8 +2,9 @@
 
 Counts open StreetComplete quests per city from an OSM PBF extract by running StreetComplete's own
 element filter and geometry code on a plain JVM. Status: all 140 filter quests of SC v64.1 and all 52 of
-its custom quests (see "Custom quests" and "Area quests" below), 48 Ontario cities and 4 German ones, one
-pass over each extract plus an area pass for the quests that need surroundings. Moving to a new SC
+its custom quests (see "Custom quests" and "Area quests" below), one pass over the map data plus an area pass
+for the quests that need surroundings. It counts any polygons it is given: the world day's cells and rectangles
+(`tools/stream/`, [README](../tools/stream/README.md)) and, until 2026-11-26, the 147 cities' regions. Moving to a new SC
 release is a *repin*: [REPIN.md](../REPIN.md). Output format: [DATA-FORMAT.md](../DATA-FORMAT.md).
 
 ## Licence

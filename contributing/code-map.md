@@ -363,7 +363,7 @@ vendored files reach for; engine/README.md, "SC patches and stubs").
 | Doc | For whom, and what |
 |---|---|
 | [../README.md](../README.md) | everyone: what it does, setup, main commands, the brief |
-| [../CONTRIBUTING.md](../CONTRIBUTING.md) (being written) | an outside contributor: what needs no big machine, setup, house rules |
+| [../CONTRIBUTING.md](../CONTRIBUTING.md) | an outside contributor: what needs no big machine, setup, house rules |
 | [../OPERATING.md](../OPERATING.md) | the operator: running and repairing the world day |
 | [../HANDOFF.md](../HANDOFF.md) | whoever picks up the work: what is live, what is next |
 | [../DESIGN.md](../DESIGN.md) | maintainers: the index of settled decisions |
@@ -375,7 +375,7 @@ vendored files reach for; engine/README.md, "SC patches and stubs").
 | [architecture.md](architecture.md) | contributors: the parts, the rules, where state lives |
 | [glossary.md](glossary.md) | everyone: the words |
 | [data-flows.md](data-flows.md) | maintainers: a day's flow, the release flows |
-| [data-structures.md](data-structures.md) (being written) | maintainers: the internal file formats |
+| [data-structures.md](data-structures.md) | maintainers: the internal file formats |
 | [code-map.md](code-map.md) | someone new to the code: this file |
 | [testing.md](testing.md) | contributors: the tests and checks |
 | [site.md](site.md) | site contributors |
