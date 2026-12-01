@@ -168,3 +168,8 @@ the tool, and six more words with several meanings) and its long entries were tr
 Left for the owner: how a count-changing engine fix ships (the world keeps rows from its seed's engine while the gate
 runs the new one); the whole rebuild-from-nothing sequence (never run as one procedure); whether to add a
 `pytest.ini` with `testpaths = tests`; the remaining duplication between the docs.
+
+## The owner's answers (about 15:25)
+
+The owner: "1. tell me more 2. leave it 3. sure". The rebuild-from-nothing sequence stays unwritten (OPERATING §11 says
+so). `pytest.ini` added with `testpaths = tests`; collection not run beside the loop (12-01's day was running).

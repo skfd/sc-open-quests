@@ -40,8 +40,8 @@ pip (`requirements.txt`), Gradle (`engine/`), Cargo (`tilestore/`) and npm. It r
 cases make the run a little longer. The last counts written down, both from HANDOFF.md: **549 passed, 1 skipped** on
 main (2026-11-30 17:10), and **593 Python, 1 skipped** on the branch `rust-world-day` (2026-11-30 17:30).
 
-**Run them with `python -m pytest tests`.** Name the `tests` folder: nothing pins pytest's search path, and a bare
-`python -m pytest` at the root also walks `data/`, most of which is not in git. 16 files still say
+**Run them with `python -m pytest`** from the repo root (`python -m pytest tests` does the same): `pytest.ini` sets
+`testpaths = tests`, so pytest doesn't walk `data/` or `.scratch/`, most of which is not in git. 16 files still say
 `python -m unittest` in their docstring, but eight files are pytest-style functions with no `unittest.TestCase`, and
 `unittest` silently finds nothing in them: `test_archive_backup.py`, `test_cloud_publish.py`, `test_day_metrics.py`,
 `test_facts.py`, `test_qos.py`, `test_spend_breaker.py`, `test_state_checkpoint.py` and `test_world_cells.py`. pytest
