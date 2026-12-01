@@ -90,3 +90,30 @@ testing guide, and optionally a "keeping it true" set. Owner's choices: write fo
 at the door, a maintainer underneath); in scope **glossary + code map, component guides, recipes + testing guide**
 (the "keeping it true" set left out); diagrams in **Mermaid**. Settled in
 design/topics/documentation-for-contributors.md.
+
+## The contributor build (from about 14:10)
+
+The owner chose "start now". The architecture skeleton (`contributing/architecture.md`) first, then a glossary agent
+(`contributing/glossary.md`, about 170 terms, sources linked), then eight agents in parallel, one file each:
+`contributing/{data-flows,data-structures,code-map,testing,site,recipes}.md`, `tilestore/README.md`,
+`tools/stream/README.md`. Spot-checked from the data: 193 quest types at v64.1 (140 filter, 52 custom, 1 note), the
+gate's `BAR = 0.001`, `AREA_DUE_DAYS` 64 in `AreaPass.kt`.
+
+Stale or contradicting text the glossary agent found, for the fix-up pass (newer source first):
+
+1. Counted cities on world data: the 11-19 topic says never published from the world; stable-paths "The counted
+   cities" (11-25) supersedes it (`osm-<city>`, `city/` files).
+2. Place id: `add_parts.py`'s docstring says "first 12 hex digits of the GERS id"; `place_ids.py` and DATA-FORMAT.md:
+   12 hex of a random GUID (`rename_places.py` converted the old ones).
+3. `cloudflare/README.md` says `run.py update` publishes; it is `run.py site`.
+4. `run.py site`'s help says a new gated day deploys the site; `site_due` deploys only on a `docs/`/`config/` change.
+5. The loop's docstring says `WD.quiet` waits; it has not since 11-27.
+6. engine/README's status line says 48 Ontario and 4 German cities; `config/cities.json` has 147.
+7. Facts path: the 11-21 topic's `facts/source=world/date=...parquet` vs `tools/facts.py`'s
+   `data/facts/{counts,places}/source=<S>/date=<D>/data.parquet`.
+8. World place files: schema 1 (11-19) vs schema 2 (11-21, live).
+9. Place boundaries: the 10-24 decision (OSM geometry) vs the owner's 11-06 choice (Overture's, where from OSM).
+10. Spend cap: "$50 a month at most" by name; the breaker trips at $40 on purpose.
+11. Node file size: 107 GiB (11-14 topic) vs about 115 GB (`locfile.rs`).
+12. Note quest filter: DATA-FORMAT.md has only `#surveyme`; engine/README adds `#surveyneeded` since v64.1.
+13. Four tools' docstrings hard-code `world-1101`; REPIN.md §6 describes only the city run's recount.
