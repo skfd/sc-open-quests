@@ -107,3 +107,11 @@ drew the same numbers as before. latest.json is back to every 2 h.
   (193 x 147 = 28,371), 26,364 of them "counted" and 2,007 "not-in-region"; the per-region engines' way of saying
   what they counted, now derived from each quest's country rule and each city's codes. **The owner:** "yes i want
   it, its a legacy leftover that needs modernisation": BACKLOG, after the switch.
+
+## 2026-12-01, 13:30: it works; closed
+
+- **The owner:** "ok it works, ae can make it prod or there is something else to do?" It was prod already (the apps
+  page served bf9b272 since 13:02). ~/Dropbox/my-apps/open-quests.js is now that build (the debug-named copies
+  deleted); the apps page's Scriptable note says it works on the home screen again (widget ad2eec2; deploys with the
+  next site run). Left: the phone's widgets can point back at the main script; quests.json for every reader is in
+  BACKLOG. The widget repo has no GitHub remote, so its commits exist only on this machine.

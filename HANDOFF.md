@@ -67,18 +67,6 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   [OPERATING.md](OPERATING.md), the operator's runbook; README and this file point to it. Its §10 lists stale text
   elsewhere, not fixed yet. Then: which reader next (contributors, data reusers, site visitors).
   [journal/2026-12-01-documentation-as-a-project.md](journal/2026-12-01-documentation-as-a-project.md)
-- **The iPhone widgets were empty because iOS ends a widget run that takes in the 742 KB `quests.json` (as of
-  12-01 13:05).** The breadcrumbs (12:32, ca01ed3): `latest.json` (5 KB) got through within 0.3 s, then the run died
-  within a quarter second of starting `quests.json`. **Fix (owner: "Site file now"):** `tools/site_quests.py build`
-  also writes `docs/data/widget-quests.json` (13.7 KB: names, on by default, each city's not-counted); widget bf9b272
-  reads it and never fetches `quests.json` in a widget run. With it: honest error tiles and "Tap to report" (a
-  filled-in issue on skfd/sc-open-quests; owner: production fails loudly), the privacy page's paragraph on reports.
-  **Live since 13:02** (owner: "publish this part now"; `run.py site`, 4 files, main pushed; checked on the site).
-  On the phone: swap a widget's script to `~/Dropbox/my-apps/open-quests-debug-0.1.0-bf9b272.js` (or the apps page's
-  copy), check it draws Guelph, tap a failure tile once if one shows (the issue page must open filled in). Then the
-  main `open-quests.js` in Dropbox (the 11-25 copy, restored) can take the new script. Slimming `quests.json` for
-  every reader: BACKLOG (owner: "a legacy leftover").
-  [journal/2026-11-28-iphone-widgets-blank-or-timing-out.md](journal/2026-11-28-iphone-widgets-blank-or-timing-out.md)
 - **Glance at the share-preview Worker's requests and CPU** in the Cloudflare dashboard over the first days (as of
   11-27 20:40; $5 limit, past it the home page fails with error 1103). Telegram showed a neighbourhood link right
   (owner, 20:35): its number, "As of Nov 27", and the site card.
