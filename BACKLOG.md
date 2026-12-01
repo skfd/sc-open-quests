@@ -18,6 +18,13 @@ it moves to HANDOFF.md's Next and leaves here.
 - **64 or 128 days for the horizon** (owner, 11-27): decide after two or three monthly switches; 128 if a switch has
   slipped or been skipped. Costs one halving more, a rebuilt engine and the europe-west date check again.
   [journal/2026-11-27-the-64-day-horizon.md](journal/2026-11-27-the-64-day-horizon.md)
+- **Modernise `docs/data/quests.json`** (owner, 12-01: "its a legacy leftover that needs modernisation"): 742 KB, 93% of
+  it the `status` map, quest x city (193 x 147), 26,364 of 28,371 entries "counted"; a leftover of the per-region
+  engines, and derived anyway from each quest's country rule and each city's country codes (`tools/site_quests.py`).
+  To about 50-60 KB: publish only the exceptions (as `widget-quests.json` does) or let readers derive it. Readers to
+  move: the site's pages (the greyed rows), `tools/world_publish.py` (reads the file), the Android widget (fetches it
+  each refresh), the iPhone script's app-only fallback, `tools/sc_assets.py` (names only). After the 12-01 switch.
+  [journal/2026-11-28-iphone-widgets-blank-or-timing-out.md](journal/2026-11-28-iphone-widgets-blank-or-timing-out.md)
 - **Retire the Python tile store** (owner, 11-16: "write down to return to this cleanup at some point"):
   `tools/stream/tilestore.py` and `tiles.py`, replaced by the Rust `tilestore/`; early December at the earliest.
   [journal/2026-11-16-parked-retire-the-python-tile-store.md](journal/2026-11-16-parked-retire-the-python-tile-store.md)

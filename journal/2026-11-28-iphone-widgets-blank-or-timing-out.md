@@ -97,3 +97,13 @@ quests.json does for Toronto, Guelph, Kyiv; full suite 550 passed, 1 skipped. Wi
 compares both files' lists in all 147 cities), keeps an older copy's saved list as a fallback, and fetches
 quests.json only in the app. A simulated widget run for Guelph, Kyiv and Toronto/Parkdale fetched no quests.json and
 drew the same numbers as before. latest.json is back to every 2 h.
+
+## 2026-12-01, 13:00: published, and quests.json parked for modernising
+
+- **The owner:** "can you publsih this part now?" un.py site at 13:01-13:02: the world's 11-30 already up, history
+  0 files changed, pushed, 4 files uploaded (apps page, script, privacy page, widget-quests.json). Checked live:
+  widget-quests.json 13,716 bytes, the script's BUILD bf9b272, the privacy paragraph.
+- **Why quests.json is 742 KB** (asked): the status map is 690,823 bytes of it (93%), one entry per quest and city
+  (193 x 147 = 28,371), 26,364 of them "counted" and 2,007 "not-in-region"; the per-region engines' way of saying
+  what they counted, now derived from each quest's country rule and each city's codes. **The owner:** "yes i want
+  it, its a legacy leftover that needs modernisation": BACKLOG, after the switch.
