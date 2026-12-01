@@ -135,8 +135,8 @@ every quest, never an easier subset (DESIGN.md, "Don't").
    about 12:05: "on first of the month we switch it").
    [journal/2026-11-26-the-overture-release-tool.md](journal/2026-11-26-the-overture-release-tool.md)
 10. **The Map tab as a navigation tool, after the 12-01 switch** (as of 11-27; owner chose it 10:45): Overture outlines
-   down to cities as one PMTiles file on sc-data, MapLibre, a tap gives the chain of places. Its sentence ("the rest of
-   the world is not counted yet") stays until then (owner). Design:
+   down to cities as one PMTiles file on sc-data, MapLibre, a tap gives the chain of places. Its sentence was reworded
+   on 12-01 (owner): "the 147 cities with … history back to 2017; other places are counted daily". Design:
    [design/topics/the-map-tab-a-navigation-tool.md](design/topics/the-map-tab-a-navigation-tool.md)
 
 ## Parked

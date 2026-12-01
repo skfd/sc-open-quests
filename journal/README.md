@@ -68,3 +68,4 @@ section, named by the date in its heading. Code comments citing `HANDOFF, "<head
 - [2026-11-28-the-app-on-the-emulator.md](2026-11-28-the-app-on-the-emulator.md): The app on the emulator (2026-11-28; check 3 of the StreetComplete checks; its files in the folder of that name)
 - [2026-11-28-iphone-widgets-blank-or-timing-out.md](2026-11-28-iphone-widgets-blank-or-timing-out.md): iPhone widgets blank or timing out (2026-11-28, 01:20-01:45)
 - [2026-11-30-loop-hazards.md](2026-11-30-loop-hazards.md): The loop's hazard fixes (2026-11-30; owner: "Tonight"; merged after 11-30's publish)
+- [2026-12-01-site-texts-and-credits.md](2026-12-01-site-texts-and-credits.md): Site texts and credits brought up to date (2026-12-01)

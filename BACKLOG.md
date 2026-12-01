@@ -44,6 +44,6 @@ it moves to HANDOFF.md's Next and leaves here.
   four engines (279 s); the publish's tail; the children uploads may double from 11-30 (a forecast).
   [journal/2026-11-26-performance-review-of-the-traces-and-logs.md](journal/2026-11-26-performance-review-of-the-traces-and-logs.md)
 - **The StreetComplete checks' follow-ups (11-28):** `Gating.gateOf` per position for typed country codes (DC
-  AddCycleway +53), Toronto's -13 AddHousenumber, a border-crossing world cell through the oracle, an upstream SC
-  report of the address-grid quirk (owner's OK first).
+  AddCycleway +53), Toronto's -13 AddHousenumber, a border-crossing world cell through the oracle. (The upstream
+  report of the address-grid quirk was filed on 2026-12-01: https://github.com/streetcomplete/StreetComplete/issues/7428.)
   [journal/2026-11-28-checking-counts-against-streetcomplete.md](journal/2026-11-28-checking-counts-against-streetcomplete.md)

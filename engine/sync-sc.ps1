@@ -429,6 +429,9 @@ foreach ($f in $files) {
 }
 Copy-Item (Join-Path $ScPath 'LICENSE') (Join-Path $dest 'LICENSE')
 
+# the presets' ISC notice (id-tagging-schema) is ours, not SC's: keep it across the wipe
+$presetsLicense = Join-Path $resDest 'osmfeatures/LICENSE'
+$presetsLicenseText = if (Test-Path $presetsLicense) { [System.IO.File]::ReadAllText($presetsLicense) } else { $null }
 if (Test-Path $resDest) { Remove-Item -Recurse -Force $resDest }
 $lines += "data files (from app/src/commonMain/composeResources/files/ into src/main/resources/sc/):"
 foreach ($f in $resources) {
@@ -438,6 +441,10 @@ foreach ($f in $resources) {
     New-Item -ItemType Directory -Force (Split-Path $target) | Out-Null
     if ($f -like '*.ser') { Copy-Item $src $target } else { Copy-Lf $src $target }
     $lines += "  $(Get-Sha256 $target)  $f"
+}
+if ($null -ne $presetsLicenseText) {
+    New-Item -ItemType Directory -Force (Split-Path $presetsLicense) | Out-Null
+    [System.IO.File]::WriteAllText($presetsLicense, $presetsLicenseText, (New-Object System.Text.UTF8Encoding $false))
 }
 # ordinal order, so that SC-VERSION.txt and the index do not depend on the culture
 [string[]]$metadataFiles = @(Get-ChildItem -File -Filter '*.yml' (Join-Path $composeFiles $countryMetadata) |

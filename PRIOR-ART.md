@@ -75,7 +75,9 @@ ported its filter language elsewhere.
 ## Context from the StreetComplete tracker
 
 - **#869 "Quest density heatmap"** (2018) asked for quests per area "as a service on a separate webpage".
-  westnordost: "not really doable technically" (closed). This shows demand.
+  westnordost: "not really doable technically" (closed the next day, 2018-02-16). That was said in 2018, when SC
+  fetched its data with one Overpass query per quest type (#1874 describes that set-up, replaced in 2020). This
+  shows demand.
 - **#1874** (2020): SC moved from per-quest Overpass to downloading full data and filtering locally, which
   is the same architecture as ours.
 - **#2072**: the OSM wiki's per-quest Overpass Turbo links (wiki "StreetComplete/Quests") are wizard-made and
