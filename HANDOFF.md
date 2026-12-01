@@ -62,13 +62,14 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 
 ## Waiting on the owner
 
-- **Read the new docs (as of 12-01 13:45).** Docs as a project (owner's choices: operator first, then contributors,
+- **Read the new docs (as of 12-01 15:15).** Docs as a project (owner's choices: operator first, then contributors,
   "both, layered", repo Markdown only, Mermaid). Done: [OPERATING.md](OPERATING.md),
   [CONTRIBUTING.md](CONTRIBUTING.md) and the guides in `contributing/` (architecture, glossary, data flows, data
   structures, code map, testing, site, recipes), `tilestore/README.md`, `tools/stream/README.md`. Look at the Mermaid
   diagrams on GitHub (not render-checked). Eight code findings, not changed, are in the journal's last section
   (e.g. the text sort of `v*.json` in `notes_day`/`stream`; a new city before a reseed breaks the publish). A
-  newcomer review is running (read-only). Then: data reusers or site visitors.
+  newcomer review's fixes are in. Open, the owner's: how a count-changing engine fix ships; the rebuild-from-nothing
+  sequence; a `pytest.ini`. Then: data reusers or site visitors.
   [journal/2026-12-01-documentation-as-a-project.md](journal/2026-12-01-documentation-as-a-project.md)
 - **Glance at the share-preview Worker's requests and CPU** in the Cloudflare dashboard over the first days (as of
   11-27 20:40; $5 limit, past it the home page fails with error 1103). Telegram showed a neighbourhood link right

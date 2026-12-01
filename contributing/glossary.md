@@ -16,27 +16,53 @@ W, DD and CUT are OPERATING.md's shorthands (see Operations).
 
 - **cell**: (1) a plan cell of the world (see *Cell*); (2) a 50 m cover cell in tier 2 (see *Cover*); (3) a z14 cell of
   a tile grid (see *Tile grid*).
-- **city**: (1) one of the 147 counted cities in `config/cities.json`; (2) any polygon handed to the engine in a cities
-  file: plan cells and tier-2 rectangles are "cities" in this sense.
+- **check**: (1) `tilestore loc check`, the node file against the Europe clip of D, exit 1 on any difference; (2) the
+  store's checks `subcmp` and `why` (see *subcmp / why*); (3) `world_publish.py check`, the bucket over HTTPS against
+  the local files (see *verify / check / crosscheck*); (4) `site_quests.py check`, exit 1 when `quests.json` or
+  `widget-quests.json` is not what `build` would write; (5) `facts.py verify`, the days whose facts differ from what
+  they were written from; (6) `run.py check-release` (see *Repin*) and `oracle_check.py` (see *Oracle check*).
+- **city**: (1) one of the 147 cities with history in `config/cities.json` (see *City*); (2) any polygon handed to the
+  engine in a cities file: plan cells and tier-2 rectangles are "cities" in this sense.
 - **cut**: (1) *the planet cut* (`tilestore scut`), the store's generation 0; (2) `tilestore cut` of the day's Europe
   clip, made for `subcmp`; (3) `world_cells.py cut` (osmium, per plan file); (4) `storecut` (plan files read from the
   store).
 - **gate**: the daily world gate. Not *country gating*, which decides whether a quest is offered at a position.
+- **group**: (1) a city's group in the city picker: `"group"` in `config/cities.json`, else its region's group in
+  `config/regions.json` (see *group*); (2) a tier-2 group: one plan file's rectangles, read from the store and counted
+  by one engine per side in `DD/work/t2/groups/<f>/`, cut further by padded area only if `WORLD_T2_GROUP_KM2` is set;
+  (3) `tilestore update --group-mib 512`: the reached tiles rebuilt in groups of about 512 MiB of old payload.
+- **history**: (1) the planet history file, `.osh.pbf` (see *Planet history file*); (2) `run.py history`, which rebuilds
+  `docs/data` from `data/archive` and `data/archive-world`; (3) the 147 cities' history, their series monthly back to
+  2017 and daily from the world, hence "cities with history" (see *City*).
 - **oracle**: (1) StreetComplete's own quest classes, run by `tools/sc-harness` and `tools/oracle_check.py`; (2) in the
   gate, `loc check` and `subcmp`, the Europe clip of the same instant; (3) in `tilestore`, the in-memory `cut` the
   streaming cut is held against.
-- **part**: (1) a counted city's registered neighbourhood (`config/parts/`); (2) any polygon a quest is counted in
-  besides its engine city: in the world every place, `osm-<city>` and `city:<cell>` is a part.
+- **part**: (1) a registered neighbourhood of one of the 147 cities (`config/parts/`); (2) any polygon a quest is
+  counted in besides its engine city: in the world every place, `osm-<city>` and `city:<cell>` is a part.
 - **pin**: (1) the SC version pin; (2) the Overture release pin; (3) `pins.json`, Europe clips kept from expiry; (4) the
   site's per-quest chart.
 - **prepare**: (1) `world_day.prepare`, inside a day; (2) `overture_switch.py prepare`, before a switch.
+- **region**: (1) an entry of `config/regions.json`, one engine run of the retired city run (see *Region*), still read
+  by `run.py history` and by the gate, whose four `europe-*` regions are the "gate regions"; (2) a cities-file entry's
+  `"region"`: in `config/cities.json` the regions.json entry it belongs to (`run.region_cities`), in a world cell's file
+  its plan file (`f0`), in a tier-2 rectangle's `tier2`; the engine ignores it; (3) `plan.json` `"regions"`: up to 8
+  plan files (`REGION_FILES`) cut in one osmium pass by `world_cells.py cut`; (4) the name layer's shard
+  `<cc>/<regionId>.json`: a country's places under one Overture region (`_` for those under none).
 - **registry**: (1) the quest registry `data/quests/v<SC>.json`; (2) the place registry
   `data/place-ids/registry.tsv.gz`; (3) the parts registry `config/parts/<city>.json`; (4) the staged registry of an
   Overture release.
-- **snapshot**: (1) the engine's per-region, per-day JSON; (2) the world day's first step, W hard-linked into
-  `DD/before/`.
+- **release**: (1) a StreetComplete release, an app tag (v64.1), read from StreetComplete's GitHub releases into
+  `docs/data/sc-releases.json` by `check-release`; a new one means a repin and a reseed, and its date is when a quest
+  starts in `quest-releases.json`. This repo publishes no releases of its own. (2) An Overture release (see *Overture
+  release*); (3) Release 1 and release 2, the project's goals (see *Release 1 / release 2*); (4) `cargo build
+  --release`, tilestore's optimised build in `tilestore/target/release/`.
+- **snapshot**: (1) the engine's per-day JSON, `<out>/snapshots/<asOfDate>.json` (see *Snapshot (engine)*); (2) the
+  world day's first step, W hard-linked into `DD/before/`.
 - **store**: (1) the planet tile store; (2) "the world state store", the world's 128 row files; (3) osm-extracts'
   shared store `~/Code/.osm-data`.
+- **switch**: (1) the Overture switch (see *Overture switch*); (2) the loop's switches, OPERATING.md §8: the marker
+  files, `data/qos.txt` and environment variables such as `WORLD_T2_WORKERS` and `SCOQ_DAY_CACHE`; (3) the site's
+  checkbox "Only quests the app had then" (see that entry).
 - **tile**: (1) a z14 store tile; (2) a z14 tile-grid cell; (3) a z16 tile, the app's smallest download
   (`--area-unit tiles`).
 - **world.json**: (1) `data/world.json`, the pointer to the live world; (2) `W/world.json`, that world's clock.
@@ -55,12 +81,15 @@ W, DD and CUT are OPERATING.md's shorthands (see Operations).
   1 km (`AREA_PADDING_M`), the whole city downloaded, the default since 10-12; or one z16 tile.
   → [area-unit-the-whole-city.md](../design/topics/area-unit-the-whole-city.md);
   [engine/README.md, "Area quests"](../engine/README.md)
+- **BoxGrid**. The engine's uniform grid over many boxes: each grid cell lists the boxes overlapping it, so finding the
+  cities, parts or area-pass boxes that may hold a point tests only a few; cells of at least 0.005 degrees.
+  → [engine/src/main/kotlin/openquests/Cities.kt, `BoxGrid`](../engine/src/main/kotlin/openquests/Cities.kt)
 - **Candidates by key / fastreject / match cache**. Engine speed-ups that only skip work and never change a count: a
   per-expression key reject (`TagMap.kt`), a key-to-elements index (`KeyIndex.kt`), a per-element match cache
   (`MatchCache.kt`). → [engine/README.md, "SC patches and stubs"](../engine/README.md)
 - **Country gating**. Whether a quest is offered at a position: SC's `enabledInCountries` against SC's `boundaries.ser`.
-  A counted city uses its typed `countryCodes`; a world cell has none and is gated per quest position, as the app does
-  (`Gating.kt`). → [engine/README.md, "How a count is made" item 4](../engine/README.md)
+  A city with history uses its typed `countryCodes`; a world cell has none and is gated per quest position, as the app
+  does (`Gating.kt`). → [engine/README.md, "How a count is made" item 4](../engine/README.md)
 - **Country metadata**. SC's per-country `country_metadata/*.yml`, merged smallest region first, read by AddHousenumber,
   AddCycleway and AddRoofShape through `ScCountryInfos`. → [engine/README.md, "Country metadata"](../engine/README.md)
 - **Custom quest**. An SC quest type that is not a filter quest (52 at v64.1): 12 per-element ones hand-transcribed into
@@ -78,6 +107,10 @@ W, DD and CUT are OPERATING.md's shorthands (see Operations).
   `quests.json` a city's status is `not-in-region`. → [DATA-FORMAT.md, "Quest metadata for the site"](../DATA-FORMAT.md)
 - **Engine**. The Kotlin/JVM counter in `engine/`: SC's vendored code over a PBF and a list of "cities"; writes
   snapshots (`count`), state rows (`--dump-state`) and match dumps. → [engine/README.md](../engine/README.md)
+- **Extract** (`.osm.pbf`). An OSM file the engine counts: any PBF with a replication timestamp, so a contributor works
+  on a small one. The world day's map data comes from the store; its only extract is the Europe clip (see *Clip*). The
+  retired city run counted each region's Geofabrik extract or osm-extracts clip.
+  → [engine/README.md, "Build, run, test"](../engine/README.md); [DATA-FORMAT.md, "Inputs"](../DATA-FORMAT.md)
 - **Fast twin**. A copy of an SC area quest in `openquests/fast/` with one change that only skips work SC throws away,
   used by AreaPass in place of the port; tied by tests to the sha256 of the SC file it copies, held equal by
   `-Dopenquests.verifyFast=true`. → [engine/README.md, "Area quests"](../engine/README.md)
@@ -119,7 +152,8 @@ W, DD and CUT are OPERATING.md's shorthands (see Operations).
   each patch. → [engine/README.md, "Licence"](../engine/README.md)
 - **Show all notes** (openAllNotes). The app's other notes setting; city snapshots also count the note quest under it.
   → [engine/README.md, "Resurvey settings and tile grids"](../engine/README.md)
-- **Snapshot (engine)** (sense 1). One region's counts for one extract date, `data/archive/<region>/snapshots/<asOfDate>.json`;
+- **Snapshot (engine)** (sense 1). A cities file's counts at one date, written to `<out>/snapshots/<asOfDate>.json`
+  wherever `--out` points: the city run's `data/archive/<region>/`, the gate's `DD/gate/<region>/out/`.
   `data/archive-world/` holds the same shape made from the world's days. → [DATA-FORMAT.md, "Engine output"](../DATA-FORMAT.md)
 - **status** (counted, not-in-region, unsupported). Per quest and city in `docs/data/quests.json`.
   → [DATA-FORMAT.md, "Quest metadata for the site"](../DATA-FORMAT.md)
@@ -134,10 +168,11 @@ W, DD and CUT are OPERATING.md's shorthands (see Operations).
 
 ## Places
 
-- **City** (counted city, "the 147 cities with history"). An entry in `config/cities.json` with its OSM relation
-  boundary (`data/boundaries/`): its series runs monthly back to 2017 from the city run, and its daily days since 11-01
-  come from the world's part `osm-<city>`. → [DATA-FORMAT.md, "Inputs"](../DATA-FORMAT.md);
-  [HANDOFF.md, Next 10](../HANDOFF.md)
+- **City** (city with history, "the 147 cities"; formerly "counted city"). An entry in `config/cities.json` with its OSM
+  relation boundary (`data/boundaries/`): its series runs monthly back to 2017 from the city run, and its daily days
+  since 11-01 come from the world's part `osm-<city>`. Since 12-01 the site says "cities with history"; "counted" alone
+  means a place with a world file (see *Place*). → [DATA-FORMAT.md, "Inputs"](../DATA-FORMAT.md);
+  [journal/2026-12-01-site-texts-and-credits.md](../journal/2026-12-01-site-texts-and-credits.md)
 - **city:<cell>**. The world's name for a plan cell as a place-set member; private, never published.
   → [tools/stream/place_counts.py, module docstring](../tools/stream/place_counts.py)
 - **Country (SC's)**. A place is filed under every country SC's `boundaries.ser` names at it, never under an Overture
@@ -157,27 +192,31 @@ W, DD and CUT are OPERATING.md's shorthands (see Operations).
   [tools/overture_release.py, module docstring](../tools/overture_release.py)
 - **GERS id**. Overture's global entity id; in our registry only an attribute, which a release may change.
   → [tools/place_ids.py, module docstring](../tools/place_ids.py)
-- **group**. A config field naming the province or country a city is listed under in the city picker.
+- **group**. The province or country a city is listed under in the city picker: the city's `"group"` in
+  `config/cities.json`, else its region's in `config/regions.json` (`run.py`, `history`).
   → [DATA-FORMAT.md, "Inputs"](../DATA-FORMAT.md)
 - **Name layer** (`docs/places/`). Every place as committed shards: `index.json` and `<cc>/<regionId>.json` rows
   `[id, name, st, parent, bbox, en, counted]`, built by `tools/places.py build`. The site reaches every place through
   it. → [DATA-FORMAT.md, "Places and parts"](../DATA-FORMAT.md)
-- **osm-<city>**. The world's part for a counted city's own OSM outline: what the gate compares, and where a city's
-  world days come from. → [tools/stream/world_gate.py, module docstring](../tools/stream/world_gate.py);
+- **osm-<city>**. The world's part holding one of the 147 cities' own OSM outline: what the gate compares, and where a
+  city's world days come from. → [tools/stream/world_gate.py, module docstring](../tools/stream/world_gate.py);
   [world-places-published-stable-paths.md, "The counted cities"](../design/topics/world-places-published-stable-paths.md)
-- **Overture judge** (watch, staged registry). `overture_release.py watch` runs daily at 09:30: for a new release it
-  does `narrow`, `propose`, `auto` (the clear classes), `agent` (a Claude judge, run twice, which must agree) and
-  `apply` into a staged registry, leaving the live one untouched. The operator sees only the exceptions.
-  → [tools/overture_release.py, module docstring](../tools/overture_release.py); [OPERATING.md §6](../OPERATING.md)
+- **Overture judge** (watch, staged registry). `overture_release.py watch`, daily at 09:30: a new release's rows
+  decided by rule where the class is clear, else by a Claude judge run twice that must agree, into a staged registry;
+  the live one is untouched and the operator sees only the exceptions. → [data-flows.md §3](data-flows.md#3-places);
+  [tools/overture_release.py, module docstring](../tools/overture_release.py)
 - **Overture release**. A monthly Overture Maps release (e.g. 2026-10-21.0), pinned in `config/places.json` and
   `data/world.json`; moving it is a deliberate switch. → [DATA-FORMAT.md, "Places and parts"](../DATA-FORMAT.md)
-- **Overture switch** (prepare, cutover, adopt, status). `overture_switch.py` makes a staged release live with a
-  reseed, on the 1st: `cutover` under HOLD (storecut, notes, count, seed, counts, gate, join, compare), then `adopt`
-  flips the registry, pin, name layer and `data/world.json`; the owner lifts the HOLD. Markers in `<new world>/switch/`.
-  → [tools/overture_switch.py, module docstring](../tools/overture_switch.py); [OPERATING.md §6](../OPERATING.md)
-- **Part** (sense 1; parts registry, `config/parts/<city>.json`). A counted city's neighbourhood: an Overture division
-  under the city, subtype borough to microhood, sourced from an OSM relation or way, its geometry cut from OSM. Made by
-  `tools/add_parts.py`. → [DATA-FORMAT.md, "Places and parts"](../DATA-FORMAT.md);
+- **Overture switch** (prepare, cutover, adopt, status). `overture_switch.py` makes a staged release live by a reseed,
+  on the 1st: `cutover` under HOLD, then `adopt` flips the registry, pin, name layer and `data/world.json`. Markers in
+  `<new world>/switch/`. → [data-flows.md §3](data-flows.md#3-places); [OPERATING.md §6](../OPERATING.md)
+- **Overture venv** (`.scratch/overture/.venv`). The Python the Overture tools run in, set up apart from
+  `requirements.txt`: DuckDB 2.0.0 (the global Python has 1.5.6), numpy, timezonefinder, no shapely, so a switch runs
+  `small_squares.py` and `places.py build` on the global Python. → [requirements.txt](../requirements.txt);
+  [tools/overture_switch.py, `PY`](../tools/overture_switch.py)
+- **Part** (sense 1; parts registry, `config/parts/<city>.json`). A neighbourhood of one of the 147 cities: an Overture
+  division under the city, subtype borough to microhood, sourced from an OSM relation or way, its geometry cut from
+  OSM. Made by `tools/add_parts.py`. → [DATA-FORMAT.md, "Places and parts"](../DATA-FORMAT.md);
   [engine/README.md, "Parts"](../engine/README.md)
 - **Parts cache** (`parts.cache.json`). A world's part outlines in one binary file, so engines skip parsing GeoJSON.
   → [engine/src/main/kotlin/openquests/PartsCache.kt, header](../engine/src/main/kotlin/openquests/PartsCache.kt)
@@ -206,7 +245,7 @@ W, DD and CUT are OPERATING.md's shorthands (see Operations).
 ## The world day and the store
 
 - **before/** (`DD/before/`). Hard links to every world file at D-1 (about 56 GB of rows pinned): the only copy of
-  D-1's world while a day is open; `restore` puts it back. → [OPERATING.md §9](../OPERATING.md);
+  D-1's world while a day is open (see *Restore*). → [OPERATING.md §9](../OPERATING.md);
   [L17 in the world-loop topic](../design/topics/the-world-loop-in-rust-what-it-must-keep.md)
 - **Cell** (plan cell). A rectangle of the world's plan; the cells tile the globe (2,244 for world-1101). Each is an
   engine "city" with the time zone holding most of its nodes and no country codes.
@@ -217,8 +256,12 @@ W, DD and CUT are OPERATING.md's shorthands (see Operations).
   gate, `loc check` and `subcmp`; pinned until gated, otherwise it expires after 14 days.
   → [current-clips-in-osm-extracts.md](../design/topics/current-clips-in-osm-extracts.md);
   [OPERATING.md §4, "The inputs are missing"](../OPERATING.md)
-- **Compact**. `tilestore compact --min-dead 0.25`: the live tiles of older daily packs copied forward into the newest
-  pack; afterwards only the newest generation is readable. → [tilestore/src/compact.rs, header](../tilestore/src/compact.rs)
+- **Clock** (the three clocks, midnight UTC). The instant a state is at; day D's is D 00:00Z, where the daily diff ends.
+  Three are kept: the store's (`store.json`, its last generation's `day`), the node file's (`planet.loc.state`) and the
+  world's (`W/world.json` `clock`); how they stand decides whether a day starts, resumes or stops (see *Resume*).
+  → [OPERATING.md §3, "How a day resumes"](../OPERATING.md); [data-structures.md, "store.json"](data-structures.md#storejson)
+- **Compact**. `tilestore compact --min-dead 0.25`, after each day's checks: older packs' live tiles copied into the
+  newest; afterwards only the newest generation is readable. → [data-structures.md](data-structures.md#what-compact-and-punch-do)
 - **Container**. For tier 2, an area whose inside an area quest reads (a building, a mall or station, an addressed
   area); a changed container is marked whole.
   → [release-1-the-world-day-designed.md, "What tier 2 must recount"](../design/topics/release-1-the-world-day-designed.md)
@@ -244,31 +287,29 @@ W, DD and CUT are OPERATING.md's shorthands (see Operations).
   the day's clock); `finishing` while the finish runs, `finished` once it is done; `recorded` once the day's record is
   kept. → [L12 and L18 in the world-loop topic](../design/topics/the-world-loop-in-rust-what-it-must-keep.md);
   [tools/stream/day_cache.py, module docstring](../tools/stream/day_cache.py)
-- **Engine room**. `engine_room.py`: admits world-day engines by Windows commit charge (8 GB kept back), sizes each heap
-  at 1.5 times its recent peak from `engines.json`, retries once at the day's heap after an out-of-memory failure. Log
-  keys: `tier 1`, `tier 2 old`, `tier 2 new`, `notes`.
-  → [tools/stream/engine_room.py, module docstring](../tools/stream/engine_room.py);
-  [L20 and L21 in the world-loop topic](../design/topics/the-world-loop-in-rust-what-it-must-keep.md)
+- **Engine room**. `engine_room.py`: admits the world day's engines by room in Windows' commit charge (8 GB kept back),
+  each with a heap of 1.5 times its recent peak in `engines.json`; one that fails for memory runs once more at the day's
+  8 g. → [tools/stream/engine_room.py, module docstring](../tools/stream/engine_room.py);
+  [tools/stream/README.md, "Heaps"](../tools/stream/README.md)
 - **File** (plan file, f0..f127, fid). One of the world's 128 parts, cut by node count. It holds its cells, its rows
   (`files/<f>/world.bin`) and its parts, and is the unit of the tier-1 and notes engine runs and of tier-2 groups.
   → [tools/world_cells.py, module docstring, "plan"](../tools/world_cells.py);
   [the-world-state-store.md](../design/topics/the-world-state-store.md)
-- **Finish**. `world_day.finish`, after the store's update: the changed relations' members, the cover and rectangles,
-  tier 1, tier 2, notes, the counts at D, and `W/world.json`'s clock moved to D. About 4,300 to 5,700 s.
-  → [tools/stream/world_day.py, module docstring](../tools/stream/world_day.py); [OPERATING.md §2](../OPERATING.md)
-- **Gate** (gated day, BAR, the 32 cities). `world_gate.py`: the world's `osm-<city>` counts for the 32 European cities
-  (the four `europe-*` regions) against the engine on the Europe clip of D, with the same quests and notes dump; the bar
-  is 0.1% in total and per city. A failure stops the run, and accepting one is the owner's call. A day is gated when
-  `W/days/<D>/gate.json` says ok (the seed day: `counts/<first>/gate1101.json`).
-  → [tools/stream/world_gate.py, module docstring](../tools/stream/world_gate.py);
-  [OPERATING.md §4, "The gate fails"](../OPERATING.md);
-  [L14 in the world-loop topic](../design/topics/the-world-loop-in-rust-what-it-must-keep.md)
+- **Finish**. `world_day.finish`, after the store's update: tier 1, tier 2, notes and the counts at D, then
+  `W/world.json`'s clock moved to D; about 4,300 to 5,700 s. → [data-flows.md, "Inside `finish`"](data-flows.md#inside-finish)
+- **Gate** (gated day, BAR, the 32 cities). `world_gate.py`: the world's `osm-<city>` counts for 32 European cities
+  against the engine on the Europe clip of D, bar 0.1% in total and per city; a failure stops the run. A day is gated
+  when `W/days/<D>/gate.json` says ok (the seed day: `counts/<first>/gate1101.json`).
+  → [data-flows.md, "The gate"](data-flows.md#the-gate); [OPERATING.md §4, "The gate fails"](../OPERATING.md)
 - **Generation**. One version of the tile store: generation 0 is the cut, and each daily update writes one more
   (`idx-GGGG.npy`, `pack-GGGG.bin`, pair indexes), listed in `store.json`. The number is not a date: generation 28 is
   11-29. → [tools/stream/tilestore.py, module docstring](../tools/stream/tilestore.py)
 - **Node file** (`planet.loc`, `planet.loc.state`). Every node's position at byte 8 × id, osmium's dense_file_array
   layout, about 115 GB; at D-1 throughout a day, moved by `loc advance` and checked by `loc check`. Never delete it.
   Not the cut's `nodefile.rs` layout. → [tilestore/src/locfile.rs, header](../tilestore/src/locfile.rs)
+- **nodegrid** (`nodegrid.json`). How many nodes each square of a degree grid holds (`--step 0.05`), written by the
+  engine's `nodegrid` command from a PBF; `world_cells.py plan` cuts the world into files and cells of about equal
+  engine work from it, and a switch copies the old world's. → [NodeGrid.kt, header](../engine/src/main/kotlin/openquests/NodeGrid.kt)
 - **Notes step** (notes clip, gate-notes, notes-prev). The day's third recount: hidden flags set and cleared for notes
   opened or closed since D-1, and the note quests counted by the engine per plan file, from the planet notes dump.
   → [tools/stream/notes_day.py, module docstring](../tools/stream/notes_day.py);
@@ -277,10 +318,9 @@ W, DD and CUT are OPERATING.md's shorthands (see Operations).
   `rel-GGGG.bin` with `relidx-GGGG.npy` holds each kept relation's member ways whole. Pack 0 and relation file 0 are
   the cut's. → [tools/stream/tilestore.py, module docstring](../tools/stream/tilestore.py);
   [tilestore/src/compact.rs, header](../tilestore/src/compact.rs)
-- **Pair indexes** (`wtiles-G`, `rtiles-G`). Way id to tiles and relation id to tiles, per generation; removed by the
-  next update's `--prune-pairs`, which is why the update is the one step that cannot be redone.
-  → [tilestore/src/ways.rs, header](../tilestore/src/ways.rs);
-  [L13 in the world-loop topic](../design/topics/the-world-loop-in-rust-what-it-must-keep.md)
+- **Pair indexes** (`wtiles-G`, `rtiles-G`). Way id to tiles and relation id to tiles, per generation; the next
+  update's `--prune-pairs` removes them, so the update is the one step that cannot be redone.
+  → [data-structures.md, "Index and pair rows"](data-structures.md#index-and-pair-rows)
 - **Plan** (`plan.json`). A world's layout: its files and cells with their rects and time zones.
   → [tools/world_cells.py, module docstring](../tools/world_cells.py)
 - **Planet cut** (the cut, scut). The store built from a planet file (or a history file at `--at T`) by
@@ -291,8 +331,8 @@ W, DD and CUT are OPERATING.md's shorthands (see Operations).
 - **Prepare** (`world_day.prepare`). Before the store's update: the diff read once, the changed ways' old geometry from
   generation D-1, the node places, the rows of changed keys, the store context at D-1.
   → [tools/stream/world_day.py, module docstring](../tools/stream/world_day.py)
-- **Punch**. `tilestore punch`: zeroes the 64 KiB units of pack 0 that no live tile touches, giving space back in a
-  sparse file. The loop runs it only under 60 GiB free (`PUNCH_BELOW_GB`). → [tilestore/src/punch.rs, header](../tilestore/src/punch.rs)
+- **Punch**. `tilestore punch`: zeroes the 64 KiB units of pack 0 no live tile touches, giving the space back; run only
+  under 60 GiB free (`PUNCH_BELOW_GB`). → [data-structures.md](data-structures.md#what-compact-and-punch-do)
 - **Rectangle** (rectangle city, ring). Tier 2's unit: merged cover cells inside one plan cell, handed to the engine as
   a city `<cell>-<k>` with a 300 m ring of map data (`RING_M`) read from the store; cities and cells use a 1 km padding
   instead. Not the plan's `rect`, a file's or cell's box. → [tools/stream/world_tier2.py, module docstring](../tools/stream/world_tier2.py);
@@ -301,21 +341,30 @@ W, DD and CUT are OPERATING.md's shorthands (see Operations).
   SC release, an Overture switch, or before the horizon; the old world's gated days are hard-linked in.
   → [tools/overture_switch.py, module docstring](../tools/overture_switch.py);
   [area-quests-dates.md](../design/topics/area-quests-dates.md)
+- **Restore**. The loop's `restore`: the world put back from `DD/before/` (rows linked back, keys rebuilt, small files
+  copied, D's counts dropped) before a finish that began is run again; it stops if `before/` is incomplete. Not the
+  restore of gated days from the archive bucket. → [tools/stream/planet_store_day.py, `restore`](../tools/stream/planet_store_day.py)
 - **Seed**. A world's starting state: every plan file counted whole with `--dump-state` at one day, sorted into row
   files (world-1101's at 2026-11-01). → [the-world-state-store.md](../design/topics/the-world-state-store.md);
   [release-1-the-world-day-designed.md, step 1](../design/topics/release-1-the-world-day-designed.md)
 - **Snapshot (world)** (sense 2). The day's first step: W hard-linked into `DD/before/` (log line `world snapshot`).
   → [tools/stream/planet_store_day.py, `snapshot`](../tools/stream/planet_store_day.py)
-- **State row** (REC, WREC, MATCH, DUE, HIDDEN). A 24-byte record per (element, quest): key, lat/lon at 1e-7, quest,
-  flags, kind, due; WREC (28 bytes, what `world.bin` holds) adds the place set as a u4. MATCH and DUE are values of
-  `kind`: a MATCH row is open now (`flags` has bits per setting and aged, and HIDDEN); a DUE row opens on its date. → [the-stream-its-state.md, "Engine --dump-state"](../design/topics/the-stream-its-state.md);
-  [tools/stream/place_counts.py, module docstring](../tools/stream/place_counts.py)
+- **Spill** (`scut --keep-spill`). The planet cut's working files, `<out>/work/spill/f<N>.bin`: records by bucket,
+  zstd-framed, read back group by group; each group's files are deleted once cut, and `work/` at the end, unless
+  `--keep-spill`. → [tilestore/src/stream.rs, header and "the spill"](../tilestore/src/stream.rs)
+- **State row** (REC, WREC, MATCH, DUE, HIDDEN). The engine's 24-byte record per (element, quest) (REC); WREC, 28 bytes
+  with the place set, is what `world.bin` holds. A MATCH row is open now (flags per setting, aged, HIDDEN); a DUE row
+  opens on its date. → [data-structures.md, "The state row"](data-structures.md#the-state-row)
 - **Store** (the tile store, CUT`store/`). The planet as z14 tiles, one generation a day; answers "the map data of these
   boxes at D or D-1". Never delete it. → [tools/stream/tiles.py, module docstring](../tools/stream/tiles.py);
   [tools/stream/tilestore.py, module docstring](../tools/stream/tilestore.py)
 - **Store context** (`tilestore context`, DayContext). Asked at D-1 and at D for what the cover cannot see in the diff:
   relations holding a changed way, ways a moved node is a vertex of, roads crossing a changed bridge.
   → [tools/stream/store_context.py, module docstring](../tools/stream/store_context.py)
+- **Store tail** (`store_tail`). The day after its gate: `loc advance` and `loc check`, a `cut` of the Europe clip,
+  `subcmp` and `why`, the record kept, the day's work deleted beside `compact`, `gate.json` into `W/days/<D>/`, the clip
+  unpinned, DD removed, `punch` if short of disk, then `== day D done`. A stop in it resumes there.
+  → [tools/stream/planet_store_day.py, `store_tail`](../tools/stream/planet_store_day.py); [OPERATING.md §3](../OPERATING.md)
 - **storecut**. `world_cells.py storecut`: each plan file's padded box read from the store into `cut/<f>.osm.pbf`, for a
   seed. → [tools/world_cells.py, `storecut`](../tools/world_cells.py)
 - **subcmp / why**. The store's daily check: the new generation against a `cut` of the Europe clip, tile by tile, at
@@ -340,8 +389,9 @@ W, DD and CUT are OPERATING.md's shorthands (see Operations).
   `files/*/world.bin`, `place-sets.json`, `places.json`, `counts/`, `days/`, and `W/world.json` (`clock`, `quests`,
   `applied`, `days`, `placeSets`). Never hard-code its path. → [OPERATING.md, shorthand and §9](../OPERATING.md);
   [L27 in the world-loop topic](../design/topics/the-world-loop-in-rust-what-it-must-keep.md)
-- **World day** (the loop). One day's run of `planet_store_day.py`: snapshot, prepare, `day.pkl`, update, finish, gate,
-  loc advance and check, cut, subcmp, why, record, compact, `gate.json`, punch, then the publish.
+- **World day** (the loop). One day D taken by `planet_store_day.py`, which takes every day the store lacks in one run:
+  snapshot, prepare, `day.pkl`, update, finish, gate, then the store tail; the run ends with the publish.
+  `world_day.py` is the module holding one day's `prepare` and `finish`.
   → [L12 in the world-loop topic](../design/topics/the-world-loop-in-rust-what-it-must-keep.md);
   [tools/stream/planet_store_day.py, module docstring](../tools/stream/planet_store_day.py)
 - **world-1101**. The first world, seeded 2026-11-01 on Overture 2026-10-21.0. → [data/world.json](../data/world.json)
@@ -357,8 +407,8 @@ W, DD and CUT are OPERATING.md's shorthands (see Operations).
   → [world-places-published-stable-paths.md](../design/topics/world-places-published-stable-paths.md)
 - **children/<p[:2]>/<parent>.json**. A parent's children with open and aged on `date` and on `back`: a snapshot, not a
   series. → [world-places-published-stable-paths.md](../design/topics/world-places-published-stable-paths.md)
-- **city/, city-parts/, cities.json, city-trends.json, city-quests.json** (on sc-data). The counted cities and their
-  parts from the world's counts, since 11-25.
+- **city/, city-parts/, cities.json, city-trends.json, city-quests.json** (on sc-data). The cities with history and
+  their parts from the world's counts, since 11-25.
   → [world-places-published-stable-paths.md, "The counted cities"](../design/topics/world-places-published-stable-paths.md)
 - **City files** (`config/city-files.json` `until`). `docs/data`'s own city series, frozen at 2026-11-25; later days are
   read from sc-data. `until` can move on, never back.
@@ -367,8 +417,9 @@ W, DD and CUT are OPERATING.md's shorthands (see Operations).
   and the way back), then `wrangler deploy`. Configs: `wrangler.jsonc` (with the share-preview Worker),
   `wrangler.static.jsonc`, `wrangler.r2.jsonc`. → [tools/cloud_publish.py, module docstring](../tools/cloud_publish.py);
   [cloudflare/README.md](../cloudflare/README.md)
-- **Compare view / city picker / coverage map / place page / Map tab**. The site's views; the Map tab (Overture
-  outlines as PMTiles) is planned, not built. → [the-city-picker.md](../design/topics/the-city-picker.md);
+- **Compare view / city picker / coverage map / place page / Map tab**. The site's views. The Map tab shows the
+  coverage map today (Leaflet over `coverage.json`); its redesign as a navigation tool (Overture outlines as PMTiles) is
+  decided, not built. → [the-city-picker.md](../design/topics/the-city-picker.md);
   [the-coverage-map.md](../design/topics/the-coverage-map.md);
   [the-place-page-one-page-for-a-city-and-each-of-its-parts.md](../design/topics/the-place-page-one-page-for-a-city-and-each-of-its-parts.md);
   [the-map-tab-a-navigation-tool.md](../design/topics/the-map-tab-a-navigation-tool.md)
@@ -383,6 +434,9 @@ W, DD and CUT are OPERATING.md's shorthands (see Operations).
 - **first / back / from / questsFrom** (day numbers). Days are numbers counted from `first`; `back` is `date` minus 28
   days; `from` is the day a place was first counted; `questsFrom` is the day a quest added by a later release starts
   (null before, not 0). → [world-places-published-stable-paths.md](../design/topics/world-places-published-stable-paths.md)
+- **GoatCounter**. The site's page-view counter (`osm-ontario.goatcounter.com`, script from `gc.zgo.at`) on the main
+  page, the apps, privacy and terms pages; it stores no IP address, and blocking it breaks nothing.
+  → [docs/privacy/index.html](../docs/privacy/index.html)
 - **Keep-gone / kept** (`--keep-gone`, `--delete-kept`, `keep_ended`). Files no longer built, such as an ended place's,
   stay frozen in the bucket under `bucket.json` `"kept"`; `daily` always keeps them.
   → [tools/world_publish.py](../tools/world_publish.py); [OPERATING.md §4](../OPERATING.md)
@@ -396,6 +450,12 @@ W, DD and CUT are OPERATING.md's shorthands (see Operations).
   [DATA-FORMAT.md, "Series for the site"](../DATA-FORMAT.md)
 - **place/<id[:2]>/<id>.json**. A place's whole series as change points; append-only, so the page ignores points past
   `latest.json`'s `date`. → [world-places-published-stable-paths.md](../design/topics/world-places-published-stable-paths.md)
+- **PMTiles**. A one-file tile archive read by HTTP range requests, named only as the planned Map tab's format: Overture
+  outlines down to cities, ids only, one file on sc-data, rebuilt at each switch. Nothing builds or reads one yet.
+  → [the-map-tab-a-navigation-tool.md](../design/topics/the-map-tab-a-navigation-tool.md)
+- **Publish line**. The loop's `publish: exit N in S s (logs/site.log)` in `logs/planet-store.log`, after `run.py site`;
+  "beside a running day" lasts from 14:45 until it. Exit 0 can be a no-op: the proof is `uploaded D` in `logs/site.log`.
+  → [OPERATING.md §2 and §5](../OPERATING.md)
 - **quests.json / widget-quests.json / config/site-quests.json**. The site's quest list, built by
   `site_quests.py build` from `site-quests.json` (taken at a repin) and the cities' country codes;
   `widget-quests.json` is its 14 KB share for the iPhone widget. → [tools/site_quests.py, module docstring](../tools/site_quests.py)
@@ -406,6 +466,8 @@ W, DD and CUT are OPERATING.md's shorthands (see Operations).
 - **Schema 1 / schema 2**. The world files' layout: dated folders with `base` and `start` (stopped before any page read
   it) against stable paths (live). → [world-places-published-the-files.md](../design/topics/world-places-published-the-files.md);
   [world-places-published-stable-paths.md](../design/topics/world-places-published-stable-paths.md)
+- **Scriptable**. A free iPhone app that runs JavaScript, home-screen widgets included; the iPhone widget
+  `open-quests.js` runs in it, with no App Store release of its own. → [docs/apps/index.html](../docs/apps/index.html)
 - **Selection / pins / the link**. The reader ticks the quests that count (the app's defaults first), pins up to six
   per-quest charts, and the query string reproduces the view (`base`, `on`, `off`, `pin`).
   → [selection-pins-and-the-link.md](../design/topics/selection-pins-and-the-link.md)
@@ -421,9 +483,11 @@ W, DD and CUT are OPERATING.md's shorthands (see Operations).
   publish is a new cache address. → [world-places-published-stable-paths.md](../design/topics/world-places-published-stable-paths.md)
 - **verify / check / crosscheck**. `world_publish` checks: the built files against the counts; the bucket over HTTPS
   against the local files; the world against the city run. → [tools/world_publish.py, module docstring](../tools/world_publish.py)
-- **Widgets** (Open Quests, `docs/apps/`). A home-screen widget of a place's counts: a Scriptable script for iPhone,
-  Android in progress, a native iPhone app planned. → [docs/apps/open-quests.js, header](../docs/apps/open-quests.js);
-  [docs/apps/index.html](../docs/apps/index.html)
+- **Widgets** (Open Quests, `docs/apps/`). A home-screen widget of a city's or neighbourhood's counts. The apps page
+  lists Android, in progress (works on the emulator, a Google Play release planned); iPhone through Scriptable, in
+  progress (`open-quests.js`, downloadable, no App Store release); a native iPhone app, planned. Both files come from
+  the separate repository `sc-open-quests-widget`: change them there. → [docs/apps/index.html](../docs/apps/index.html);
+  [docs/apps/open-quests.js, header](../docs/apps/open-quests.js); [site.md](site.md)
 
 ## Operations
 
@@ -431,6 +495,8 @@ W, DD and CUT are OPERATING.md's shorthands (see Operations).
   (the open day); W = the live world. → [OPERATING.md, shorthand](../OPERATING.md)
 - **Commit charge / MemoryBusy** ("not now"). Windows' commit limit, not free RAM, is what runs out. Short of memory
   for the gate, the run ends with exit 0 and resumes at the gate. → [OPERATING.md §4, "Memory and the commit charge"](../OPERATING.md)
+- **conhost headless** (`conhost.exe --headless`). How every scheduled task starts its command, with no window; Task
+  Scheduler's "last result" is then always 0, and a rewritten task command must keep that front. → [OPERATING.md §1](../OPERATING.md)
 - **Disk rules** (`DAY_NEEDS_GB`, `DISK_FLOOR_GB`). No new day under 115 GiB free (75 + 40); tilestore refuses under
   40 GiB free (exit 101, nothing written). → [OPERATING.md §4, "Disk"](../OPERATING.md)
 - **detach.py**. Starts a command fully detached: anything past a session's 2-hour background limit.
@@ -451,11 +517,22 @@ W, DD and CUT are OPERATING.md's shorthands (see Operations).
   `check-release`, then `site`. → [OPERATING.md §1](../OPERATING.md)
 - **inputs.lock / pipeline.lock / site-deployed.json**. The pid locks of `inputs` and of `history`/deploy, and the last
   deploy's trees. → [OPERATING.md §8](../OPERATING.md)
+- **jbr**. Android Studio's bundled JDK 21 (`C:\Program Files\Android\Android Studio\jbr`), which builds and runs the
+  engine: the gate's engines and `overture_switch.py` always use it, the day's engines unless `JAVA_HOME` is set.
+  → [OPERATING.md §8](../OPERATING.md); [engine/README.md, "Build, run, test"](../engine/README.md)
 - **L1–L30 / H1–H9**. The loop's rules and its hazards; H1–H5 and H7–H9 are fixed in Python and live from 12-01, H6 is
   left for the Rust loop. → [the world-loop topic](../design/topics/the-world-loop-in-rust-what-it-must-keep.md)
 - **Oracle check / app check**. `tools/oracle_check.py`: the engine against SC's own classes, per city (PASS, DIFF,
   CLOCK, FAIL). `tools/app_check.py`: the real app in an emulator against the engine on the same box. By hand, not
   scheduled. → [checking-counts-against-streetcomplete.md](../design/topics/checking-counts-against-streetcomplete.md)
+- **osm-extracts** (the tool). The owner's sibling repository `~/Code/osm-extracts` (not public), the only writer of the
+  shared store `~/Code/.osm-data`: `fetch` (extracts, the planet diffs, the notes dump, the history file), current clips
+  and `fill` for a missing dated one, `prune`, and the 14-day expiry `pins.json` holds off. This project downloads no
+  PBF itself. → [README.md, "Setup"](../README.md); [current-clips-in-osm-extracts.md](../design/topics/current-clips-in-osm-extracts.md)
+- **Owner / operator**. The owner decides: "owner, 11-28" in the docs marks a decision, and some calls are the owner's
+  alone (accepting a failed gate, lifting the switch's HOLD, resetting the spend breaker). The operator runs and repairs
+  the pipeline, OPERATING.md's reader: the owner or an agent session, such as the watcher's "operator session". Today
+  the same person. → [OPERATING.md](../OPERATING.md); [HANDOFF.md, "Waiting on the owner"](../HANDOFF.md)
 - **PAUSE**. CUT`/PAUSE`, set by a person: a running day stops at its next checkpoint, exit 0, no STOPPED, its work
   kept. → [OPERATING.md §3](../OPERATING.md); [tools/stream/day_cache.py, module docstring](../tools/stream/day_cache.py)
 - **pins.json** (`~/Code/.osm-data/europe/pins.json`). Europe clips the loop pins ahead of the world's clock and unpins
@@ -465,11 +542,15 @@ W, DD and CUT are OPERATING.md's shorthands (see Operations).
   [HANDOFF.md, Now](../HANDOFF.md)
 - **Release 1 / release 2**. Release 1: daily world updates with 30 published days. Release 2: the world's monthly
   backfill. → [HANDOFF.md, preamble](../HANDOFF.md)
-- **Resume** (the three clocks). `store.json`, `planet.loc.state` and `W/world.json` decide whether a day resumes its
-  finish, resumes its store tail, or stops. → [OPERATING.md §3, "How a day resumes"](../OPERATING.md);
+- **Resume**. How a day restarts after a stop, read off the three clocks (see *Clock*): store at D and node file at D-1
+  resumes the finish after a restore; all three at D with `DD/finished` resumes the store tail; any other mix stops. → [OPERATING.md §3, "How a day resumes"](../OPERATING.md);
   [L16 in the world-loop topic](../design/topics/the-world-loop-in-rust-what-it-must-keep.md)
 - **RUNNING**. CUT`/RUNNING` (`<iso> <pid>`), created exclusively by the loop as its first act; six other tools read
   it. → [L3 and L6 in the world-loop topic](../design/topics/the-world-loop-in-rust-what-it-must-keep.md)
+- **Rust loop** (branch only, not on main). The planned all-Rust world day on branch `rust-world-day`: the loop,
+  `world_day`'s skeleton, the engine room and the gate as `tilestore day`, still running the Kotlin engine and the
+  Python publish and facts as children. Not built yet; the steps under it are (see *Rust port*).
+  → [the world-loop topic](../design/topics/the-world-loop-in-rust-what-it-must-keep.md); [HANDOFF.md, Now](../HANDOFF.md)
 - **Rust port** (`rust-world-day`, `SCOQ_RUST_*`; branch only, not on main). The world day's Python steps ported into
   `tilestore` (`ingest`, `rows`, `emptypbf`, `gate`, later `day`), each behind `SCOQ_RUST_*=0`; merged once the whole
   day is in Rust. → [HANDOFF.md, Now](../HANDOFF.md);
@@ -488,7 +569,7 @@ W, DD and CUT are OPERATING.md's shorthands (see Operations).
 - **store_lock** (reader's hold). A reader of the store sets HOLD while it reads.
   → [tools/stream/store_lock.py, module docstring](../tools/stream/store_lock.py)
 - **Tasks**. `kk-SCOpenQuests-planetstore` (14:45), `-inputs` (11:15), `-overture` (09:30), `-spend` (hourly);
-  `-planet` disabled. Task Scheduler's "last result" is always 0: read the logs. → [OPERATING.md §1](../OPERATING.md)
+  `-planet` disabled. Task Scheduler's "last result" is always 0 (see *conhost headless*): read the logs. → [OPERATING.md §1](../OPERATING.md)
 
 ## Legacy (the city run, retired 2026-11-26)
 
@@ -498,8 +579,6 @@ W, DD and CUT are OPERATING.md's shorthands (see Operations).
   `tools/backfill_history.py`). → [design/legacy-city-run.md, "Commands"](../design/legacy-city-run.md)
 - **data/archive snapshots**. From the city run, still read by `run.py history` and the facts.
   → [OPERATING.md §9](../OPERATING.md)
-- **Extract**. A Geofabrik extract or osm-extracts clip a region was counted from (`.osm.pbf`, dated by its replication
-  timestamp). → [DATA-FORMAT.md, "Inputs"](../DATA-FORMAT.md)
 - **Monthly / weekly planet job** (`kk-SCOpenQuests-planet`, disabled; `"cadence": "weekly"`). Refreshed the history file
   and re-cut the clips; the loop still waits up to 8 h while it reads "Running". → [OPERATING.md §1](../OPERATING.md);
   [weekly-planet-job.md](../design/topics/weekly-planet-job.md)

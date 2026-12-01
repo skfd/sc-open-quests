@@ -150,3 +150,21 @@ Found in the code, not changed (for the owner; none is urgent today):
    `widget-quests.json` and sc-data. The stable-paths topic says unbuilt files are deleted; `daily` keeps them.
 7. `W/world.json`'s `scVersion` (rule L27) is written by nothing; the publish falls back to `docs/data/quests.json`.
 8. `tools/clip_notes.py` is live (the world day runs it), though it looks like the city run's.
+
+## The newcomer review and its fixes (about 15:10)
+
+A read-only agent read the docs as two newcomers (an outside contributor on a laptop; a maintainer taking over).
+Main findings: too much reading before the useful part; nothing said what runs off Windows; the engine example wrote
+into `docs/data`; unittest in six places against pytest in three; 39 vs 40 area quests; `loc advance`'s floor stated
+two ways; the widget's source stated two ways; HARDWARE.md cited as "the machine" and for numbers it lacks; no setup
+or recovery path for a maintainer; no answer to how a count-changing engine fix reaches the published numbers.
+
+Fixed (lead: CONTRIBUTING, engine README, OPERATING; one agent: the guides; one agent: the glossary): a reading path
+per reader; "what runs where"; the engine example writes to `.scratch/engine-try`; `python -m pytest tests`
+everywhere; 40 area quests; the widget's source is `sc-open-quests-widget`; OPERATING §11 "Prerequisites of the
+machine"; the glossary gained 30 entries (owner/operator, the publish line, the three clocks, store tail, osm-extracts
+the tool, and six more words with several meanings) and its long entries were trimmed to links (59 KB).
+
+Left for the owner: how a count-changing engine fix ships (the world keeps rows from its seed's engine while the gate
+runs the new one); the whole rebuild-from-nothing sequence (never run as one procedure); whether to add a
+`pytest.ini` with `testpaths = tests`; the remaining duplication between the docs.
