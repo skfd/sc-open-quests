@@ -81,3 +81,19 @@
   last commit. Simulated: a hung run, offline with nothing saved, an unreadable latest.json, no file access, an
   unknown city: each a tile that says so, none empty; the unknown city has no report link (a Parameter, not a bug).
   The site's privacy page says what a report holds and that nothing is sent unless the person posts it.
+
+## 2026-12-01, 12:32 to 13:20: the cause, and the site file
+
+- **The phone (owner's screenshot, still the ca01ed3 build):** "The last refresh stopped at quests-guelph: fetching
+after 0.3 s, at 12:32". The cities list was the saved copy and latest.json (5 KB, fetched every widget run in that
+build) got through; the run died within a quarter second of starting quests.json (742 KB), no "still waiting".
+So iOS ends the widget while it takes the big file in (memory, most likely), nowhere near the 10 s budget.
+- **What the widget needs of it:** 193 names, 159 on by default, and each of 147 cities' not-counted (13.7 on
+average, 2,007 in all): about 14 KB. Asked: both phased, widget only, or a site file now; **the owner chose "Site
+file now"**.
+- **Built:** 	ools/site_quests.py build also writes docs/data/widget-quests.json (schema 1: names, on, notCounted
+as indices; 13,716 bytes) and check compares it; tests: the published file is what build writes, and it reads as
+quests.json does for Toronto, Guelph, Kyiv; full suite 550 passed, 1 skipped. Widget bf9b272 reads it (a test
+compares both files' lists in all 147 cities), keeps an older copy's saved list as a fallback, and fetches
+quests.json only in the app. A simulated widget run for Guelph, Kyiv and Toronto/Parkdale fetched no quests.json and
+drew the same numbers as before. latest.json is back to every 2 h.

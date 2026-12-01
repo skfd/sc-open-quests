@@ -5,7 +5,8 @@ element types; it changes only with a repin or a port) and, for every city of co
 its country codes give. Until 2026-11-24 the daily city run's engines wrote it, one file a region.
 
     python tools/site_quests.py build           config/site-quests.json + config/cities.json -> docs/data/quests.json
-    python tools/site_quests.py check           say whether docs/data/quests.json is what build would write (exit 1 if not)
+                                                and docs/data/widget-quests.json (the iPhone widget's share of it)
+    python tools/site_quests.py check           say whether both are what build would write (exit 1 if not)
     python tools/site_quests.py take FILE       an engine's quests.json -> config/site-quests.json (REPIN.md, step 5)
 """
 from __future__ import annotations
@@ -63,11 +64,30 @@ def document(doc: dict, cities: list[dict]) -> dict:
     return {**doc, "quests": [{**q, "status": {c["id"]: status(q, c) for c in cities}} for q in doc["quests"]]}
 
 
+def widget_document(doc: dict) -> dict:
+    """data/widget-quests.json: what the iPhone widget needs of quests.json, in about 15 KB instead of 742.
+
+    A Scriptable widget run is ended by iOS while it takes in quests.json (the owner's phone, 2026-12-01). `names` in
+    the list's order; `on`, the indices of the quests on by default; `notCounted`, for every city, the indices of the
+    quests whose status there is not "counted".
+    """
+    quests = doc["quests"]
+    cities = sorted({c for q in quests for c in q.get("status", {})})
+    return {
+        "schema": 1,
+        "scVersion": doc.get("scVersion"),
+        "names": [q["name"] for q in quests],
+        "on": [i for i, q in enumerate(quests) if not q.get("defaultDisabled")],
+        "notCounted": {c: [i for i, q in enumerate(quests) if q.get("status", {}).get(c) != "counted"] for c in cities},
+    }
+
+
 def build(data_dir: Path = run.DATA_DIR, cities: Path = run.CITIES_CONFIG, path: Path = BASE,
           archive: Path | None = run.ARCHIVE_DIR) -> int:
-    """Write data_dir/quests.json. Returns 1 if the file changed."""
+    """Write data_dir/quests.json and widget-quests.json. Returns how many of them changed."""
     doc = document(base(path, archive), run.read_json(cities)["cities"])
-    return int(run.write_text(data_dir / "quests.json", run.quests_json(doc)))
+    changed = int(run.write_text(data_dir / "quests.json", run.quests_json(doc)))
+    return changed + int(run.write_json(data_dir / "widget-quests.json", widget_document(doc), compact=True))
 
 
 def take(source: Path, path: Path = BASE) -> bool:
@@ -86,8 +106,10 @@ def main() -> int:
     elif a.command == "build":
         print("written" if build() else "unchanged")
     else:
-        want = run.quests_json(document(base(archive=run.ARCHIVE_DIR), run.read_json(run.CITIES_CONFIG)["cities"]))
-        same = (run.DATA_DIR / "quests.json").read_text(encoding="utf-8") == want
+        doc = document(base(archive=run.ARCHIVE_DIR), run.read_json(run.CITIES_CONFIG)["cities"])
+        widget = run.DATA_DIR / "widget-quests.json"
+        same = ((run.DATA_DIR / "quests.json").read_text(encoding="utf-8") == run.quests_json(doc)
+                and widget.exists() and run.read_json(widget) == widget_document(doc))
         print("same" if same else "different")
         return 0 if same else 1
     return 0

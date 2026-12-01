@@ -1,4 +1,5 @@
 """run.py inputs (the world's daily inputs) and tools/site_quests.py: no network, no docker."""
+import json
 import os
 import subprocess
 import sys
@@ -108,6 +109,18 @@ class SiteQuestsTest(unittest.TestCase):
     def test_the_published_file_is_what_build_writes(self):
         doc = site_quests.document(site_quests.base(), run.read_json(run.CITIES_CONFIG)["cities"])
         self.assertEqual((run.DATA_DIR / "quests.json").read_text(encoding="utf-8"), run.quests_json(doc))
+        self.assertEqual(run.read_json(run.DATA_DIR / "widget-quests.json"), site_quests.widget_document(doc))
+
+    def test_the_widgets_file_reads_as_quests_json_does(self):
+        doc = site_quests.document(site_quests.base(), run.read_json(run.CITIES_CONFIG)["cities"])
+        w = site_quests.widget_document(doc)
+        names = w["names"]
+        self.assertEqual({names[i] for i in w["on"]}, {q["name"] for q in doc["quests"] if not q.get("defaultDisabled")})
+        for city in ("toronto", "guelph", "kyiv"):
+            off = {names[i] for i in w["notCounted"][city]}
+            counted = {q["name"] for q in doc["quests"] if q["status"][city] == "counted"}
+            self.assertEqual(set(names) - off, counted)
+        self.assertLess(len(json.dumps(w, separators=(",", ":"))), 25_000)
 
     def test_a_newer_list_in_the_archive_is_used_and_a_same_version_one_is_not(self):
         with tempfile.TemporaryDirectory() as d, mock.patch.object(run, "log", lambda m: None):

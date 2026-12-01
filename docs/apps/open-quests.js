@@ -32,7 +32,7 @@ const WORLD = "https://sc-data.comentality.com";
 const DEFAULT_CITY = "Toronto";
 const VERSION = "0.1.0";
 // The commit of this copy; tools/apps-page.js stamps it into the published one.
-const BUILD = "a9bb74f";
+const BUILD = "bf9b272";
 
 // ---------------------------------------------------------------------------------------------------
 // Model: plain JavaScript, no Scriptable API, so Node can test it.
@@ -84,6 +84,22 @@ function worldHistory(latest, file, counted, place) {
     quests[name] = { open, agedOnly };
   }
   return { ...place, dates: days.map((k) => isoDate(first + k)), quests };
+}
+
+/**
+ * From the site's data/widget-quests.json (quests.json's share for the widget, 14 KB instead of 742; iOS ends a widget
+ * run that takes in the big one): { on, counted }, the names on by default and those counted in [cityId]. A city the
+ * file does not list counts none, as in quests.json.
+ */
+function parseWidgetQuests(json, cityId) {
+  const root = typeof json === "string" ? JSON.parse(json) : json;
+  if (root.schema !== 1 || !Array.isArray(root.names)) throw new Error("widget-quests.json is not one this script reads");
+  const off = root.notCounted[cityId];
+  const offSet = new Set(off || []);
+  return {
+    on: root.on.map((i) => root.names[i]),
+    counted: off ? root.names.filter((_, i) => !offSet.has(i)) : [],
+  };
 }
 
 /** The names of the quests on by default, from the site's data/quests.json. */
@@ -672,6 +688,27 @@ function dataDir(fm) {
   return dir;
 }
 
+/**
+ * { on, counted } for [cityId], from the site's small data/widget-quests.json. Never quests.json in a widget run:
+ * iOS ends a run that takes in its 742 KB (the owner's phone, 2026-12-01: small requests got through, the big one
+ * died within a quarter second). When the small file can't be had: a list kept from quests.json by an older copy of
+ * this script, else, in the app only, quests.json itself.
+ */
+async function questList(fm, dir, cityId) {
+  try {
+    return await cached(fm, dir, "wquests-" + cityId, `${BASE}/data/widget-quests.json`, 24 * HOUR,
+      (t) => parseWidgetQuests(t, cityId));
+  } catch (e) {
+    const old = fm.joinPath(dir, "quests-" + cityId + ".json");
+    if (fm.fileExists(old)) { step(`quests-${cityId}: an older script's saved list`); return JSON.parse(fm.readString(old)); }
+    if (trace) throw e;
+    return cached(fm, dir, "quests-" + cityId, `${BASE}/data/quests.json`, 24 * HOUR, (t) => {
+      const root = JSON.parse(t);
+      return { on: [...parseDefaultOn(root)], counted: parseCounted(root, cityId) };
+    });
+  }
+}
+
 async function load(param) {
   const fm = FileManager.local();
   const dir = dataDir(fm);
@@ -680,14 +717,8 @@ async function load(param) {
   const cities = await cached(fm, dir, "cities-2", `${BASE}/data/cities.json`, 24 * HOUR, (t) => parseCities(t));
   const city = findCity(cities, p.city);
   if (!city) return { error: `No city called “${p.city}”.`, hint: "Long-press › Edit Widget › Parameter" };
-  // A widget run asks for this small file (5 KB, a 304 mostly) every time and first: when a run dies on
-  // quests.json, its breadcrumbs then say whether a small request gets through (owner's phone, 12-01).
-  const latest = await cached(fm, dir, "latest", `${WORLD}/latest.json`, trace ? 0 : 2 * HOUR, (t) => parseLatest(t));
-  // Only the names are kept: quests.json is 742 KB, mostly the status in every other city.
-  const { on, counted } = await cached(fm, dir, "quests-" + city.id, `${BASE}/data/quests.json`, 24 * HOUR, (t) => {
-    const root = JSON.parse(t);
-    return { on: [...parseDefaultOn(root)], counted: parseCounted(root, city.id) };
-  });
+  const latest = await cached(fm, dir, "latest", `${WORLD}/latest.json`, 2 * HOUR, (t) => parseLatest(t));
+  const { on, counted } = await questList(fm, dir, city.id);
   const defaultOn = new Set(on);
   let place = city.name;
   let part = null;

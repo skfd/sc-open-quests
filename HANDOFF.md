@@ -67,18 +67,17 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   [OPERATING.md](OPERATING.md), the operator's runbook; README and this file point to it. Its §10 lists stale text
   elsewhere, not fixed yet. Then: which reader next (contributors, data reusers, site visitors).
   [journal/2026-12-01-documentation-as-a-project.md](journal/2026-12-01-documentation-as-a-project.md)
-- **The iPhone widgets (Kyiv, Guelph) are empty (white) on the home screen, but a bad city name's error tile draws
-  at once (as of 12-01 12:50).** The first diagnostic (widget 0a80f93) showed Guelph's run dying while fetching the
-  742 KB `quests.json` (12:27). Then (ca01ed3) a request's step keeps its waiting time and the 5 KB `latest.json`
-  goes first; then (7b88bef, a9bb74f; owner: production fails loudly) honest error tiles and "Tap to report", a
-  filled-in issue on skfd/sc-open-quests. Build a9bb74f: `~/Dropbox/my-apps/open-quests-debug-0.1.0-a9bb74f.js`
-  (beside the restored 11-25 `open-quests.js`) and the apps page, **committed into `docs/apps` with the privacy page's
-  new paragraph: it goes live with today's publish (about 17:00) unless reverted (0036d3848 and the next commit);
-  owner asked.** On the phone: swap the widget's script to a9bb74f, wait two refreshes, send the tile; tap it once
-  (the issue page must open filled in). "fetching" without "still waiting" means Scriptable's Timer never fired.
-  Stopped on `latest` too: no request gets through in a widget run. Past `latest`, dying on `quests`: memory or
-  time, so the widget must not fetch the big file (refresh it in the app run, or a small file from the site).
-  Decide after the diagnosis: the widget run's `latest.json` fetch on every refresh (`trace ? 0 : 2 h`) was a probe.
+- **The iPhone widgets were empty because iOS ends a widget run that takes in the 742 KB `quests.json` (as of
+  12-01 13:20).** The breadcrumbs (12:32, ca01ed3): `latest.json` (5 KB) got through within 0.3 s, then the run died
+  within a quarter second of starting `quests.json`. **Fix (owner: "Site file now"):** `tools/site_quests.py build`
+  also writes `docs/data/widget-quests.json` (13.7 KB: names, on by default, each city's not-counted); widget bf9b272
+  reads it and never fetches `quests.json` in a widget run. Also live with it: honest error tiles and "Tap to report"
+  (a filled-in issue on skfd/sc-open-quests; owner: production fails loudly), the privacy page's paragraph on reports.
+  **All of it is committed into `docs/` and goes live with today's publish (about 17:00) unless reverted; owner
+  asked, no answer yet.** Until then the widget falls back to its saved list, or says it couldn't reach the site.
+  On the phone after the publish: swap a widget's script to `~/Dropbox/my-apps/open-quests-debug-0.1.0-bf9b272.js`
+  (or the apps page's copy), check it draws Guelph, tap a failure tile once if one shows (the issue page must open
+  filled in). Then the main `open-quests.js` in Dropbox (the 11-25 copy, restored) can take the new script.
   [journal/2026-11-28-iphone-widgets-blank-or-timing-out.md](journal/2026-11-28-iphone-widgets-blank-or-timing-out.md)
 - **Glance at the share-preview Worker's requests and CPU** in the Cloudflare dashboard over the first days (as of
   11-27 20:40; $5 limit, past it the home page fails with error 1103). Telegram showed a neighbourhood link right
