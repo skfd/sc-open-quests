@@ -79,3 +79,14 @@ HANDOFF's task lines now point to OPERATING.md, keeping only what is live.
 
 Not checked: the failure entries' steps were not rehearsed (none can be without a failure); PAUSE through the real task
 is still untested, as the design topic says.
+
+## Contributors next (about 13:55)
+
+The owner (13:50): "contributors. and i want it comprehansive. i heard there data flows, data structure, architecture
+docs... it not a complete list i qant yoy guidenense on the scope please".
+
+Proposed: CONTRIBUTING, architecture, data flows, data structures, glossary, code map, component guides, recipes, a
+testing guide, and optionally a "keeping it true" set. Owner's choices: write for **both, layered** (outside contributor
+at the door, a maintainer underneath); in scope **glossary + code map, component guides, recipes + testing guide**
+(the "keeping it true" set left out); diagrams in **Mermaid**. Settled in
+design/topics/documentation-for-contributors.md.
