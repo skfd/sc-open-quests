@@ -22,7 +22,9 @@ also have a longer history, monthly back to 2017.
 5. **Aging is kept apart from mapping.** Quests that reopen only because a check date aged ("resurvey") are counted
    apart from ones that still need mapping.
 6. **Static output.** The site has no build step and no server of its own; the numbers are files.
-7. **Python uses the standard library only** (the Overture tools, which need DuckDB, run in their own venv).
+7. **Few Python dependencies.** `run.py`, the publishers and most tools use the standard library only. The world day
+   (`tools/stream/`) also needs numpy, shapely and pyosmium, and its store checks use Python 3.14's
+   `compression.zstd`; the Overture tools need DuckDB and run in their own venv (`.scratch/overture/.venv`).
 
 ## Context
 

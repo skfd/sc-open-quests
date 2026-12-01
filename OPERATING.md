@@ -299,8 +299,9 @@ one operator session only when the judge leaves exceptions.
 no DuckDB, and no `grep`, `du` or `find` across `.scratch` or `~/Code`. Work in the gap after the publish, or under
 HOLD. Reasons:
 
-- The loop's worker processes re-import `tools/stream/world_tier2.py` and `notes_day.py` from disk, so an edit on main
-  reaches the running day.
+- The day's worker processes (in `world_tier2.rectangles`, `notes_day.notes_table`, `notes_day.hidden_files`), its
+  lazy imports and its child scripts load Python from disk mid-day, so an edit on main under `tools/` or to `run.py`
+  can reach the running day.
 - `gradlew installDist` replaces the engine the loop starts. (The loop does not rebuild the engine itself; only the
   legacy `count` and `places.py` do.)
 - Builds and tests take commit charge the day's engines need.
@@ -400,8 +401,9 @@ Legacy commands (`download`, `count`, `backfill`, `update`, `planet`) are in
 | `data/site-deployed.json` | the last deploy's trees; deleting it forces a deploy |
 | `~/.config/sc-open-quests/cloudflare.env` | the Cloudflare token and account id the publishers need |
 
-`OSM_DATA_DIR` and `JAVA_HOME` do **not** steer the world day: the loop and the gate hard-code `~/Code/.osm-data`, and
-`run.py` and `overture_switch.py` use Android Studio's jbr over the environment.
+`OSM_DATA_DIR` does **not** steer the world day: the loop and the gate hard-code `~/Code/.osm-data`. `JAVA_HOME` only
+partly does: the day's tier 1, tier 2 and notes engines take it from the environment when it is set (Android Studio's
+jbr otherwise), while the gate's engines (`run.engine_env`) and `overture_switch.py` always use the jbr.
 
 ## 9. Paths, and what never to delete
 
