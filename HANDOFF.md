@@ -72,8 +72,8 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 - **The iPhone widgets (Kyiv, Guelph) are empty (white) on the home screen, but a bad city name's error tile draws
   at once (as of 12-01 12:30).** So our script's path for a real city fails, not Scriptable; suspect memory on the
   742 KB `quests.json`, unproven. A diagnostic script (widget 0a80f93) makes the next refresh say where the last one
-  stopped. On the phone: replace the script with `~/Dropbox/my-apps/open-quests.js` (or the apps page after the
-  next `site` run), wait for two refreshes, read the tile; or run the script in Scriptable, whose first alert lists
+  stopped. On the phone: add `~/Dropbox/my-apps/open-quests-debug-0.1.0-0a80f93.js` beside the main script
+  (`open-quests.js` there is the 11-25 copy, restored) and pick it in Edit Widget, wait for two refreshes, read the tile; or run the script in Scriptable, whose first alert lists
   each widget's last refresh. Then fix the step it names.
   [journal/2026-11-28-iphone-widgets-blank-or-timing-out.md](journal/2026-11-28-iphone-widgets-blank-or-timing-out.md)
 - **Glance at the share-preview Worker's requests and CPU** in the Cloudflare dashboard over the first days (as of
