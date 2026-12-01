@@ -13,7 +13,8 @@
 // or paste it into a new script), add a Scriptable widget to the home screen, long-press it › Edit
 // Widget, pick this script and type a city as the Parameter: "Berlin", "Toronto/Parkdale" for a
 // neighbourhood, and "; Bus stop shelter" after either for one quest type. No parameter shows Toronto.
-// Small, medium and large work, and the lock screen's rectangular and inline slots.
+// Small, medium and large work, and the lock screen's rectangular and inline slots. A refresh iOS ends
+// shows where it stopped on the next one; running the script in the app lists the widgets' last refreshes.
 //
 // A port of the Android widget's model, tested against the same fixtures. GPL-3.0. Quest symbols are
 // StreetComplete's, © Tobias Zwick and contributors, mostly CC-BY-SA 4.0
@@ -421,24 +422,103 @@ function timeoutFor(max, now = Date.now()) {
   return Math.min(max, left);
 }
 
+// Breadcrumbs. A home-screen run that iOS ends leaves an empty tile and no error, so a widget run writes down
+// each step it reaches, in a file of its own (one per Parameter and size). The next run of that widget, finding
+// the last one unfinished, draws where it stopped instead of trying, and the run after that tries again; the
+// app lists the last runs. One small write per step: the file must be on disk before whatever ends the run.
+let trace = null; // { fm, path, state } during a widget run
+function setTrace(t) { trace = t; }
+
+/** The file of the widget with [param] at [family]. */
+function traceName(param, family) {
+  const slug = fold(String(param || "")).replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 40);
+  return `trace-${slug || "default"}-${family || "medium"}.json`;
+}
+
+/**
+ * The state for a widget run starting at [now], from the widget's last [state] (or null). "diagnose" when the
+ * last run was a real one that never finished: this run should show where it stopped, not try again.
+ */
+function traceBegin(state, param, family, now) {
+  const s = state || { stopped: null };
+  const last = s.run;
+  const unfinished = last && last.kind === "real" && !last.done;
+  const stopped = unfinished ? {
+    at: last.steps.length ? last.steps[last.steps.length - 1][0] : "the start",
+    after: last.steps.length ? last.steps[last.steps.length - 1][1] : 0,
+    when: last.start,
+  } : s.stopped || null;
+  const diagnose = !!unfinished;
+  return {
+    diagnose,
+    state: { param: param || "", family: family || "", stopped,
+      run: { kind: diagnose ? "diagnosis" : "real", start: now, steps: [], done: diagnose } },
+  };
+}
+
+/** Writes down that the run reached [name]; nothing outside a widget run. */
+function step(name, now = Date.now()) {
+  if (!trace) return;
+  trace.state.run.steps.push([name, now - trace.state.run.start]);
+  try { trace.fm.writeString(trace.path, JSON.stringify(trace.state)); } catch (e) { /* the widget matters more */ }
+}
+
+function traceDone() {
+  if (!trace) return;
+  trace.state.run.done = true;
+  step("done");
+}
+
+/** "13:10" for an epoch ms, in the phone's time. */
+function clock(ms) {
+  const d = new Date(ms);
+  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+}
+
+function seconds(ms) {
+  return `${(ms / 1000).toFixed(1)} s`;
+}
+
+/** One line for the app about one widget's file. */
+function traceLine(s) {
+  const who = `${s.param || DEFAULT_CITY} (${s.family || "?"})`;
+  const r = s.run;
+  let now = "no run yet";
+  if (r && r.kind === "diagnosis") now = `showed where the last refresh stopped, ${clock(r.start)}`;
+  else if (r && r.done) now = `last refresh finished in ${seconds(r.steps[r.steps.length - 1][1])}, ${clock(r.start)}`;
+  else if (r) {
+    const at = r.steps.length ? r.steps[r.steps.length - 1] : ["the start", 0];
+    now = `last refresh stopped at ${at[0]} after ${seconds(at[1])}, ${clock(r.start)}`;
+  }
+  const before = s.stopped && !(r && r.kind === "real" && !r.done)
+    ? `; one stopped at ${s.stopped.at} after ${seconds(s.stopped.after)}, ${clock(s.stopped.when)}` : "";
+  return `${who}: ${now}${before}.`;
+}
+
 async function cached(fm, dir, key, url, maxAgeMs, derive) {
   const body = fm.joinPath(dir, key + ".json");
   const meta = fm.joinPath(dir, key + ".meta.json");
   const have = fm.fileExists(body) && fm.fileExists(meta);
   const info = have ? JSON.parse(fm.readString(meta)) : null;
-  if (info && Date.now() - info.fetched < maxAgeMs) return JSON.parse(fm.readString(body));
+  if (info && Date.now() - info.fetched < maxAgeMs) {
+    step(`${key}: saved copy`);
+    return JSON.parse(fm.readString(body));
+  }
   try {
     const req = new Request(url);
     req.timeoutInterval = timeoutFor(20);
     if (info && info.etag) req.headers = { "If-None-Match": info.etag };
+    step(`${key}: fetching`);
     const text = await req.loadString();
     const status = req.response.statusCode;
+    step(`${key}: HTTP ${status}, ${text.length} chars`);
     if (status === 304 && have) {
       fm.writeString(meta, JSON.stringify({ ...info, fetched: Date.now() }));
       return JSON.parse(fm.readString(body));
     }
     if (status !== 200) throw new Error(`HTTP ${status}`);
     const value = derive(text);
+    step(`${key}: parsed`);
     const headers = req.response.headers || {};
     const etag = headers.ETag || headers.Etag || headers.etag || null;
     fm.writeString(body, JSON.stringify(value));
@@ -458,11 +538,13 @@ async function cached(fm, dir, key, url, maxAgeMs, derive) {
 async function worldFile(fm, dir, key, latest, name) {
   const path = fm.joinPath(dir, "world-" + key + ".json");
   const have = fm.fileExists(path) ? JSON.parse(fm.readString(path)) : null;
-  if (have && have.latest.v === latest.v) return have;
+  if (have && have.latest.v === latest.v) { step(`${key}: saved copy`); return have; }
   try {
     const req = new Request(`${WORLD}/${name}?v=${encodeURIComponent(latest.v)}`);
     req.timeoutInterval = timeoutFor(20);
+    step(`${key}: fetching`);
     const text = await req.loadString();
+    step(`${key}: HTTP ${req.response.statusCode}, ${text.length} chars`);
     if (req.response.statusCode !== 200) throw new Error(`HTTP ${req.response.statusCode}`);
     const value = { latest, file: JSON.parse(text) };
     fm.writeString(path, JSON.stringify(value));
@@ -485,10 +567,16 @@ async function partFile(fm, dir, latest, cityId, partId) {
   }
 }
 
-async function load(param) {
-  const fm = FileManager.local();
+/** The script's folder on the phone, made if missing. */
+function dataDir(fm) {
   const dir = fm.joinPath(fm.documentsDirectory(), "open-quests");
   if (!fm.fileExists(dir)) fm.createDirectory(dir, true);
+  return dir;
+}
+
+async function load(param) {
+  const fm = FileManager.local();
+  const dir = dataDir(fm);
   const p = parseParameter(param);
 
   const cities = await cached(fm, dir, "cities-2", `${BASE}/data/cities.json`, 24 * HOUR, (t) => parseCities(t));
@@ -526,6 +614,7 @@ async function load(param) {
     throw e;
   }
   const h = worldHistory(got.latest, got.file, counted, { cityId: city.id, name: place, part });
+  step(`the series: ${h.dates.length} days, ${Object.keys(h.quests).length} quests`);
 
   let quest = null;
   if (p.quest) {
@@ -538,7 +627,10 @@ async function load(param) {
   const week = quest ? null : movers(h, defaultOn);
   const wanted = quest ? [quest]
     : [...week.groups.slice(0, 6).map((g) => g[0].quest), ...week.top.map((t) => t[0])];
-  return { summary, week, icons: await loadIcons(fm, dir, wanted) };
+  step("summary and movers");
+  const icons = await loadIcons(fm, dir, wanted);
+  step(`icons: ${Object.keys(icons).length} of ${new Set(wanted).size}`);
+  return { summary, week, icons };
 }
 
 /**
@@ -568,11 +660,13 @@ async function loadIcons(fm, dir, quests) {
       if (!fm.fileExists(file)) {
         const req = new Request(`${BASE}/icons/png/${encodeURIComponent(stem)}.png`);
         req.timeoutInterval = timeoutFor(15);
+        step(`icon ${stem}: fetching`);
         const img = await req.loadImage();
         if (req.response.statusCode !== 200) return;
         fm.writeImage(file, img);
       }
       out[quest] = fm.readImage(file);
+      step(`icon ${stem}: read`);
     } catch (e) { /* no icon: the name stands in */ }
   }));
   return out;
@@ -837,10 +931,35 @@ function buildError(w, result) {
   if (result.hint) { w.addSpacer(4); text(w, result.hint, Font.systemFont(12), C.muted, 2); }
 }
 
-async function makeWidget(param, family) {
+/** Where the last refresh of this widget stopped ([stopped] from traceBegin), drawn instead of trying again. */
+function buildStopped(w, stopped, accessory) {
+  if (accessory) { w.addText(`Stopped at ${stopped.at}`); return; }
+  text(w, "Open Quests", Font.mediumSystemFont(14), C.muted);
+  w.addSpacer(6);
+  text(w, `The last refresh stopped at ${stopped.at}`, Font.semiboldSystemFont(14), C.text, 3)
+    .minimumScaleFactor = 0.8;
+  w.addSpacer(4);
+  text(w, `after ${seconds(stopped.after)}, at ${clock(stopped.when)}. The next refresh tries again.`,
+    Font.systemFont(12), C.muted, 3);
+}
+
+function newWidget(accessory) {
   const w = new ListWidget();
-  const accessory = family && family.startsWith("accessory");
   if (!accessory) { w.backgroundColor = C.bg; w.setPadding(14, 16, 14, 16); }
+  return w;
+}
+
+function stoppedWidget(stopped, family) {
+  const accessory = !!(family && family.startsWith("accessory"));
+  const w = newWidget(accessory);
+  buildStopped(w, stopped, accessory);
+  w.refreshAfterDate = new Date(Date.now() + 15 * 60 * 1000);
+  return w;
+}
+
+async function makeWidget(param, family) {
+  const accessory = !!(family && family.startsWith("accessory"));
+  let w = newWidget(accessory);
   let locale = "en-US";
   try {
     const tag = Device.locale().replace(/_/g, "-");
@@ -860,20 +979,46 @@ async function makeWidget(param, family) {
   }
   const s = result.summary;
   ICONS = result.icons || {};
-  w.url = placeUrl(s.cityId, s.quest, s.part);
-  if (accessory) buildAccessory(w, s, locale, family);
-  else if (family === "small") buildSmall(w, s, result.week, locale);
-  else if (family === "large" || family === "extraLarge") buildLarge(w, s, result.week, locale);
-  else buildMedium(w, s, result.week, locale);
+  step("drawing");
+  try {
+    w.url = placeUrl(s.cityId, s.quest, s.part);
+    if (accessory) buildAccessory(w, s, locale, family);
+    else if (family === "small") buildSmall(w, s, result.week, locale);
+    else if (family === "large" || family === "extraLarge") buildLarge(w, s, result.week, locale);
+    else buildMedium(w, s, result.week, locale);
+  } catch (e) {
+    // A widget that throws while drawing would be an empty tile: say so instead.
+    step(`drawing failed: ${String(e.message || e)}`);
+    w = newWidget(accessory);
+    const failed = { error: "Drawing the widget failed.", hint: String(e.message || e) };
+    if (!accessory) buildError(w, failed); else w.addText(failed.error);
+    w.refreshAfterDate = new Date(Date.now() + HOUR);
+    return w;
+  }
+  step("drawn");
   // The counts are published once a day; iOS decides when this really runs.
   w.refreshAfterDate = new Date(Date.now() + 3 * HOUR);
   return w;
+}
+
+/** A line per home-screen widget about its last refreshes, from their breadcrumb files. */
+function traceReport(fm) {
+  const dir = dataDir(fm);
+  const lines = [];
+  for (const name of fm.listContents(dir).filter((n) => /^trace-.*\.json$/.test(n)).sort()) {
+    try { lines.push(traceLine(JSON.parse(fm.readString(fm.joinPath(dir, name))))); } catch (e) { /* half-written */ }
+  }
+  return lines.join("\n");
 }
 
 async function runInApp() {
   const ask = new Alert();
   ask.title = "Open Quests";
   ask.message = "Preview a widget. A city, “city/neighbourhood”, and “; quest type” after either.";
+  try {
+    const report = traceReport(FileManager.local());
+    if (report) ask.message += "\n\nOn the home screen:\n" + report;
+  } catch (e) { /* no report: the preview still works */ }
   ask.addTextField("Toronto", DEFAULT_CITY);
   for (const size of ["Small", "Medium", "Large"]) ask.addAction(size);
   ask.addCancelAction("Cancel");
@@ -891,7 +1036,19 @@ async function runInApp() {
 
 if (config.runsInWidget) {
   setDeadline(Date.now() + WIDGET_NETWORK_MS);
-  Script.setWidget(await makeWidget(args.widgetParameter, config.widgetFamily));
+  const param = args.widgetParameter;
+  const family = config.widgetFamily;
+  const fm = FileManager.local();
+  const path = fm.joinPath(dataDir(fm), traceName(param, family));
+  let last = null;
+  try { if (fm.fileExists(path)) last = JSON.parse(fm.readString(path)); } catch (e) { /* half-written: start over */ }
+  const begun = traceBegin(last, param, family, Date.now());
+  setTrace({ fm, path, state: begun.state });
+  step("start");
+  const w = begun.diagnose ? stoppedWidget(begun.state.stopped, family) : await makeWidget(param, family);
+  step("handing the widget to iOS");
+  Script.setWidget(w);
+  traceDone();
 } else {
   await runInApp();
 }
