@@ -6,12 +6,12 @@ edition = "2021"
 [dependencies]
 osmpbf = "0.3"
 rayon = "1"
-zstd = "0.13"
+zstd = "0.14"
 flate2 = "1"
 serde_json = { version = "1", features = ["preserve_order"] }
 mimalloc = "0.1.52"
-memmap2 = "0.5"
-quick-xml = "0.37"
+memmap2 = "0.9"
+quick-xml = "0.42"
 
 [profile.release]
 opt-level = 3
