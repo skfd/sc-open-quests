@@ -50,7 +50,8 @@ Build a public website that graphs **open StreetComplete quests per city over ti
    the site's map draws, `docs/data/coverage.json`.
 4. **The site** (`docs/index.html`, no build step) reads that JSON.
 
-Quests the app shows but this site can't count yet are listed on the page, greyed, with their status.
+Every quest the app offers is counted. Quests the app doesn't offer in a place's country are listed on the
+page, greyed, under the reason.
 Quests that reopen only because a check date aged ("needs resurvey") are counted apart from ones that
 still need mapping. See [DESIGN.md](DESIGN.md) for the method and [DATA-FORMAT.md](DATA-FORMAT.md) for
 the JSON.
