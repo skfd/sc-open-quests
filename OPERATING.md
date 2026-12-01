@@ -20,18 +20,18 @@ Shorthand used below:
 
 ## 1. The daily picture
 
-Times are local; the triggers are fixed at -05:00, so they move an hour against summer time.
+Times are local; the triggers are fixed at -05:00, so they move an hour against summer time. Checked against Task
+Scheduler on 12-01.
 
 | Task | When | What it runs | Log | Limit |
 |---|---|---|---|---|
-| `kk-SCOpenQuests-overture` | 09:30 | `overture_release.py watch` (the venv python) | `logs/overture.log` | 6 h |
+| `kk-SCOpenQuests-overture` | 09:30 | `python tools\overture_release.py watch` | `logs/overture.log` | 6 h |
 | `kk-SCOpenQuests-inputs` | 11:15 | `run.py inputs`: the Europe clip and the planet diff, the notes dump, the backups of facts and gated days, `check-release`, then `site` | `logs/inputs.log` (its `site` output too) | 3 h |
-| `kk-SCOpenQuests-planetstore` | 14:45 | the loop: every day the store lacks, gated, then `run.py site` | the log, then `logs/site.log` | 12 h |
-| `kk-SCOpenQuests-spend` | hourly | `tools/spend_breaker.py` | `logs/spend.log` | — |
+| `kk-SCOpenQuests-planetstore` | 14:45 | the loop, no arguments: every day the store lacks, gated, then `run.py site` | the log, then `logs/site.log` | 12 h |
+| `kk-SCOpenQuests-spend` | hourly | `tools/spend_breaker.py` | `logs/spend.log` | 10 min |
 
 Off or gone: `kk-SCOpenQuests-planet` (the monthly planet job) is **disabled**, but the loop still waits up to 8 h while it
-reads "Running". `kk-SCOpenQuests` (the city run) was deleted 11-26. `kk-SCOpenQuests-d1window` was a one-off: delete it
-if it is still there.
+reads "Running". `kk-SCOpenQuests` (the city run) was deleted 11-26, and the one-off `kk-SCOpenQuests-d1window` is gone.
 
 - Every task runs under `conhost.exe --headless`, so **Task Scheduler's "last result" is always 0**: read the logs, not
   the result. A command rewritten for the planetstore task must keep the `conhost.exe --headless` front.

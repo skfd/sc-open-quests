@@ -39,7 +39,7 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   [design/topics/checking-counts-against-streetcomplete.md](design/topics/checking-counts-against-streetcomplete.md)
 - **The other tasks (as of 12-01):** their schedule and logs are in [OPERATING.md](OPERATING.md), "The daily picture".
   Live: the Overture watcher has said since 11-27 that 11-18.0 is staged; nothing new expected before 12-16.0.
-  `kk-SCOpenQuests-d1window` was a one-off: delete it when convenient. `kk-SCOpenQuests-planet` is disabled, its fate
+  `kk-SCOpenQuests-d1window` is gone (checked 12-01). `kk-SCOpenQuests-planet` is disabled, its fate
   decided in the city run's clean-up (Next 8). **Keep `data/cities.paused`** (owner 11-27) until that clean-up; note
   that `WD.quiet` has waited for nothing since 11-27, so the file now guards only the legacy `backfill_history`, and
   the loop still reads `logs/scheduler.log` (keep it too).
