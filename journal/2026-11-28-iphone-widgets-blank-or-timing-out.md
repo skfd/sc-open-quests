@@ -68,3 +68,16 @@
   (Scriptable's Timer), a failed request leaves a step, and a widget run fetches latest.json (5 KB, conditional)
   before quests.json. Simulated: a run hung on quests.json then shows "stopped at quests-guelph: fetching, still
   waiting after 2.1 s". In Dropbox as open-quests-debug-0.1.0-ca01ed3.js; apps page rebuilt.
+
+## 2026-12-01, about 12:40: production fails loudly
+
+- **The owner:** "i think production script should also fail loudly if it fails, give information so users can help
+  us find and fix bugs". Asked: reports go to a GitHub issue on skfd/sc-open-quests ("GitHub issue"), and the
+  Parameter stays in the report ("Keep it").
+- **Built, widget 7b88bef:** "Couldn't reach the site" only for the network's failures; a bug says "Something
+  broke: <message>" and the step; every failure tile ends "Tap to report · 0.1.0 (<build>)" and opens a filled-in
+  issue (label bug: what happened, version and build, iOS, size, Parameter, the steps with times); a guard round the
+  whole run; the app's alert shows the build and offers "Copy report". The apps page stamps BUILD with the script's
+  last commit. Simulated: a hung run, offline with nothing saved, an unreadable latest.json, no file access, an
+  unknown city: each a tile that says so, none empty; the unknown city has no report link (a Parameter, not a bug).
+  The site's privacy page says what a report holds and that nothing is sent unless the person posts it.

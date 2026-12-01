@@ -15,6 +15,8 @@
 // neighbourhood, and "; Bus stop shelter" after either for one quest type. No parameter shows Toronto.
 // Small, medium and large work, and the lock screen's rectangular and inline slots. A refresh iOS ends
 // shows where it stopped on the next one; running the script in the app lists the widgets' last refreshes.
+// When something fails the widget says so, and tapping it opens a new GitHub issue filled in with what
+// went wrong, for you to post if you like: that is how bugs get found and fixed.
 //
 // A port of the Android widget's model, tested against the same fixtures. GPL-3.0. Quest symbols are
 // StreetComplete's, © Tobias Zwick and contributors, mostly CC-BY-SA 4.0
@@ -29,6 +31,8 @@ const BASE = "https://street-complete-statistics.comentality.com";
 const WORLD = "https://sc-data.comentality.com";
 const DEFAULT_CITY = "Toronto";
 const VERSION = "0.1.0";
+// The commit of this copy; tools/apps-page.js stamps it into the published one.
+const BUILD = "7b88bef";
 
 // ---------------------------------------------------------------------------------------------------
 // Model: plain JavaScript, no Scriptable API, so Node can test it.
@@ -418,7 +422,7 @@ function setDeadline(ms) { deadline = ms; }
 /** Seconds a request may wait: [max], or less when the run's budget is nearly spent; throws once it is. */
 function timeoutFor(max, now = Date.now()) {
   const left = (deadline - now) / 1000;
-  if (left < 1) throw new Error("The network was too slow for a widget refresh");
+  if (left < 1) throw netError("The network was too slow for a widget refresh");
   return Math.min(max, left);
 }
 
@@ -447,6 +451,7 @@ function traceBegin(state, param, family, now) {
     at: last.steps.length ? last.steps[last.steps.length - 1][0] : "the start",
     after: last.steps.length ? last.steps[last.steps.length - 1][1] : 0,
     when: last.start,
+    steps: last.steps,
   } : s.stopped || null;
   const diagnose = !!unfinished;
   return {
@@ -505,7 +510,8 @@ function traceLine(s) {
   const who = `${s.param || DEFAULT_CITY} (${s.family || "?"})`;
   const r = s.run;
   let now = "no run yet";
-  if (r && r.kind === "diagnosis") now = `showed where the last refresh stopped, ${clock(r.start)}`;
+  if (r && r.error) now = `last refresh failed: ${r.error}, ${clock(r.start)}`;
+  else if (r && r.kind === "diagnosis") now = `showed where the last refresh stopped, ${clock(r.start)}`;
   else if (r && r.done) now = `last refresh finished in ${seconds(r.steps[r.steps.length - 1][1])}, ${clock(r.start)}`;
   else if (r) {
     const at = r.steps.length ? r.steps[r.steps.length - 1] : ["the start", 0];
@@ -514,6 +520,72 @@ function traceLine(s) {
   const before = s.stopped && !(r && r.kind === "real" && !r.done)
     ? `; one stopped at ${s.stopped.at} after ${seconds(s.stopped.after)}, ${clock(s.stopped.when)}` : "";
   return `${who}: ${now}${before}.`;
+}
+
+/**
+ * [e] marked as the network's (no answer, a timeout, an HTTP error, the run's budget spent), so the widget can tell
+ * "couldn't reach the site" from a bug in this script, which it must not blame on the network.
+ */
+function netError(e) {
+  const x = e instanceof Error ? e : new Error(String(e && e.message || e));
+  x.network = true;
+  return x;
+}
+
+/** A request's text, or its image when [image]; any failure to get an answer is the network's. */
+async function answer(name, req, image = false) {
+  try {
+    return await waiting(name, image ? req.loadImage() : req.loadString());
+  } catch (e) {
+    throw netError(e);
+  }
+}
+
+// Reports. Every failure tile can be tapped: it opens a new issue on the project's repository, filled in with
+// what happened, the script's version, the phone, the widget's size and Parameter, and the run's steps. The person
+// reads all of it before anything is sent, and sends it themselves; the script itself still sends nothing.
+const ISSUES = "https://github.com/skfd/sc-open-quests/issues/new";
+
+/** "iOS 26.1, iPhone"; what Scriptable can tell. */
+function deviceLine() {
+  try { return `iOS ${Device.systemVersion()}, ${Device.model()}`; } catch (e) { return "iOS (unknown)"; }
+}
+
+/**
+ * A report's body (GitHub Markdown): [what] happened; the widget [family] and [param]; [steps] as [[name, ms]],
+ * the first 20 and the last 40 when there are more.
+ */
+function reportText({ what, param, family, steps, device }) {
+  const all = steps || [];
+  const shown = all.length > 60 ? [...all.slice(0, 20), [`… ${all.length - 60} steps left out …`, ""], ...all.slice(-40)] : all;
+  return [
+    `**What happened:** ${what}`,
+    "",
+    `- Script: Open Quests for Scriptable ${VERSION} (${BUILD})`,
+    `- Phone: ${device || "(unknown)"}`,
+    `- Widget: ${family || "the app's preview"}, Parameter "${param || ""}"`,
+    "",
+    "Steps of the refresh (milliseconds since it began):",
+    "```",
+    ...shown.map(([name, ms]) => `${String(ms).padStart(6)}  ${name}`),
+    "```",
+    "",
+    "Anything you can add helps: what you did, since when, how often.",
+  ].join("\n");
+}
+
+/** A new issue's address, its title and [body] filled in, kept short enough for a link. */
+function issueUrl(title, body) {
+  const b = body.length > 4000 ? body.slice(0, 4000) + "\n… (cut)" : body;
+  return `${ISSUES}?labels=bug&title=${encodeURIComponent(title)}&body=${encodeURIComponent(b)}`;
+}
+
+/** The report for a failure of this run, as { title, url }; the steps so far when it is a widget run. */
+function reportFor(what, param, family, steps) {
+  const s = trace ? trace.state : null;
+  const body = reportText({ what, param: s ? s.param : param, family: s ? s.family : family,
+    steps: steps || (s ? s.run.steps : []), device: deviceLine() });
+  return { url: issueUrl(`iPhone widget: ${what}`.slice(0, 120), body) };
 }
 
 async function cached(fm, dir, key, url, maxAgeMs, derive) {
@@ -529,14 +601,14 @@ async function cached(fm, dir, key, url, maxAgeMs, derive) {
     const req = new Request(url);
     req.timeoutInterval = timeoutFor(20);
     if (info && info.etag) req.headers = { "If-None-Match": info.etag };
-    const text = await waiting(`${key}: fetching`, req.loadString());
+    const text = await answer(`${key}: fetching`, req);
     const status = req.response.statusCode;
     step(`${key}: HTTP ${status}, ${text.length} chars`);
     if (status === 304 && have) {
       fm.writeString(meta, JSON.stringify({ ...info, fetched: Date.now() }));
       return JSON.parse(fm.readString(body));
     }
-    if (status !== 200) throw new Error(`HTTP ${status}`);
+    if (status !== 200) throw netError(`HTTP ${status}`);
     const value = derive(text);
     step(`${key}: parsed`);
     const headers = req.response.headers || {};
@@ -563,9 +635,9 @@ async function worldFile(fm, dir, key, latest, name) {
   try {
     const req = new Request(`${WORLD}/${name}?v=${encodeURIComponent(latest.v)}`);
     req.timeoutInterval = timeoutFor(20);
-    const text = await waiting(`${key}: fetching`, req.loadString());
+    const text = await answer(`${key}: fetching`, req);
     step(`${key}: HTTP ${req.response.statusCode}, ${text.length} chars`);
-    if (req.response.statusCode !== 200) throw new Error(`HTTP ${req.response.statusCode}`);
+    if (req.response.statusCode !== 200) throw netError(`HTTP ${req.response.statusCode}`);
     const value = { latest, file: JSON.parse(text) };
     fm.writeString(path, JSON.stringify(value));
     return value;
@@ -683,7 +755,7 @@ async function loadIcons(fm, dir, quests) {
       if (!fm.fileExists(file)) {
         const req = new Request(`${BASE}/icons/png/${encodeURIComponent(stem)}.png`);
         req.timeoutInterval = timeoutFor(15);
-        const img = await waiting(`icon ${stem}: fetching`, req.loadImage());
+        const img = await answer(`icon ${stem}: fetching`, req, true);
         if (req.response.statusCode !== 200) return;
         fm.writeImage(file, img);
       }
@@ -946,16 +1018,25 @@ function buildAccessory(w, s, locale, family) {
   text(w, chipText(s, locale), Font.systemFont(12), Color.white()).minimumScaleFactor = 0.8;
 }
 
+/** "Tap to report · 0.1.0 (ca01ed3)": the last line of a failure tile, which is a link to a new issue. */
+function reportLine(w, report) {
+  w.url = report.url;
+  w.addSpacer();
+  text(w, `Tap to report · ${VERSION} (${BUILD})`, Font.systemFont(10), C.muted).minimumScaleFactor = 0.7;
+}
+
+/** [result]: { error, hint, report }; report ({ url }) only for a failure, not for a Parameter that names nothing. */
 function buildError(w, result) {
   text(w, "Open Quests", Font.mediumSystemFont(14), C.muted);
   w.addSpacer(6);
-  text(w, result.error, Font.semiboldSystemFont(15), C.text, 3);
+  text(w, result.error, Font.semiboldSystemFont(15), C.text, 3).minimumScaleFactor = 0.8;
   if (result.hint) { w.addSpacer(4); text(w, result.hint, Font.systemFont(12), C.muted, 2); }
+  if (result.report) reportLine(w, result.report);
 }
 
 /** Where the last refresh of this widget stopped ([stopped] from traceBegin), drawn instead of trying again. */
-function buildStopped(w, stopped, accessory) {
-  if (accessory) { w.addText(`Stopped at ${stopped.at}`); return; }
+function buildStopped(w, stopped, accessory, report) {
+  if (accessory) { w.addText(`Stopped at ${stopped.at}`); w.url = report.url; return; }
   text(w, "Open Quests", Font.mediumSystemFont(14), C.muted);
   w.addSpacer(6);
   text(w, `The last refresh stopped at ${stopped.at}`, Font.semiboldSystemFont(14), C.text, 3)
@@ -963,6 +1044,7 @@ function buildStopped(w, stopped, accessory) {
   w.addSpacer(4);
   text(w, `after ${seconds(stopped.after)}, at ${clock(stopped.when)}. The next refresh tries again.`,
     Font.systemFont(12), C.muted, 3);
+  reportLine(w, report);
 }
 
 function newWidget(accessory) {
@@ -974,9 +1056,38 @@ function newWidget(accessory) {
 function stoppedWidget(stopped, family) {
   const accessory = !!(family && family.startsWith("accessory"));
   const w = newWidget(accessory);
-  buildStopped(w, stopped, accessory);
+  const what = `the refresh stopped at ${stopped.at} after ${seconds(stopped.after)} (iOS ended it)`;
+  buildStopped(w, stopped, accessory, reportFor(what, null, family, stopped.steps || []));
   w.refreshAfterDate = new Date(Date.now() + 15 * 60 * 1000);
   return w;
+}
+
+/** A failure tile for [result]; an hour before iOS is asked to run it again. */
+function errorWidget(result, accessory) {
+  const w = newWidget(accessory);
+  if (!accessory) buildError(w, result);
+  else { w.addText(result.error); if (result.report) w.url = result.report.url; }
+  w.refreshAfterDate = new Date(Date.now() + HOUR);
+  return w;
+}
+
+/**
+ * What a thrown [e] means for the person: "couldn't reach the site" only when it was the network (netError);
+ * anything else is a bug here, said as one, with the step it broke at. Both can be reported.
+ */
+function failure(e, param, family) {
+  const msg = String((e && e.message) || e);
+  const steps = trace ? trace.state.run.steps : [];
+  // "latest: failed (…)" names its step and repeats the message: the step is enough.
+  const at = steps.length ? steps[steps.length - 1][0].replace(/: failed \(.*$/, "") : null;
+  if (trace) trace.state.run.error = msg;
+  step(`error: ${msg}`);
+  if (e && e.network) {
+    return { error: "Couldn’t reach the site, and nothing is saved yet.", hint: msg,
+      report: reportFor(`couldn't reach the site: ${msg}`, param, family) };
+  }
+  return { error: `Something broke: ${msg}`, hint: at ? `at ${at}` : null,
+    report: reportFor(`broke${at ? ` at ${at}` : ""}: ${msg}`, param, family) };
 }
 
 async function makeWidget(param, family) {
@@ -992,13 +1103,9 @@ async function makeWidget(param, family) {
   try {
     result = await load(param);
   } catch (e) {
-    result = { error: "Couldn’t reach the site, and nothing is saved yet.", hint: String(e.message || e) };
+    result = failure(e, param, family);
   }
-  if (result.error) {
-    if (!accessory) buildError(w, result); else w.addText(result.error);
-    w.refreshAfterDate = new Date(Date.now() + HOUR);
-    return w;
-  }
+  if (result.error) return errorWidget(result, accessory);
   const s = result.summary;
   ICONS = result.icons || {};
   step("drawing");
@@ -1010,12 +1117,7 @@ async function makeWidget(param, family) {
     else buildMedium(w, s, result.week, locale);
   } catch (e) {
     // A widget that throws while drawing would be an empty tile: say so instead.
-    step(`drawing failed: ${String(e.message || e)}`);
-    w = newWidget(accessory);
-    const failed = { error: "Drawing the widget failed.", hint: String(e.message || e) };
-    if (!accessory) buildError(w, failed); else w.addText(failed.error);
-    w.refreshAfterDate = new Date(Date.now() + HOUR);
-    return w;
+    return errorWidget(failure(e, param, family), accessory);
   }
   step("drawn");
   // The counts are published once a day; iOS decides when this really runs.
@@ -1033,19 +1135,64 @@ function traceReport(fm) {
   return lines.join("\n");
 }
 
+/** A widget's file's failure, as reportText's what and steps, or null when its last refreshes went well. */
+function traceFailure(s) {
+  const r = s.run;
+  if (r && r.error) return { what: `failed: ${r.error} (${clock(r.start)})`, steps: r.steps };
+  if (r && r.kind === "real" && !r.done) {
+    const at = r.steps.length ? r.steps[r.steps.length - 1] : ["the start", 0];
+    return { what: `stopped at ${at[0]} after ${seconds(at[1])} (${clock(r.start)})`, steps: r.steps };
+  }
+  if (s.stopped) {
+    return { what: `stopped at ${s.stopped.at} after ${seconds(s.stopped.after)} (${clock(s.stopped.when)})`,
+      steps: s.stopped.steps || [] };
+  }
+  return null;
+}
+
+/** One report of every home-screen widget whose last refreshes failed or stopped; "" when none did. */
+function failureReport(fm) {
+  const dir = dataDir(fm);
+  const parts = [];
+  for (const name of fm.listContents(dir).filter((n) => /^trace-.*\.json$/.test(n)).sort()) {
+    let s;
+    try { s = JSON.parse(fm.readString(fm.joinPath(dir, name))); } catch (e) { continue; }
+    const f = traceFailure(s);
+    if (f) parts.push(reportText({ what: f.what, param: s.param, family: s.family, steps: f.steps, device: deviceLine() }));
+  }
+  return parts.join("\n\n---\n\n");
+}
+
+/** Copies [report] and offers the new-issue page it can be pasted into. */
+async function offerReport(report) {
+  Pasteboard.copy(report);
+  const done = new Alert();
+  done.title = "Report copied";
+  done.message = "Paste it into a new issue on GitHub, and add anything you know: what you did, since when.";
+  done.addAction("Open GitHub");
+  done.addCancelAction("Done");
+  if (await done.present() === 0) Safari.open(issueUrl("iPhone widget: a home-screen refresh failed", "(paste the report here)"));
+}
+
 async function runInApp() {
+  const fm = FileManager.local();
   const ask = new Alert();
   ask.title = "Open Quests";
   ask.message = "Preview a widget. A city, “city/neighbourhood”, and “; quest type” after either.";
+  let failed = "";
   try {
-    const report = traceReport(FileManager.local());
+    const report = traceReport(fm);
     if (report) ask.message += "\n\nOn the home screen:\n" + report;
+    failed = failureReport(fm);
   } catch (e) { /* no report: the preview still works */ }
+  ask.message += `\n\n${VERSION} (${BUILD})`;
   ask.addTextField("Toronto", DEFAULT_CITY);
   for (const size of ["Small", "Medium", "Large"]) ask.addAction(size);
+  if (failed) ask.addAction("Copy report");
   ask.addCancelAction("Cancel");
   const choice = await ask.present();
   if (choice < 0) return;
+  if (choice === 3) return offerReport(failed);
   const family = ["small", "medium", "large"][choice];
   const w = await makeWidget(ask.textFieldValue(0), family);
   if (family === "small") await w.presentSmall();
@@ -1057,20 +1204,30 @@ async function runInApp() {
 // Entry. The tests and the preview cut the file here (ios/test/load.js) and run everything above.
 
 if (config.runsInWidget) {
-  setDeadline(Date.now() + WIDGET_NETWORK_MS);
   const param = args.widgetParameter;
   const family = config.widgetFamily;
-  const fm = FileManager.local();
-  const path = fm.joinPath(dataDir(fm), traceName(param, family));
-  let last = null;
-  try { if (fm.fileExists(path)) last = JSON.parse(fm.readString(path)); } catch (e) { /* half-written: start over */ }
-  const begun = traceBegin(last, param, family, Date.now());
-  setTrace({ fm, path, state: begun.state });
-  step("start");
-  const w = begun.diagnose ? stoppedWidget(begun.state.stopped, family) : await makeWidget(param, family);
-  step("handing the widget to iOS");
-  Script.setWidget(w);
-  traceDone();
+  try {
+    setDeadline(Date.now() + WIDGET_NETWORK_MS);
+    const fm = FileManager.local();
+    const path = fm.joinPath(dataDir(fm), traceName(param, family));
+    let last = null;
+    try { if (fm.fileExists(path)) last = JSON.parse(fm.readString(path)); } catch (e) { /* half-written: start over */ }
+    const begun = traceBegin(last, param, family, Date.now());
+    setTrace({ fm, path, state: begun.state });
+    step("start");
+    const w = begun.diagnose ? stoppedWidget(begun.state.stopped, family) : await makeWidget(param, family);
+    step("handing the widget to iOS");
+    Script.setWidget(w);
+    traceDone();
+  } catch (e) {
+    // Whatever broke outside makeWidget's own guards: a plain tile that says so, never an empty one.
+    const w = new ListWidget();
+    const msg = String((e && e.message) || e);
+    w.addText(`Open Quests broke: ${msg}`);
+    w.addText(`Tap to report · ${VERSION} (${BUILD})`);
+    try { w.url = reportFor(`broke: ${msg}`, param, family).url; } catch (e2) { w.url = ISSUES; }
+    Script.setWidget(w);
+  }
 } else {
   await runInApp();
 }

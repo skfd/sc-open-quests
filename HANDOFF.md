@@ -76,10 +76,12 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 ## Waiting on the owner
 
 - **The iPhone widgets (Kyiv, Guelph) are empty (white) on the home screen, but a bad city name's error tile draws
-  at once (as of 12-01 12:35).** The first diagnostic (widget 0a80f93) showed Guelph's run dying while fetching the
-  742 KB `quests.json` (12:27). The second (ca01ed3, `~/Dropbox/my-apps/open-quests-debug-0.1.0-ca01ed3.js`, beside
-  the restored 11-25 `open-quests.js`) says how long that request had waited and fetches the 5 KB `latest.json` first.
-  On the phone: swap the widget's script to it in Edit Widget, wait two refreshes, read the tile. Stopped on
+  at once (as of 12-01 12:45).** The first diagnostic (widget 0a80f93) showed Guelph's run dying while fetching the
+  742 KB `quests.json` (12:27). The second (ca01ed3) says how long that request had waited and fetches the 5 KB
+  `latest.json` first. Widget 7b88bef (owner: production fails loudly) adds honest error tiles and "Tap to report",
+  a filled-in issue on skfd/sc-open-quests; it is `~/Dropbox/my-apps/open-quests-debug-0.1.0-7b88bef.js` (beside the
+  restored 11-25 `open-quests.js`) and the apps page (deploys with the next `site` run, with the privacy page's new
+  paragraph). On the phone: swap the widget's script to 7b88bef in Edit Widget, wait two refreshes, read the tile. Stopped on
   `latest` too: no request gets through in a widget run. Past `latest`, dying on `quests` quickly: memory, so the
   widget must not fetch the big file (refresh it in the app run, or a small file from the site).
   [journal/2026-11-28-iphone-widgets-blank-or-timing-out.md](journal/2026-11-28-iphone-widgets-blank-or-timing-out.md)
