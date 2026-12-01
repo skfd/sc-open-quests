@@ -460,7 +460,28 @@ function traceBegin(state, param, family, now) {
 function step(name, now = Date.now()) {
   if (!trace) return;
   trace.state.run.steps.push([name, now - trace.state.run.start]);
+  writeTrace();
+}
+
+function writeTrace() {
   try { trace.fm.writeString(trace.path, JSON.stringify(trace.state)); } catch (e) { /* the widget matters more */ }
+}
+
+/**
+ * Awaits [promise] (a request) as step [name], and while it waits rewrites that step every quarter second with
+ * the time so far: a run iOS ends mid-request then says how long it had waited, not only when it began.
+ */
+async function waiting(name, promise) {
+  step(name);
+  if (!trace || typeof Timer === "undefined") return await promise;
+  const steps = trace.state.run.steps;
+  const i = steps.length - 1;
+  const t = Timer.schedule(250, true, () => {
+    if (!trace) return;
+    steps[i] = [`${name}, still waiting`, Date.now() - trace.state.run.start];
+    writeTrace();
+  });
+  try { return await promise; } finally { t.invalidate(); }
 }
 
 function traceDone() {
@@ -508,8 +529,7 @@ async function cached(fm, dir, key, url, maxAgeMs, derive) {
     const req = new Request(url);
     req.timeoutInterval = timeoutFor(20);
     if (info && info.etag) req.headers = { "If-None-Match": info.etag };
-    step(`${key}: fetching`);
-    const text = await req.loadString();
+    const text = await waiting(`${key}: fetching`, req.loadString());
     const status = req.response.statusCode;
     step(`${key}: HTTP ${status}, ${text.length} chars`);
     if (status === 304 && have) {
@@ -525,6 +545,7 @@ async function cached(fm, dir, key, url, maxAgeMs, derive) {
     fm.writeString(meta, JSON.stringify({ fetched: Date.now(), etag }));
     return value;
   } catch (e) {
+    step(`${key}: failed (${String(e.message || e)})${have ? ", saved copy" : ""}`);
     if (have) return JSON.parse(fm.readString(body));
     throw e;
   }
@@ -542,14 +563,14 @@ async function worldFile(fm, dir, key, latest, name) {
   try {
     const req = new Request(`${WORLD}/${name}?v=${encodeURIComponent(latest.v)}`);
     req.timeoutInterval = timeoutFor(20);
-    step(`${key}: fetching`);
-    const text = await req.loadString();
+    const text = await waiting(`${key}: fetching`, req.loadString());
     step(`${key}: HTTP ${req.response.statusCode}, ${text.length} chars`);
     if (req.response.statusCode !== 200) throw new Error(`HTTP ${req.response.statusCode}`);
     const value = { latest, file: JSON.parse(text) };
     fm.writeString(path, JSON.stringify(value));
     return value;
   } catch (e) {
+    step(`${key}: failed (${String(e.message || e)})`);
     if (have && !/HTTP 404/.test(String(e.message))) return have;
     throw e;
   }
@@ -582,6 +603,9 @@ async function load(param) {
   const cities = await cached(fm, dir, "cities-2", `${BASE}/data/cities.json`, 24 * HOUR, (t) => parseCities(t));
   const city = findCity(cities, p.city);
   if (!city) return { error: `No city called “${p.city}”.`, hint: "Long-press › Edit Widget › Parameter" };
+  // A widget run asks for this small file (5 KB, a 304 mostly) every time and first: when a run dies on
+  // quests.json, its breadcrumbs then say whether a small request gets through (owner's phone, 12-01).
+  const latest = await cached(fm, dir, "latest", `${WORLD}/latest.json`, trace ? 0 : 2 * HOUR, (t) => parseLatest(t));
   // Only the names are kept: quests.json is 742 KB, mostly the status in every other city.
   const { on, counted } = await cached(fm, dir, "quests-" + city.id, `${BASE}/data/quests.json`, 24 * HOUR, (t) => {
     const root = JSON.parse(t);
@@ -604,7 +628,6 @@ async function load(param) {
     place = found.en || found.name;
     part = { id: found.id, in: city.in };
   }
-  const latest = await cached(fm, dir, "latest", `${WORLD}/latest.json`, 2 * HOUR, (t) => parseLatest(t));
   let got;
   try {
     got = part ? await partFile(fm, dir, latest, city.id, part.id)
@@ -660,8 +683,7 @@ async function loadIcons(fm, dir, quests) {
       if (!fm.fileExists(file)) {
         const req = new Request(`${BASE}/icons/png/${encodeURIComponent(stem)}.png`);
         req.timeoutInterval = timeoutFor(15);
-        step(`icon ${stem}: fetching`);
-        const img = await req.loadImage();
+        const img = await waiting(`icon ${stem}: fetching`, req.loadImage());
         if (req.response.statusCode !== 200) return;
         fm.writeImage(file, img);
       }

@@ -58,3 +58,13 @@
   11-28's network budget).
 - **Read it:** if the tile says it stopped at a step, that step is the cause; if the app says a refresh "finished"
   while the tile stays empty, iOS fails after the script, drawing what it was given (the images then).
+
+## 2026-12-01, 12:27: the first breadcrumbs
+
+- **The phone (owner's screenshot):** Guelph medium, "The last refresh stopped at quests-guelph: fetching after 0.0 s,
+  at 12:27". So the city list came from the saved copy and the run died during the 742 KB quests.json request;
+  0.0 s is when the request began, not when iOS ended the run, so time against memory is still open.
+- **Second diagnostic, widget ca01ed3:** a request's step is rewritten every 250 ms with the time waited
+  (Scriptable's Timer), a failed request leaves a step, and a widget run fetches latest.json (5 KB, conditional)
+  before quests.json. Simulated: a run hung on quests.json then shows "stopped at quests-guelph: fetching, still
+  waiting after 2.1 s". In Dropbox as open-quests-debug-0.1.0-ca01ed3.js; apps page rebuilt.
