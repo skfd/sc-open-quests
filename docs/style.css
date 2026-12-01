@@ -302,9 +302,6 @@ table.data tbody tr.group-head:hover th { background: none; }
 .counted-list { list-style: none; padding: 0; margin: 0 0 8px; }
 .counted-list li { padding: 6px 0; border-bottom: 1px solid var(--grid); display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
 .counted-list .num { margin-left: auto; font-variant-numeric: tabular-nums; }
-.btn.primary { background: var(--brand); color: #fff; border-color: var(--brand); text-decoration: none; display: inline-block; font-weight: 500; }
-.btn.primary:hover { background: var(--brand-2); color: #fff; }
-.ask p { margin: 6px 0; }
 
 /* ---------- the place page: head, range switch, the "done here" fold ---------- */
 #view-city, #view-places { padding-top: 18px; }

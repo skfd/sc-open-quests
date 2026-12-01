@@ -22,8 +22,8 @@ shot = sys.argv[2] if len(sys.argv) > 2 else None
 SHOW = bool(os.environ.get("SHOW_ERRORS"))   # print every console error and page error as it happens
 BASE = f"http://127.0.0.1:{port}/docs/"
 W = "world=../tests/fixtures/world/"
-SX = "de/3e1aa55a1b9b"
-THIER, PLAUEN, VOGT, DE = "1dfbf4ad13ac", "99f5bf7c532f", "a28f853e0825", "567d16987209"
+SX = "de/9d1b2b04083f"
+THIER, PLAUEN, VOGT, DE = "2fa687dd0adf", "c6f35722e943", "e26630c0a4fe", "cb8f5e077a59"
 repo = Path(__file__).resolve().parents[3]
 old_app = subprocess.run(["git", "show", "HEAD:docs/app.js"], cwd=repo, capture_output=True, check=True).stdout
 
@@ -94,7 +94,7 @@ with sync_playwright() as p:
     check(got == [{"open": [0, 0], "agedOnly": [0, 0]}, True, ["2026-11-01", "2026-11-02"]],
           f"Thiergarten: a counted quest missing from the place file is 0 on both days: {got}")
     check(asked("latest.json") == ["latest.json"], f"Thiergarten: latest.json asked without ?v {asked('latest.json')}")
-    check(asked("place/") == [f"place/1d/{THIER}.json?v=t1"], f"Thiergarten: its place file asked with ?v=t1 {asked('place/')}")
+    check(asked("place/") == [f"place/2f/{THIER}.json?v=t1"], f"Thiergarten: its place file asked with ?v=t1 {asked('place/')}")
     check(asked("children/") == [], f"Thiergarten: no children file asked, its parent's neither {asked('children/')}")
     check(not errors, f"Thiergarten: no console errors {errors}")
     if shot:
@@ -106,8 +106,8 @@ with sync_playwright() as p:
       const quests = { AddHousenumber: [[0, 10, 0], [2, 12, 0], [4, 9, 0], [5, 99, 9]], AddWayLit: [[3, 4, 1], [7, 5, 5]] };
       const row = (s) => s && [s.dates, s.quests.AddHousenumber.open, s.quests.AddWayLit.open, s.quests.AddWayLit.agedOnly,
                                s.quests.AddBenchBackrest.open, s.meta.length];
-      return [row(worldSeries(latest, { quests }, "DE")), row(worldSeries(latest, { from: 2, quests }, "DE")),
-              row(worldSeries(latest, { from: 4, quests }, "DE")), worldSeries(latest, { from: 5, quests }, "DE")];
+      const ws = (pf) => worldSeries(latest, pf, worldNames(latest, pf, "DE"));
+      return [row(ws({ quests })), row(ws({ from: 2, quests })), row(ws({ from: 4, quests })), ws({ from: 5, quests })];
     }""")
     days = ["2026-11-29", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03"]
     check(got[0] == [days, [10, 10, 12, 12, 9], [0, 0, 0, 4, 4], [0, 0, 0, 1, 1], [0, 0, 0, 0, 0], 5],
@@ -117,7 +117,7 @@ with sync_playwright() as p:
           f"from the newest day is one day, from past it is not counted: {got[2:]}")
 
     # the same on the page: Thiergarten's file changed on its way to the page
-    thier = json.loads((Path(__file__).parent / "place" / "1d" / f"{THIER}.json").read_text(encoding="utf-8"))
+    thier = json.loads((Path(__file__).parent / "place" / "2f" / f"{THIER}.json").read_text(encoding="utf-8"))
 
     def served(change):
         def handle(route):
@@ -127,9 +127,9 @@ with sync_playwright() as p:
 
     def with_file(change, what):
         seen.clear()
-        page.route(f"**/place/1d/{THIER}.json*", served(change))   # the * takes the ?v
+        page.route(f"**/place/2f/{THIER}.json*", served(change))   # the * takes the ?v
         go(f"{W}&place={THIER}&in={SX}")
-        page.unroute(f"**/place/1d/{THIER}.json*")
+        page.unroute(f"**/place/2f/{THIER}.json*")
         check(len(seen) == 1, f"{what}: the changed file was the one served {seen}")
 
     seen = []
@@ -167,7 +167,7 @@ with sync_playwright() as p:
     check(all(w in kids for w in want), "Plauen: children with open and change\n      " + kids[:400].replace("\n", " / "))
     check("Since Nov 1" in kids and "Open quests in each on Nov 2" in kids, "Plauen: the change is since back, the counts on the newest day")
     check(f"Inside Plauen" in kids, "Plauen: the name layer's children still listed")
-    check(asked("place/") == [f"place/99/{PLAUEN}.json?v=t1"] and asked("children/") == [f"children/99/{PLAUEN}.json?v=t1"],
+    check(asked("place/") == [f"place/c6/{PLAUEN}.json?v=t1"] and asked("children/") == [f"children/c6/{PLAUEN}.json?v=t1"],
           f"Plauen: its place and children files asked with ?v=t1, no other {asked('place/') + asked('children/')}")
     check(not errors, f"Plauen: no console errors {errors}")
     # tick and pin: the numbers stay the world's
@@ -189,7 +189,7 @@ with sync_playwright() as p:
     check(world_page() and "Open quests\n609,100" in tiles, "Germany: open 609,100 from its place file")
     kids = text("#place-children")
     check("Saxony\tregion\t39,900\t−100" in kids, "Germany: Saxony 39,900, −100")
-    check(asked("place/") == [f"place/56/{DE}.json?v=t1"] and asked("children/") == [f"children/56/{DE}.json?v=t1"],
+    check(asked("place/") == [f"place/cb/{DE}.json?v=t1"] and asked("children/") == [f"children/cb/{DE}.json?v=t1"],
           f"Germany: its place and children files asked with ?v=t1 {asked('place/') + asked('children/')}")
     check(not any("world.json" in u for u in requests), "Germany: no request for children/world.json")
     check(not errors, f"Germany: no console errors {errors}")
@@ -223,8 +223,8 @@ with sync_playwright() as p:
 
     # pages without world data read as with HEAD's app.js
     NONE = "world=../tests/fixtures/world/none/"
-    same = [f"city=guelph", "city=toronto&pin=AddBusStopShelter,AddBenchBackrest", "city=toronto&part=b9ec4292cfec",
-            "view=compare&city=ottawa", "view=places", "place=d5654a875adf", f"place={DE}", "place=eb1eed766420",
+    same = [f"city=guelph", "city=toronto&pin=AddBusStopShelter,AddBenchBackrest", "city=toronto&part=e723671a3bc2",
+            "view=compare&city=ottawa", "view=places", "place=fb69d4cc8505", f"place={DE}", "place=ec52fcb974ff",
             f"place={THIER}&in={SX}", f"place={PLAUEN}&in={SX}", "place=000000000000"]
 
     def snapshot(query):

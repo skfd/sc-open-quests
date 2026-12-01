@@ -37,3 +37,14 @@ and `.btn.primary` and `.github/ISSUE_TEMPLATE/place-request.yml` are unused now
 Checked: `node --test cloudflare/test/` 22 pass; `tests.test_cloud_publish`, `tests.test_preview_worker`,
 `tests.test_site_run` 23 pass; the widget repo's `tools/check.js --no-gradle` all ok; the page loaded locally with
 no errors but the world host's CORS refusal of localhost (expected).
+
+Later the same night: the leftovers. `docs/style.css` lost `.btn.primary` and `.ask p`; the place-request issue
+template is gone (no issue ever used it) and the privacy page no longer mentions place requests.
+`tests/fixtures/world/` was remapped to the place ids of the name layer rebuilt on 11-25 (f9ae69616): Sachsen
+3e1aa55a1b9b → 9d1b2b04083f, Deutschland 567d16987209 → cb8f5e077a59, Vogtlandkreis a28f853e0825 → e26630c0a4fe,
+Plauen 99f5bf7c532f → c6f35722e943, Thiergarten 1dfbf4ad13ac → 2fa687dd0adf, its siblings and Adorf likewise (matched
+by name and parent, each one-to-one), and the Annex part, Canada and Ontario on its same-page list. Its decoder
+check now passes `worldNames(...)` as `worldSeries`' third argument (a list of quests since 11-25, no longer a
+country code). `check_world.py` passes: 61 checks, exit 0. `tests/fixtures/places/` is stale in the same way and
+more: `make_test_site.py` copies docs/ and then the fixture's `places/` and `data/parts/`, both of which docs/ now
+publishes itself, and its shards use the old ids; it needs a rebuild, not done.
