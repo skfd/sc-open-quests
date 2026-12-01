@@ -62,6 +62,12 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   tests on both loops, shadow days, the merge between days. Never beside a running day (14:45 until publish). Plan:
   [design/topics/the-world-loop-in-rust-what-it-must-keep.md](design/topics/the-world-loop-in-rust-what-it-must-keep.md)
   §8; story: [journal/2026-11-28-rust-for-the-world-days-python.md](journal/2026-11-28-rust-for-the-world-days-python.md)
+- **Docs as a project, operator first (as of 12-01 12:45).** Owner's choices: operator docs first, repo Markdown only,
+  legacy text in one file. Done: the README's legacy city-run text moved to
+  [design/legacy-city-run.md](design/legacy-city-run.md). Doing: `OPERATING.md` (task table, checking a day,
+  PAUSE/HOLD, failure entries mined from the journal, commands, paths); the task table then leaves this file. If
+  restarted: rerun the journal mining (read-only) and write it.
+  [journal/2026-12-01-documentation-as-a-project.md](journal/2026-12-01-documentation-as-a-project.md)
 - **Worktrees (as of 11-30):** `.claude/worktrees/agent-a9b152efd4c2e1246` (P3's 28.6 GB rehearsal data, kept for three
   traces), `.claude/worktrees/agent-ac85a897205a71a0d` (`gate-beyond-europe`, merges after 12-01),
   `../sc-open-quests-place-ids` (branch `place-ids`, merged), `../sc-open-quests-rust-day` (`rust-world-day`). Leave
