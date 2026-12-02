@@ -12,8 +12,8 @@ Shorthand used below:
 
 - **CUT** = `.scratch/planet-cut/`, where the store and its marker files live.
 - **DD** = `.scratch/planet-day/world-days/<D>/`, the open day's work folder.
-- **W** = the live world folder, named by `data/world.json`. Until the 12-01 switch's `adopt` it is
-  `.scratch/planet/world-1101`; never hard-code it.
+- **W** = the live world folder, named by `data/world.json`. Since the 12-01 switch's `adopt` (12-01 23:34) it is
+  `.scratch/planet/world-2026-11-18.0` (before: `world-1101`); never hard-code it.
 - **The loop** = `tools/stream/planet_store_day.py`.
 - **The log** = `logs/planet-store.log`. Each run also writes `logs/planet-store-<YYYYmmdd-HHMMSS>-<pid>.out` with its
   prints, child output and tracebacks: look there when the log ends without saying why.
@@ -168,8 +168,9 @@ Each entry: what you see, why, what to do. "Then resume" means the five steps in
 
 - **You see:** `STOPPED: world finish D failed: SystemExit: engine failed (1), see ...\engine.log`, and in that
   engine.log a `FileNotFoundException`. On 11-27: `.scratch/planet/world-places/files/f0/cells/f0c0.json`.
-- **Why:** something the live world points to was deleted to free disk. world-1101's `files/*/cities.json` name all
-  2,244 cell boundaries under `.scratch/planet/world-places/files/*/cells`, and `plan.json` points into `geo/` there.
+- **Why:** something the live world points to was deleted to free disk. world-1101's `files/*/cities.json` named all
+  2,244 cell boundaries under `.scratch/planet/world-places/files/*/cells`, and `plan.json` pointed into `geo/` there.
+  world-2026-11-18.0 points only into itself and `.scratch/world-places/2026-11-18.0/geo/` (checked 11-27).
 - **Do:** put the files back (on 11-27 from W's own `files/*/cells`, 3.2 MB), then resume. **Before deleting anything
   under `.scratch/planet` or `.scratch/world-places`, grep W's small files (`files/*/cities.json`, `plan.json`, the head
   of `places.json`) for the path.**
@@ -278,7 +279,7 @@ still describes only the city run's recount.
 
 ### The world's 64-day horizon
 
-A world counts area quests correctly only up to 64 days after its seed (`AREA_DUE_DAYS`). world-1101 ends 2027-01-04.
+A world counts area quests correctly only up to 64 days after its seed (`AREA_DUE_DAYS`). world-2026-11-18.0 (seeded 12-01) ends 2027-02-03; world-1101 ended 2027-01-04.
 Branch `horizon-guard` makes the publish warn 7 days ahead and refuse past it; until it is merged nothing on main
 checks. A successful Overture switch reseeds and moves the horizon.
 
@@ -415,7 +416,7 @@ jbr otherwise), while the gate's engines (`run.engine_env`) and `overture_switch
 | W`files/`, `plan.json`, `places.json`, `world.json` | the live world | **never** |
 | W`days/<D>/gate.json` | what makes a day "gated" for publish, facts and backup | **never**; daily data is kept |
 | W`days/<D>/{day,engines,steps,qos}.json`, `cores.csv` | the day's record; heaps are sized from `engines.json` | never |
-| `.scratch/planet/world-places/files/*/cells`, `geo/` | world-1101's cell boundaries | not while world-1101 is live |
+| `.scratch/planet/world-places/files/*/cells`, `geo/` | world-1101's cell boundaries | not before 12-02's day passes its gate on world-2026-11-18.0 (world-1101 is the rollback until then) |
 | `.scratch/planet/diffs-keep/` | every daily diff, hard-linked so osm-extracts' prune can't take them | no |
 | `.scratch/world-publish/work/bucket.json` | what sc-data holds | no: losing it means a full re-upload |
 | `data/place-ids/registry.tsv.gz` | the only copy of the place ids | **never** |

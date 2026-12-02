@@ -148,3 +148,19 @@ store's day D).**
   lift it" (chosen over "adopt, then I lift" and "wait for me"). The criteria written into HANDOFF: the cutover's
   `done` line, compare sane (cities within the gate's noise, about 630 ended, moves like the canary's), adopt clean;
   any doubt keeps the HOLD.
+- 23:20 seed ended (4,531 s); 23:25 counts (349 s); 23:32:05 gate PASS: 21 of 32 cities equal in every quest and
+  measure; open quests clip 19,357,843, world 19,357,854 (+11); worst city 0.00177%; missing [] (the old world's same
+  day: +18, 19 of 32). 23:32:25 join (30 days hard-linked) and compare; `cutover 2026-11-18.0 done`.
+- compare (`switch/compare.done`): 1,676 cities, 216 differ, sum +199, summed |diff| 557 of 1,761,435,745 open; worst
+  relative one quest of 11,075 (0.009%), largest absolute +30 (f43c2), +18 of 736,231 (f110c7). Places in both
+  1,017,996; only old 815,936, of them 815,171 `city:fNcN-N` names with no rows at all in the old counts (empty
+  sub-parts; no measure set), 3 city cells with 0 open, and 762 registry places (the 630 published ended ones plus
+  unpublished); only new 3,937; 1,093 places move over 1%. Judged sane against the bars written at 22:50.
+- 23:34:01 adopt, detached (PID 54072): registry, squares, pull, names (kept ended `ao/a2de740d5e25.json`,
+  `hk/fe481f58e0b9.json`), pin; done 23:34:20. Committed 770c69ce2 (config/places.json, config/small-squares.json,
+  data/world.json, docs/places: 906 files; data/place-ids is gitignored). `archive_backup.py --only place-ids`: 4,305
+  files, 4,296 uploaded, 1 replaced version kept.
+- Before the lift: `status` all 23 steps done; `data/world.json` on world-2026-11-18.0, its clock 2026-12-01T00:00:00Z,
+  the store at 12-01, the loop not running, only HOLD in CUT. 23:36:52 the HOLD's text copied to
+  `.scratch/anomalies/HOLD-2026-12-01.txt` and the HOLD deleted. The task stays on its schedule (12-02 14:45).
+- OPERATING.md: W, the missing-file entry, the horizon (2027-02-03) and §9's world-places row updated.
