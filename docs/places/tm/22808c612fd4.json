@@ -1,7 +1,7 @@
 {"schema":1,"region":"22808c612fd4","places":[
 ["22808c612fd4","Mary welaýaty",2,-1,60.3764,35.1291,64.7478,39.5233,"Mary Province",null],
 ["ecdefb1fe381","Baýramaly etraby",3,0,61.7997,37.3529,63.7488,39.0346,"Bayramaly District",null],
-["0b0030ed2388","Bagtyýarlyk",5,1,62.7889,38.0818,62.8075,38.0941,null,null],
+["0b0030ed2388","Bagtyýarlyk",5,1,62.7889,38.0818,62.8075,38.0941,"Bagtyyarlyk",null],
 ["8727c29e6c59","Berkarar",5,1,62.6604,37.9472,62.6705,37.9592,null,null],
 ["2b0622401da3","Baýramaly şäheri",3,0,62.1258,37.5808,62.2224,37.6458,"Baýramaly",null],
 ["a4b1ea433d93","Kurortnyý kwartaly",8,4,62.1533,37.6075,62.1581,37.6113,null,null],
@@ -16,7 +16,7 @@
 ["f09ec93b4582","Sakarçäge etraby",3,0,60.3764,37.584,61.7886,39.3448,"Sakarçäge District",null],
 ["c602a6a4f0ea","Görelde",5,14,61.6009,37.7674,61.6297,37.7973,null,null],
 ["e382690632e9","Tagtabazar etraby",3,0,61.3474,35.1291,64.7478,36.8596,"Tagtabazar District",null],
-["07cba27cd277","Galaýmor",5,16,62.5493,35.645,62.5745,35.6726,null,null],
+["07cba27cd277","Galaýmor",5,16,62.5493,35.645,62.5745,35.6726,"Galaymor",null],
 ["be6e563c239f","Türkmengala etraby",3,0,62.1822,36.5377,64.1291,37.8168,"Turkmengala District",null],
 ["9bdb738ff8c7","Wekilbazar etraby",3,0,60.9296,37.5495,62.0241,39.5233,"Wekilbazar District",null],
 ["2119a9cfd124","Ýolöten etraby",3,0,61.5013,36.0017,62.9037,37.4874,"Yoloten District",null]

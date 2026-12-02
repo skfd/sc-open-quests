@@ -111,6 +111,7 @@
 ["b9ed68b608d2","Lotissement Les Pruniers",8,90,-52.2784,4.8935,-52.2758,4.8952,null,null],
 ["00476983a2f7","Lotissement Lony",8,90,-52.2838,4.9211,-52.2816,4.9229,null,null],
 ["643355f90bb7","Lotissement Morne Coco",8,90,-52.2788,4.8966,-52.2758,4.8993,null,null],
+["bf993739018a","Lotissement Mortin",8,90,-52.2742,4.9111,-52.2724,4.913,null,null],
 ["51408657db05","Lotissement Musandas",8,90,-52.2841,4.9003,-52.2827,4.902,null,null],
 ["883f63d4e1e4","Lotissement Robo",8,90,-52.2807,4.9224,-52.2791,4.9239,null,null],
 ["3380defe6e47","Lotissement Réséda",8,90,-52.2825,4.8755,-52.2788,4.8773,null,null],
@@ -131,12 +132,12 @@
 ["2326b01e9cb0","Résidence Thiver",8,90,-52.2745,4.9144,-52.2732,4.9157,null,null],
 ["0c7ddb0fbfc8","Résidence Victoria",8,90,-52.2815,4.9222,-52.2806,4.9229,null,null],
 ["6ea1d17d5ef2","Roura",3,0,-52.8575,4.0953,-52.1628,4.8567,null,null],
-["bce205a9fdc7","Lotissement Bois de Rose",8,131,-52.3235,4.7301,-52.3218,4.7319,null,null],
-["69aa01b75151","Résidence Axionnaz",8,131,-52.3207,4.7281,-52.3192,4.7303,null,null],
-["da508fb39a5f","Place du docteur Claude Ho-A-Chuck",9,131,-52.4728,4.5736,-52.4715,4.5743,null,null],
-["ad8ef8156c2c","Place Gaston Monnerville",9,131,-52.3268,4.7254,-52.3266,4.7256,null,null],
+["bce205a9fdc7","Lotissement Bois de Rose",8,132,-52.3235,4.7301,-52.3218,4.7319,null,null],
+["69aa01b75151","Résidence Axionnaz",8,132,-52.3207,4.7281,-52.3192,4.7303,null,null],
+["da508fb39a5f","Place du docteur Claude Ho-A-Chuck",9,132,-52.4728,4.5736,-52.4715,4.5743,null,null],
+["ad8ef8156c2c","Place Gaston Monnerville",9,132,-52.3268,4.7254,-52.3266,4.7256,null,null],
 ["e05c434e153c","Saint-Élie",3,0,-53.433,3.9061,-52.7827,5.0661,null,null],
 ["575c886216ec","Sinnamary",3,0,-53.2141,4.9816,-52.8059,5.5276,null,null],
-["8a78ba76896c","Résidence Providence Castor",8,137,-52.9542,5.3835,-52.9528,5.3848,null,null],
-["ea06a4fc7202","Place de l'église",9,137,-52.9591,5.3763,-52.9587,5.3769,null,null]
+["8a78ba76896c","Résidence Providence Castor",8,138,-52.9542,5.3835,-52.9528,5.3848,null,null],
+["ea06a4fc7202","Place de l'église",9,138,-52.9591,5.3763,-52.9587,5.3769,null,null]
 ]}
