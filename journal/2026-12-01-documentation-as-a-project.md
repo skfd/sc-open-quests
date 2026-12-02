@@ -189,3 +189,6 @@ the switch, not today: it touches the running loop and tonight's cutover path.
 The owner: "i dont think we need docs for those right now" (data reusers, site visitors). Parked in BACKLOG. The
 docs project stops at the operator and contributor sets; HANDOFF keeps only what is live (read the docs, the Mermaid
 look, the pytest collection check) and Next 11, the engine guard.
+
+The owner, about 15:50: "record that we would like to at some point publish our stuff as a dataset for researches and
+other developers". Parked in BACKLOG beside the data reusers' docs, which it would bring with it.

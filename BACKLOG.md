@@ -57,3 +57,9 @@ it moves to HANDOFF.md's Next and leaves here.
 - **Docs for data reusers and site visitors** (owner, 12-01: "i dont think we need docs for those right now"): a
   current-only DATA-FORMAT.md with a fetch guide; a method and FAQ page for the site (the aging blog draft is the start).
   [journal/2026-12-01-documentation-as-a-project.md](journal/2026-12-01-documentation-as-a-project.md)
+- **Publish the counts as a dataset for researchers and other developers** (owner, 12-01 about 15:50: "at some
+  point publish our stuff as a dataset"): a documented, versioned download rather than the site's JSON. Starting
+  points: the Parquet facts (`data/facts/`, every count per day, cities and the world; `tools/facts.py`), the place
+  registry and name layer, the published place files on sc-data; ODbL like the counts. Brings the parked data
+  reusers' docs with it (the entry above).
+  [journal/2026-12-01-documentation-as-a-project.md](journal/2026-12-01-documentation-as-a-project.md)
