@@ -68,18 +68,12 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 
 ## Waiting on the owner
 
-- **Read the new docs (as of 12-01 15:15).** Docs as a project (owner's choices: operator first, then contributors,
-  "both, layered", repo Markdown only, Mermaid). Done: [OPERATING.md](OPERATING.md),
-  [CONTRIBUTING.md](CONTRIBUTING.md) and the guides in `contributing/` (architecture, glossary, data flows, data
-  structures, code map, testing, site, recipes), `tilestore/README.md`, `tools/stream/README.md`. Look at the Mermaid
-  diagrams on GitHub (not render-checked). Eight code findings, not changed, are in the journal's last section
-  (e.g. the text sort of `v*.json` in `notes_day`/`stream`; a new city before a reseed breaks the publish). A
-  newcomer review's fixes are in. Decided (owner, 15:35): count-changing engine fixes ride the monthly reseed; **to
-  build after the 12-01 switch:** the seed's engine recorded in `W/world.json` and a loop guard against a changed engine
-  ([design/topics/engine-fixes-ride-the-monthly-reseed.md](design/topics/engine-fixes-ride-the-monthly-reseed.md)).
-  The rebuild-from-nothing sequence left unwritten (owner). `pytest.ini` added; check `python -m pytest --collect-only -q`
-  finds the same tests in a gap. Then: data reusers or site visitors.
-  [journal/2026-12-01-documentation-as-a-project.md](journal/2026-12-01-documentation-as-a-project.md)
+- **Read the new docs (as of 12-01 15:45).** [OPERATING.md](OPERATING.md), [CONTRIBUTING.md](CONTRIBUTING.md) and
+  `contributing/`; look at the Mermaid diagrams on GitHub (not render-checked). Eight code findings, not changed, are
+  at the end of [journal/2026-12-01-documentation-as-a-project.md](journal/2026-12-01-documentation-as-a-project.md)
+  (e.g. the text sort of `v*.json` in `notes_day`/`stream`; a new city before a reseed breaks the publish). Docs for
+  data reusers and site visitors: not now (owner, BACKLOG). In a gap: `python -m pytest --collect-only -q` finds the
+  same tests under the new `pytest.ini`.
 - **Glance at the share-preview Worker's requests and CPU** in the Cloudflare dashboard over the first days (as of
   11-27 20:40; $5 limit, past it the home page fails with error 1103). Telegram showed a neighbourhood link right
   (owner, 20:35): its number, "As of Nov 27", and the site card.
@@ -146,6 +140,9 @@ every quest, never an easier subset (DESIGN.md, "Don't").
    down to cities as one PMTiles file on sc-data, MapLibre, a tap gives the chain of places. Its sentence was reworded
    on 12-01 (owner): "the 147 cities with … history back to 2017; other places are counted daily". Design:
    [design/topics/the-map-tab-a-navigation-tool.md](design/topics/the-map-tab-a-navigation-tool.md)
+11. **The engine guard, after the 12-01 switch (as of 12-01; owner: "Ride the monthly reseed"):** the seed's engine
+   recorded in `W/world.json`, the loop stopping on a changed engine unless declared count-neutral; then OPERATING.md
+   and recipes. [design/topics/engine-fixes-ride-the-monthly-reseed.md](design/topics/engine-fixes-ride-the-monthly-reseed.md)
 
 ## Parked
 

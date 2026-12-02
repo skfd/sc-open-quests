@@ -183,3 +183,9 @@ reseed on demand, recount the affected quests, accept the blend. The owner chose
 Written to design/topics/engine-fixes-ride-the-monthly-reseed.md; CONTRIBUTING and recipes §3 say so. The guard (the
 seed's engine in `W/world.json`, the loop refusing a changed engine unless declared count-neutral) is to build after
 the switch, not today: it touches the running loop and tonight's cutover path.
+
+## Done for now (about 15:45)
+
+The owner: "i dont think we need docs for those right now" (data reusers, site visitors). Parked in BACKLOG. The
+docs project stops at the operator and contributor sets; HANDOFF keeps only what is live (read the docs, the Mermaid
+look, the pytest collection check) and Next 11, the engine guard.

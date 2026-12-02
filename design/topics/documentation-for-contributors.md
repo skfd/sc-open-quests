@@ -25,3 +25,5 @@ CLAUDE.md rule), which the owner left out on 12-01.
 
 **Not under `docs/`:** that folder is the published site and a change there deploys. The site's own guide lives with
 the other contributor docs.
+
+**After contributors (owner, 12-01):** no docs for data reusers or site visitors for now (BACKLOG).

@@ -54,3 +54,6 @@ it moves to HANDOFF.md's Next and leaves here.
   AddCycleway +53), Toronto's -13 AddHousenumber, a border-crossing world cell through the oracle. (The upstream
   report of the address-grid quirk was filed on 2026-12-01: https://github.com/streetcomplete/StreetComplete/issues/7428.)
   [journal/2026-11-28-checking-counts-against-streetcomplete.md](journal/2026-11-28-checking-counts-against-streetcomplete.md)
+- **Docs for data reusers and site visitors** (owner, 12-01: "i dont think we need docs for those right now"): a
+  current-only DATA-FORMAT.md with a fetch guide; a method and FAQ page for the site (the aging blog draft is the start).
+  [journal/2026-12-01-documentation-as-a-project.md](journal/2026-12-01-documentation-as-a-project.md)
