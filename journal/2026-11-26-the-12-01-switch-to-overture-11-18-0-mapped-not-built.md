@@ -136,3 +136,7 @@ store's day D).**
   `.scratch/overture/.venv/Scripts/python.exe` against the given cwd. Rerun with the absolute Windows path: PID 29516.
 - 18:29:39 HOLD written; cutover 2026-11-18.0 at 2026-12-01 (193 GB free); step pin (added
   `europe-2026-12-01.osm.pbf`), 18:29:40 step storecut.
+- 19:27 storecut ended (3,447 s, 128 files, 122 GB free); 19:32 notes ended (299 s); 19:33 canary ended (f47 in 58 s);
+  19:33 count started (`--engines 2`).
+- The 23:00 abort cutoff was a session's addition to the owner's "lifts the HOLD before midnight" (line 106), not the
+  owner's words. Owner, 19:39: "ignore the 23:00 cutoff, keep going". Only a failed step aborts now.

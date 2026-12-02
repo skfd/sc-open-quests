@@ -11,7 +11,7 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 
 - **The cutover to Overture 11-18.0 is running (as of 12-01 18:30; owner: "Start the cutover").** Detached, PID 29516,
   started 18:29:32 from the main checkout, log `logs/switch.log`; the HOLD written 18:29:39, at D = 12-01; first step
-  storecut. About 4.5 h; abort rule in Next 3 (compare not reached by about 23:00: leave the HOLD, no `adopt`). If
+  storecut. No time cutoff (owner, 12-01 19:39: "ignore the 23:00 cutoff, keep going"); only a failed step aborts. If
   restarted: `tail logs/switch.log`, `tasklist /FI "PID eq 29516"`; a dead run resumes at its markers (`status`). Note:
   `detach.py` needs the interpreter's absolute Windows path (a relative `.scratch/...` one fails with WinError 2).
 - **World dailies (as of 11-30 17:10): every day since the HOLD was lifted (11-27) published.** Task
@@ -105,7 +105,7 @@ every quest, never an easier subset (DESIGN.md, "Don't").
    only into itself and `.scratch/world-places/2026-11-18.0/geo/`, all present; world-1101 into
    `.scratch/planet/world-places/files/*/cells` and `geo/`: those go with the old world.bin, not before. Ended places' files stay frozen (`daily` keep-gone; adopt-names `keep_ended`). `config/parts` not rebuilt (follow-up).
    **First time on real data:** every cutover step (storecut..compare) and all of `adopt`; prepare failed three times on
-   first contact (11-27). The count is one engine at a time (about 2.4 h). **Abort rule:** a step fails, or compare is not reached by about 23:00:
+   first contact (11-27). The count is one engine at a time (about 2.4 h). **Abort rule:** a step fails (the 23:00 cutoff dropped, owner 12-01 19:39):
    leave the HOLD, `adopt` not run, so the old world stays live; a rerun resumes at the markers (`status`). If the store
    moved meanwhile, the seed-day check stops it: clear the switch markers from `seed-day` on and `cut/storecut.json`, then rerun.
    [journal/2026-11-26-the-12-01-switch-to-overture-11-18-0-mapped-not-built.md](journal/2026-11-26-the-12-01-switch-to-overture-11-18-0-mapped-not-built.md)
