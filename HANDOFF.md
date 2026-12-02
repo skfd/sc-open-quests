@@ -9,9 +9,14 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 
 ## Now
 
-- **The cutover to Overture 11-18.0 is running (as of 12-01 18:30; owner: "Start the cutover").** Detached, PID 29516,
-  started 18:29:32 from the main checkout, log `logs/switch.log`; the HOLD written 18:29:39, at D = 12-01; first step
-  storecut. No time cutoff (owner, 12-01 19:39: "ignore the 23:00 cutoff, keep going"); only a failed step aborts. If
+- **The cutover to Overture 11-18.0 is running (as of 12-01 22:50: storecut, notes, canary, count done; seed at f67 of
+  128; then counts, gate, join, compare).** Detached, PID 29516, started 18:29:32 from the main checkout, log
+  `logs/switch.log`; the HOLD written 18:29:39, at D = 12-01. No time cutoff (owner, 12-01 19:39: "ignore the 23:00
+  cutoff, keep going"); only a failed step aborts. **Owner, 12-01 22:50: "Adopt and lift it"**: when the cutover ends
+  with its `done` line (its gate passed), compare looks sane (no city differs beyond the gate's noise, about 630 places
+  only in the old world, moves in line with the canary's 1.6% of parts) and `adopt` ends cleanly, run adopt, commit
+  what it names, back up place-ids, then lift the HOLD (copy its text to `.scratch/anomalies/HOLD-2026-12-01.txt`,
+  delete it) so 12-02 runs at 14:45 on the new world, the point of no return. Any doubt: the HOLD stays. If
   restarted: `tail logs/switch.log`, `tasklist /FI "PID eq 29516"`; a dead run resumes at its markers (`status`). Note:
   `detach.py` needs the interpreter's absolute Windows path (a relative `.scratch/...` one fails with WinError 2).
 - **World dailies (as of 11-30 17:10): every day since the HOLD was lifted (11-27) published.** Task

@@ -140,3 +140,11 @@ store's day D).**
   19:33 count started (`--engines 2`).
 - The 23:00 abort cutoff was a session's addition to the owner's "lifts the HOLD before midnight" (line 106), not the
   owner's words. Owner, 19:39: "ignore the 23:00 cutoff, keep going". Only a failed step aborts now.
+- 22:04 count ended (9,080 s; one engine at a time throughout, 46-96 s a file; free disk low 74 GB, then 155);
+  22:04 seed started, about 40 s a file (f67 at 22:48).
+- 19:46: the Claude session crashed and restarted; the detached cutover went on untouched, only the log watches died.
+- The switch's own code says the HOLD is the owner's to lift (adopt's last line), and compare only reports. Asked
+  at 22:50, since compare lands after midnight and 12-02's day is at 14:45 while the owner is at work: "Adopt and
+  lift it" (chosen over "adopt, then I lift" and "wait for me"). The criteria written into HANDOFF: the cutover's
+  `done` line, compare sane (cities within the gate's noise, about 630 ended, moves like the canary's), adopt clean;
+  any doubt keeps the HOLD.
