@@ -16,7 +16,13 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   with its `done` line (its gate passed), compare looks sane (no city differs beyond the gate's noise, about 630 places
   only in the old world, moves in line with the canary's 1.6% of parts) and `adopt` ends cleanly, run adopt, commit
   what it names, back up place-ids, then lift the HOLD (copy its text to `.scratch/anomalies/HOLD-2026-12-01.txt`,
-  delete it) so 12-02 runs at 14:45 on the new world, the point of no return. Any doubt: the HOLD stays. If
+  delete it) so 12-02 runs at 14:45 on the new world, the point of no return. Any doubt: the HOLD stays. Bars:
+  compare read from `switch/compare.done`; cities differing in single units each (today's gate noise); the new gate
+  `missing []`, worst city of the old one's order; "only old" reconciled with the registry's ended places. Adopt runs
+  detached (it deletes and rewrites `docs/places`). Before the delete: `status` all done, the adopt commit made
+  (only its paths), `data/world.json` on the new world, its clock and the store at 12-01, no RUNNING/STOPPED/PAUSE.
+  Adopt fails twice: restore its tracked paths with git, note the pull rename, keep the HOLD. Nothing of the old world
+  is deleted tonight (the rollback until 12-02 runs). **Way back:** write a HOLD before 12-02 14:45. If
   restarted: `tail logs/switch.log`, `tasklist /FI "PID eq 29516"`; a dead run resumes at its markers (`status`). Note:
   `detach.py` needs the interpreter's absolute Windows path (a relative `.scratch/...` one fails with WinError 2).
 - **World dailies (as of 11-30 17:10): every day since the HOLD was lifted (11-27) published.** Task
