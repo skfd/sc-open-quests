@@ -18,3 +18,14 @@ The 12:15 task `kk-SCOpenQuests` (`run.py update`) is deleted (11-26) and `docs/
   regional fetches stop. `backup_archive` backs up `data/archive`; does `data/archive-world` have a backup of its own?
 - **Disk:** the regional extracts in `~/Code/.osm-data` (Ontario, Quebec, BC, Alberta, the German states, about 55 GB) are
   no longer downloaded and age out on the store's 14-day retention; Ontario is shared with `kk-ontario-update`. Delete nothing by hand.
+
+## 2026-12-01: the loop's dead start-up waits
+
+- Found (a review, relayed by the owner 19:40): `planet_store_day.py` still waits, before RUNNING, on the deleted daily
+  city run. `daily_run_going()` reads today's lines of `logs/scheduler.log` (last written 11-25), so it is always False:
+  a no-op, but `SCHED.read_text()` is unguarded, so deleting that file before the code crashes the loop at start.
+  `monthly_going()` asks schtasks for `kk-SCOpenQuests-planet` (disabled; False, and False too once deleted).
+  `inputs_going()` stays live (the 11:15 inputs task).
+- Not changed tonight (the cutover is mid-run; loop code changes go through a worktree, merged between days). Owner,
+  19:43: "Yes, add them" to the city run's clean-up (HANDOFF Next 8), with rule L2 of the Rust-loop topic and the tests
+  that patch them.

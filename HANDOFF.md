@@ -130,7 +130,10 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 8. **The city run's clean-up, after the 12-01 switch** (its condition is met: 11-27 to 11-30 published cleanly; as of
    11-30). "docs/ and config/ are as deployed; nothing to do", no data commit: `run.py`'s `update`/`download`/`count`/`backfill`, their tests,
    `schedule-add.ps1`, README's Scheduling part, `WD.quiet`'s wait and `data/cities.paused`; decide
-   `kk-SCOpenQuests-planet` on the way (owner, 11-26: "handoff the further cleanup").
+   `kk-SCOpenQuests-planet` on the way (owner, 11-26: "handoff the further cleanup"). **Also (owner, 12-01 19:43):**
+   `planet_store_day.daily_run_going()` and its 3 h wait (it reads the dead task's `logs/scheduler.log`, unguarded: the
+   file deleted first crashes the loop at start), then `logs/scheduler.log`; `monthly_going()` too if the planet task
+   goes; rule L2 in the Rust-loop topic, and the tests that patch them (`test_loop_hazards`, `test_loop_rules`).
    [journal/2026-11-26-the-city-runs-clean-up-after-the-world-dailies-run-well.md](journal/2026-11-26-the-city-runs-clean-up-after-the-world-dailies-run-well.md)
 9. **Overture 12-16.0, the first unattended monthly release:** the watcher prepares it (`narrow`, `propose`, `auto`, the
    judge: `claude-opus-5-5` at high effort), the operator gets only exceptions; switch on 2027-01-01 (as of 11-26; owner,
