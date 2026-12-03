@@ -601,3 +601,48 @@ asks for, so nothing was deleted and the standing yes was not used. No build age
 java, gradle or du process is left; this session's build worktrees are all removed (the two older ones and the two
 sibling checkouts stay). No RUNNING, STOPPED, HOLD or PAUSE; the log's last lines are 12-02's refusal and its
 publish. The 14:45 run should take 12-02's and 12-03's days.
+
+### The 18:30 check: the first day on the new world is STOPPED at `loc check`; nothing deleted (12-03 18:30-19:00)
+
+- **The run:** started 14:45:02, qos `default`; day 2026-12-02 on generation 30 with diff 5194. `world finish`
+  5,577 s (tier 2 reads 1,870, tier 2 engines 1,298, tier 1 538); tier 2: 126 groups, 9,848 MB of map data at D-1
+  and 9,882 at D, 261,044 rectangles. Gate at 16:53:31: **PASS, 21 of 32 cities equal, clip 19,362,479, world
+  19,362,490 (+11), worst city 0.00177%.** `loc advance 5194` exit 0 in 37 s. Then
+  `loc check ... against europe-2026-12-02.osm.pbf: 128329391 nodes, 30 differ (0 of them absent from the file)`,
+  exit 1 in 179 s, and `STOPPED: loc check against europe-2026-12-02.osm.pbf failed (exit 1)` at 16:57:07; the run
+  ended with 0 days; the publish ran (exit 0, 171 s) without the day.
+- **Why they differ.** The ten nodes the log lists (n1645093924, n1645093938, n1645093947, n1645093948,
+  n1645093970, n3073993301, n3074006647, n3074006679, n3074006681, n3074006684; all near 52.557 N, 9.88 W) were
+  looked up on openstreetmap.org: each was moved in changeset 192742120 at **2026-12-02T09:03:53Z** (796 nodes,
+  129 of them modified), and for 10 of 10 the clip holds that changeset's position while the node file holds the
+  version before it (e.g. n1645093924: file = v2 of 2026-09-15, clip = v3). The clip's meta says how they got
+  there: `replication_timestamp 2026-12-02T00:00:00Z`, made 16:18:54Z, `fill_nodes: 321` (`nodes_in_ways_missing`
+  324 before the fill, 6 after): osm-extracts fetches the way nodes its cut lacks from the API, which gives their
+  current version, not the one at the clip's instant. 12-01's clip had 858 such nodes and none differed. **So the
+  node file is right at 00:00Z and the oracle is nine hours late in 30 nodes.** The other 20 were not listed by
+  the tool (it prints ten); they are taken to be the same changeset's, not checked one by one.
+- **What a resume would do:** `store_tail` runs `loc check` again on the same clip and stops again; after it come
+  the clip's `cut`, `subcmp` and `why`, which may meet the same nodes. There is no switch for it (the gate has
+  `"ok": true`; this check has none).
+- **12-03's clip** is made from 12-02's by diff 5195, which holds that changeset, so these 30 are right in it; its
+  own fill (at 16:18Z on 12-03) can have the same fault in other nodes.
+- **The condition for deleting the old world's rows did not hold** (STOPPED; the day not done, not published), so
+  nothing was deleted, as the owner's approval was worded.
+- **Disk:** 31.7 GiB free at 18:30 against 138.7 at 13:45. The open day holds D-1's rows (`before`, about 52 GB)
+  and its work until the store's checks pass; Docker's `docker_data.vhdx` is 57.9 GiB (49.4 at 02:56), written at
+  18:31 (another project's import, not touched). Not measured further.
+- Another session removed the planet job from main today (3c0c04d76) and saw the STOPPED at about 18:25 ("left as
+  found"); HANDOFF was 16,209 bytes when this turn began.
+- Files: `.scratch/speed/loc-1202-examples.json`, `.scratch/speed/cs-192742120.osc`.
+
+Moved out of HANDOFF.md at 19:00 (verbatim), its first Now item as it stood:
+
+> - **No day has run since 12-01; the disk has room (as of 12-03 13:45): 138.7 GiB free, a day needs 115**
+>   (nothing freed at the 13:45 check, no build process left; 30 GiB came and went overnight, unexplained). 12-03's 14:45 run takes every day due (12-02's, 12-03's), so it ends about 20:15
+>   with about 115 free. **So `world-1101/files/*/world.bin` (52.7 GiB; owner: "Yes, tonight") must go before 12-04
+>   14:45,** once the first day on the new world has passed its gate and is published (the list in the next item)
+>   and the loop is idle; `world-1101/days/` stays (12-01's records are only there). Reminders in this session:
+>   13:45 the disk; 18:30, 20:30, 22:30 and 12-04 09:00 that check and deletion. Not run: by hand. **If a day
+>   would be refused for disk** (under 115 at a check before a run), `rectgroups` + `storecheck` (12.4 GiB), then
+>   P3's rehearsal data (23.1), may go, the smallest set that clears it (owner, 12-03 03:05: "do all of them yeah").
+>   [journal/2026-12-03-computer-science-and-statistics-for-speed.md](journal/2026-12-03-computer-science-and-statistics-for-speed.md)
