@@ -133,13 +133,16 @@ Months coarse to fine, each exact; one sweep of a file's history for all its sli
 ### Order
 
 As of 12-03 03:00 (0a, 0d, 0e, 0f done; 2a dropped): the `speed-read-blobs` binary with its switch unset → the
-switch to zlib1 → 2e if its measure holds → 1c and 1b (one binary) → 2b → 2c → 5 in any gap → 3 and 4 with the Rust
-loop. One install a day, in the evening gap, by OPERATING.md section 5.
+switch to zlib1 → 1c and 1b (one binary; 1b as the index mapped, which leaves the launcher alone) → the engine
+guard → 2b → 2c → 2e not before 12-14 (the power-throttling trial runs 12-04 to 12-13 and its measure is engine
+CPU) → 5 in any gap → 3 and 4 with the Rust loop. One install a day, in the evening gap, by OPERATING.md section 5;
+each install's date goes into the journal so a comparison across days can split on it.
 
 ### Open, for the owner
 
 Taken as accepted on 12-03 02:00 ("ok go ahead with build" after these were put), unless the owner says
-otherwise. Installs into the live loop still wait for the owner's word (HANDOFF, Next 10).
+otherwise. Installs into the live loop: a session may do them on its own (owner, 12-03 03:05), one a day, by
+OPERATING.md section 5 (HANDOFF, Next 10).
 
 1. **Where the loop's changes are built** (2b's launcher side, stage 3): in the Python loop now, behind switches, and
    ported with the rest; or held as rules for the Rust skeleton (`tilestore day`, not started). Proposed: 2b in

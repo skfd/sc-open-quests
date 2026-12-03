@@ -378,3 +378,41 @@ Also cut from HANDOFF.md at 03:10, verbatim, to keep it short:
   until it is answered.
 - Stale lines fixed: the plan's heading and DESIGN.md's index line ("nothing built"), HANDOFF's "(Next 8)" for the
   city run's clean-up (it is Next 6), the Parked list.
+
+### The owner's three answers (12-03 03:05: "do all of them yeah")
+
+Put to the owner at 03:03, in the session's message: (1) "May a session install `speed-read-blobs` on its own?";
+(2) "If a run refuses a day for disk again, may P3's rehearsal data (frees 23.1 GiB) or `rectgroups` + `storecheck`
+(12.4 GiB) go?"; (3) "Power-throttling trial: alternate the mode by day for ten more days?" The answer, whole:
+"do all of them yeah". Read as three yeses to the questions as worded, no wider.
+
+- **(3) `data/qos.txt`** (gitignored, so the lines are here), appended under the four trial days, the bare
+  `default` kept:
+
+      2026-12-04 high
+      2026-12-05 default
+      2026-12-06 high
+      2026-12-07 default
+      2026-12-08 high
+      2026-12-09 default
+      2026-12-10 high
+      2026-12-11 default
+      2026-12-12 high
+      2026-12-13 default
+
+  Checked with `qos.mode()`: 12-03 `default` (the bare line), 12-04 `high`, 12-13 `default`, 12-14 the bare line.
+  **It starts 12-04, not today (my choice):** today's run is the first on the new world and takes two days under
+  one mode. Each arm gets one Saturday and one Sunday. The trial's measure is engine CPU, so the compiler flag is
+  not installed before 12-14; the read's installs (12-04, 12-05) do not touch the engines, and fall on one day of
+  each arm before and four after.
+- **(2) the disk: a standing yes, conditional.** Applied when a day would be refused: under the bar at a check
+  before a run (the refusal is then certain) or after a refusal. **That first case is my reading; the owner's words
+  cover "if a run refuses".** Order: this session's leftovers, `rectgroups` + `storecheck`, then P3's data; the
+  smallest set that clears the bar. Written into the 13:45 and 12-04 09:00 reminders.
+- **(1) the install: 12-04 18:45, its own reminder,** with the preconditions (12-02, 12-03 and 12-04 at gate PASS and
+  published, the loop idle), the steps and the way back. Not in tonight's gap though the loop is idle now: today's
+  run is the first on the new world, and a new binary under it would give two suspects if its gate failed.
+- The 22:30 reminder lost its wizard (the questions are answered).
+- **The gap until 13:30 is used for building** (the next one for engine runs is 12-04's morning): four agents, see
+  HANDOFF Next 10. Limits given to each: 3 GiB of disk, stop by 13:00 with no child process left, no install, no
+  write under main's `.scratch` but `.scratch/speed/`, nothing under `docs/`.
