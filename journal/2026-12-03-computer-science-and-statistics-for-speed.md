@@ -675,3 +675,14 @@ Moved out of HANDOFF.md at 19:00 (verbatim), its first Now item as it stood:
 - **Resumed 18:49:12:** STOPPED copied to `.scratch/anomalies/STOPPED-2026-12-03.txt` and deleted, the task
   started. "== day 2026-12-02: the store's checks and compaction, resumed"; `loc check`: 0 differ, exit 0 in 12 s.
   A watcher in the session waits for the run's publish line or a STOPPED.
+
+### The cause fixed in osm-extracts (12-03 about 19:00; owner: "Fix it there now")
+
+`~/Code/osm-extracts`, commit ffc5a61, `osm_extracts.py` only: `_fill_missing` now passes the API's nodes through
+`_as_of(nodes, the clip's instant)`: a node whose current version is newer than the instant is replaced by the
+last version of its history up to then (one request for each such node), or dropped when it did not exist yet;
+the clip's meta gains `fill_nodes_from_history`. Checked against the live API: the 30 nodes of 12-02 come back as
+the very versions the repair used; with the instant a day later all 30 are kept without a lookup; with an instant
+before they existed, none is kept. That repo has no test suite; nothing else was run there. Live from the next
+clip (12-04's, made about 11:18). 12-03's clip, made before the fix, has no node newer than its instant (scanned).
+Not pushed.
