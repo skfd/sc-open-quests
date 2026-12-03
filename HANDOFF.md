@@ -78,8 +78,6 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 
 - **Disk, if 14:45 refuses the day again (as of 12-03 01:55):** still kept on the owner's word: P3's rehearsal
   data (frees 23.1 GiB), `.scratch/stream` (17.1), `rectgroups` and `storecheck` (12.4).
-- **The speed plan's three open points (as of 12-03):** where the loop's changes are built, when the rows-and-counts
-  stage is built, its place among the Next items; proposals at the end of the plan (Next 10).
 - **Read the new docs (as of 12-01 15:45).** [OPERATING.md](OPERATING.md), [CONTRIBUTING.md](CONTRIBUTING.md) and
   `contributing/`; look at the Mermaid diagrams on GitHub (not render-checked). Eight code findings, not changed, are
   at the end of [journal/2026-12-01-documentation-as-a-project.md](journal/2026-12-01-documentation-as-a-project.md)
@@ -134,11 +132,12 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 9. **The engine guard, after the 12-01 switch (as of 12-01; owner: "Ride the monthly reseed"):** the seed's engine
    recorded in `W/world.json`, the loop stopping on a changed engine unless declared count-neutral; then OPERATING.md
    and recipes. [design/topics/engine-fixes-ride-the-monthly-reseed.md](design/topics/engine-fixes-ride-the-monthly-reseed.md)
-10. **The speed plan, stage 0 first (as of 12-03; owner: "record and plan the build"; nothing built):** a day
-    (8,675 s) is half of a full rebuild (17,058 s). Stage 0 measures (a cost model in `day_metrics.py`, the
-    read's timers, the JVM's boot, the publish's split; item 3's compare script is its 0e; 0a, 0d and 0e need no day
-    to run); then the read's raw blobs, a class-data archive, the index loaded once, both sides of a tier 2 group
-    in one launch. One install a day, each proven equal.
+10. **The speed plan: building (as of 12-03 02:20; owner, 02:00: "ok go ahead with build"; the plan's three
+    proposals taken as accepted).** Three agents in their own worktrees: stage 0's tool (`tools/stream/day_model.py`,
+    not imported by the loop), the read's timers and `--blobs` (0b, 1a), the class-data archive (2a). **Nothing is
+    installed before 12-03's day; then one install a day in the evening gap (OPERATING.md section 5), each proven
+    equal.** If restarted: `git worktree list` and `git branch` show the agents' branches; their reports go to the
+    journal. Not started: the engine's job list (2b).
     [design/topics/speed-after-release-1-the-build-plan.md](design/topics/speed-after-release-1-the-build-plan.md)
 
 ## Parked

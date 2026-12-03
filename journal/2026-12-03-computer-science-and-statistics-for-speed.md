@@ -169,3 +169,24 @@ store, the row files and the counts, the engine's launch and its state, the proo
   gate"): if 12-02's day was taken, its gate passed, its publish line is there and nothing is running or stopped,
   delete `world-1101/files/*/world.bin` (128 files, 52.7 GiB, no other hard link) and nothing else; `world-1101/days/`
   stays. Otherwise delete nothing and say why. Then 12-04's run has room for the days that are behind.
+
+### The build starts (12-03, 02:00; owner: "ok go ahead with build")
+
+- **Owner (about 02:00), after the plan and its three open points with a proposal each: "ok go ahead with build".**
+  Read as: build, and the three proposals stand until the owner says otherwise (the paired tier 2 launch in the
+  Python loop, the step reordering as rules for the Rust loop; rows and counts after the Rust loop is merged; stage 0
+  now, the engine guard before the paired launch).
+- **Decided before the fan-out (02:10):**
+  - Nothing is installed before 12-03's 14:45 run: that day is the first on the new world and its own change. The
+    build happens on branches in worktrees; main's `tilestore.exe`, the engine's install and the loop's code stay as
+    they are today.
+  - The disk is the limit on the build too: 118.1 GiB free at 02:09 (the page file grew to 24 GB), 115 needed at
+    14:45. Each worktree's build folder and proof files are deleted when its proof is done.
+  - Stage 0's tool is a new file the loop does not import (`tools/stream/day_model.py`), so it can go to main at
+    once; `day_metrics.py` is not touched by it.
+  - The read's blob option is off unless `SCOQ_READ_BLOBS` is set, and with the default the new binary's PBF must
+    be the old binary's byte for byte; the class-data archive is used only when its file exists.
+- **Fanned out, three agents, each in its own worktree (02:15):** stage 0's tool (0a, 0d, 0e, 0f) on the kept days'
+  records; the read's finer timers and `--blobs zlib6|zlib1|raw` (0b, 1a) with the proof on the rehearsal store and
+  timings on the planet store; the class-data archive (2a) with the JVM's boot measured on main's install, read-only.
+  Not started: the engine's job list (2b), which needs a Gradle build; it waits for the disk.
