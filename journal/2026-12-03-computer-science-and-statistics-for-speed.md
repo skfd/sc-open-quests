@@ -512,3 +512,49 @@ No code, no commits; files in `.scratch/speed/zlib1-engine/` and `.scratch/speed
   outlines; one was built in scratch for these runs, 2.6 GB, and deleted); a snapshot's `engineCommit` is main's
   git HEAD, so byte-comparing snapshots across a commit on main differs for that alone; generation 0 of the
   rehearsal store is not readable, so only the new side was read.
+
+### Both sides of a tier 2 group in one launch: built and proven on the rehearsal day (branch `speed-t2-paired`, 9e495b869; 12-03 10:37)
+
+Cut from `speed-read-blobs` (8b26a4280); three commits; not merged, not installed.
+
+- **Engine:** `jobs --file <tsv>` runs one `count` per line in one JVM, keeping the registry, cities, parts and
+  the engine's indexes between jobs; the first job's map data is dropped before the second is read. A lone `count`
+  is unchanged.
+- **Launcher:** `rect_rows_paired` reads a group's D-1 and D map data and starts one launch, D-1 first. Kept per
+  side: the dump, `engine.log`, `given.json`, `cpu.json`, the `done.json` marker, the keys `t2/groups/<f>/old` and
+  `/new` with each job's own seconds, CPU and peak heap. One room slot at the larger of the two heaps; PAUSE
+  checked before each group's reads and each launch; a group with one side kept runs the other as a lone engine;
+  ingest order unchanged.
+- **The switch `SCOQ_T2_PAIRED`: off unless asked.** On with an engine that has no `jobs` would stop a day.
+- **Tests:** Python's touched suites 160 passed (16 new); the engine's 122, 0 failures, 4 skipped (3 new).
+- **Proof.** Engine, the clock differing (16 groups, 13.4 M records): lone counts and pairs in both orders equal
+  the old engine's, 144 of 144. Engine, the map data differing (a second side made by changing D's data under the
+  same ids, since the rehearsal store holds one generation): 64 of 64. Launcher, the real tier 2 step (3,453
+  rectangles; 4,448,389 rows at D-1, 4,448,106 at D): 218 of 218, rows and `place-sets.json` byte for byte, in four
+  paired runs, three two-phase controls, and a paired run stopped by PAUSE, robbed of one group's D side and
+  another's D-1 side, and resumed. Launcher on the changed data: 218 of 218 by content.
+- **Timings on the rehearsal day** (three rounds, order alternating): tier 2's wall 256-267 -> 185-196 s; the
+  engines' seconds 764-783 -> 522-555; their CPU 4,660-4,727 -> 3,110-3,336 s; start-up 86-121 -> 51-62 s. The peak
+  heap of the second job against its own lone launch: 0.73-1.18, median 1.00.
+- **On the planet the wall saving does not carry over as it stands:** the reads set tier 2's pace (11-30: 2,950 s
+  of 3,300). What carries over is the engines' seconds and CPU (9,228 s and 47,201 CPU-s that day), and with it
+  room for other steps beside tier 2.
+- **Disk:** at most six groups' files at once, two each (537 MB in 12 files on Europe against 567-608 in 14-15
+  today; the planet about 0.8 GB, 2 GB if the six largest fall together). The two phases have no such bound.
+- **The rule for the Rust loop's list:** tier 2's two phases become one: per group in group order, D-1 then D read
+  serially at most 2 groups ahead of the engines; one launch `jobs --file <g>/pair.jobs.tsv`; each side marked from
+  the engine's own `job.json`; both PBFs dropped after the launch; ingest unchanged.
+- **Found, not caused by it:** a place set new to the world gets its number in the order the engine's threads met
+  it, so `place-sets.json`'s numbering varies between runs today.
+- **Not done:** a whole-day replay with the switch off and on (`replayday.py` is only on `rust-world-day` and
+  stubs tier 2); any run at planet size; the rerun at the day's heap after a memory failure and a launch failing in
+  its second job are unit-tested only.
+- Files: `.scratch/speed/t2-paired/` (README, `results.json`, logs). The worktree is removed; the branch stays.
+
+### The install queue (12-03 10:45)
+
+Written into HANDOFF's Next 10: (1) 12-04 `speed-read-blobs`; (2) zlib1; (3) `speed-read-order`; (4) the engine
+guard with `adopt`; (5) the paired branch's engine, declared count-neutral through the guard, the switch off;
+(6) the switch on, not before 12-14. **The last is my choice:** the paired launch cuts the engines' CPU by about a
+third, and engine CPU is what the power-throttling trial of 12-04 to 12-13 compares; (1) to (5) do not move it.
+All four worktrees of this round are removed; 141.9 GiB free at 10:37; no build process left.

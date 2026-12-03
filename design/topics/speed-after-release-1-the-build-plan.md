@@ -50,6 +50,11 @@ starts, an index loaded 256 times, blobs compressed to be inflated a minute late
 - **1c and 1b are built and proven on branch `speed-read-order`** (byte-identical on 49 groups; 0.45-0.49 s a read
   warm, about 0.8 s cold; 1b as a mapped index, no batch read).
 - **The engine guard is built on branch `engine-guard`**; it goes in before any engine change.
+- **2b is built and proven on the rehearsal day (branch `speed-t2-paired`, 10:37):** rows byte-equal over the
+  tier 2 step, a PAUSE and a resume included; the engines' seconds and CPU a third lower. On the planet the reads
+  set tier 2's pace, so its wall waits for stage 1; the freed CPU is room for stage 3. The switch goes on not
+  before 12-14 (the power-throttling trial). 2c can now ride the job list.
+- The install queue: HANDOFF, Next 10.
 
 ### Stage 0: measure (read-only but for timers; first, in gaps)
 

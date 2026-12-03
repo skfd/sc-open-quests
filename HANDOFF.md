@@ -10,8 +10,7 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 ## Now
 
 - **No day has run since 12-01; the disk has room again (as of 12-03 03:00): 141 GiB free, a day needs 115**
-  (12-02's was refused at 87; `.scratch/tiles` and `.scratch/stream` went on the owner's word; 30 GiB came and
-  went overnight, unexplained). 12-03's 14:45 run takes every day due (12-02's, 12-03's), so it ends about 20:15
+  (142 at 10:37; 30 GiB came and went overnight, unexplained). 12-03's 14:45 run takes every day due (12-02's, 12-03's), so it ends about 20:15
   with about 115 free. **So `world-1101/files/*/world.bin` (52.7 GiB; owner: "Yes, tonight") must go before 12-04
   14:45,** once the first day on the new world has passed its gate and is published (the list in the next item)
   and the loop is idle; `world-1101/days/` stays (12-01's records are only there). Reminders in this session:
@@ -70,6 +69,9 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 
 ## Waiting on the owner
 
+- **The engine guard refuses with a log line and no STOPPED (as of 12-03).** The topic had said "STOPPED, like a
+  new quests file"; the builder's brief said otherwise (a refusal like the disk bar's: nothing is half written,
+  the next run takes the day once the engine is declared or put back). Say if STOPPED is wanted; before install (4).
 - **Read the new docs (as of 12-01 15:45).** [OPERATING.md](OPERATING.md), [CONTRIBUTING.md](CONTRIBUTING.md) and
   `contributing/`; look at the Mermaid diagrams on GitHub (not render-checked). Eight code findings, not changed, are
   at the end of [journal/2026-12-01-documentation-as-a-project.md](journal/2026-12-01-documentation-as-a-project.md)
@@ -88,15 +90,13 @@ every quest, never an easier subset (DESIGN.md, "Don't").
    [journal/2026-11-26-performance-review-of-the-traces-and-logs.md](journal/2026-11-26-performance-review-of-the-traces-and-logs.md)
 2. **Merge branch `horizon-guard`, now unblocked; no longer urgent (as of 12-01 23:40).** The switch went through, so
    the live world-2026-11-18.0 ends 2027-02-03 (warns from 01-27), not world-1101's 2027-01-04.
-   `world_publish.daily` publishes no day past seed + 64 and exits 1 (`--past-horizon` overrides); the loop's publish
-   warns 7 days before. 29 tests; merged cleanly onto main at 11-27. Open: days joined from the old world after a late
+   29 tests; merged cleanly onto main at 11-27. Open: days joined from the old world after a late
    switch are judged by the new seed. [journal/2026-11-27-the-horizon-guard.md](journal/2026-11-27-the-horizon-guard.md) (on the branch)
 3. **The power-throttling trial: ten more days, 12-04 to 12-13, `high` and `default` in turn (as of 12-03
    03:10; owner: "do all of them yeah").** The four days could not tell (serial steps at 0.45-0.64 under `high`,
    the engines' own clocks 5-18% longer). The lines are in `data/qos.txt` (gitignored; 12-04 `high`; the bare
    line `default`; `SCOQ_QOS=off` turns `tools/stream/qos.py` off). **Judge on 12-14:** `python
-   tools/stream/day_model.py qos`. Its measure is engine CPU, so the compiler flag (Next 10) is not installed
-   before 12-14. Then osmium-windows-fast's README "Cause 3".
+   tools/stream/day_model.py qos`. Its measure is engine CPU (Next 10, step 6). Then osmium-windows-fast's README "Cause 3".
    [design/topics/the-world-day-off-power-throttling.md](design/topics/the-world-day-off-power-throttling.md)
 4. **Release day (12-01 at the earliest):** redraw the share card (`python design/project_card.py && python
    design/render_share_card.py`, in a loop gap), look at `docs/img/share-card.png`, commit. From then on the 11:15
@@ -122,25 +122,25 @@ every quest, never an easier subset (DESIGN.md, "Don't").
    down to cities as one PMTiles file on sc-data, MapLibre, a tap gives the chain of places. Its sentence was reworded
    on 12-01 (owner): "the 147 cities with … history back to 2017; other places are counted daily". Design:
    [design/topics/the-map-tab-a-navigation-tool.md](design/topics/the-map-tab-a-navigation-tool.md)
-9. **The engine guard, after the 12-01 switch (as of 12-01; owner: "Ride the monthly reseed"):** the seed's engine
-   recorded in `W/world.json`, the loop stopping on a changed engine unless declared count-neutral; then OPERATING.md
-   and recipes. [design/topics/engine-fixes-ride-the-monthly-reseed.md](design/topics/engine-fixes-ride-the-monthly-reseed.md)
-10. **The speed plan: what is built, the installs, what is building (as of 12-03 03:15; owner, 02:00: "ok go
-    ahead with build"; 03:05: a session may install on its own).** On main: stage 0's tool,
-    `tools/stream/day_model.py` (read-only). Proven, not merged: **branch `speed-read-blobs`** (the read's finer
-    timers and `--blobs`; its default output is the old binary's, byte for byte on 26 groups; proofs in
-    `.scratch/speed/`). Measured and dropped: the class-data archive (`speed-engine-cds`, BACKLOG).
-    **Installs, one a day by OPERATING.md section 5, never after a failed gate, each with a reminder in the
-    building session that holds its steps and its way back:** 12-04 18:45 `speed-read-blobs` with
-    `SCOQ_READ_BLOBS` unset (HOLD, the old exe saved, merge, `cargo build --release` in main's `tilestore/`, one
-    rehearsal read equal by sha256, HOLD deleted whatever happens); a day later zlib1 as the read's default, once
-    an engine run on a zlib1 file gives the zlib6 file's rows.
-    **Building in the gap of 12-03 (four agents, three in worktrees; all stopped by 13:30, before the 13:45 disk
-    check):** that zlib1 proof and `-XX:TieredStopAtLevel=1` on real tier 1 input (`.scratch/speed/`); payloads
-    read in offset order and the index mapped (1c, 1b; branch `speed-read-order`); the engine guard (Next 9;
-    branch `engine-guard`); both sides of a tier 2 group in one launch (2b; branch `speed-t2-paired`). None is
-    installed by its builder. The account's usage limit cut all four before 05:50; resumed 08:10 (as of 12-03
-    08:15). If a session finds them unfinished: the branches hold what was committed, the worktrees the rest.
+9. **The engine guard: built on branch `engine-guard`, 7f44c07cb (as of 12-03 08:20; owner, 12-01: "Ride the
+   monthly reseed").** The loop takes no day on an engine other than the seed's unless it is declared
+   count-neutral. Install: Next 10, step 4; commands and the way back: the branch's OPERATING.md.
+   [design/topics/engine-fixes-ride-the-monthly-reseed.md](design/topics/engine-fixes-ride-the-monthly-reseed.md)
+10. **The speed plan: built on branches, installed one a day (as of 12-03 10:45; owner, 02:00: "ok go ahead with
+    build"; 03:05: a session may install on its own).** On main: `tools/stream/day_model.py` only. The four
+    builds of 12-03 are done, worktrees removed, proofs in `.scratch/speed/`, numbers in the journal.
+    **The queue, each the one change of its day by OPERATING.md section 5 (HOLD, the old binary or engine saved,
+    HOLD deleted whatever happens), never after a failed gate; whoever installs one schedules the next:**
+    (1) 12-04 18:45 (reminder set): `speed-read-blobs` (8b26a4280), `SCOQ_READ_BLOBS` unset.
+    (2) zlib1 as the read's default (one line in `world_day.read_blobs`; the env is the way back).
+    (3) `speed-read-order` (98146916d: payloads in pack order, the index mapped; way back
+    `TILESTORE_READ_INDEX=load`, `TILESTORE_READ_PAYLOADS=serial`).
+    (4) `engine-guard`: merge, no engine rebuild, `adopt`, `status` says `same`.
+    (5) the engine of `speed-t2-paired` (9e495b869, `jobs --file`): `installDist`, declared count-neutral
+    through the guard in the same HOLD, the switch off.
+    (6) not before 12-14: `SCOQ_T2_PAIRED` on; it cuts the engines' CPU by a third, the trial's measure (Next 3).
+    **Dropped after measuring:** the class-data archive, `-XX:TieredStopAtLevel=1`. **Next to build:** tier 1 and
+    the note run in one launch (2c), the batch read, the publish (stage 5).
     [design/topics/speed-after-release-1-the-build-plan.md](design/topics/speed-after-release-1-the-build-plan.md)
 
 ## Parked
