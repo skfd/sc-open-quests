@@ -558,3 +558,17 @@ guard with `adopt`; (5) the paired branch's engine, declared count-neutral throu
 (6) the switch on, not before 12-14. **The last is my choice:** the paired launch cuts the engines' CPU by about a
 third, and engine CPU is what the power-throttling trial of 12-04 to 12-13 compares; (1) to (5) do not move it.
 All four worktrees of this round are removed; 141.9 GiB free at 10:37; no build process left.
+
+### The queue's merges rehearsed; the combined tree's Python suite passes (12-03 10:45)
+
+In a throwaway worktree (`.claude/worktrees/merge-check`, detached at main's 7e9bb2f62): `speed-read-blobs`,
+`speed-read-order`, `engine-guard`, `speed-t2-paired` merged in that order, each clean (OPERATING.md merges by
+itself). On the result (63a76defb): `python -m pytest -q` collected 611 (main: 560), **608 passed, 3 skipped**,
+57 s. Not run there: `cargo test`, the engine's suite (each builder ran its own).
+
+Found by the review: the paired launch's engine proof (144 of 144) compared the new engine with a build of
+8b26a4280's sources, not with main's installed engine of 11-26, the one the live world was seeded with, and it ran
+tier 2 inputs only. So the queue's step 5 gets a precondition: the engine built from the merged tree compared with
+the installed one on tier 1, a note run and tier 2 groups (started 10:45, the proofs' agent resumed for it).
+The 12-04 18:45 reminder was rewritten: the zlib1 proof exists, the compiler flag is gone from it, and each
+evening's turn schedules the queue's next step.
