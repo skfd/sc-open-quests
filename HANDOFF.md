@@ -10,8 +10,8 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 ## Now
 
 - **No day has run since 12-01: the disk (as of 12-03 01:35).** `day 2026-12-02 not taken: 87 GiB free ... a day
-  needs 115` (the 12-01 switch took the room: 182 GiB free at 17:15 that day). 89 GiB free on 12-03, so every 14:45
-  run is refused until about 28 GiB is freed; nothing frees itself between 60 (where the punch starts) and 115. No
+  needs 115` (the 12-01 switch took the room: 182 GiB free at 17:15 that day). Every 14:45 run is refused until
+  disk is freed; nothing frees itself between 60 (where the punch starts) and 115. No
   STOPPED, no HOLD; the next run with room takes the missed days in order (Waiting on the owner). [journal/2026-12-03-computer-science-and-statistics-for-speed.md](journal/2026-12-03-computer-science-and-statistics-for-speed.md)
 - **Switched to Overture 11-18.0 (as of 12-01 23:37): the live world is `.scratch/planet/world-2026-11-18.0`,
   seeded at 12-01; the HOLD lifted (owner, 22:50: "Adopt and lift it").** Cutover 18:29-23:32, its gate PASS +11,
@@ -72,10 +72,11 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 
 ## Waiting on the owner
 
-- **Free about 28 GiB so a day is taken (as of 12-03 01:35; nothing deleted).** Kept on the owner's word so far:
-  P3's rehearsal data (28.6 GB, "the three traces"); the old world's `world.bin` files (about 54 GB) with
-  `world-places/files/` and `geo/`, the rollback until a day passes its gate on the new world; `.scratch/gbe`
-  (6 GB). A punch by hand is not sure: 65.9 GiB of pack 0 is dead, but 11-18's freed 13 GiB and two failed.
+- **Free disk so days are taken (as of 12-03 02:15; 88 GiB free, a day needs 115 and ends about 13 lower; nothing
+  deleted).** Kept on the owner's word so far: P3's rehearsal data (28.1 GiB, "the three traces": to 117, one day
+  only); the old world's 128 `world.bin` files (52.7 GiB: to 141), the rollback until a day passes its gate on the
+  new world. **Only `world.bin` goes: `world-1101/days/` holds 12-01's records.** A punch by hand is not sure
+  (65.9 GiB of pack 0 dead; 11-18's freed 13 GiB, two failed).
 - **The speed plan's three open points (as of 12-03):** where the loop's changes are built, when the rows-and-counts
   stage is built, its place among the Next items; proposals at the end of the plan (Next 10).
 - **Read the new docs (as of 12-01 15:45).** [OPERATING.md](OPERATING.md), [CONTRIBUTING.md](CONTRIBUTING.md) and
@@ -133,7 +134,7 @@ every quest, never an easier subset (DESIGN.md, "Don't").
    recorded in `W/world.json`, the loop stopping on a changed engine unless declared count-neutral; then OPERATING.md
    and recipes. [design/topics/engine-fixes-ride-the-monthly-reseed.md](design/topics/engine-fixes-ride-the-monthly-reseed.md)
 10. **The speed plan, stage 0 first (as of 12-03; owner: "record and plan the build"; nothing built):** a day
-    (8,675 s) costs about what a full count does (9,080 s). Stage 0 measures (a cost model in `day_metrics.py`, the
+    (8,675 s) is half of a full rebuild (17,058 s). Stage 0 measures (a cost model in `day_metrics.py`, the
     read's timers, the JVM's boot, the publish's split; item 3's compare script is its 0e; 0a, 0d and 0e need no day
     to run); then the read's raw blobs, a class-data archive, the index loaded once, both sides of a tier 2 group
     in one launch. One install a day, each proven equal.

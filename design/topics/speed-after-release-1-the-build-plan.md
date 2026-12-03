@@ -5,8 +5,8 @@ findings and the measured numbers behind it:
 [journal/2026-12-03-computer-science-and-statistics-for-speed.md](../../journal/2026-12-03-computer-science-and-statistics-for-speed.md).
 Baseline, 12-01: the day 8,675 s, then the publish 1,122 s. **Savings are guesses until a stage's own measure.**
 
-**The two aims.** (1) A day's cost should follow the day's change, not the size of the world: today an incremental
-day (8,675 s) costs about what a full count does (9,080 s). (2) Nothing is paid twice at a boundary: 512 engine
+**The two aims.** (1) A day's cost should follow the day's change, not the size of the world: today a day
+(8,675 s) is half of a full rebuild (17,058 s: cut 3,447, count 9,080, seed 4,531) for under a thousandth of the rows. (2) Nothing is paid twice at a boundary: 512 engine
 starts, an index loaded 256 times, blobs compressed to be inflated a minute later.
 
 **What every stage keeps** (OPERATING.md §5, "Engine fixes ride the monthly reseed", the loop rules L1-L19):
@@ -32,16 +32,21 @@ starts, an index loaded 256 times, blobs compressed to be inflated a minute late
 | 0d | The publish's own split (build, hash, upload, verify) from `logs/site.log`. | read-only |
 | 0e | The power-throttling trial (Next 3), judged paired per engine key (CPU seconds per MB of map data), 11-29/11-30 against 11-28/12-01. Its compare script is this one. | `day_metrics.py` or beside it |
 
-0a, 0d and 0e need no day to run; 0b needs days on the new binary; 0c needs a gap.
+| 0f | The cores by step (`cores.csv` cut at the steps' times). 12-01: tier 2 74% (fast) and 84% (slow) busy, the rest of the day 15-28%. | `day_metrics.py` |
+
+0a, 0d, 0e and 0f need no day to run; 0b needs days on the new binary; 0c needs a gap. They read
+`world-1101/days/`: that folder stays when the old world's `world.bin` files go.
 
 ### Stage 1: the tier 2 read (Rust, `tilestore`; main)
 
 Baseline 12-01: 1,841 s of wall, the day's largest step.
 
-- **1a. Raw blobs for the read's PBF.** A flag on `read` (`--blobs raw`; zlib 6 stays the default for `at`); the
-  engine already accepts raw (`Pbf.kt:41`). Bound: `secondsWrite` 303 s, plus the engines' inflate (not measured).
-  Disk: the PBFs are deleted after their engine, a handful alive at once, a few GiB more at the worst. Proof: pbfcmp
-  on every group of the rehearsal day, and the engines' rows equal. Way back: the flag off (`SCOQ_READ_BLOBS=zlib`).
+- **1a. Cheaper blobs for the read's PBF.** A flag on `read` (`--blobs zlib1|raw`; zlib 6 stays the default for
+  `at`). Bound: `secondsWrite` 303 s, plus the engines' inflate (not measured). zlib level 1 first: no disk, no engine
+  change. Raw (the engine accepts it, `Pbf.kt:41`) only if the inflate shows in 0c: the reads finish about 60% of the
+  way through a side, so about 4 GB of zlib 6 PBF waits for its engine at the worst (reckoned), 8-12 GiB as raw, on
+  a disk that is short. Proof: pbfcmp on every group of the rehearsal day, and the engines' rows equal. Way back:
+  the flag off (`SCOQ_READ_BLOBS=zlib6`).
 - **1b. The index loaded once.** After 0b says what the load costs: either a batch read (one process, a list of
   groups, each group's PBF written as it is asked, so PAUSE and the kept-group markers stay per group) or the index
   memory-mapped. Never a mapped pack. `context`, `ways` and `update` load it whole too (up to 10 more loads a day).
@@ -74,7 +79,8 @@ boot on top (0c).
 
 ### Stage 3: the order of the day (the loop)
 
-The cores are 38-48% busy over a day. Items, each a rule for the loop: tier 1's engines beside the cover, the
+The cores are 38-48% busy over a day, and 15-28% outside tier 2 (5,300 s of 12-01): that is where steps can run
+side by side; tier 2 itself has little room (74-84%). Items, each a rule for the loop: tier 1's engines beside the cover, the
 rectangles and the engine files (11-26: about 600 s); the note engines beside the delta; `tilestore ways` dropped
 once an assert has passed for a day (about 300 s); `loc check` and `subcmp` (250 s) beside the finish; the largest
 group first, ingest still in group order. Not the gate (27-48 GB heaps). Guess: 300-600 s.
@@ -107,7 +113,7 @@ Months coarse to fine, each exact; one sweep of a file's history for all its sli
 
 ### Order
 
-0a, 0d, 0e (no day needed) → 0b with 1a (one binary) → 2a → 0c → 1b → 2b → 2c → 5 in any gap → 3 and 4 with the
+0a, 0d, 0e, 0f (no day needed) → 0b with 1a (one binary) → 2a → 0c → 1b → 2b → 2c → 5 in any gap → 3 and 4 with the
 Rust loop. One install a day, so stages 1 and 2 are about a week of days once days run again.
 
 ### Open, for the owner

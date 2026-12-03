@@ -117,3 +117,26 @@ store, the row files and the counts, the engine's launch and its state, the proo
   cities differ, worst one quest (0.009%); 762 places only in the old world (815,171 more old-only "parts" are empty
   `city:fNcN-N` names with no rows); 1,093 places move over 1%. adopt 23:34 (two ended region files kept), committed
   770c69ce2, place-ids backed up.
+
+### Corrections and three more measures (12-03, 02:15; after a review of the entry above)
+
+- **"The incremental day costs about what a full count costs" compares a day with one step.** The switch's rebuild
+  was the cut 3,447 s, the count 9,080 s and the seed 4,531 s: 17,058 s. A day (8,675 s) is about half a rebuild,
+  and about the rebuild's count step alone. The aim stands: the day's change is under a thousandth of the rows.
+- **"Tier 2 is CPU-bound" was a reading; the cores, measured** (`world-1101/days/2026-12-01/cores.csv`, a sample
+  every 15 s): during tier 2 (15:44-16:40, 209 samples) fast cores 74% busy, slow 84%; before it (14:50-15:44) 18% and
+  28%; after it (16:40-17:15) 15% and 27%. So tier 2 has little room left and the reader does compete with the
+  engines, and the other 5,300 s of the day run on about a fifth of the machine: the room for running steps side by
+  side is outside tier 2.
+- **12-01's tier 2 on the clock:** old side: reads 15:44:15-16:00:10 (955 s), engines done 16:10:35; new side: reads
+  16:14:07-16:28:45 (878 s), engines done 16:40:09. The reads end about 60% of the way through a side, so about 40%
+  of a side's 9.6 GB of PBF waits for its engine at the worst: about 4 GB as zlib 6 (reckoned, not measured).
+  Raw blobs would make that 8-12 GiB of disk for a while, not "a few GiB"; zlib level 1 costs no disk and needs no
+  engine change.
+- **The candidates for the disk, measured:** P3's rehearsal data 28.1 GiB (30,221 files): with 88-89 GiB free that
+  is 117, two over a day's bar, and 12-01 ended 13 GiB lower than it began (195 to 182), so the second missed day
+  would be refused again. The old world's 128 `world.bin` files: 52.7 GiB, no other hard link (to about 141 free).
+  `gbe` is 6 GB in its worktree's `.scratch`, not main's, and is needed for its merge.
+- **What must stay if the old world's rows go:** `world-1101/days/` (12-01's `steps.json`, `engines.json`, `day.json`
+  and `cores.csv` exist only there; the new world's `days/` has `engines.json` for 11-14 to 11-30, joined, so the
+  heaps of its first days are sized from history, and only `gate.json` for 12-01).
