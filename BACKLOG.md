@@ -12,6 +12,9 @@ it moves to HANDOFF.md's Next and leaves here.
   118 months 12-17 days of this machine. Also found: the cities' monthly points before 11-02 were counted before the
   64.1 repin, a seam of about +0.27% on Berlin. `tools/history_cut_rehearsal.py`;
   [journal/2026-11-27-rehearsing-the-history-cut-on-berlin.md](journal/2026-11-27-rehearsing-the-history-cut-on-berlin.md)
+  **Ideas for its speed (12-03, nothing built):** months coarse to fine (ten Januaries first, then halving the gaps),
+  one sweep of a file's history for all its slices, jobs by file so one engine loads a file's polygons once.
+  [design/topics/speed-after-release-1-the-build-plan.md](design/topics/speed-after-release-1-the-build-plan.md), stage 6
 - **That backfill on several machines** (owner, 11-24: "parking this idea for now, will return when less busy"): months and
   plan files share no state, about 15,100 independent jobs.
   [journal/2026-11-24-parked-the-worlds-monthly-backfill-on-several-machines.md](journal/2026-11-24-parked-the-worlds-monthly-backfill-on-several-machines.md)
@@ -47,8 +50,9 @@ it moves to HANDOFF.md's Next and leaves here.
   design will take a step back"): places shaded by open quests (per km² needs land area published), following the quest
   ticks; the children map of "Place statistics for the whole world". The Map tab is a navigation tool first.
   [journal/2026-11-27-the-map-tab-redesign.md](journal/2026-11-27-the-map-tab-redesign.md)
-- **The performance review's leftovers:** not looked at: the Rust `update` (708 s), tier 2 reads (1,074 s), the gate's
-  four engines (279 s); the publish's tail; the children uploads may double from 11-30 (a forecast).
+- **The performance review's leftovers:** not looked at: the Rust `update` (708 s; 834 s on 12-01, still no profile),
+  the gate's four engines (279 s); the publish's tail; the children uploads may double from 11-30 (a forecast). The
+  tier 2 reads were looked at on 12-03 and are stage 1 of the speed plan (HANDOFF, Next).
   [journal/2026-11-26-performance-review-of-the-traces-and-logs.md](journal/2026-11-26-performance-review-of-the-traces-and-logs.md)
 - **The StreetComplete checks' follow-ups (11-28):** `Gating.gateOf` per position for typed country codes (DC
   AddCycleway +53), Toronto's -13 AddHousenumber, a border-crossing world cell through the oracle. (The upstream

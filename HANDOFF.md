@@ -9,30 +9,28 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 
 ## Now
 
+- **No day has run since 12-01: the disk (as of 12-03 01:35).** `day 2026-12-02 not taken: 87 GiB free ... a day
+  needs 115` (the 12-01 switch took the room: 182 GiB free at 17:15 that day). 89 GiB free on 12-03, so every 14:45
+  run is refused until about 28 GiB is freed; nothing frees itself between 60 (where the punch starts) and 115. No
+  STOPPED, no HOLD; the next run with room takes the missed days in order (Waiting on the owner). [journal/2026-12-03-computer-science-and-statistics-for-speed.md](journal/2026-12-03-computer-science-and-statistics-for-speed.md)
 - **Switched to Overture 11-18.0 (as of 12-01 23:37): the live world is `.scratch/planet/world-2026-11-18.0`,
-  seeded at 12-01; the HOLD lifted (owner, 22:50: "Adopt and lift it").** Cutover 18:29-23:32 (storecut 3,447 s, count
-  9,080 s, seed 4,531 s), its gate PASS +11 (worst city 0.00177%, missing []); compare at 12-01 against world-1101:
-  216 of 1,676 cities differ, worst one quest (0.009%); 762 places only in the old world (815,171 more old-only "parts"
-  are empty `city:fNcN-N` names with no rows); 1,093 places move over 1%. adopt 23:34 (two ended region files kept),
-  committed 770c69ce2, place-ids backed up. **12-02 14:45 is the first day on it, the point of no return. Way back
-  until then:** write a HOLD, then the rollback in adopt's last line of `logs/switch.log`. **Check after 12-02's run:**
-  gate PASS, publish line, the day's file count under DAY_CAP 200k (about 76k expected), the 11:15 `site` run deployed
-  the new `docs/places`. **Then** (owner, 11-26) the old world's `world.bin` files go, with
-  `.scratch/planet/world-places/files/` and `geo/`. Note: `detach.py` needs the interpreter's absolute Windows path.
+  seeded at 12-01; the HOLD lifted (owner, 22:50: "Adopt and lift it").** Cutover 18:29-23:32, its gate PASS +11,
+  adopt 23:34, committed 770c69ce2 (numbers in the journal). **The first day taken on it (12-02's, not yet run) is
+  the point of no return. Way back until then:** write a HOLD, then the rollback in adopt's last line of
+  `logs/switch.log`. **Check after that day:** gate PASS, publish line, the day's file count under DAY_CAP 200k
+  (about 76k expected), the 11:15 `site` run deployed the new `docs/places`. **Then** (owner, 11-26) the old world's
+  `world.bin` files go, with `.scratch/planet/world-places/files/` and `geo/`. Note: `detach.py` needs the
+  interpreter's absolute Windows path.
   [journal/2026-11-26-the-12-01-switch-to-overture-11-18-0-mapped-not-built.md](journal/2026-11-26-the-12-01-switch-to-overture-11-18-0-mapped-not-built.md)
-- **World dailies (as of 11-30 17:10): every day since the HOLD was lifted (11-27) published.** Task
-  `kk-SCOpenQuests-planetstore` (schedule, logs, healthy lines: [OPERATING.md](OPERATING.md)).
-  11-28 (generation 27) done 16:55, gate PASS +12 (worst city 0.00177%), published 17:11; 11-29 (28) done 16:31,
-  PASS +22 (0.00384%), published 16:44, its compact 774 s (55x its median); 11-30 (29) done 16:52, PASS +22
-  (0.00177%), published 17:07, tier 2's reads 2,950 s (2.3x).
-  106 GB free on 12-01 23:35. **Keep `.scratch/planet/world-places/files/` and `geo/` until 12-02 runs on the new world**
-  (world-1101, the rollback, points into them; 11-27 stopped on a deleted cell folder). A stopped day resumes at its markers; PAUSE stops a running day at its next step,
-  a HOLD takes no day ([design/topics/the-world-day-resumable.md](design/topics/the-world-day-resumable.md)).
+- **World dailies (as of 12-03): every day from 11-27 to 12-01 published (12-01 is generation 30, the last on
+  world-1101); none since, see above.** Task `kk-SCOpenQuests-planetstore` (schedule, logs, healthy lines:
+  [OPERATING.md](OPERATING.md)). **Keep `.scratch/planet/world-places/files/` and `geo/` until a day has run on the
+  new world** (world-1101, the rollback, points into them; 11-27 stopped on a deleted cell folder). A stopped day
+  resumes at its markers; PAUSE stops a running day at its next step, a HOLD takes no day
+  ([design/topics/the-world-day-resumable.md](design/topics/the-world-day-resumable.md)).
   **The loop's hazard fixes are live from 12-01 14:45** (merged 11-30 17:10; rules in
   [design/topics/the-world-loop-in-rust-what-it-must-keep.md](design/topics/the-world-loop-in-rust-what-it-must-keep.md)
-  L1-L7). **12-01 (generation 30), the first run under them, checked 12-01 18:20:** done 17:15 (8,675 s), gate PASS
-  +18 (0.00177%), published 17:34; world_day's own lines are in `planet-store.log`, the ended line says `1 days`, no
-  `RUNNING.gone-*`. A day stopped before 11-30 and resumed after reruns its
+  L1-L7); 12-01's run under them was checked. A day stopped before 11-30 and resumed after reruns its
   cover (H7; slower, same result). [journal/2026-11-30-loop-hazards.md](journal/2026-11-30-loop-hazards.md)
 - **Power-throttling trial on the world day: its four days run 12-01 (as of 11-30 17:30).** `tools/stream/qos.py`
   sets the day's processes off power throttling when `data/qos.txt` (gitignored) says `high`, and records each
@@ -74,6 +72,12 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 
 ## Waiting on the owner
 
+- **Free about 28 GiB so a day is taken (as of 12-03 01:35; nothing deleted).** Kept on the owner's word so far:
+  P3's rehearsal data (28.6 GB, "the three traces"); the old world's `world.bin` files (about 54 GB) with
+  `world-places/files/` and `geo/`, the rollback until a day passes its gate on the new world; `.scratch/gbe`
+  (6 GB). A punch by hand is not sure: 65.9 GiB of pack 0 is dead, but 11-18's freed 13 GiB and two failed.
+- **The speed plan's three open points (as of 12-03):** where the loop's changes are built, when the rows-and-counts
+  stage is built, its place among the Next items; proposals at the end of the plan (Next 10).
 - **Read the new docs (as of 12-01 15:45).** [OPERATING.md](OPERATING.md), [CONTRIBUTING.md](CONTRIBUTING.md) and
   `contributing/`; look at the Mermaid diagrams on GitHub (not render-checked). Eight code findings, not changed, are
   at the end of [journal/2026-12-01-documentation-as-a-project.md](journal/2026-12-01-documentation-as-a-project.md)
@@ -128,6 +132,12 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 9. **The engine guard, after the 12-01 switch (as of 12-01; owner: "Ride the monthly reseed"):** the seed's engine
    recorded in `W/world.json`, the loop stopping on a changed engine unless declared count-neutral; then OPERATING.md
    and recipes. [design/topics/engine-fixes-ride-the-monthly-reseed.md](design/topics/engine-fixes-ride-the-monthly-reseed.md)
+10. **The speed plan, stage 0 first (as of 12-03; owner: "record and plan the build"; nothing built):** a day
+    (8,675 s) costs about what a full count does (9,080 s). Stage 0 measures (a cost model in `day_metrics.py`, the
+    read's timers, the JVM's boot, the publish's split; item 3's compare script is its 0e; 0a, 0d and 0e need no day
+    to run); then the read's raw blobs, a class-data archive, the index loaded once, both sides of a tier 2 group
+    in one launch. One install a day, each proven equal.
+    [design/topics/speed-after-release-1-the-build-plan.md](design/topics/speed-after-release-1-the-build-plan.md)
 
 ## Parked
 

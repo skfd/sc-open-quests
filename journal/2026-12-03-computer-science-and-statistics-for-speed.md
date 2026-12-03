@@ -1,0 +1,119 @@
+## Computer science and statistics for speed (2026-12-03, 00:53-02:00; owner: "think what computer science, statistics etc can be applied to this project to speed it up")
+
+Read-only: nothing built, run or installed. Read: HANDOFF, the 11-26 performance review, BACKLOG, the kept days'
+`steps.json`, `engines.json` and `day.json` (11-24 to 12-01, world-1101), the tail of `logs/planet-store.log`,
+`tilestore/src/read.rs`, `world_day.rect_rows`. Five read-only agents read the engine, the world day and the tile
+store, the row files and the counts, the engine's launch and its state, the proof conventions and the read path.
+**Every saving below is a guess unless it says measured.** The plan drawn from this:
+[design/topics/speed-after-release-1-the-build-plan.md](../design/topics/speed-after-release-1-the-build-plan.md).
+
+- **Owner (01:20): "record and plan the build".** Read as: write this down and plan it; nothing is built yet.
+
+### Found on the way: 12-02's day was not taken
+
+- `[2026-12-02T14:45:02] day 2026-12-02 not taken: 87 GiB free on the store's disk, and a day needs 115`. 12-02 was to
+  be the first day on world-2026-11-18.0. 12-01 17:15 had 182 GiB free; the switch's new world took the rest. 89 GiB
+  free on 12-03 01:35, so 12-03's 14:45 run is refused the same way unless about 28 GiB is freed.
+- **The band between 60 and 115 GiB frees nothing by itself:** a day is taken at 115 free (`DAY_NEEDS_GB` 75 plus
+  `DISK_FLOOR_GB` 40, `planet_store_day.py:66-71`), the punch runs under 60 (`PUNCH_BELOW_GB`) and only inside a taken
+  day. 12-01's `steps.json` shows pack 0 at 232.59 GiB with 166.74 live (65.9 dead) and pack 28 at 63.65 with 52.98
+  live (10.7 dead); every punch since 11-27 was skipped (181 to 216 GiB free). What a punch would give back is not
+  known: on 11-18 it freed 13 GiB in 3,396 s, and it failed twice (11-18, 11-19).
+- What the docs say can go: the old world's `world.bin` files (about 54 GB) with `world-places/files/` and `geo/`,
+  but only after 12-02's day passes its gate on the new world (they are the rollback): a circle, the owner's to cut.
+  Also kept on the owner's word: P3's rehearsal data (28.6 GB, "the three traces"), `.scratch/gbe` (6 GB),
+  `.scratch/r1/eu`. Nothing was deleted.
+
+### What the records say (measured)
+
+- **The incremental day costs about what a full count costs.** 12-01's day: 8,675 s (11-28 to 12-01: 7,476, 6,201,
+  7,411, 8,675). The switch's full count of the world on the same evening: 9,080 s, after a 3,447 s cut. A day's diff
+  changes 4.6 to 6.3 million keys and 1.3 to 1.9 million of about 2 billion rows.
+- **The machine is half idle over the day:** cores busy 37.8% (fast) and 47.5% (slow) on 12-01 (565 samples).
+- **12-01 by step:** world finish 6,419 (tier 2 reads 1,841, tier 2 engine 1,695, tier 1 605, tier 2 delta 390,
+  counts and note quests 377, cover 305, store context after 285, engine files 231, touched and rects 213, member
+  ways 167, rectangles 155), update 834 (find 367, rule 238, write 159), prepare 583, loc check 181, gate 244; then
+  the publish 1,122 s. `rmtree` of the day's work 193 s beside compact.
+- **Tier 2's reads, their own split** (`engines.json["reads"]`, 256 reads, 1,692 s of their own time on 12-01):
+  `secondsTiles` 1,176 (69%: the index load, the payload reads and the tile decode, not split further), `secondsMerge`
+  214, `secondsWrite` 303 (the zlib level 6 blobs and the file). 19.2 GB of PBF written, 1.05 million tiles read.
+  Each `tilestore read` loads the whole `idx-G.npy` (`npy::load_idx`, `fs::read`; 24 B a row, about 0.77 GB) and the
+  relation index, reads payloads one seek after another (`read.rs:162`), and Python runs the reads one at a time
+  (`world_day.py:440`).
+- **The reads doubled when the engines went four at a time:** 11-24 and 11-25 (about 1.5 engines at a time): 1,009 s
+  and 978 s for 11.0 and 9.2 GB a side; 11-28 to 12-01 (four at a time, the 11-26 memory rule): 1,873, 1,786, 2,769,
+  1,692 s for 8.0 to 9.6 GB a side. `.scratch/anomalies/t2-reads/NOTES.txt` (11-23) had it: 46-48 s per GB with 0-1
+  engines beside a read, 84 with four. Tier 2 is CPU-bound; the reader and the engines share the threads.
+- **f127 is the longest read every day:** 43 to 56 s for a 25 to 37 MB PBF (57,991 rectangles on 12-01); its engine
+  spends 37 s of 81.5 s starting up. Not explained.
+- **The engines' start-up, inside `main` (JVM boot not included), 12-01:** notes 291 s of 439 s summed (66%), tier 1
+  389 of 911 (43%), tier 2 old 982 of 4,438 (22%), tier 2 new 826 of 4,004 (21%): 2,488 s of 9,792 engine-seconds.
+  It is the group's own files (boundaries, parts), which are the same for a group's old and new side, and the same
+  for a plan file's tier 1 and note runs. 512 JVMs a day; no class-data archive, nothing long-lived.
+- **Tier 2's CPU:** 25,353 and 25,369 CPU-seconds for 4,438 and 4,004 engine-seconds (about 6 threads an engine);
+  quests 737 + 644 s, areas 824 + 726, main pass 1,015 + 955 (nodes and ways decode with it).
+- **The engine room still makes engines wait:** tier 2 old 993 s summed, new 1,431 s (12-01, four at once at most).
+- **Tier 2 runs every old side, then every new side** (`rect_rows` called twice): two phases of 128 engines.
+- **The publish builds everything daily:** 168 s of build on 12-02 with no new day to publish.
+
+### The ideas, by what they apply
+
+- **Amortising fixed cost (the engine's life).** A class-data archive for the JVM; one launch for both sides of a
+  tier 2 group with the boundaries and parts loaded once; tier 1 and the note run of a plan file in one launch;
+  later, workers that take a queue. `count()` is already callable in-process and resets its clock each call
+  (`Main.kt:137-293`, `:206`); the system properties read at class init differ between tier 1/notes (`areaPass=false`)
+  and tier 2 (`areaPaddingM`), so those two kinds cannot share a JVM; old and new of a group can.
+- **No encoding at a boundary that lives a minute.** The read writes zlib 6 blobs that the engine inflates and decodes
+  with protobuf a minute later; the engine accepts raw blobs (`Pbf.kt:41`). Further off: the store's columns handed to
+  the engine's columnar node store without PBF at all (decode was 736 s of 3,349 engine-seconds on 11-25).
+- **An index loaded once.** A batch or serving read; payloads sorted by pack and offset and read at queue depth.
+  Never a memory-mapped pack (the punch's lesson); the index is not a pack.
+- **Cost that follows the change (incremental view maintenance, log-structured merge).** Each day scans every row to
+  count (214 s), rewrites the row files (tier 1 243 s, the delta's passes and rewrite 390 s), holds 56 GB of hard
+  links in `before/`, and rebuilds and hashes 1.13 million places to upload about 60,000. Counts as yesterday's plus
+  the rows that entered and left plus the DUE rows whose `due` falls in the day (a bucket per day: a calendar queue);
+  row files as an unchanging base plus small daily runs, merged at the monthly reseed, which already rewrites
+  everything. The Rust branch has ported `count`, the tier 1 rewrite and the delta (`SCOQ_RUST_ROWS`) with the same
+  whole-file design.
+- **Critical path and a resource-constrained schedule.** Serial steps beside idle cores: the 11-26 items not built
+  (tier 1's engines beside the cover, the note engines beside the delta, `tilestore ways` dropped after an assert),
+  `loc check` and `subcmp` beside the finish. The gate cannot run beside it: 27 to 48 GB heaps, and the commit charge
+  is what binds. Largest group first with the ingest still in group order (rule L15).
+- **Dependency tracking for the publish.** A place file changes only when its own (place, quest) pairs changed, which
+  `events/<D>.npz` already holds; the children files also move with the 28-day window. Packs by id prefix (11-26).
+- **For the backfill (release 2, parked):** months counted coarse to fine (ten Januaries, then halving the gaps, a
+  bit-reversal order), each point exact, so a usable decade exists after about a day of 12 to 17; one sweep of a
+  file's history writing all 118 slices instead of 118 `time-filter` passes (share unknown: read the Berlin
+  rehearsal's `timings.json`); jobs ordered by file inside a pass so one engine loads a file's polygons once.
+- **Statistics, around the counts and never in them** (the rule: published counts cover every quest, exactly):
+  - a cost model: each step's seconds regressed on the day's size (changed keys, rectangles, km², GB read); the
+    intercept is the cost that does not follow the change, and a change is judged against the model, not against
+    another day (days ran 6,201 to 8,675 s in one week);
+  - the power-throttling trial (Next 3) has two days an arm: compare paired per engine key (CPU seconds per MB of map
+    data), not day totals;
+  - the heap from a quantile of an engine key's history given its input size, in place of 1.5 times the three-day
+    peak;
+  - control limits on step times (median and spread of the kept days), so a compact at 55 times its median is said by
+    the report;
+  - `verify` samples the same 2,000 places every day (`world_publish.py:595`, seed 1): a seed from the day covers
+    about 60,000 in a month for the same cost.
+- **Looked at and left:** sketches and sampled counts (the exact rule); dropping tier 2's old side (it is the splice,
+  rejected 11-13: the delta form is a paired difference, the recount's own disagreements cancel); GPUs (measured cap
+  2.2x); an R-tree in place of the grids (not where the time is); a bitmask of quests by key and the JVM flags
+  (measured, no gain); cells wholly inside a polygon answering without the ray test (exact, but `Polygon.contains`
+  was 8.5% of one pass); the update's 834 s (nobody has profiled it: no proposal).
+
+### Moved out of HANDOFF.md on 12-03 (verbatim; the days are done)
+
+- From "World dailies (as of 11-30 17:10)": 11-28 (generation 27) done 16:55, gate PASS +12 (worst city 0.00177%),
+  published 17:11; 11-29 (28) done 16:31, PASS +22 (0.00384%), published 16:44, its compact 774 s (55x its median);
+  11-30 (29) done 16:52, PASS +22 (0.00177%), published 17:07, tier 2's reads 2,950 s (2.3x). 106 GB free on 12-01
+  23:35.
+- **12-01 (generation 30), the first run under them [the loop's hazard fixes], checked 12-01 18:20:** done 17:15
+  (8,675 s), gate PASS +18 (0.00177%), published 17:34; world_day's own lines are in `planet-store.log`, the ended
+  line says `1 days`, no `RUNNING.gone-*`.
+- From "Switched to Overture 11-18.0 (as of 12-01 23:37)": Cutover 18:29-23:32 (storecut 3,447 s, count 9,080 s, seed
+  4,531 s), its gate PASS +11 (worst city 0.00177%, missing []); compare at 12-01 against world-1101: 216 of 1,676
+  cities differ, worst one quest (0.009%); 762 places only in the old world (815,171 more old-only "parts" are empty
+  `city:fNcN-N` names with no rows); 1,093 places move over 1%. adopt 23:34 (two ended region files kept), committed
+  770c69ce2, place-ids backed up.
