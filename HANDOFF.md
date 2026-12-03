@@ -9,13 +9,14 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 
 ## Now
 
-- **No day has run since 12-01; the disk now has room for one (as of 12-03 01:55).** 12-02's day was not taken
-  (87 GiB free, a day needs 115; the 12-01 switch took the room). The owner let `.scratch/tiles`' old stores go
-  (01:50): **119.9 GiB free**, so 12-03's 14:45 run should take 12-02's day, with 3-5 GiB to spare, and refuse
-  12-03's (a day ends about 13 lower). **At 18:30 this session's reminder checks that day** (the list in the next
-  item) **and, if its gate passed and it is published, deletes `world-1101/files/*/world.bin`** (52.7 GiB; owner:
-  "Yes, tonight"); `world-1101/days/` stays (12-01's records are only there). If the reminder did not run: do that
-  by hand in the gap.
+- **No day has run since 12-01; the disk has room for one again (as of 12-03 02:30): 126.2 GiB free, a day
+  needs 115.** 12-02's day was refused at 87; the owner let `.scratch/tiles`' old stores go (32.2 GiB) and then
+  `.scratch/stream`'s (17.1), after **another project's Overpass import in Docker (container `brave_noyce`, since
+  02:13, not ours, not touched) took about 10 GiB and was still growing.** 12-03's 14:45 run should take 12-02's
+  day and refuse 12-03's (a day ends about 13 lower). Reminders in this session: 13:45 the disk is checked;
+  **18:30 that day is checked** (the list in the next item) **and, if its gate passed and it is published,
+  `world-1101/files/*/world.bin` is deleted** (52.7 GiB; owner: "Yes, tonight"); `world-1101/days/` stays (12-01's
+  records are only there). If a reminder did not run: do it by hand in the gap.
   [journal/2026-12-03-computer-science-and-statistics-for-speed.md](journal/2026-12-03-computer-science-and-statistics-for-speed.md)
 - **Switched to Overture 11-18.0 (as of 12-01 23:37): the live world is `.scratch/planet/world-2026-11-18.0`,
   seeded at 12-01; the HOLD lifted (owner, 22:50: "Adopt and lift it").** Cutover 18:29-23:32, its gate PASS +11,
@@ -76,8 +77,8 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 
 ## Waiting on the owner
 
-- **Disk, if 14:45 refuses the day again (as of 12-03 01:55):** still kept on the owner's word: P3's rehearsal
-  data (frees 23.1 GiB), `.scratch/stream` (17.1), `rectgroups` and `storecheck` (12.4).
+- **Disk, if 14:45 refuses the day again (as of 12-03 02:30):** still kept on the owner's word: P3's rehearsal
+  data (frees 23.1 GiB), `rectgroups` and `storecheck` (12.4). Docker's `docker_data.vhdx` (46.6 GiB) only grows.
 - **Read the new docs (as of 12-01 15:45).** [OPERATING.md](OPERATING.md), [CONTRIBUTING.md](CONTRIBUTING.md) and
   `contributing/`; look at the Mermaid diagrams on GitHub (not render-checked). Eight code findings, not changed, are
   at the end of [journal/2026-12-01-documentation-as-a-project.md](journal/2026-12-01-documentation-as-a-project.md)

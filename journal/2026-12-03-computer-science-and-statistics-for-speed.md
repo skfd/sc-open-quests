@@ -190,3 +190,25 @@ store, the row files and the counts, the engine's launch and its state, the proo
   records; the read's finer timers and `--blobs zlib6|zlib1|raw` (0b, 1a) with the proof on the rehearsal store and
   timings on the planet store; the class-data archive (2a) with the JVM's boot measured on main's install, read-only.
   Not started: the engine's job list (2b), which needs a Gradle build; it waits for the disk.
+
+### The disk again: another project's Overpass import (12-03, 02:17-02:30)
+
+- **The read's agent held its build at 02:17: free disk had gone 117.4 -> 116.0 GiB with nothing of its own
+  written.** 118.1 at 02:09, 112.9 at 02:19, 110.4 at 02:24. No process showed the writes; the three new worktrees
+  were 0.2 GiB each (cut at 4623edc71, the commit the session began at, not at main's head).
+- **Found (02:22): Docker's disk file, `AppData/Local/Docker/wsl/disk/docker_data.vhdx`, 46.6 GiB and growing.** A
+  container `brave_noyce` (`wiktorn/overpass-api:v0.7.62.11`, created 02:13:49) rebuilds an Overpass database from
+  `.osm-data/ontario/ontario-2026-12-01.osm.pbf` into the volume `osm-extracts-overpass-ontario`: another project's
+  work (no session of this project started it; the peer session with a shell running was layer-kit's). Not touched.
+  Its `/db` was 5.4 GB at 02:25 and the import was still running.
+- **Asked as a wizard (about 02:25), several answers allowed:** `.scratch/stream` (17.1 GiB), `rectgroups` with
+  `storecheck` (12.4), P3's data (23.1), nothing. **Owner: ".scratch/stream, 17.1 GiB (Recommended)"**, that one only.
+- **Deleted (02:27):** `.scratch/stream/europe-west/` and `probe-delta/` (the 11-09 to 11-14 stream prototype's days
+  and checks; no junction or link inside); its six small files kept (`areacheck.py`, `housetrace.py`,
+  `housetrace.txt`, `ring.py`, `ring.txt`, `seedsame.py`). **Free 109.1 -> 126.2 GiB.** `tools/stream/europe-*.sh` now
+  point at days that are gone.
+- The read's agent was told its floor is relaxed (about 1 GiB for an hour, deleted after). A check of the disk is
+  set for 13:45, an hour before the run.
+- **For the plan:** the world day's 115 GiB bar is on a disk other projects fill without notice (Docker's file only
+  grows; the page file went from 21.5 to 24 GB since 11-25). Stage 4b's saving of the 56 GB in `before/` is worth
+  more than its seconds.
