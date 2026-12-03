@@ -269,15 +269,44 @@ def cutover(release: str) -> None:
     step(p, "pin", PSD.pins_edit, [f"europe-{day}.osm.pbf"])
     step(p, "storecut", run, ["tools/world_cells.py", "storecut", "--store", STORE, "--out", p.world, "--at", day])
     step(p, "notes", run, ["tools/world_cells.py", "notes", "--out", p.world])
+    step(p, "engine", engine_before)   # before the first engine starts: the seed is counted with this engine
     step(p, "canary", run, ["tools/world_cells.py", "count", "--out", p.world, "--state", "--engines", "1",
                             "--heap-gb", "30", "--only", CANARY, "--give-up-h", "10"], PY)
     step(p, "count", count_all, p)
     step(p, "seed", run, ["tools/stream/world_state.py", "seed", p.world])
+    step(p, "engine-record", engine_record, p)   # into the new world's world.json, for the loop's engine guard
     step(p, "counts", run, ["tools/overture_switch.py", "counts-at", p.world, day])
     step(p, "gate", gate, p, day)
     step(p, "join", lambda: {"days": join_days(old, p.world, day)})
     step(p, "compare", lambda: compare(old, p.world, day))
     log(f"cutover {release} done: {p.world.relative_to(ROOT)} seeded at {day}, its gate passed. Next: adopt {release}")
+
+
+def engine_guard():
+    sys.path.insert(0, str(ROOT / "tools" / "stream"))
+    import engine_guard as EG
+    return EG
+
+
+def engine_before() -> dict:
+    """the installed engine's identity, kept in the step's marker before the canary counts with it (the engine
+    guard: design/topics/engine-fixes-ride-the-monthly-reseed.md). A count-changing engine change is merged and
+    installed before `cutover`, so this is the engine the new world's series starts with."""
+    return engine_guard().identify()
+
+
+def engine_record(p: Paths) -> dict:
+    """the seed's engine into the new world's world.json. The engine must still be the one the count began with:
+    an install in the middle of the count would seed a world from two engines."""
+    EG = engine_guard()
+    was = read_json(p.marks / "engine.done")
+    rec = EG.record("seed", f"overture_switch cutover {p.release}")
+    if rec["id"] != was["id"]:
+        raise SystemExit(f"the installed engine changed during the cutover: {EG.short(was['id'])} before the count, "
+                         f"{EG.short(rec['id'])} now. The new world's files were counted by more than one engine: "
+                         f"put the first back (then run cutover again), or delete {p.world} and start over")
+    EG.write_record(p.world, rec)
+    return {"id": rec["id"], "kind": rec["kind"], "commit": rec["commit"]}
 
 
 def count_all(p: Paths) -> dict:
