@@ -98,6 +98,11 @@ fn arg(args: &[String], name: &str) -> Option<String> {
     args.iter().position(|a| a == name).and_then(|i| args.get(i + 1).cloned())
 }
 
+/// an environment variable's word, if it is set to one
+fn env_word(name: &str) -> Option<String> {
+    std::env::var(name).ok().map(|s| s.trim().to_string()).filter(|s| !s.is_empty())
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     let cmd = args.get(1).map(String::as_str);
@@ -133,6 +138,13 @@ fn main() {
             out: PathBuf::from(arg(&args, "--out").expect("--out")),
             stamp: arg(&args, "--stamp"),
             blobs: arg(&args, "--blobs").map(|s| pbf::Blobs::parse(&s)).unwrap_or(pbf::Blobs::Zlib6),
+            // the flag, else the environment (a way back that leaves the launcher alone), else the new way
+            index: arg(&args, "--index").or_else(|| env_word("TILESTORE_READ_INDEX")).map(|s| read::IndexMode::parse(&s)).unwrap_or(read::IndexMode::Map),
+            payloads: arg(&args, "--payloads")
+                .or_else(|| env_word("TILESTORE_READ_PAYLOADS"))
+                .map(|s| read::PayloadMode::parse(&s))
+                .unwrap_or(read::PayloadMode::Ordered),
+            depth: arg(&args, "--depth").map(|s| s.parse().expect("--depth is a number of threads")).unwrap_or(8),
         }),
         Some("ways") => ways::ways(&ways::Args {
             store: PathBuf::from(arg(&args, "--store").expect("--store")),
