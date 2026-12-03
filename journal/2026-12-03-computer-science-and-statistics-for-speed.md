@@ -457,3 +457,36 @@ Cut from `speed-read-blobs` (8b26a4280); Rust only, the launcher untouched; not 
   it across payload reads.
 - Proof files: `.scratch/speed/read-order/` (`tilestore-order.exe`, `prove.py`, `table.py`, results). The worktree
   is removed; the branch stays.
+
+### The engine guard: built (branch `engine-guard`, 7f44c07cb; 12-03 08:20)
+
+Four commits on main's 10b0d2755; not merged, not installed, the live world untouched. Its own account is on the
+branch (the reseed topic, OPERATING.md, `contributing/recipes.md`, rule L31 in the Rust-loop topic).
+
+- **The identity:** a sha256 over (a) a hash of the engine's sources that the build now packs into the engine's
+  jar (`openquests/engine-source-id.txt`: every file of `engine/src/main` and the build files), (b) every
+  dependency jar's entries, (c) the start scripts with LF ends (they hold the JVM's time zone and locale). Class
+  files could not be used: two builds of the same sources differ in one class (`ArrayMapData`, two bridge methods
+  in the other order). Proven: a clean build twice, a rebuild after a line added and taken away, and a build
+  unpacked elsewhere agree (`5de73a1e73bc`); one comment line added differs. An engine built before this (main's
+  11-26 install, `20803c52f7cb`) is known by its jars' entries: stable under a copy, new after any rebuild. The
+  JDK is not part of it.
+- **The refusal:** at the top of `one_day`, after PAUSE and HOLD, before the store is read, so a resume is held
+  too: "no day taken or resumed: the installed engine ... is not the one <world> was seeded with ... and no line
+  in data/engine-neutral.json declares it count-neutral with it. No STOPPED, done for now ...". Nothing written;
+  the run ends with 0 days and publishes. **No STOPPED was my brief's choice; the topic had said "STOPPED, like a
+  new quests file"** (the builder wrote the reason into the topic on the branch).
+- **Commands:** `python tools/stream/engine_guard.py neutral --by --why --proof [--from] [--to]` (appends to
+  `data/engine-neutral.json`, committed; symmetric and transitive), `adopt --by --why` (records the installed
+  engine for a world with no record; refuses a world that has one, and while RUNNING exists), `status` (exit 1 when
+  a day would be refused), `id`. Way back: a file `ENGINE-GUARD-OFF` beside the store, or `SCOQ_ENGINE_GUARD=0`.
+- **Install, one change of a day under a HOLD:** merge; the six touched test files (133 passed on the branch: 32
+  new); do not rebuild the engine; `status` shows `20803c52f7cb`, kind `built`; `adopt`; `status` says `same`;
+  HOLD deleted. The merge alone cannot stop the loop: a world with no record is "not checked".
+- **What follows from it:** main's engine sources are already ahead of its install (a licence resource of 12-01,
+  and now the build task), so the first `installDist` on main gives a new identity and must be declared in the
+  same HOLD, or the next run takes no day. The paired tier 2 branch brings its own declaration.
+- **Open:** the engine's identity is not in `day.json`; whether branch `rust-world-day` reads `world.json`
+  strictly (a new `engine` key) is unchecked; `tools/state_checkpoint.py` restoring a checkpoint from before
+  `adopt` drops the record (the guard then says "not checked"); no two builds' counts were compared.
+- Proof scripts and build logs: `.scratch/speed/engine-guard/`. The worktree is removed; the branch stays.
