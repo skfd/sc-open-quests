@@ -9,13 +9,13 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 
 ## Now
 
-- **No day has run since 12-01; the disk has room again (as of 12-03 03:00): 141 GiB free, a day needs 115.**
-  12-02's day was refused at 87; the owner let the old stores in `.scratch/tiles` (32.2 GiB) and `.scratch/stream`
-  (17.1) go. (About 30 GiB came and went
-  overnight, unexplained.) 12-03's 14:45 run should take 12-02's and 12-03's days. Reminders in this session: 13:45 the
-  disk is checked; **18:30 the first day on the new world is checked** (the list in the next item) **and, if its
-  gate passed and it is published, `world-1101/files/*/world.bin` is deleted** (52.7 GiB; owner: "Yes, tonight");
-  `world-1101/days/` stays (12-01's records are only there). If a reminder did not run: do it by hand in the gap.
+- **No day has run since 12-01; the disk has room again (as of 12-03 03:00): 141 GiB free, a day needs 115**
+  (12-02's was refused at 87; `.scratch/tiles` and `.scratch/stream` went on the owner's word; 30 GiB came and
+  went overnight, unexplained). 12-03's 14:45 run takes every day due (12-02's, 12-03's), so it ends about 20:15
+  with about 115 free. **So `world-1101/files/*/world.bin` (52.7 GiB; owner: "Yes, tonight") must go before 12-04
+  14:45,** once the first day on the new world has passed its gate and is published (the list in the next item)
+  and the loop is idle; `world-1101/days/` stays (12-01's records are only there). Reminders in this session:
+  13:45 the disk; 18:30, 20:30, 22:30 and 12-04 09:00 that check and deletion. Not run: by hand.
   [journal/2026-12-03-computer-science-and-statistics-for-speed.md](journal/2026-12-03-computer-science-and-statistics-for-speed.md)
 - **Switched to Overture 11-18.0 (as of 12-01 23:37): the live world is `.scratch/planet/world-2026-11-18.0`,
   seeded at 12-01; the HOLD lifted (owner, 22:50: "Adopt and lift it").** Cutover 18:29-23:32, its gate PASS +11,
@@ -35,10 +35,6 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   **The loop's hazard fixes are live from 12-01 14:45** (merged 11-30 17:10; rules in
   [design/topics/the-world-loop-in-rust-what-it-must-keep.md](design/topics/the-world-loop-in-rust-what-it-must-keep.md)
   L1-L7); 12-01's run under them was checked. [journal/2026-11-30-loop-hazards.md](journal/2026-11-30-loop-hazards.md)
-- **Power-throttling trial on the world day: its four days are done and judged, Next 3 (as of 12-03).**
-  `tools/stream/qos.py` sets the day's processes off power throttling when `data/qos.txt` (gitignored, the
-  owner's) says `high`; it says `default` now. Way back: edit that file, or `SCOQ_QOS=off`.
-  [design/topics/the-world-day-off-power-throttling.md](design/topics/the-world-day-off-power-throttling.md)
 - **Checks against StreetComplete (as of 11-28 20:10; owner chose "a").** Merged into main: `tools/oracle_check.py`
   (SC's own classes against the engine; four cities equal for all 52 custom and 140 filter quests) and
   `tools/app_check.py` (the real app in the emulator against the engine; 3,317 of 3,317). Neither runs on its own yet;
@@ -50,7 +46,7 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 - **The other tasks (as of 12-01):** their schedule and logs are in [OPERATING.md](OPERATING.md), "The daily picture".
   Live: the Overture watcher has said since 11-27 that 11-18.0 is staged; nothing new expected before 12-16.0.
   `kk-SCOpenQuests-d1window` is gone (checked 12-01). `kk-SCOpenQuests-planet` is disabled, its fate
-  decided in the city run's clean-up (Next 8). **Keep `data/cities.paused`** (owner 11-27) until that clean-up; note
+  decided in the city run's clean-up (Next 6). **Keep `data/cities.paused`** (owner 11-27) until that clean-up; note
   that `WD.quiet` has waited for nothing since 11-27, so the file now guards only the legacy `backfill_history`, and
   the loop still reads `logs/scheduler.log` (keep it too).
   [journal/2026-11-26-the-city-runs-clean-up-after-the-world-dailies-run-well.md](journal/2026-11-26-the-city-runs-clean-up-after-the-world-dailies-run-well.md)
@@ -75,8 +71,8 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 - **The power-throttling trial: alternate the mode by day for ten more days? (as of 12-03)** Two days an arm
   cannot tell (Next 3). Proposed: dated lines in `data/qos.txt`, `high` and `default` in turn, then
   `python tools/stream/day_model.py qos`. The owner's trial and file: not changed.
-- **Disk, if a 14:45 run refuses a day again:** still kept on the owner's word: P3's rehearsal data (frees
-  23.1 GiB), `rectgroups` and `storecheck` (12.4).
+- **Two asked on 12-03, not answered:** may a session install `speed-read-blobs` (Next 10)? If a run refuses a
+  day for disk again, may P3's rehearsal data (frees 23.1 GiB) or `rectgroups` + `storecheck` (12.4) go?
 - **Read the new docs (as of 12-01 15:45).** [OPERATING.md](OPERATING.md), [CONTRIBUTING.md](CONTRIBUTING.md) and
   `contributing/`; look at the Mermaid diagrams on GitHub (not render-checked). Eight code findings, not changed, are
   at the end of [journal/2026-12-01-documentation-as-a-project.md](journal/2026-12-01-documentation-as-a-project.md)
@@ -101,8 +97,9 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 3. **The power-throttling trial, judged 12-03: it cannot tell (as of 12-03).** `python tools/stream/day_model.py
    qos`: under `high` the serial steps ran at 0.45-0.64 of the default days' and the days were shorter (6,201 and
    7,411 s against 7,476 and 8,675), the engines' own clocks 5-18% longer; two days an arm, days of different sizes.
-   Open: more days (Waiting on the owner), then osmium-windows-fast's README "Cause 3" and the bare line of
-   `data/qos.txt`.
+   The mode is `data/qos.txt` (gitignored, the owner's; `default` now; `SCOQ_QOS=off` turns `tools/stream/qos.py`
+   off). Open: more days (Waiting on the owner), then osmium-windows-fast's README "Cause 3".
+   [design/topics/the-world-day-off-power-throttling.md](design/topics/the-world-day-off-power-throttling.md)
 4. **Release day (12-01 at the earliest):** redraw the share card (`python design/project_card.py && python
    design/render_share_card.py`, in a loop gap), look at `docs/img/share-card.png`, commit. From then on the 11:15
    `site` run redraws it when the world has a day in a later month (first automatic redraw 12-02, headless Edge
@@ -135,7 +132,8 @@ every quest, never an easier subset (DESIGN.md, "Don't").
     not merged: **branch `speed-read-blobs`** (the read's finer timers and `--blobs`; its default output is the old
     binary's, byte for byte on 26 groups; proofs in `.scratch/speed/`). Measured and dropped: the class-data
     archive (branch `speed-engine-cds`, BACKLOG). **Installs, one a day in the evening gap by OPERATING.md
-    section 5, never after a failed gate:** (1) the first evening after a day has passed on the new world:
+    section 5, never after a failed gate, **and only on the owner's word (asked 12-03, not answered); not on
+    12-03's evening, which has the old rows' deletion:** (1) 12-04's evening at the earliest:
     `speed-read-blobs` with `SCOQ_READ_BLOBS` unset (merge, its tests, the old exe saved, `cargo build --release`
     in main's `tilestore/`, one rehearsal read equal by sha256 from both exes); (2) a day later: zlib1 as the
     read's default, the env as the way back, once one engine run on a zlib1 file gives the zlib6 file's rows.
@@ -147,7 +145,7 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 
 One line each in [BACKLOG.md](BACKLOG.md): the world's monthly backfill (release 2) and doing it on several machines,
 retiring the Python tile store, a native Windows osmium, the StreetComplete checks' follow-ups, other validators' backlogs, the blog, ended-place pages and
-successor links, the performance review's leftovers, and statistics on a map.
+successor links, the performance review's leftovers, the engine's class-data archive, and statistics on a map.
 
 ## Where things are
 

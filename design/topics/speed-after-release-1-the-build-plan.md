@@ -1,4 +1,4 @@
-## Speed after release 1: the build plan (2026-12-03; owner: "record and plan the build"; nothing built)
+## Speed after release 1: the build plan (2026-12-03; owner: "record and plan the build", then "ok go ahead with build"; what is built: "As of" below)
 
 A plan, not a decision about any one stage: each stage is measured first and installed only when proven equal. The
 findings and the measured numbers behind it:
@@ -137,6 +137,9 @@ switch to zlib1 → 2e if its measure holds → 1c and 1b (one binary) → 2b �
 loop. One install a day, in the evening gap, by OPERATING.md section 5.
 
 ### Open, for the owner
+
+Taken as accepted on 12-03 02:00 ("ok go ahead with build" after these were put), unless the owner says
+otherwise. Installs into the live loop still wait for the owner's word (HANDOFF, Next 10).
 
 1. **Where the loop's changes are built** (2b's launcher side, stage 3): in the Python loop now, behind switches, and
    ported with the rest; or held as rules for the Rust skeleton (`tilestore day`, not started). Proposed: 2b in

@@ -362,3 +362,19 @@ Also cut from HANDOFF.md at 03:10, verbatim, to keep it short:
 
 > past it the home page fails with error 1103). Telegram showed a neighbourhood link right
 > (owner, 20:35): its number, "As of Nov 27", and the site card.
+
+### After the review (03:02 by the clock; the two headings above saying 03:05 and 03:10 were written about 02:58-03:00)
+
+- **The run takes every day due** (`planet_store_day.py`, `--max-days` 40, `days()` loops on `one_day`): 12-02's
+  and 12-03's days in one run, about 2 h 25 min and a publish each, so the loop is idle about 20:15, not at 18:30,
+  and the disk is then at about 115 GiB, the bar itself. The old world's rows therefore have to go before 12-04
+  14:45. Reminders added at 22:30 and 12-04 09:00 beside 18:30 (which re-checks at 20:30).
+- The check list's "11:15 `site` run deployed the new `docs/places`" cannot be true on the evening of the first day:
+  it is checked on 12-04 after 11:15, and is pending until then, not failed.
+- **Installs wait for the owner's word.** "ok go ahead with build" was taken to cover building and proving; a swap
+  in the live loop is asked first (my reading, not the owner's words). Not on 12-03's evening in any case: that gap
+  has the point of no return and the old rows' deletion.
+- Asked in the session's closing message, not by a wizard: a pending wizard would hold the session's reminders
+  until it is answered.
+- Stale lines fixed: the plan's heading and DESIGN.md's index line ("nothing built"), HANDOFF's "(Next 8)" for the
+  city run's clean-up (it is Next 6), the Parked list.
