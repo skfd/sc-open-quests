@@ -497,8 +497,10 @@ def _engine_timed(*args) -> tuple[Path, float]:
 # t2/groups/<f>/old and /new in engines.json, the rows ingested D-1 first and in group order.
 T2_PAIRED = (os.environ.get("SCOQ_T2_PAIRED") or "0").strip() not in ("", "0")
 # A pair's two map data files stand on disk until its launch has ended, so the reads go at most this many groups
-# ahead of the engines (the two phases let them run ahead freely: a planet day's reads end about 60% of the way
-# through a phase). With T2_WORKERS engines at once, at most T2_WORKERS + T2_PAIR_AHEAD groups' files exist.
+# ahead of the engines. The two phases let them run ahead freely: on the Europe rehearsal day, where a read takes
+# 2 s, 14 or 15 of a date's 16 files stood at once; on a planet day the reads set the pace (2,950 s of tier 2's
+# 3,300 s on 2026-11-30) and few wait. With T2_WORKERS engines at once, at most T2_WORKERS + T2_PAIR_AHEAD groups'
+# files exist, two each.
 T2_PAIR_AHEAD = int(os.environ.get("WORLD_T2_PAIR_AHEAD", "2"))
 T2_SIDES = ("old", "new")   # the order of a pair's jobs, and of the ingest: D-1, then D
 
