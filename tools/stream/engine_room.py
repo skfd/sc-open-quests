@@ -428,6 +428,60 @@ def in_room(run, out: Path, key: str, heap_gb: int, day_heap_gb: int, say=_print
             _cpu(out, slot)
 
 
+def in_room_jobs(run, outs: list[Path], launch_log: Path, key: str, heap_gb: int, day_heap_gb: int, say=_print,
+                 room: Room | None = None, cwd: Path | None = None):
+    """several counts in one engine launch (stream.engine_jobs) through the room, as in_room takes one engine: one
+    slot of `heap_gb` for the launch. `run(heap_gb, slot.started, extra JVM options, outs)` starts the launch for
+    the jobs whose folders it is given and waits, raising SystemExit("engine failed (...") on a non-zero exit code.
+    A job that ended well has the engine's job.json in its folder whatever became of the launch. A launch given
+    less than the day's heap that fails for memory (the sign in the log of a job that did not end, in the launch's
+    own log `launch_log`, or an hs_err file) is run once more at the day's heap for the jobs that did not end,
+    their folders cleared; the jobs that ended keep their output. Any other failure, and a failure at the day's
+    heap, stays the failure it is"""
+    room = room or ROOM
+    outs = [Path(o) for o in outs]
+    t0 = None
+    for o in outs:
+        note_given(o, heap_gb)
+    try:
+        with room.engine(heap_gb, key, say) as slot:
+            t0 = time.time()
+            try:
+                return run(heap_gb, _started(slot), SIZED_OPTS if heap_gb < day_heap_gb else "", outs)
+            finally:
+                _cpu_jobs(outs, slot)
+    except SystemExit as e:
+        if heap_gb >= day_heap_gb or not str(e).startswith("engine failed ("):
+            raise
+        left = [o for o in outs if not (o / JOB_DONE).exists()]
+        why = next((w for w in (memory_failure(o, t0, cwd) for o in left) if w), None) or _sign_in(launch_log)
+        if why is None or not left:
+            raise
+        if say:
+            say(f"engine room: {key} failed for memory at {heap_gb} g ({why}); once more at {day_heap_gb} g "
+                f"({len(left)} of {len(outs)} jobs)")
+    for o in left:
+        clear_failed(o)
+        note_given(o, day_heap_gb, heap_gb)
+    with room.engine(day_heap_gb, key, say) as slot:
+        try:
+            return run(day_heap_gb, _started(slot), "", left)
+        finally:
+            _cpu_jobs(left, slot)
+
+
+JOB_DONE = "job.json"   # stream.JOB_DONE: the engine's own record of a job of a launch that ended well
+
+
+def _sign_in(log: Path) -> str | None:
+    """the memory sign in a launch's own log (what the JVM itself wrote), or None"""
+    try:
+        text = Path(log).read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return None
+    return next((sign for sign in MEMORY_SIGNS if sign in text), None)
+
+
 def _started(slot: Slot):
     """slot.started, and the engine's launcher shown to the qos watcher (qos.py: its process tree is set when the
     switch says so, and its CPU seconds kept)"""
@@ -439,6 +493,45 @@ def _started(slot: Slot):
         except Exception:  # noqa: BLE001  a reading, never the engine's failure
             pass
     return started
+
+
+def split_cpu(tree_s: float, own: list[float | None]) -> list[float | None]:
+    """the CPU seconds of a launch's process tree shared among its jobs: each job that ended has the engine's own
+    count of its CPU (`own`, None for a job that did not end); what the tree used beyond them (the launcher, a job
+    that failed) goes to the first job that ended, so the jobs add up to the tree"""
+    done = [c for c in own if c is not None]
+    rest = tree_s - sum(done)
+    out, first = [], True
+    for c in own:
+        if c is None:
+            out.append(None)
+        else:
+            out.append(round(c + (rest if first else 0.0), 2))
+            first = False
+    return out
+
+
+def _cpu_jobs(outs: list[Path], slot: Slot) -> None:
+    """each ended job's CPU seconds beside its log (cpu.json, as _cpu writes one engine's), when a qos watcher runs"""
+    try:
+        import qos
+        if qos.WATCHER is None or not slot.pid:
+            return
+        r = qos.WATCHER.tree_cpu(int(slot.pid))
+        if r is None:
+            return
+        own = []
+        for o in outs:
+            try:
+                own.append(float(json.loads((Path(o) / JOB_DONE).read_text(encoding="utf-8"))["cpu s"]))
+            except (OSError, ValueError, KeyError, TypeError):
+                own.append(None)
+        for o, c in zip(outs, split_cpu(float(r["cpu s"]), own)):
+            if c is not None:
+                (Path(o) / "cpu.json").write_text(json.dumps({**r, "cpu s": c, "launch cpu s": r["cpu s"]}),
+                                                  encoding="utf-8", newline="\n")
+    except Exception:  # noqa: BLE001
+        pass
 
 
 def _cpu(out: Path, slot: Slot) -> None:

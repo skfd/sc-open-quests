@@ -289,22 +289,11 @@ def engine(pbf: Path, out: Path, today: str, cities: Path, zone: str, notes: Pat
     # on_start(process): called once the launcher runs (engine_room reads what its process tree commits, by pid)
     # the engine runs where the cities file's data is (its boundaries are relative paths; data/ is not all in git)
     pbf, out, cities = pbf.resolve(), out.resolve(), cities.resolve()
-    notes = notes.resolve() if notes else None
     base = (base or cities.parents[2]).resolve()
-    quests = (quests or sorted((base / "data" / "quests").glob("v*.json"))[-1]).resolve()
     dump = out / "state.bin"
     out.mkdir(parents=True, exist_ok=True)
-    args = [str(exe or ENGINE), "count", "--pbf", str(pbf), "--quests", str(quests), "--cities", str(cities),
-            "--out", str(out / "out"), "--today", today, "--dump-state", str(dump)]
-    if notes:
-        args += ["--notes", str(notes)]
-    if parts:  # a parts directory: the records then carry their place sets (StateDump, placesets.py)
-        args += ["--parts", str(parts.resolve())]
-        if parts_cache and Path(parts_cache).exists():  # the outlines read from one file (engine PartsCache.kt)
-            args += ["--parts-cache", str(Path(parts_cache).resolve())]
-    env = dict(os.environ, JAVA_HOME=os.environ.get("JAVA_HOME", r"C:\Program Files\Android\Android Studio\jbr"),
-               JAVA_OPTS=f"-Duser.timezone={zone} -Duser.language=en -Duser.country=CA -Xmx{heap_gb}g"
-                         + ("" if area_pass else " -Dopenquests.areaPass=false") + (" " + extra_opts if extra_opts else ""))
+    args = [str(exe or ENGINE), "count", *count_args(pbf, out, today, cities, notes, quests, base, parts, parts_cache)]
+    env = engine_env(zone, heap_gb, area_pass, extra_opts)
     t = time.time()
     with open(out / "engine.log", "w", encoding="utf-8") as f:
         returncode = run_started(args, on_start, cwd=base, env=env, stdout=f, stderr=subprocess.STDOUT)
@@ -313,6 +302,80 @@ def engine(pbf: Path, out: Path, today: str, cities: Path, zone: str, notes: Pat
     # the engine's id (its out folder's last two parts: t1/f12, f12/old) pairs the same group across days
     log(f"engine over {pbf.name} in {time.time() - t:.1f} s ({out.parent.name}/{out.name})")
     return dump
+
+
+def count_args(pbf: Path, out: Path, today: str, cities: Path, notes: Path | None, quests: Path | None, base: Path,
+               parts: Path | None, parts_cache: Path | None) -> list[str]:
+    """the arguments of the engine's `count` for one run into `out` (its dump is out/state.bin)"""
+    quests = (quests or sorted((base / "data" / "quests").glob("v*.json"))[-1]).resolve()
+    args = ["--pbf", str(pbf), "--quests", str(quests), "--cities", str(cities),
+            "--out", str(out / "out"), "--today", today, "--dump-state", str(out / "state.bin")]
+    if notes:
+        args += ["--notes", str(notes.resolve())]
+    if parts:  # a parts directory: the records then carry their place sets (StateDump, placesets.py)
+        args += ["--parts", str(parts.resolve())]
+        if parts_cache and Path(parts_cache).exists():  # the outlines read from one file (engine PartsCache.kt)
+            args += ["--parts-cache", str(Path(parts_cache).resolve())]
+    return args
+
+
+def engine_env(zone: str, heap_gb: int, area_pass: bool, extra_opts: str = "") -> dict:
+    return dict(os.environ, JAVA_HOME=os.environ.get("JAVA_HOME", r"C:\Program Files\Android\Android Studio\jbr"),
+                JAVA_OPTS=f"-Duser.timezone={zone} -Duser.language=en -Duser.country=CA -Xmx{heap_gb}g"
+                          + ("" if area_pass else " -Dopenquests.areaPass=false") + (" " + extra_opts if extra_opts else ""))
+
+
+JOB_DONE = "job.json"   # in a job's folder: written by the engine, last, when that job of a launch has ended well
+
+
+def job_done(out: Path) -> dict | None:
+    """the engine's record of a job that ended well in `out` (seconds, "cpu s", what it kept), or None"""
+    try:
+        return json.loads((Path(out) / JOB_DONE).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def engine_jobs(jobs: list[dict], launch: Path, zone: str, area_pass: bool, heap_gb: int = 8, base: Path | None = None,
+                extra_opts: str = "", exe: Path | None = None, on_start=None) -> list[Path]:
+    """several counts in one engine launch (the engine's `jobs`): each of `jobs` is a dict of engine()'s pbf, out,
+    today, cities and, if any, notes, quests, parts, parts_cache; they run in this order in one JVM, which keeps
+    from one to the next what depends on neither the map data nor the date (the registry, the cities and parts of a
+    cities file, the indexes over them). Every job writes into its own `out` what a launch of its own would:
+    engine.log, the dump with its side files, out/; and, last, JOB_DONE. `launch`: where the jobs file
+    (<launch>.jobs.tsv) and the launch's own output (<launch>.log: what the JVM itself says) go.
+    The dumps' paths, in the jobs' order. A launch that fails raises as engine() does; the jobs that ended before
+    the failure have their JOB_DONE and their whole output."""
+    base = (base or Path(jobs[0]["cities"]).resolve().parents[2]).resolve()
+    lines, outs = [], []
+    for j in jobs:
+        out = Path(j["out"]).resolve()
+        out.mkdir(parents=True, exist_ok=True)
+        (out / JOB_DONE).unlink(missing_ok=True)
+        outs.append(out)
+        args = count_args(Path(j["pbf"]).resolve(), out, j["today"], Path(j["cities"]).resolve(), j.get("notes"),
+                          j.get("quests"), base, j.get("parts"), j.get("parts_cache"))
+        fields = ["count", *args, "--log", str(out / "engine.log"), "--done", str(out / JOB_DONE)]
+        if any("\t" in f or "\n" in f for f in fields):
+            sys.exit(f"a path with a tab or a line break cannot go into a jobs file: {fields}")
+        lines.append("\t".join(fields))
+    launch = Path(launch).resolve()
+    jobs_file = launch.with_name(launch.name + ".jobs.tsv")
+    jobs_file.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    t = time.time()
+    with open(launch.with_name(launch.name + ".log"), "w", encoding="utf-8") as f:
+        returncode = run_started([str(exe or ENGINE), "jobs", "--file", str(jobs_file)], on_start, cwd=base,
+                                 env=engine_env(zone, heap_gb, area_pass, extra_opts), stdout=f, stderr=subprocess.STDOUT)
+    for j, out in zip(jobs, outs):
+        d = job_done(out)
+        if d is not None:
+            log(f"engine over {Path(j['pbf']).name} in {d['seconds']:.1f} s ({out.parent.name}/{out.name}; "
+                f"job {d['job']} of {d['of']} of one launch)")
+    if returncode:
+        failed = next((o for o in outs if job_done(o) is None), outs[-1])
+        sys.exit(f"engine failed ({returncode}), see {failed / 'engine.log'} and {launch.with_name(launch.name + '.log')}")
+    log(f"engine launch of {len(jobs)} jobs in {time.time() - t:.1f} s ({launch.parent.name}/{launch.name})")
+    return [o / "state.bin" for o in outs]
 
 
 def apply(d: Path, diff: Path, today: str, cities: Path, zone: str, notes: Path | None, tier2_clip: Path | None = None,
