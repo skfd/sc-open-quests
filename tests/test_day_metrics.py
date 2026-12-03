@@ -135,6 +135,10 @@ def test_the_stores_reads_in_parts(tmp_path):
     assert {k: r["new"][k] for k in dm.READ_PARTS} == {k: 2 * v for k, v in parts.items()}
     assert r["new"]["blobs"] == ["raw", "zlib1"]
     assert {k: r["old"][k] for k in dm.READ_PARTS} == parts and r["old"]["blobs"] == ["zlib6"]
+    # a long read says its own tiles and parts; one from the binary before says what it always did
+    assert r["old"]["longest"] == [{"group": "t2/groups/f1", "s": 3.0, "pbfBytes": 100, "tiles": 10, **parts,
+                                    "secondsMerge": 0.5, "secondsWrite": 0.5}]
+    assert {"group": "t2/groups/f3", "s": 3.0, "pbfBytes": 100} in r["new"]["longest"]
 
 
 def test_a_resumed_day_is_read_whole():
