@@ -118,7 +118,7 @@ store, the row files and the counts, the engine's launch and its state, the proo
   `city:fNcN-N` names with no rows); 1,093 places move over 1%. adopt 23:34 (two ended region files kept), committed
   770c69ce2, place-ids backed up.
 
-### Corrections and three more measures (12-03, 02:15; after a review of the entry above)
+### Corrections and three more measures (12-03, about 01:40; after a review of the entry above)
 
 - **"The incremental day costs about what a full count costs" compares a day with one step.** The switch's rebuild
   was the cut 3,447 s, the count 9,080 s and the seed 4,531 s: 17,058 s. A day (8,675 s) is about half a rebuild,
@@ -140,3 +140,32 @@ store, the row files and the counts, the engine's launch and its state, the proo
 - **What must stay if the old world's rows go:** `world-1101/days/` (12-01's `steps.json`, `engines.json`, `day.json`
   and `cores.csv` exist only there; the new world's `days/` has `engines.json` for 11-14 to 11-30, joined, so the
   heaps of its first days are sized from history, and only `gate.json` for 12-01).
+
+### The disk: asked, answered, 32.2 GiB freed (12-03, 01:45-01:55)
+
+- **Asked as a wizard (about 01:45):** what may be deleted so 14:45's run takes a day (P3's rehearsal data, the old
+  world's row files, both, nothing), and whether this session deletes the old world's `world.bin` files itself this
+  evening once the first day on the new world has passed its gate. **Owner: "P3 rehearsal data (Recommended)" and
+  "Yes, tonight (Recommended)".**
+- **Before deleting, the P3 figure was found wrong:** the folder's names sum to 28.1 GiB, but 291 files (3.1 GiB)
+  have a name outside it and 80 names are second names inside it, so deleting it frees 23.1 GiB: 111 free, under the
+  115. Nothing was deleted on that answer.
+- **The old experiment folders in `.scratch` were sized** (the live ones skipped: `planet`, `planet-cut`,
+  `planet-day`, `world-places`, `world-publish`, `overture`, `r1`, `store`): `tiles` 32.2 GiB (newest file 11-16),
+  `stream` 17.1 (11-14), `switch` 15.2 (live: the name layer; 3.1 would be freed), `rectgroups` 6.3 (11-17),
+  `storecheck` 6.1 (11-17), `world-de` 1.5, `t2-probe` 1.0, the rest under 1 each. Only experiment scripts point at
+  `tiles`, `stream` and `storecheck` (`tilecheck/chain-z.sh`, `overpass/bench.sh`, `europe-*.sh`, a usage line).
+- **Asked again (about 01:50), several answers allowed:** `.scratch/tiles` (32.2 GiB), P3's data (23.1), `.scratch/stream`
+  (17.1), `rectgroups` with `storecheck` (12.4). **Owner: ".scratch/tiles, 32.2 GiB (Recommended)"**, that one only.
+  So P3's data stays.
+- **Deleted (01:52):** the 17 data folders of `.scratch/tiles` (`ref`, `s12`, `s13`, `s13-z14`, `s13-z15`, `s13-z16`,
+  `store`, `store-rs`, `store-rs-germany`, `store-rsc`, `store-rsu`, `store-rsw`, `store13`, `store14`, `x12`, `x13`,
+  `x13n`): the 11-12 to 11-16 stores of the smaller-tiles measurement, which is settled (the store stays at z14).
+  No junction or link inside. Its scripts, logs and `storecmp-*.json` (41 small files) were kept. **Free 87.7 ->
+  119.9 GiB.** `tools/stream/tilecheck/chain-z.sh` and `overpass/bench.sh` now point at stores that are gone.
+- **What that buys:** 14:45 on 12-03 should take 12-02's day with about 3-5 GiB to spare (the 11:15 inputs add a
+  1.6 GiB Europe clip first). A day ends about 13 GiB lower, so 12-03's day is refused in the same run.
+- **This evening, scheduled for 18:30 in this session** (a one-time reminder, "Old world's rows go after 12-02's
+  gate"): if 12-02's day was taken, its gate passed, its publish line is there and nothing is running or stopped,
+  delete `world-1101/files/*/world.bin` (128 files, 52.7 GiB, no other hard link) and nothing else; `world-1101/days/`
+  stays. Otherwise delete nothing and say why. Then 12-04's run has room for the days that are behind.

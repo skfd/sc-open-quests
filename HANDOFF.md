@@ -9,10 +9,14 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 
 ## Now
 
-- **No day has run since 12-01: the disk (as of 12-03 01:35).** `day 2026-12-02 not taken: 87 GiB free ... a day
-  needs 115` (the 12-01 switch took the room: 182 GiB free at 17:15 that day). Every 14:45 run is refused until
-  disk is freed; nothing frees itself between 60 (where the punch starts) and 115. No
-  STOPPED, no HOLD; the next run with room takes the missed days in order (Waiting on the owner). [journal/2026-12-03-computer-science-and-statistics-for-speed.md](journal/2026-12-03-computer-science-and-statistics-for-speed.md)
+- **No day has run since 12-01; the disk now has room for one (as of 12-03 01:55).** 12-02's day was not taken
+  (87 GiB free, a day needs 115; the 12-01 switch took the room). The owner let `.scratch/tiles`' old stores go
+  (01:50): **119.9 GiB free**, so 12-03's 14:45 run should take 12-02's day, with 3-5 GiB to spare, and refuse
+  12-03's (a day ends about 13 lower). **At 18:30 this session's reminder checks that day** (the list in the next
+  item) **and, if its gate passed and it is published, deletes `world-1101/files/*/world.bin`** (52.7 GiB; owner:
+  "Yes, tonight"); `world-1101/days/` stays (12-01's records are only there). If the reminder did not run: do that
+  by hand in the gap.
+  [journal/2026-12-03-computer-science-and-statistics-for-speed.md](journal/2026-12-03-computer-science-and-statistics-for-speed.md)
 - **Switched to Overture 11-18.0 (as of 12-01 23:37): the live world is `.scratch/planet/world-2026-11-18.0`,
   seeded at 12-01; the HOLD lifted (owner, 22:50: "Adopt and lift it").** Cutover 18:29-23:32, its gate PASS +11,
   adopt 23:34, committed 770c69ce2 (numbers in the journal). **The first day taken on it (12-02's, not yet run) is
@@ -72,11 +76,8 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 
 ## Waiting on the owner
 
-- **Free disk so days are taken (as of 12-03 02:15; 88 GiB free, a day needs 115 and ends about 13 lower; nothing
-  deleted).** Kept on the owner's word so far: P3's rehearsal data (28.1 GiB, "the three traces": to 117, one day
-  only); the old world's 128 `world.bin` files (52.7 GiB: to 141), the rollback until a day passes its gate on the
-  new world. **Only `world.bin` goes: `world-1101/days/` holds 12-01's records.** A punch by hand is not sure
-  (65.9 GiB of pack 0 dead; 11-18's freed 13 GiB, two failed).
+- **Disk, if 14:45 refuses the day again (as of 12-03 01:55):** still kept on the owner's word: P3's rehearsal
+  data (frees 23.1 GiB), `.scratch/stream` (17.1), `rectgroups` and `storecheck` (12.4).
 - **The speed plan's three open points (as of 12-03):** where the loop's changes are built, when the rows-and-counts
   stage is built, its place among the Next items; proposals at the end of the plan (Next 10).
 - **Read the new docs (as of 12-01 15:45).** [OPERATING.md](OPERATING.md), [CONTRIBUTING.md](CONTRIBUTING.md) and
