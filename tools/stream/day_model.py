@@ -39,6 +39,7 @@ FLOOR_S = 30.0            # and at least this far over the median: a step of 1-3
 MIN_N = 5                 # under this many days a line is not fitted
 CLEARLY = 0.75            # a line is kept when its median |residual| is under this share of the plain spread
 BOOT, SEED = 2000, 1
+CLEAR_TIMES = 2.0         # qos: the pairs of days across the arms must differ this many times what pairs inside one do
 ROOM = re.compile(r"^engine room: (tier 1|tier 2 old|tier 2 new|notes): most ")
 GROUP = re.compile(r"^tier 2 (old|new): group (f\d+) \(([\d,.]+) MB\) engine")
 SITE = re.compile(r"^\[(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)[^\]]*\] (.*)$")
@@ -374,7 +375,7 @@ def windows(lines: list[str], finish_parts: dict | None = None) -> dict[str, lis
         add("after tier 2", new_end, last)
     t = finish
     for name, s in (finish_parts or {}).items() if finish else ():
-        if not name.startswith("tier 2 "):          # reads and engines run through each other: cut above
+        if name not in ("tier 2 reads", "tier 2 engine"):   # they run through each other: cut above
             add(f"~ {name}", t, t + sec(s))
         t += sec(s)
     return w
@@ -497,7 +498,10 @@ def qos(days: list[dict], mbs: dict[str, dict[str, float]]) -> dict:
             inside = {f"{b[5:]}/{a[5:]}": round(math.exp(pair(b, a)), 4)
                       for g in (hi, lo) for i, a in enumerate(g) for b in g[i + 1:]}
             la, li = [math.log(v) for v in across.values()], [abs(math.log(v)) for v in inside.values()]
-            clear = bool(keys) and bool(li) and (all(v > 0 for v in la) or all(v < 0 for v in la)) and min(map(abs, la)) > max(li)
+            # clear of the days: every pair across the arms on one side, the nearest of them twice as far from 1
+            # as the farthest pair inside an arm
+            clear = (bool(keys) and bool(li) and (all(v > 0 for v in la) or all(v < 0 for v in la))
+                     and min(map(abs, la)) > CLEAR_TIMES * max(li))
             row = {**boot(eff), "size": sized[ph], "across the arms": across, "inside an arm": inside, "clear": clear}
             res["phases"][f"{ph}, {metric}"] = row
             if clear:
@@ -514,9 +518,11 @@ def qos(days: list[dict], mbs: dict[str, dict[str, float]]) -> dict:
     chance = math.comb(len(hi) + len(lo), len(hi)) / 2     # one arm's days all above the other's: 2 orderings of these
     rest = len(res["phases"]) - len(told)
     res["verdict"] = (f"a difference shows in: {'; '.join(told)}: there every pair of days across the arms agrees and "
-                      f"stands clear of the pairs inside an arm. Cannot tell in the other {rest} measures. With {n}, "
-                      f"one arm's days all landing on one side of the other's happens 1 time in {chance:g} by chance: "
-                      "a lead, not a proof" if told else
+                      f"is {CLEAR_TIMES:g} times as far from 1 as any pair inside an arm. Cannot tell in the other {rest} "
+                      f"measures. With {n}, one arm's days all landing on one side of the other's happens 1 time in "
+                      f"{chance:g} by chance: a lead, not a proof; and `high` is the opt-out and a lower priority "
+                      "together, so the trial does not say which. This is the engines' own clocks and CPU only: whether "
+                      "the day is shorter is the steps' line above, which compares days of different sizes" if told else
                       f"cannot tell: with {n}, no phase's pairs across the arms stand clear of the pairs inside an arm")
     return res
 

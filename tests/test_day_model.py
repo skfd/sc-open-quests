@@ -14,7 +14,7 @@ def write_day(world: Path, day: str, keys_m: float, update: float, compact: floa
     (d / "day.json").write_text(json.dumps({"changedKeys": int(keys_m * 1e6), "rectangles": {"rectangles": 1000, "rectKm2": 5000.0}}),
                                 encoding="utf-8", newline="\n")
     finish = {"read diff": 10.0, "cover": 20.0, "tier 1": 30.0, "tier 1: engines": 12.0, "tier 2 reads": 100.0,
-              "tier 2 engine": 100.0, "notes": 40.0}
+              "tier 2 engine": 100.0, "tier 2 delta": 60.0, "notes": 40.0}
     rec = {"day": day, "steps": {"world prepare": {"s": 10.0, "runs": 1, "exit": 0}, "update": {"s": update, "runs": 1, "exit": 0},
                                  "world finish": {"s": 300.0, "runs": 1, "exit": 0}, "compact": {"s": compact, "runs": 1, "exit": 0}},
            "gate": {"a": 5.0}, "prepare": {"read diff": 10}, "finish": finish,
@@ -135,6 +135,9 @@ def test_cores_are_cut_at_the_steps_of_the_log(tmp_path):
     assert by["before the day's first line"]["samples"] == 5       # 09:56 to 10:00
     assert by["the day"]["samples"] == 60
     assert by["~ cover"]["from"] == "2026-11-28T10:20:00" and by["~ cover"]["s"] == 20    # laid from the finish's start
+    # tier 2's reads and engines are cut at the log's lines, not laid end to end; the delta after them is
+    assert "~ tier 2 reads" not in by and "~ tier 2 engine" not in by
+    assert by["~ tier 2 delta"]["from"] == "2026-11-28T10:24:10" and by["~ tier 2 delta"]["s"] == 60
     m.print_cores({"2026-11-28": r})
 
 
