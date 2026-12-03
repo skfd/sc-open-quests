@@ -70,8 +70,7 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 ## Waiting on the owner
 
 - **The engine guard refuses with a log line and no STOPPED (as of 12-03).** The topic had said "STOPPED, like a
-  new quests file"; the builder's brief said otherwise (a refusal like the disk bar's: nothing is half written,
-  the next run takes the day once the engine is declared or put back). Say if STOPPED is wanted; before install (4).
+  new quests file"; the builder's brief said otherwise. Say if STOPPED is wanted, before the queue's step 4.
 - **Read the new docs (as of 12-01 15:45).** [OPERATING.md](OPERATING.md), [CONTRIBUTING.md](CONTRIBUTING.md) and
   `contributing/`; look at the Mermaid diagrams on GitHub (not render-checked). Eight code findings, not changed, are
   at the end of [journal/2026-12-01-documentation-as-a-project.md](journal/2026-12-01-documentation-as-a-project.md)
@@ -138,9 +137,8 @@ every quest, never an easier subset (DESIGN.md, "Don't").
     (4) `engine-guard`: merge, no engine rebuild, `adopt`, `status` says `same`.
     (5) the engine of `speed-t2-paired` (9e495b869, `jobs --file`): `installDist`, declared count-neutral
     through the guard in the same HOLD, the switch off. Proven 12-03: the merged tree's engine (id
-    `c14b37841200`, kind source) gives the installed engine's rows on tier 1, note runs, tier 2 groups and a
-    two-job launch (`.scratch/speed/merged-engine/results.json`); if `engine/` changes before this step the id
-    changes and the comparison is run again.
+    `c14b37841200`) gives the installed engine's rows, 11 of 11 (`.scratch/speed/merged-engine/`); if `engine/`
+    changes first, the id changes and the comparison is run again.
     (6) not before 12-14: `SCOQ_T2_PAIRED` on; it cuts the engines' CPU by a third, the trial's measure (Next 3).
     **Dropped after measuring:** the class-data archive, `-XX:TieredStopAtLevel=1`. **Next to build:** tier 1 and
     the note run in one launch (2c), the batch read, the publish (stage 5).
