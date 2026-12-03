@@ -490,3 +490,25 @@ branch (the reseed topic, OPERATING.md, `contributing/recipes.md`, rule L31 in t
   strictly (a new `engine` key) is unchecked; `tools/state_checkpoint.py` restoring a checkpoint from before
   `adopt` drops the record (the guard then says "not checked"); no two builds' counts were compared.
 - Proof scripts and build logs: `.scratch/speed/engine-guard/`. The worktree is removed; the branch stays.
+
+### zlib1 gives the zlib6 file's rows; the compiler flag is dropped (12-03 08:35)
+
+No code, no commits; files in `.scratch/speed/zlib1-engine/` and `.scratch/speed/tiered1/`.
+
+- **zlib1 against zlib6, three groups of the rehearsal day** (f13 66,884 rows, f12 284,853, f15 729,125), each
+  read twice by the `speed-read-blobs` binary, the engine run three times a file as `rect_rows` launches it: **the
+  dump's records with their place sets, its side file and `quests.json` identical in all six runs of each group.**
+  What differs is the snapshot's `source/file` and `source/sha256` (the PBF's own name and hash) and `runSeconds`.
+  Files 7.3-8.5% larger here; the read's write 0.10 -> 0.06, 0.26 -> 0.12, 0.77 -> 0.21 s. **The engine gains
+  nothing from the cheaper inflate** (its "read N blobs" line is 0.1-0.3 s either way; wall and CPU inside the
+  runs' spread): zlib1's whole gain is the read's write. This is the proof the zlib1 install waited for.
+- **`-XX:TieredStopAtLevel=1` (2e): dropped.** Five interleaved pairs an input, then four engines at once.
+  Tier 1: CPU falls 35-58% (four at once: 108.2 -> 46.0 s summed) but the wall does not improve (alone +0.3 to
+  +5.1 s, 0 of 5 faster on the two larger plan files; four at once 11.99 -> 12.16 s). Note engines on a real
+  clip (466k notes): wall 10.82 -> 17.36 s, CPU not saved. The earlier "two thirds less CPU on a note run" was a
+  small clip. Outputs equal in both arms. Tier 1 runs when the cores are 15-28% busy, so CPU saved there buys no
+  wall. Not measured: a planet-size tier 1 input, where slower steady-state code would likely cost more.
+- **Found on the way:** the rehearsal world has no parts cache (its recorded engines spent 48-71 s parsing
+  outlines; one was built in scratch for these runs, 2.6 GB, and deleted); a snapshot's `engineCommit` is main's
+  git HEAD, so byte-comparing snapshots across a commit on main differs for that alone; generation 0 of the
+  rehearsal store is not readable, so only the new side was read.
