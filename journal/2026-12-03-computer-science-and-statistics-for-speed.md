@@ -426,3 +426,34 @@ edits in their worktrees, the proofs nothing on disk but two empty folders. No b
 commit and to write results as each piece works, the proofs that gate the zlib1 install first. If the limit cuts
 them again before 13:00, the 13:45 check ends their leftover processes; the reminders fall in a later usage
 window.
+
+### The read's payloads in order and its index mapped: built and proven (branch `speed-read-order`, 98146916d; 12-03 08:20)
+
+Cut from `speed-read-blobs` (8b26a4280); Rust only, the launcher untouched; not merged, not installed.
+
+- **1c, `read --payloads ordered|serial [--depth 8]`:** rows sorted by pack and offset, payloads within 64 KiB of
+  each other read in one call (at most 8 MiB), over `depth` threads with their own handles; tiles and the relation
+  store.
+- **1b, `read --index map|load`:** the tile index and the relation index mapped only while their rows are looked
+  up, let go before any payload is read. No pack is mapped.
+- **The new behaviour is the binary's default.** Way back without touching the launcher:
+  `TILESTORE_READ_INDEX=load`, `TILESTORE_READ_PAYLOADS=serial` (a flag wins over the environment), or the saved
+  binary.
+- **Proof:** sha256 against the `speed-read-blobs` binary, 255 checks on 49 groups (16 rehearsal, the nine planet
+  groups of the earlier proof, 24 more planet groups), every flag combination on the first 25: none differ.
+  `cargo test` 16 (6 new).
+- **Warm, per read on the nine planet groups:** index 0.38 -> 0.00 s, payloads 0.12 -> 0.05, wall 2.07 -> 1.58:
+  0.45-0.49 s a read, 113-126 s over a day's 256 reads, almost all of it the index.
+- **Cold** (24 planet groups last read by the 12-01 day, nothing flushed, 12 read first by each binary, so per
+  GiB): payloads 9.55 -> 1.89 s per GiB, the relation store 6.95 -> 1.06; wall 2.38 -> 1.55 s a read. About 250 s a
+  day if every read were that cold. **Not claimed:** the 12-01 day's reads averaged 4.6 s of `secondsTiles`, far
+  above anything measured here (four reads at once, beside the engines); what a day saves needs a day on it.
+- **Index files and a mapped view:** only Rust replaces them (`compact` renames a new index over the newest and
+  removes older ones, `update` creates the new generation's), and the loop runs those one after another with the
+  reads, never beside them. On this machine a rename over and a remove of a mapped index both succeed and the view
+  keeps its rows; create-in-place fails (error 1224). The view lives for the lookups only, less than the old load.
+- **Not done:** the batch read (the 0.3-0.5 s process start a read stays), `day_metrics.store_reads` reporting the
+  new fields, four reads at once, `--depth` beyond 1, 8, 24. `ways` and `context` still load the index: they hold
+  it across payload reads.
+- Proof files: `.scratch/speed/read-order/` (`tilestore-order.exe`, `prove.py`, `table.py`, results). The worktree
+  is removed; the branch stays.
