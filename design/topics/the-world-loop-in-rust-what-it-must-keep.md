@@ -27,9 +27,10 @@ CUT `.scratch/planet-cut/`, DD `.scratch/planet-day/world-days/<D>/`, W the worl
 
 - L1. STOPPED exists: log `refusing: CUT/STOPPED says <text>`, exit 1, nothing else. Pinned: test_loop_rules `RunStartAndEnd`.
 - L2. Wait for the daily run (up to 3 h, `logs/scheduler.log`), the inputs (up to 1 h, `data/inputs.lock` with a live
-  pid), the monthly planet job (up to 8 h, then "no days this run", return with no publish). STOPPED is checked
-  again after the waits (H1, since 11-30): a stop written during them refuses as L1. Pinned: test_loop_rules
-  `RunStartAndEnd`, test_loop_hazards `Start`.
+  pid). STOPPED is checked again after the waits (H1, since 11-30): a stop written during them refuses as L1.
+  Pinned: test_loop_rules `RunStartAndEnd`, test_loop_hazards `Start`. Removed 12-03 with the planet job (owner:
+  not needed): the wait for the monthly planet job (up to 8 h, then "no days this run", no publish); the Rust loop
+  does not copy it.
 - L3. RUNNING is made exclusively (`open(..., "x")`, `claim_running`) as `"<iso> <pid>\n"`, before anything else
   of the run (H2, since 11-30; it used to be checked, then written after the binary's copy). If it exists: pid alive
   or unreadable: log `another run holds ...: not starting`, return (exit 0, no publish). Pid gone: log `taking
@@ -159,11 +160,11 @@ CUT `.scratch/planet-cut/`, DD `.scratch/planet-day/world-days/<D>/`, W the worl
   `logs/planet-store-<stamp>-<pid>.out`); `WORLD_T2_WORKERS=4` (set by PSD before import), `WORLD_FILE_POOL`,
   `WORLD_T2_KEEP_PBF`, `SCOQ_DAY_CACHE`, `SCOQ_ROOM_SIZED`, `SCOQ_HEAP_WAIT_MINUTES`, `SCOQ_QOS`, every `SCOQ_RUST_*`.
   Exit codes: 1 on a stop or L1's refusal; 0 when held, paused, short of memory for the gate (`MemoryBusy`), short
-  of disk, with no diff or notes yet, beside a live RUNNING, or after the monthly job's 8 h.
+  of disk, with no diff or notes yet, or beside a live RUNNING.
 
 ### 7. Not copied: hazards the Rust loop would fix (proposed, owner's call; each with a test that fails on the Python first)
 
-- H1. STOPPED is checked before L2's waits (up to 12 h) and RUNNING after them; check STOPPED again after the waits.
+- H1. STOPPED is checked before L2's waits (up to 12 h then; 4 h since 12-03) and RUNNING after them; check STOPPED again after the waits.
 - H2. RUNNING is checked, then written: two runs starting together both pass. Create it exclusively.
 - H3. `world.json` and `work/day.json` are written in place (WD 1136); write and replace, as `done.json` is.
 - H4. `planet store run ended: 0 days` after a stop (n is never set on SystemExit); count the days done.

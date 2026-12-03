@@ -87,7 +87,7 @@ A daily Task Scheduler job counts the world and publishes (`tools/stream/planet_
 task names, times and logs are in [OPERATING.md](OPERATING.md), "The daily picture"; what each is doing today is in
 [HANDOFF.md](HANDOFF.md). `schedule-inputs-add.ps1` registers the
 inputs job (run it as Administrator); `schedule-add.ps1`/`schedule-remove.ps1` belong to the retired city run
-([design/legacy-city-run.md](design/legacy-city-run.md)) and `schedule-planet-*.ps1` to the disabled monthly planet job.
+([design/legacy-city-run.md](design/legacy-city-run.md)).
 
 ## Goals: the original brief
 

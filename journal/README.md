@@ -70,3 +70,4 @@ section, named by the date in its heading. Code comments citing `HANDOFF, "<head
 - [2026-11-30-loop-hazards.md](2026-11-30-loop-hazards.md): The loop's hazard fixes (2026-11-30; owner: "Tonight"; merged after 11-30's publish)
 - [2026-12-01-site-texts-and-credits.md](2026-12-01-site-texts-and-credits.md): Site texts and credits brought up to date (2026-12-01)
 - [2026-12-03-computer-science-and-statistics-for-speed.md](2026-12-03-computer-science-and-statistics-for-speed.md): Computer science and statistics for speed (2026-12-03, 00:53-02:00; owner: "think what computer science, statistics etc can be applied to this project to speed it up")
+- [2026-12-03-the-planet-job-archived.md](2026-12-03-the-planet-job-archived.md): The planet job archived (2026-12-03; owner: not needed)

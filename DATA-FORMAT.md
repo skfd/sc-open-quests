@@ -22,10 +22,10 @@ data they are made from (the site's `terms/` page). All JSON is UTF-8. Dates are
   the extract in the footer; `poly` is the region's `.poly` (Geofabrik's, or for a clip's regions their
   cities' padded boxes, from `tools/clip_polygon.py`), used to clip notes and the planet history.
   `cadence` is `"daily"` (default) or `"weekly"`. A daily region is counted from its extract by
-  `run.py update`; a weekly one has no extract (`extract` and `url` are ignored) and is counted by
-  `run.py planet` from the planet history file: a slice at the file's replication timestamp each week, plus
-  the 1st of every month since 2017-01 not yet counted. Its snapshots' `source.url` is null and
-  `source.file` is `<id>-history-<YYMMDD>.osh.pbf@<time>`. Today every region is daily.
+  `run.py update`; a weekly one has no extract (`extract` and `url` are ignored) and nothing counts it:
+  `run.py planet`, which did from the planet history file, was removed on 2026-12-03 with the planet job. A
+  snapshot counted from a history slice (`tools/backfill_history.py months`) has `source.url` null and
+  `source.file` `<id>-history-<YYMMDD>.osh.pbf@<time>`. Every region is daily.
 - `config/cities.json`: `{ "cities": [ { id, name, relation, adminLevel, countryCodes: ["CA","CA-ON"],
   timeZone, population, landAreaKm2, boundary, region[, group][, aka][, populationSource] } ] }`. `group`
   (optional) names the city's country in the city picker when its region spans several. `name` is the English

@@ -1,5 +1,11 @@
 ## Planet job: monthly while nothing counts from it (2026-10-30)
 
+**Archived 2026-12-03 (owner: the planet job is not needed).** The world dailies replaced the city run, and a
+planet history file can still be fetched on demand (`osm-extracts fetch planet-history`, `osm-extracts recut`;
+`tools/backfill_history.py` for the months). Removed that day: `run.py planet`, `backfill_history.weekly()`, the task `kk-SCOpenQuests-planet` with
+`schedule-planet-*.ps1`, and the world loop's wait of up to 8 h for it. What follows is history, kept as written.
+[journal/2026-12-03-the-planet-job-archived.md](../../journal/2026-12-03-the-planet-job-archived.md)
+
 - **First update, measured.** `history-261005.osm.pbf` plus the 24 daily diffs 5137-5160 became
   `history-261029.osh.pbf` (158.8 GB) in one pass: 7,281 s, osmium peak 15.6 GB (osm-extracts estimated
   23.8 GB). Almost all of the time is the rewrite: the PBF is sorted, block-compressed and unindexed, so

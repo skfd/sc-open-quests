@@ -46,8 +46,11 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   [design/topics/checking-counts-against-streetcomplete.md](design/topics/checking-counts-against-streetcomplete.md)
 - **The other tasks (as of 12-01):** their schedule and logs are in [OPERATING.md](OPERATING.md), "The daily picture".
   Live: the Overture watcher has said since 11-27 that 11-18.0 is staged; nothing new expected before 12-16.0.
-  `kk-SCOpenQuests-d1window` is gone (checked 12-01). `kk-SCOpenQuests-planet` is disabled, its fate
-  decided in the city run's clean-up (Next 6). **Keep `data/cities.paused`** (owner 11-27) until that clean-up; note
+  `kk-SCOpenQuests-d1window` is gone (checked 12-01). `kk-SCOpenQuests-planet` is unregistered and the planet job
+  removed (as of 12-03; owner: not needed), with the loop's 8 h wait for it: loop code changed on main between
+  days, a no-op wait, live from the next run.
+  [journal/2026-12-03-the-planet-job-archived.md](journal/2026-12-03-the-planet-job-archived.md)
+  **Keep `data/cities.paused`** (owner 11-27) until that clean-up; note
   that `WD.quiet` has waited for nothing since 11-27, so the file now guards only the legacy `backfill_history`, and
   the loop still reads `logs/scheduler.log` (keep it too).
   [journal/2026-11-26-the-city-runs-clean-up-after-the-world-dailies-run-well.md](journal/2026-11-26-the-city-runs-clean-up-after-the-world-dailies-run-well.md)
@@ -107,11 +110,14 @@ every quest, never an easier subset (DESIGN.md, "Don't").
    Worker (`wrangler.jsonc`), the way back is `wrangler.static.jsonc` (`cloudflare/README.md`, "Share previews").
 6. **The city run's clean-up, after the 12-01 switch** (its condition is met: 11-27 to 11-30 published cleanly; as of
    11-30). "docs/ and config/ are as deployed; nothing to do", no data commit: `run.py`'s `update`/`download`/`count`/`backfill`, their tests,
-   `schedule-add.ps1`, README's Scheduling part, `WD.quiet`'s wait and `data/cities.paused`; decide
-   `kk-SCOpenQuests-planet` on the way (owner, 11-26: "handoff the further cleanup"). **Also (owner, 12-01 19:43):**
+   `schedule-add.ps1`, README's Scheduling part, `WD.quiet`'s wait and `data/cities.paused` (owner, 11-26: "handoff
+   the further cleanup"). **Also (owner, 12-01 19:43):**
    `planet_store_day.daily_run_going()` and its 3 h wait (it reads the dead task's `logs/scheduler.log`, unguarded: the
-   file deleted first crashes the loop at start), then `logs/scheduler.log`; `monthly_going()` too if the planet task
-   goes; rule L2 in the Rust-loop topic, and the tests that patch them (`test_loop_hazards`, `test_loop_rules`).
+   file deleted first crashes the loop at start), then `logs/scheduler.log`; the rest of rule L2 in the Rust-loop
+   topic, and the tests that patch it (`test_loop_hazards`, `test_loop_rules`).
+   **The planet part is decided and done (as of 12-03; owner: the planet job is not needed):** task unregistered,
+   `run.py planet`, `monthly_going()` and its tests removed, the topics marked archived. Left for this clean-up, as
+   it is the city run's code: `"cadence": "weekly"` (`region_cadence`, `regions_by_cadence`), which nothing counts now.
    [journal/2026-11-26-the-city-runs-clean-up-after-the-world-dailies-run-well.md](journal/2026-11-26-the-city-runs-clean-up-after-the-world-dailies-run-well.md)
 7. **Overture 12-16.0, the first unattended monthly release:** the watcher prepares it (`narrow`, `propose`, `auto`, the
    judge: `claude-opus-5-5` at high effort), the operator gets only exceptions; switch on 2027-01-01 (as of 11-26; owner,

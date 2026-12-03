@@ -326,8 +326,8 @@ W, DD and CUT are OPERATING.md's shorthands (see Operations).
 - **Planet cut** (the cut, scut). The store built from a planet file (or a history file at `--at T`) by
   `tilestore scut`, three passes and buckets; it becomes generation 0. → [tilestore/src/main.rs and stream.rs,
   headers](../tilestore/src/main.rs); [the-planet-cut-designed.md](../design/topics/the-planet-cut-designed.md)
-- **Planet history file** (`.osh.pbf`). Every version of every object: the source of the cut and of past months. Its
-  monthly task is disabled. → [OPERATING.md §6](../OPERATING.md)
+- **Planet history file** (`.osh.pbf`). Every version of every object: the source of the cut and of past months. Fetched
+  on demand; the monthly job that refreshed it was removed 2026-12-03. → [OPERATING.md §6](../OPERATING.md)
 - **Prepare** (`world_day.prepare`). Before the store's update: the diff read once, the changed ways' old geometry from
   generation D-1, the node places, the rows of changed keys, the store context at D-1.
   → [tools/stream/world_day.py, module docstring](../tools/stream/world_day.py)
@@ -575,18 +575,20 @@ W, DD and CUT are OPERATING.md's shorthands (see Operations).
 
 - **City run** (per-city run). Each region's extract counted per city into `data/archive/` by `run.py update`; retired
   11-26, its code kept until its clean-up. → [design/legacy-city-run.md](../design/legacy-city-run.md)
-- **City-run commands** (`run.py update`, `count`, `download`, `backfill`, `planet`, `migrate-archive`;
+- **City-run commands** (`run.py update`, `count`, `download`, `backfill`, `migrate-archive`;
   `tools/backfill_history.py`). → [design/legacy-city-run.md, "Commands"](../design/legacy-city-run.md)
 - **data/archive snapshots**. From the city run, still read by `run.py history` and the facts.
   → [OPERATING.md §9](../OPERATING.md)
-- **Monthly / weekly planet job** (`kk-SCOpenQuests-planet`, disabled; `"cadence": "weekly"`). Refreshed the history file
-  and re-cut the clips; the loop still waits up to 8 h while it reads "Running". → [OPERATING.md §1](../OPERATING.md);
+- **Monthly / weekly planet job** (`run.py planet`, task `kk-SCOpenQuests-planet`). Archived 2026-12-03 (owner: not
+  needed): task, command and the loop's wait for it are removed. It refreshed the history file, re-cut the clips and
+  counted their months; a history file is now fetched on demand. `"cadence": "weekly"` is still read, but nothing
+  counts such a region. → [the-planet-job-monthly-with-clips.md](../design/topics/the-planet-job-monthly-with-clips.md);
   [weekly-planet-job.md](../design/topics/weekly-planet-job.md)
 - **PART_SERIES_DAYS** (35). The window of a part's series in `docs/data/history/<city>/`. → [run.py, line 784](../run.py)
 - **Region** (`config/regions.json`). One engine run: one time zone, its cities, its archive. From the city run, still
   read: the gate's four `europe-*` regions and `run.py history` use it. → [DATA-FORMAT.md, "Inputs"](../DATA-FORMAT.md);
   [OPERATING.md §9](../OPERATING.md)
-- **schedule-add.ps1 / schedule-remove.ps1 / schedule-planet-*.ps1**. The retired tasks' registration scripts.
+- **schedule-add.ps1 / schedule-remove.ps1**. The retired city task's registration scripts.
   → [OPERATING.md §1](../OPERATING.md)
 - **scheduler.log / WD.quiet / data/cities.paused**. The dead run's log, still read by the loop (deleting it makes every
   run die unless `--no-wait`); a wait that has waited for nothing since 11-27; a pause file kept on the owner's word.

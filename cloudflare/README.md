@@ -9,7 +9,7 @@ itself only. DESIGN.md, "Hosting on Cloudflare", says why and how.
   `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. It's a user token named "sc-open-quests deploy":
   Workers, R2 and Pages on the one account, plus DNS, Zone read and Workers Routes on comentality.com.
   R2's S3 credentials are derived from it, so there's no second key.
-- **Publish, daily:** `run.py update` (and `planet`) runs `python tools/cloud_publish.py` after its git
+- **Publish, daily:** `run.py update` runs `python tools/cloud_publish.py` after its git
   push. It syncs `docs/` to the R2 bucket `sc-open-quests`, then runs `wrangler deploy`, which uploads
   the files that changed (first upload 42 s, an unchanged one 20 s). The sync goes first because it
   holds the guard: it refuses a `docs/` that looks partial and deletes at most 2,000 objects a run,

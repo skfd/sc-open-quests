@@ -114,8 +114,8 @@ sc-open-quests/
 ### The orchestrator (`run.py`)
 
 - **Start at** `main` (the argument parser), then `inputs`, `site`, `history`, `check_release`.
-- **Run:** `python run.py inputs | site | history | check-release`. `download`, `count`, `backfill`, `update` and
-  `planet` are the retired city run's ([../design/legacy-city-run.md](../design/legacy-city-run.md));
+- **Run:** `python run.py inputs | site | history | check-release`. `download`, `count`, `backfill` and `update`
+  are the retired city run's ([../design/legacy-city-run.md](../design/legacy-city-run.md); `planet` was removed 2026-12-03);
   `migrate-archive` is an old one-time move of snapshots.
 - **Never:** import a third-party package at module level: `run.py` is standard library only.
 
@@ -264,11 +264,10 @@ One line each, from the file's own docstring or header.
 
 **City run, LEGACY** (retired 2026-11-26; kept until its clean-up):
 
-- `tools/backfill_history.py`: monthly history from the planet history file. Still imported by `run.py`
-  (`planet`) and by `tools/world_cells.py` (its quiet window), so it cannot simply go.
+- `tools/backfill_history.py`: monthly history from the planet history file. By hand only since the planet
+  job went (2026-12-03); still imported by `tools/world_cells.py` (its quiet window), so it cannot simply go.
 - `tools/clip_polygon.py`: a clip's polygon and its regions' `.poly` files.
 - `schedule-add.ps1`, `schedule-remove.ps1`: the city run's scheduled task.
-- `schedule-planet-add.ps1`, `schedule-planet-remove.ps1`: the monthly planet job's task (disabled).
 - `schedule-inputs-add.ps1` is **live**: it registers the inputs task.
 
 **One-offs and early measurements** (kept as they ran):
