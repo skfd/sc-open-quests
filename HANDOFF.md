@@ -9,14 +9,13 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 
 ## Now
 
-- **No day has run since 12-01; the disk has room for one again (as of 12-03 02:30): 126.2 GiB free, a day
-  needs 115.** 12-02's day was refused at 87; the owner let `.scratch/tiles`' old stores go (32.2 GiB) and then
-  `.scratch/stream`'s (17.1), after **another project's Overpass import in Docker (container `brave_noyce`, since
-  02:13, not ours, not touched) took about 10 GiB and was still growing.** 12-03's 14:45 run should take 12-02's
-  day and refuse 12-03's (a day ends about 13 lower). Reminders in this session: 13:45 the disk is checked;
-  **18:30 that day is checked** (the list in the next item) **and, if its gate passed and it is published,
-  `world-1101/files/*/world.bin` is deleted** (52.7 GiB; owner: "Yes, tonight"); `world-1101/days/` stays (12-01's
-  records are only there). If a reminder did not run: do it by hand in the gap.
+- **No day has run since 12-01; the disk has room again (as of 12-03 03:00): 141 GiB free, a day needs 115.**
+  12-02's day was refused at 87; the owner let the old stores in `.scratch/tiles` (32.2 GiB) and `.scratch/stream`
+  (17.1) go. (About 30 GiB came and went
+  overnight, unexplained.) 12-03's 14:45 run should take 12-02's and 12-03's days. Reminders in this session: 13:45 the
+  disk is checked; **18:30 the first day on the new world is checked** (the list in the next item) **and, if its
+  gate passed and it is published, `world-1101/files/*/world.bin` is deleted** (52.7 GiB; owner: "Yes, tonight");
+  `world-1101/days/` stays (12-01's records are only there). If a reminder did not run: do it by hand in the gap.
   [journal/2026-12-03-computer-science-and-statistics-for-speed.md](journal/2026-12-03-computer-science-and-statistics-for-speed.md)
 - **Switched to Overture 11-18.0 (as of 12-01 23:37): the live world is `.scratch/planet/world-2026-11-18.0`,
   seeded at 12-01; the HOLD lifted (owner, 22:50: "Adopt and lift it").** Cutover 18:29-23:32, its gate PASS +11,
@@ -35,14 +34,10 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   ([design/topics/the-world-day-resumable.md](design/topics/the-world-day-resumable.md)).
   **The loop's hazard fixes are live from 12-01 14:45** (merged 11-30 17:10; rules in
   [design/topics/the-world-loop-in-rust-what-it-must-keep.md](design/topics/the-world-loop-in-rust-what-it-must-keep.md)
-  L1-L7); 12-01's run under them was checked. A day stopped before 11-30 and resumed after reruns its
-  cover (H7; slower, same result). [journal/2026-11-30-loop-hazards.md](journal/2026-11-30-loop-hazards.md)
-- **Power-throttling trial on the world day: its four days run 12-01 (as of 11-30 17:30).** `tools/stream/qos.py`
-  sets the day's processes off power throttling when `data/qos.txt` (gitignored) says `high`, and records each
-  process (`logs/qos/<run>-procs.csv`), the cores (`W/days/<D>/cores.csv`, `qos.json`) and each engine's CPU seconds.
-  11-28 default (1,899 processes, 0 set), 11-29 high (2,055 set, 0 failed), 11-30 high (2,048 set, 0 failed), 12-01
-  default, then the bare `default`. python.exe reads `below normal` on both modes (Task Scheduler's default), so `high`
-  changes throttling only, not priority. Way back: edit that file, or `SCOQ_QOS=off`. Judged on 12-02 (Next 5).
+  L1-L7); 12-01's run under them was checked. [journal/2026-11-30-loop-hazards.md](journal/2026-11-30-loop-hazards.md)
+- **Power-throttling trial on the world day: its four days are done and judged, Next 3 (as of 12-03).**
+  `tools/stream/qos.py` sets the day's processes off power throttling when `data/qos.txt` (gitignored, the
+  owner's) says `high`; it says `default` now. Way back: edit that file, or `SCOQ_QOS=off`.
   [design/topics/the-world-day-off-power-throttling.md](design/topics/the-world-day-off-power-throttling.md)
 - **Checks against StreetComplete (as of 11-28 20:10; owner chose "a").** Merged into main: `tools/oracle_check.py`
   (SC's own classes against the engine; four cities equal for all 52 custom and 140 filter quests) and
@@ -77,8 +72,11 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 
 ## Waiting on the owner
 
-- **Disk, if 14:45 refuses the day again (as of 12-03 02:30):** still kept on the owner's word: P3's rehearsal
-  data (frees 23.1 GiB), `rectgroups` and `storecheck` (12.4). Docker's `docker_data.vhdx` (46.6 GiB) only grows.
+- **The power-throttling trial: alternate the mode by day for ten more days? (as of 12-03)** Two days an arm
+  cannot tell (Next 3). Proposed: dated lines in `data/qos.txt`, `high` and `default` in turn, then
+  `python tools/stream/day_model.py qos`. The owner's trial and file: not changed.
+- **Disk, if a 14:45 run refuses a day again:** still kept on the owner's word: P3's rehearsal data (frees
+  23.1 GiB), `rectgroups` and `storecheck` (12.4).
 - **Read the new docs (as of 12-01 15:45).** [OPERATING.md](OPERATING.md), [CONTRIBUTING.md](CONTRIBUTING.md) and
   `contributing/`; look at the Mermaid diagrams on GitHub (not render-checked). Eight code findings, not changed, are
   at the end of [journal/2026-12-01-documentation-as-a-project.md](journal/2026-12-01-documentation-as-a-project.md)
@@ -86,8 +84,7 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   data reusers and site visitors: not now (owner, BACKLOG). In a gap: `python -m pytest --collect-only -q` finds the
   same tests under the new `pytest.ini`.
 - **Glance at the share-preview Worker's requests and CPU** in the Cloudflare dashboard over the first days (as of
-  11-27 20:40; $5 limit, past it the home page fails with error 1103). Telegram showed a neighbourhood link right
-  (owner, 20:35): its number, "As of Nov 27", and the site card.
+  11-27 20:40; $5 limit, past it the home page fails with error 1103).
 
 ## Next, in order
 
@@ -101,11 +98,11 @@ every quest, never an easier subset (DESIGN.md, "Don't").
    `world_publish.daily` publishes no day past seed + 64 and exits 1 (`--past-horizon` overrides); the loop's publish
    warns 7 days before. 29 tests; merged cleanly onto main at 11-27. Open: days joined from the old world after a late
    switch are judged by the new seed. [journal/2026-11-27-the-horizon-guard.md](journal/2026-11-27-the-horizon-guard.md) (on the branch)
-3. **Judge the power-throttling trial on 12-02 (as of 11-30):** per engine key (`engines.json` "cpu s", "total s")
-   and per step (`steps.json`) for 11-29/11-30 (`high`) against 11-28/12-01 (`default`), plus the slow cores'
-   share in each day's `cores.csv`; the compare script is not written yet. Then leave the result in
-   osmium-windows-fast's README "Cause 3", "who is affected" (a scheduled headless pipeline), and decide the bare
-   line of `data/qos.txt`.
+3. **The power-throttling trial, judged 12-03: it cannot tell (as of 12-03).** `python tools/stream/day_model.py
+   qos`: under `high` the serial steps ran at 0.45-0.64 of the default days' and the days were shorter (6,201 and
+   7,411 s against 7,476 and 8,675), the engines' own clocks 5-18% longer; two days an arm, days of different sizes.
+   Open: more days (Waiting on the owner), then osmium-windows-fast's README "Cause 3" and the bare line of
+   `data/qos.txt`.
 4. **Release day (12-01 at the earliest):** redraw the share card (`python design/project_card.py && python
    design/render_share_card.py`, in a loop gap), look at `docs/img/share-card.png`, commit. From then on the 11:15
    `site` run redraws it when the world has a day in a later month (first automatic redraw 12-02, headless Edge
@@ -133,12 +130,17 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 9. **The engine guard, after the 12-01 switch (as of 12-01; owner: "Ride the monthly reseed"):** the seed's engine
    recorded in `W/world.json`, the loop stopping on a changed engine unless declared count-neutral; then OPERATING.md
    and recipes. [design/topics/engine-fixes-ride-the-monthly-reseed.md](design/topics/engine-fixes-ride-the-monthly-reseed.md)
-10. **The speed plan: building (as of 12-03 02:20; owner, 02:00: "ok go ahead with build"; the plan's three
-    proposals taken as accepted).** Three agents in their own worktrees: stage 0's tool (`tools/stream/day_model.py`,
-    not imported by the loop), the read's timers and `--blobs` (0b, 1a), the class-data archive (2a). **Nothing is
-    installed before 12-03's day; then one install a day in the evening gap (OPERATING.md section 5), each proven
-    equal.** If restarted: `git worktree list` and `git branch` show the agents' branches; their reports go to the
-    journal. Not started: the engine's job list (2b).
+10. **The speed plan: what is built, and the installs (as of 12-03 03:00; owner, 02:00: "ok go ahead with
+    build").** On main: stage 0's tool, `tools/stream/day_model.py` (read-only, not imported by the loop). Proven,
+    not merged: **branch `speed-read-blobs`** (the read's finer timers and `--blobs`; its default output is the old
+    binary's, byte for byte on 26 groups; proofs in `.scratch/speed/`). Measured and dropped: the class-data
+    archive (branch `speed-engine-cds`, BACKLOG). **Installs, one a day in the evening gap by OPERATING.md
+    section 5, never after a failed gate:** (1) the first evening after a day has passed on the new world:
+    `speed-read-blobs` with `SCOQ_READ_BLOBS` unset (merge, its tests, the old exe saved, `cargo build --release`
+    in main's `tilestore/`, one rehearsal read equal by sha256 from both exes); (2) a day later: zlib1 as the
+    read's default, the env as the way back, once one engine run on a zlib1 file gives the zlib6 file's rows.
+    **Next to build, in a gap:** `-XX:TieredStopAtLevel=1` measured on a real tier 1 input; payloads read in
+    offset order and a batch read (1c, 1b); both sides of a tier 2 group in one launch (2b).
     [design/topics/speed-after-release-1-the-build-plan.md](design/topics/speed-after-release-1-the-build-plan.md)
 
 ## Parked

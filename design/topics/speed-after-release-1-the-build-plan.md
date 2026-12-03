@@ -22,6 +22,25 @@ starts, an index loaded 256 times, blobs compressed to be inflated a minute late
   (the whole day twice, a switch off and on: 6,947 outputs equal), the engine's `--dump-state` rows compared.
 - Disk and the commit charge bind before the CPU does. Each stage says what it takes of either.
 
+### As of 12-03 03:00: what is built and what the measures changed
+
+- **Stage 0's tool is on main** (`tools/stream/day_model.py`: `model`, `limits`, `cores`, `qos`, `publish`). The kept
+  days mix too many regimes for the model to split the wall yet; days from 12-02 on will.
+- **Branch `speed-read-blobs`** holds 0b and 1a, proven (the new binary's default output is the old one's byte for
+  byte on 26 groups; zlib1 and raw inflate to the same bytes). **zlib1, not raw:** 49% off the write (about 150 s a
+  day) for files 6% larger; raw is 61% for files 2.2 times the size. Installs: the binary with the switch unset,
+  then, a day later, the switch.
+- **1b is worth about 200 s a day** (the index load is 0.4 s a read, the process's start 0.3-0.5 s), and **1c is at
+  least its equal:** cold, the payload reads lead and the relation store is two thirds of them.
+- **2a is measured and dropped:** the archive saves 0.15-0.18 s a start (75-90 engine-seconds a day). The JVM's boot
+  is 0.1-0.2 s, so 2d (workers on a queue) has nothing to recover there either. Branch `speed-engine-cds` is kept.
+- **New, 2e:** `-XX:TieredStopAtLevel=1` for tier 1 and the note engines: a third less CPU on a 6 s run with the
+  same wall alone, two thirds less on a note run. To measure on a real tier 1 input.
+- **2b and 2c stand as the engine's lever:** the start-up they share is the engines' own (2,488 engine-seconds).
+- **The power-throttling trial cannot tell on two days an arm**, but the serial steps ran at about half the time
+  under `high`: alternate the mode by day for ten days (proposed to the owner).
+- The numbers: the journal entry of 12-03, its last three sections.
+
 ### Stage 0: measure (read-only but for timers; first, in gaps)
 
 | | What | Where |
@@ -113,8 +132,9 @@ Months coarse to fine, each exact; one sweep of a file's history for all its sli
 
 ### Order
 
-0a, 0d, 0e, 0f (no day needed) → 0b with 1a (one binary) → 2a → 0c → 1b → 2b → 2c → 5 in any gap → 3 and 4 with the
-Rust loop. One install a day, so stages 1 and 2 are about a week of days once days run again.
+As of 12-03 03:00 (0a, 0d, 0e, 0f done; 2a dropped): the `speed-read-blobs` binary with its switch unset → the
+switch to zlib1 → 2e if its measure holds → 1c and 1b (one binary) → 2b → 2c → 5 in any gap → 3 and 4 with the Rust
+loop. One install a day, in the evening gap, by OPERATING.md section 5.
 
 ### Open, for the owner
 

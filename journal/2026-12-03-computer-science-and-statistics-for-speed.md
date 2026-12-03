@@ -261,3 +261,104 @@ reads. Built by an agent in a worktree (removed after the merge). Its findings o
 - **Not done:** the group count and PBF MB into `day.json` and the model wired into `day_metrics.py report` both
   touch files the loop imports; they go in with an install. `finish: tier 2 engine` in `steps.json` is tier 2's wall
   less the reads, not engine time.
+
+### The read's timers and blobs, built and proven; the class-data archive, built and found small (12-03, 02:15-02:55)
+
+Two more agents, each in its own worktree; both worktrees are removed, the branches kept and renamed, the small
+proof files copied to main's `.scratch/speed/read-blobs/` and `.scratch/speed/engine-cds/`. Neither branch is merged.
+
+**Branch `speed-read-blobs` (8b26a4280; stages 0b and 1a).**
+
+- `tilestore read --blobs zlib6|zlib1|raw`, default zlib6, for `read` only (`pbf::blob_as`; `at` keeps zlib 6). The
+  stats gain `blobs`, `secondsIndex`, `secondsKeys`, `secondsPayloads` (tiles and the relation store),
+  `secondsRelPayloads`, `secondsDecode`; the four parts sum to `secondsTiles`, which keeps its meaning.
+  `world_day.read_blobs()` passes `--blobs` only for `SCOQ_READ_BLOBS=zlib1|raw`, checked at import so a wrong value
+  stops the loop before a day is taken; `day_metrics.store_reads` sums the new parts and keeps tiles and parts on
+  the `longest` rows; `tilecheck/blobcmp.py` is new. Tests: Rust 10 pass (3 new), `test_day_metrics` 7,
+  `test_day_cache` 15, `test_world_day` 6.
+- **Proof, all equal:** the old binary against the new one with no flag, by sha256: 16 of 16 rehearsal groups, 9
+  planet groups (11-17's kept boxes on generation 30) and one made up. zlib1 and raw against zlib6, blob by blob,
+  types and inflated bytes in order: equal on all 16 + 9; `pbfcmp` equal on three. Not done: an engine run on a
+  zlib1 or raw file.
+- **Measured on the planet store, alone, five warm rounds, medians:**
+
+  | group (zlib6 MB) | `secondsWrite` z6 / z1 / raw | `seconds` z6 / z1 / raw |
+  |---|---|---|
+  | f11 (287) | 2.01 / 1.04 / 0.81 | 4.22 / 3.26 / 3.04 |
+  | f8 (262) | 1.75 / 0.88 / 0.65 | 3.57 / 2.73 / 2.49 |
+  | f6 (233) | 1.59 / 0.82 / 0.62 | 3.63 / 2.86 / 2.66 |
+
+  zlib1 takes 49% off the write, raw 61%; the files are 1 : 1.064 : 2.22. Against 12-01's 303 s of write that is
+  about 150 s for zlib1 if it holds under load. **zlib1 is the one: raw buys 35 s more for files twice the size.**
+- **The index load is about 0.4 s a read** (0.35-0.45; 0.63 the first time), whatever the group: about 100 s of
+  12-01's 1,176 s of `secondsTiles`, reckoned. The process's own start and exit are another 0.3-0.5 s a read. So a
+  batch read (1b) is worth about 200 s a day, not more.
+- **Cold, the payload reads lead, and most of that is the relation store:** over ten first reads (50.5 s) payloads
+  20.6 s (the relation store 14.0), write 11.9, index 6.5, merge 6.2, decode 5.0; on repeats payloads fell to 2.3 s
+  of 33.8. That points at 1c (payloads sorted by offset and read at depth) as much as at 1b.
+- **12-01's reads cost 1.08 ms of `secondsTiles` a tile, 4 to 15 times what a read costs alone:** the rest is what
+  runs beside them. f127 is not explained (12-01's boxes are gone; stand-ins with 10,000 to 16,000 rectangles read
+  in 2-4 s); it held 17% of the day's rectangles, so it is probably long by tile count. The next day on this binary
+  says, from the `longest` rows.
+
+**Branch `speed-engine-cds` (e0e7d4c47; stage 2a and the JVM's boot, 0c in part).** Measured on main's install,
+read-only, the machine idle, `-Xmx4g`, 10 runs each, interleaved:
+
+| Run | Wall without / with the archive | CPU without / with |
+|---|---|---|
+| `java -version` | 0.08 s | 0.09 s |
+| engine `help` | 0.18 / 0.13 | 0.19 / 0.12 |
+| a note run (empty PBF, Bremen's notes and parts) | 1.04 / 0.86 | 3.82 / 3.52 |
+| Bremen 21 MB, no area pass | 6.23 / 5.84 | 79.9 / 80.6 |
+| Bremen with the area pass | 10.79 / 10.35 | 150.6 / 151.9 |
+
+- **The JVM's boot is small: 0.1-0.2 s.** The plan's "512 starts" was never the cost; the engines' own start-up
+  (the group's boundaries and parts, 2,488 engine-seconds on 12-01) is. A note run takes 1.0 s alone and 2.8 s
+  (median) inside a day: the rest is the other engines beside it.
+- **The archive saves 0.15-0.18 s a start** (resolved only on the note run: less in 10 of 10): 75-90 engine-seconds
+  a day, less in wall. Below the plan's guess (0.3-1 s). The JBR has no base archive, so it is a static one
+  (`-XX:DumpLoadedClassList`, `-Xshare:dump`); 2,225 of 2,483 classes came from it; not used at heaps of 32 g or
+  more; a stale archive is not silent (`[warning][cds] ...`), though the run and its output stand.
+  `tools/engine_cds.py` (`make`, `check`, `drop`), wired into `stream.engine`, the note engines and
+  `run.engine_env`, inert until `make` is run; 13 tests. **Not installed and not planned: too little for a step
+  added to every engine install. The branch is kept.**
+- **Better, measured but not wired in: `-XX:TieredStopAtLevel=1` (the first compiler only).** The note run: 0.22 s
+  less wall (10 of 10) and CPU 3.31 -> 1.17 s; the 6 s run: wall the same, CPU 78.9 -> 54.7 s. With four engines at
+  once the CPU is what the others wait for: tier 1 used 5,602 CPU-seconds on 12-01 and the notes 1,216. A flag in
+  `JAVA_OPTS` for tier 1 and the note engines only (tier 2's long runs need the second compiler); it cannot move a
+  count. To measure on a real plan file's tier 1 input before it is proposed for an install.
+- Output equality here is not byte equality: two plain runs already differ in the snapshot's `runSeconds` and the
+  dump's record order. With those set aside, every run with the archive equals one without.
+
+**The disk, unexplained (02:30-02:55):** free went 126.0 (02:30) -> 109.5 (about 02:50) -> 108.0 (02:53) -> 140.6
+(02:54) and stayed (141.1 at 02:56). Docker's file is not sparse and stood at 49.4 GiB; the import had ended (its
+server container up since 02:31); the agents' worktrees held 0.2 GiB each; no process showed the writes. About 30
+GiB was held by something for an hour and given back. So `.scratch/stream` need not have gone; the margin is 26 GiB.
+
+### Moved out of HANDOFF.md at 03:05 (verbatim): the power-throttling trial's Now item
+
+- **Power-throttling trial on the world day: its four days run 12-01 (as of 11-30 17:30).** `tools/stream/qos.py`
+  sets the day's processes off power throttling when `data/qos.txt` (gitignored) says `high`, and records each
+  process (`logs/qos/<run>-procs.csv`), the cores (`W/days/<D>/cores.csv`, `qos.json`) and each engine's CPU seconds.
+  11-28 default (1,899 processes, 0 set), 11-29 high (2,055 set, 0 failed), 11-30 high (2,048 set, 0 failed), 12-01
+  default, then the bare `default`. python.exe reads `below normal` on both modes (Task Scheduler's default), so `high`
+  changes throttling only, not priority. Way back: edit that file, or `SCOQ_QOS=off`. Judged on 12-02 (Next 5).
+  [design/topics/the-world-day-off-power-throttling.md](design/topics/the-world-day-off-power-throttling.md)
+
+### The handoff after the build (03:05)
+
+HANDOFF's Now says the disk (141 GiB free, a day needs 115), its Next 10 what is built and the two installs in
+order, its Next 3 the trial's verdict, and "Waiting on the owner" the proposal to alternate the mode by day.
+Nothing was installed and nothing built on main but `day_model.py`; no build or install starts before the 14:45
+run and its publish.
+
+Also cut from HANDOFF.md at 03:10, verbatim, to keep it short:
+
+> About 30 GiB came and went between 02:10 and 02:54, unexplained (another project's Overpass import ran
+> in Docker then). 12-03's
+
+> 12-01's run under them was checked. A day stopped before 11-30 and resumed after reruns its
+> cover (H7; slower, same result).
+
+> past it the home page fails with error 1103). Telegram showed a neighbourhood link right
+> (owner, 20:35): its number, "As of Nov 27", and the site card.

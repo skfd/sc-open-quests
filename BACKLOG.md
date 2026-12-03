@@ -54,6 +54,9 @@ it moves to HANDOFF.md's Next and leaves here.
   the gate's four engines (279 s); the publish's tail; the children uploads may double from 11-30 (a forecast). The
   tier 2 reads were looked at on 12-03 and are stage 1 of the speed plan (HANDOFF, Next).
   [journal/2026-11-26-performance-review-of-the-traces-and-logs.md](journal/2026-11-26-performance-review-of-the-traces-and-logs.md)
+- **A class-data archive for the engine's JVM** (12-03: built on branch `speed-engine-cds`, measured, not installed):
+  0.15-0.18 s a start, 75-90 engine-seconds a day, for a step added to every engine install.
+  [journal/2026-12-03-computer-science-and-statistics-for-speed.md](journal/2026-12-03-computer-science-and-statistics-for-speed.md)
 - **The StreetComplete checks' follow-ups (11-28):** `Gating.gateOf` per position for typed country codes (DC
   AddCycleway +53), Toronto's -13 AddHousenumber, a border-crossing world cell through the oracle. (The upstream
   report of the address-grid quirk was filed on 2026-12-01: https://github.com/streetcomplete/StreetComplete/issues/7428.)
