@@ -416,3 +416,13 @@ Put to the owner at 03:03, in the session's message: (1) "May a session install 
 - **The gap until 13:30 is used for building** (the next one for engine runs is 12-04's morning): four agents, see
   HANDOFF Next 10. Limits given to each: 3 GiB of disk, stop by 13:00 with no child process left, no install, no
   write under main's `.scratch` but `.scratch/speed/`, nothing under `docs/`.
+
+### The four builds cut by the usage limit, resumed (12-03 08:10)
+
+All four agents stopped before 05:50 on the account's 5-hour usage limit ("resets 5:50am"), mid-work: the read's
+order had one commit (28d9cde88 on `speed-read-order`), the engine guard and the paired tier 2 only uncommitted
+edits in their worktrees, the proofs nothing on disk but two empty folders. No build process was left running
+(checked 08:06; 138.9 GiB free). Owner, 08:05: "continue". All four resumed at 08:10 with the same limits, told to
+commit and to write results as each piece works, the proofs that gate the zlib1 install first. If the limit cuts
+them again before 13:00, the 13:45 check ends their leftover processes; the reminders fall in a later usage
+window.

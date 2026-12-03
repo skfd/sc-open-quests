@@ -139,7 +139,8 @@ every quest, never an easier subset (DESIGN.md, "Don't").
     check):** that zlib1 proof and `-XX:TieredStopAtLevel=1` on real tier 1 input (`.scratch/speed/`); payloads
     read in offset order and the index mapped (1c, 1b; branch `speed-read-order`); the engine guard (Next 9;
     branch `engine-guard`); both sides of a tier 2 group in one launch (2b; branch `speed-t2-paired`). None is
-    installed by its builder. If a session finds them unfinished: the branches hold what was committed.
+    installed by its builder. The account's usage limit cut all four before 05:50; resumed 08:10 (as of 12-03
+    08:15). If a session finds them unfinished: the branches hold what was committed, the worktrees the rest.
     [design/topics/speed-after-release-1-the-build-plan.md](design/topics/speed-after-release-1-the-build-plan.md)
 
 ## Parked
