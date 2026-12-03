@@ -9,17 +9,17 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 
 ## Now
 
-- **STOPPED since 12-03 16:57: the first day on the new world (12-02's) passed its gate (+11) and then failed
-  `loc check`: 30 of 128,329,391 nodes differ (as of 12-03 19:00).** Understood: the node file is right, **the
-  Europe clip of 12-02 is wrong in those nodes.** osm-extracts filled 321 missing way nodes from the live API at
-  16:18Z on 12-02, and 30 of them had been moved at 09:03:53Z that day (changeset 192742120), nine hours after
-  the clip's instant; the ten the log lists all carry that changeset's positions. **A resume fails the same
-  check again** until the clip is repaired or the check told of them: the owner's choice (Waiting on the owner).
-  Nothing was deleted: `world-1101/files/*/world.bin` (52.7 GiB) stays until that day is done and published;
-  `world-1101/days/` stays always. **Disk: 31.7 GiB free at 18:30** (the open day holds D-1's rows, about 52 GB,
-  until its checks pass; Docker's file grew 8.5 GiB today, another project's import). A new day needs 115: if
-  short when one is due, `rectgroups` + `storecheck` (12.4), then P3's rehearsal data (23.1), may go (owner,
-  12-03 03:05). No install while a day is stopped (Next 10).
+- **12-02's day (the first on the new world) is running again since 12-03 18:49, resumed at the store's
+  checks (as of 12-03 18:55).** It passed its gate (+11) at 16:53 and STOPPED at 16:57 on `loc check`, 30 nodes:
+  the Europe clip of 12-02 held 30 API-filled nodes nine hours newer than its instant. **Repaired on the owner's
+  word** (the 30 set to their versions at 12-02T00:00Z; the check then 0 differ; the old file and meta in
+  `.scratch/anomalies/`, delete once the day is done), STOPPED deleted (copy in `.scratch/anomalies/`).
+  **To do when this run has published:** check gate PASS, the publish line, no STOPPED; then delete
+  `world-1101/files/*/world.bin` (52.7 GiB; owner: "Yes, tonight"; `world-1101/days/` stays) and start the task
+  again for 12-03's day (it needs 115 GiB free and will have been refused). The building session watches the
+  run and does this; else by hand. **Disk:** 56.6 GiB free at 18:49 after `rectgroups`, `storecheck` and P3's
+  rehearsal data went (35.5 GiB, the standing yes: the resume's `cut` stops under 40); another project's osmium
+  runs and Docker are taking disk tonight. No install while a day is stopped or running (Next 10).
   [journal/2026-12-03-computer-science-and-statistics-for-speed.md](journal/2026-12-03-computer-science-and-statistics-for-speed.md)
 - **Switched to Overture 11-18.0 (as of 12-01 23:37): the live world is `.scratch/planet/world-2026-11-18.0`,
   seeded at 12-01; the HOLD lifted (owner, 22:50: "Adopt and lift it").** Cutover 18:29-23:32, its gate PASS +11,
@@ -68,18 +68,12 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   tests on both loops, shadow days, the merge between days. Never beside a running day (14:45 until publish). Plan:
   [design/topics/the-world-loop-in-rust-what-it-must-keep.md](design/topics/the-world-loop-in-rust-what-it-must-keep.md)
   §8; story: [journal/2026-11-28-rust-for-the-world-days-python.md](journal/2026-11-28-rust-for-the-world-days-python.md)
-- **Worktrees (as of 11-30):** `.claude/worktrees/agent-a9b152efd4c2e1246` (P3's 28.6 GB rehearsal data, kept for three
-  traces), `.claude/worktrees/agent-ac85a897205a71a0d` (`gate-beyond-europe`, merges after 12-01),
+- **Worktrees (as of 11-30):** `.claude/worktrees/agent-a9b152efd4c2e1246` (P3's; its rehearsal data deleted 12-03), `.claude/worktrees/agent-ac85a897205a71a0d` (`gate-beyond-europe`, merges after 12-01),
   `../sc-open-quests-place-ids` (branch `place-ids`, merged), `../sc-open-quests-rust-day` (`rust-world-day`). Leave
   all four.
 
 ## Waiting on the owner
 
-- **How to get past 12-02's `loc check` (as of 12-03 19:00; asked in the building session).** (a) Repair the
-  clip `~/Code/.osm-data/europe/europe-2026-12-02.osm.pbf` (osm-extracts' file, pinned): the 30 nodes set to
-  their positions at 12-02T00:00Z, then delete STOPPED and start the task; (b) let the loop pass this day's
-  check for nodes proven to be such fills; and in osm-extracts, fill from a node's history at the clip's
-  instant, not its current version, or this returns whenever a filled node was edited that morning.
 - **The engine guard refuses with a log line and no STOPPED (as of 12-03).** The topic had said "STOPPED, like a
   new quests file"; the builder's brief said otherwise. Say if STOPPED is wanted, before the queue's step 4.
 - **Read the new docs (as of 12-01 15:45).** [OPERATING.md](OPERATING.md), [CONTRIBUTING.md](CONTRIBUTING.md) and

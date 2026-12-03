@@ -646,3 +646,32 @@ Moved out of HANDOFF.md at 19:00 (verbatim), its first Now item as it stood:
 >   would be refused for disk** (under 115 at a check before a run), `rectgroups` + `storecheck` (12.4 GiB), then
 >   P3's rehearsal data (23.1), may go, the smallest set that clears it (owner, 12-03 03:05: "do all of them yeah").
 >   [journal/2026-12-03-computer-science-and-statistics-for-speed.md](journal/2026-12-03-computer-science-and-statistics-for-speed.md)
+
+### The clip repaired, the day resumed (12-03 18:35-18:50; the entry above says 19:00 where the clock said 18:35)
+
+- **Asked by wizard, answered about 18:38.** "How should I get the day past it?": **"Repair the clip
+  (Recommended)"** (of: repair the clip; pass this day's check; leave it stopped). "What should I do about [the
+  fill in osm-extracts]?": **"Fix it there now"** (of: write it up for that project; fix it there now; nothing).
+- **Every node of the 12-02 clip newer than its instant:** `osmium cat -t node -f opl` through a grep for
+  timestamps from 2026-12-02 on, in the `name-ru-repair-osmium` image: **30 nodes, the same number the check
+  counts.** The same scan of 12-03's clip (timestamps from 12-03 on): 0.
+- **Their versions at 2026-12-02T00:00:00Z** from the API's node history (`.scratch/speed/clip-repair/
+  at_instant.py`): all 30 had a visible one (e.g. n1645093924 v2 of 2026-09-15 for the clip's v3).
+- **The repair:** `osmium removeid` of the 30, then `osmium merge` with the 30 older versions, the three
+  replication headers and `sorting=Type_then_ID` as osm-extracts' own fill writes them. `check-refs -r`: 128,329,391
+  nodes, 21,457,704 ways, 527,647 relations, missing 6 / 114,491 / 1,341,679 / 52,562, each equal to the meta's.
+  **`tilestore loc check` against it: 128,329,391 nodes, 0 differ.** Put in place as
+  `~/Code/.osm-data/europe/europe-2026-12-02.osm.pbf` (1,762,981,243 bytes, sha256 c77cb870...05f11e); its meta
+  has the new bytes and sha256 and a `repaired` block (when, on whose word, why, the old bytes and sha256). The
+  file as it was and its meta: `.scratch/anomalies/europe-2026-12-02.before-repair.*`; delete once the day is done.
+- **Disk, before the resume could run:** 20.9 GiB free at 18:47 (31.7 at 18:30; another project's osmium container
+  and Docker were writing; Docker's file 59.5 GiB). The resume's next step, the clip's `cut`, stops under
+  tilestore's 40 GiB floor, so the day would have stopped again. **The standing yes was used** (owner, 03:05, to "If
+  a run refuses a day for disk again, may P3's rehearsal data or rectgroups + storecheck go?"; a resume that would
+  stop for disk is my reading of the same case): the data folders of `.scratch/rectgroups` and
+  `.scratch/storecheck` (their 13 small files kept): 21.75 -> 34.04 GiB; then `p3` and `r1` under
+  `.claude/worktrees/agent-a9b152efd4c2e1246/.scratch` (no junctions in any of the three; the worktree and its
+  branch stay; main's `.scratch/r1/eu` is whole): 56.59 GiB. Both were needed: either alone left under 45.
+- **Resumed 18:49:12:** STOPPED copied to `.scratch/anomalies/STOPPED-2026-12-03.txt` and deleted, the task
+  started. "== day 2026-12-02: the store's checks and compaction, resumed"; `loc check`: 0 differ, exit 0 in 12 s.
+  A watcher in the session waits for the run's publish line or a STOPPED.
