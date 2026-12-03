@@ -5,7 +5,8 @@ the 1st; the first, 12-01 with 2026-11-18.0, watched by the owner).
     python tools/overture_switch.py prepare RELEASE    any time, new folders only: the pull, the squares, the name
                                                        layer, the world's places, the new world's plan and parts cache
     python tools/overture_switch.py cutover RELEASE    under the HOLD, the loop done with day D: storecut at D, notes,
-                                                       count --state, world_state seed, the counts at D, the gate at D,
+                                                       count --state, world_state seed, the seed's engine recorded
+                                                       (engine_guard.py), the counts at D, the gate at D,
                                                        the old world's days joined in, old against new at D
     python tools/overture_switch.py adopt RELEASE      the live files flipped: registry (old one backed up), pin,
                                                        pull, squares, name layer, data/world.json. The HOLD stays:
