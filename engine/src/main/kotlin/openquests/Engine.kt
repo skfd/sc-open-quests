@@ -124,6 +124,52 @@ class PassStats {
     val timings: MutableMap<String, Double> = java.util.Collections.synchronizedMap(LinkedHashMap<String, Double>())
 }
 
+/** The names of the log's `timing: engine` line, in the order an engine has always given them */
+private val ENGINE_INIT_NAMES = listOf("city index", "parts of each city", "part indexes", "part counters", "gates",
+    "zones and quests by type", "match cache", "counters", "untagged check")
+
+/**
+ * What an [Engine] makes from its registry, cities and parts and then only reads: the indexes over the cities' and
+ * the parts' polygons, each quest's gate in each city, the zones. Nothing here depends on the map data or the clock,
+ * so the jobs of one launch (Main.kt, `jobs`) that share a cities file make it once; an engine given none makes its
+ * own, as before. [timing] gets the names of the `timing: engine` line these steps always had.
+ */
+class EngineIndexes(val registry: Registry, val cities: List<City>, val parts: List<Part>, timing: Timing) {
+    private val lap = timing.lap()
+    val quests: List<QuestDef> = registry.countedQuests
+    val cityIndex = CityIndex(cities)
+    init { lap.to("city index") }
+
+    /** each city's parts (indices into [parts]) and an index over their polygons (null for a city without) */
+    val partsOfCity: Array<IntArray> = partsByCity(cities.size, parts)
+    init { lap.to("parts of each city") }
+    val partIndex: Array<PolygonIndex?> = Array(cities.size) { c ->
+        // clipped to the city: every point asked of a city's parts lies in the city
+        partsOfCity[c].takeIf { it.isNotEmpty() }?.let { ps -> PolygonIndex(ps.map { parts[it].polygon }, clip = cities[c].polygon) }
+    }
+    init { lap.to("part indexes") }
+
+    /** gate[city][quest]: [Gate.ON], [Gate.OFF] or [Gate.BY_POSITION] (see gateOf) */
+    val gate: Array<ByteArray> = Array(cities.size) { c -> ByteArray(quests.size) { gateOf(cities[c], quests[it].countries) } }
+
+    /** enabled[city][quest]: the quest may count somewhere in the city; where [gate] is BY_POSITION, only
+     *  where [Engine.enabledAt] says so */
+    val enabled: Array<BooleanArray> = Array(cities.size) { c -> BooleanArray(quests.size) { gate[c][it] != Gate.OFF } }
+    init { lap.to("gates") }
+
+    /** the zone each city's age filters run in; null for all when every city is in the JVM's zone (nothing is
+     *  overridden, as before cities could differ) */
+    val zones: Array<TimeZone?> = run {
+        val jvm = TimeZone.currentSystemDefault()
+        if (cities.all { it.zone == jvm }) arrayOfNulls(cities.size) else Array(cities.size) { cities[it].zone }
+    }
+    val questsByType: Array<IntArray> = Array(3) { t ->
+        val type = ElementType.entries[t]
+        quests.indices.filter { quests[it].matcher?.includesElementType(type) == true }.toIntArray()
+    }
+    init { lap.to("zones and quests by type") }
+}
+
 /**
  * One pass over a PBF: every tagged element gets its quest marker position the way the app computes
  * it (SC's ElementGeometryCreator), is assigned to the cities whose polygon contains that position,
@@ -133,28 +179,30 @@ class PassStats {
  * The file must be sorted Type_then_ID (Geofabrik, osmium). Stages: relations are scanned first for
  * the ids of their member ways; then nodes (kept as an id -> position index); then ways (member ways
  * of tagged relations keep their node positions); then relations.
+ *
+ * [indexes]: made by an earlier job of the same launch from these very [registry], [cities] and [parts]
+ * ([EngineIndexes]); null makes them here. Everything a pass counts or caches is this object's own.
  */
-class Engine(val registry: Registry, val cities: List<City>, val parts: List<Part> = emptyList()) {
+class Engine(val registry: Registry, val cities: List<City>, val parts: List<Part> = emptyList(), indexes: EngineIndexes? = null) {
     /** the log's `timing: engine` line: what making this object took, each part named ([initLap] between the
-     *  properties below, which are made in the order they stand in) */
-    val initTiming = Timing("engine")
+     *  properties below, which are made in the order they stand in; the indexes' names from [EngineIndexes],
+     *  0 when they were made by an earlier job) */
+    val initTiming = Timing("engine").also { t -> ENGINE_INIT_NAMES.forEach { t.add(it, 0L) } }
+
+    private val ix: EngineIndexes = indexes?.also {
+        require(it.registry === registry && it.cities === cities && it.parts === parts) { "indexes of another registry, cities or parts" }
+    } ?: EngineIndexes(registry, cities, parts, initTiming)
     private val initLap = initTiming.lap()
 
     /** the log's `timing: pass` line: [run]'s steps, and what Main adds to them */
     val passTiming = Timing("pass")
 
-    val quests: List<QuestDef> = registry.countedQuests
-    private val cityIndex = CityIndex(cities)
-    init { initLap.to("city index") }
+    val quests: List<QuestDef> = ix.quests
+    private val cityIndex = ix.cityIndex
 
     /** each city's parts (indices into [parts]) and an index over their polygons (null for a city without) */
-    val partsOfCity: Array<IntArray> = partsByCity(cities.size, parts)
-    init { initLap.to("parts of each city") }
-    private val partIndex: Array<PolygonIndex?> = Array(cities.size) { c ->
-        // clipped to the city: every point asked of a city's parts lies in the city
-        partsOfCity[c].takeIf { it.isNotEmpty() }?.let { ps -> PolygonIndex(ps.map { parts[it].polygon }, clip = cities[c].polygon) }
-    }
-    init { initLap.to("part indexes") }
+    val partsOfCity: Array<IntArray> = ix.partsOfCity
+    private val partIndex: Array<PolygonIndex?> = ix.partIndex
     /** per (part, quest): the open quests at resurvey x1 whose position is in the part, as the city counts them */
     val partOpen = AtomicLongArray(parts.size * quests.size)
     /** per (part, quest): of [partOpen], those open only because of time (the part's `agedOnly`) */
@@ -192,12 +240,11 @@ class Engine(val registry: Registry, val cities: List<City>, val parts: List<Par
         }
     }
     /** gate[city][quest]: [Gate.ON], [Gate.OFF] or [Gate.BY_POSITION] (see gateOf) */
-    val gate: Array<ByteArray> = Array(cities.size) { c -> ByteArray(quests.size) { gateOf(cities[c], quests[it].countries) } }
+    val gate: Array<ByteArray> = ix.gate
 
     /** enabled[city][quest]: the quest may count somewhere in the city; where [gate] is BY_POSITION, only
      *  where [enabledAt] says so */
-    val enabled: Array<BooleanArray> = Array(cities.size) { c -> BooleanArray(quests.size) { gate[c][it] != Gate.OFF } }
-    init { initLap.to("gates") }
+    val enabled: Array<BooleanArray> = ix.enabled
 
     /** whether quest [qi] counts at [p] in city [c], given [ids], the region ids at [p] (asked only when needed) */
     inline fun enabledAt(c: Int, qi: Int, ids: () -> List<String>): Boolean = when (gate[c][qi]) {
@@ -208,14 +255,8 @@ class Engine(val registry: Registry, val cities: List<City>, val parts: List<Par
 
     /** the zone each city's age filters run in; null for all when every city is in the JVM's zone (nothing is
      *  overridden, as before cities could differ) */
-    val zones: Array<TimeZone?> = run {
-        val jvm = TimeZone.currentSystemDefault()
-        if (cities.all { it.zone == jvm }) arrayOfNulls(cities.size) else Array(cities.size) { cities[it].zone }
-    }
-    private val questsByType: Array<IntArray> = Array(3) { t ->
-        val type = ElementType.entries[t]
-        quests.indices.filter { quests[it].matcher?.includesElementType(type) == true }.toIntArray()
-    }
+    val zones: Array<TimeZone?> = ix.zones
+    private val questsByType: Array<IntArray> = ix.questsByType
     private val geometryCreator = ElementGeometryCreator()
     init { initLap.to("zones and quests by type") }
     private val matchCache: MatchCache? = if (MATCH_CACHE == "false") null else MatchCache(quests, questsByType)

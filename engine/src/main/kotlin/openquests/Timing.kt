@@ -15,6 +15,12 @@ class Timing(private val group: String) {
         synchronized(nanos) { nanos[name] = (nanos[name] ?: 0L) + n }
     }
 
+    /** [other]'s seconds added under their names (a name new here goes last) */
+    fun addAll(other: Timing) {
+        val theirs = synchronized(other.nanos) { other.nanos.toList() }
+        for ((name, n) in theirs) add(name, n)
+    }
+
     fun lap() = Lap(this)
 
     fun line(): String = synchronized(nanos) {
