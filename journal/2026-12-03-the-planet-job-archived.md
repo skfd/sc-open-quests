@@ -41,3 +41,17 @@
   reads the same), so no count can move; it is live from the next run. Not this session's, seen on the way: the 14:45
   run of 12-03 wrote STOPPED at 16:57 ("loc check against europe-2026-12-02.osm.pbf failed (exit 1)", 30 of
   128,329,391 nodes differ); left as found.
+- **Correction to the tests' count above:** `WeeklyRunTest` had 7 tests, not 8. The twelve removed, by node id (collected
+  at 1070c193a against HEAD): `WeeklyRunTest` 7, `CountAtTest` 3, and `test_the_monthly_job_past_8_hours_is_no_run`
+  twice, as `test_loop_rules.py::RunStartAndEnd` and as `test_loop_hazards.py::Start`, which inherits it.
+- **The queued branches, beyond the text:** none of the seven merged trees names anything removed (`monthly_going`,
+  `run.planet`, `bh.weekly`, `count_at`, `counts_slice`, `prune_clips`, `recut_clips`, `fetch_planet_history`,
+  `clip_regions(`) under `tests`, `tools`, `tilestore` or in `run.py`.
+- **The suite again at HEAD (838e1efc6), about 18:25: 545 passed, 2 failed, 1 skipped.** Both failures are the disk, not
+  this change: C: had 34.2 GiB free. `test_state_checkpoint.py::test_link_keeps_what_the_world_was` ("35 GiB free, 40
+  needed") and `test_tilestore_update.py::UpdateTest::test_rust_update_equals_fresh_cut` (tilestore exits 101 under its
+  40 GiB floor). Both passed in the first run, before the 18:20 commit. The touched files' tests and their neighbours
+  (`test_planet`, `test_loop_rules`, `test_loop_hazards`, `test_loop_safety`, `test_backfill_clip`, `test_regions`):
+  115 passed. **Unfinished: the whole suite green on the final tree; rerun once the disk has 40 GiB free.**
+- **The disk, seen on the way and left alone:** 34.2 GiB free at about 18:27 against 138.7 at 13:45; the log says day
+  2026-12-02 was done at 16:48 before the 16:57 STOPPED. A day needs 115.

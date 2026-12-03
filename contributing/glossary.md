@@ -584,7 +584,7 @@ W, DD and CUT are OPERATING.md's shorthands (see Operations).
   counted their months; a history file is now fetched on demand. `"cadence": "weekly"` is still read, but nothing
   counts such a region. → [the-planet-job-monthly-with-clips.md](../design/topics/the-planet-job-monthly-with-clips.md);
   [weekly-planet-job.md](../design/topics/weekly-planet-job.md)
-- **PART_SERIES_DAYS** (35). The window of a part's series in `docs/data/history/<city>/`. → [run.py, line 784](../run.py)
+- **PART_SERIES_DAYS** (35). The window of a part's series in `docs/data/history/<city>/`. → [run.py, line 779](../run.py)
 - **Region** (`config/regions.json`). One engine run: one time zone, its cities, its archive. From the city run, still
   read: the gate's four `europe-*` regions and `run.py history` use it. → [DATA-FORMAT.md, "Inputs"](../DATA-FORMAT.md);
   [OPERATING.md §9](../OPERATING.md)

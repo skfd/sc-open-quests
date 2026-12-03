@@ -46,9 +46,9 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   [design/topics/checking-counts-against-streetcomplete.md](design/topics/checking-counts-against-streetcomplete.md)
 - **The other tasks (as of 12-01):** their schedule and logs are in [OPERATING.md](OPERATING.md), "The daily picture".
   Live: the Overture watcher has said since 11-27 that 11-18.0 is staged; nothing new expected before 12-16.0.
-  `kk-SCOpenQuests-d1window` is gone (checked 12-01). `kk-SCOpenQuests-planet` is unregistered and the planet job
-  removed (as of 12-03; owner: not needed), with the loop's 8 h wait for it: loop code changed on main between
-  days, a no-op wait, live from the next run.
+  `kk-SCOpenQuests-d1window` is gone (checked 12-01). `kk-SCOpenQuests-planet` and the planet job are gone (as of
+  12-03 18:30; owner: not needed), with the loop's no-op 8 h wait for it, live from the next run. **Whole suite
+  not green on the final tree: 2 tests fail for disk (34 GiB free); rerun at 40 or more.**
   [journal/2026-12-03-the-planet-job-archived.md](journal/2026-12-03-the-planet-job-archived.md)
   **Keep `data/cities.paused`** (owner 11-27) until that clean-up; note
   that `WD.quiet` has waited for nothing since 11-27, so the file now guards only the legacy `backfill_history`, and
@@ -115,9 +115,8 @@ every quest, never an easier subset (DESIGN.md, "Don't").
    `planet_store_day.daily_run_going()` and its 3 h wait (it reads the dead task's `logs/scheduler.log`, unguarded: the
    file deleted first crashes the loop at start), then `logs/scheduler.log`; the rest of rule L2 in the Rust-loop
    topic, and the tests that patch it (`test_loop_hazards`, `test_loop_rules`).
-   **The planet part is decided and done (as of 12-03; owner: the planet job is not needed):** task unregistered,
-   `run.py planet`, `monthly_going()` and its tests removed, the topics marked archived. Left for this clean-up, as
-   it is the city run's code: `"cadence": "weekly"` (`region_cadence`, `regions_by_cadence`), which nothing counts now.
+   **The planet part is done (as of 12-03; owner: not needed):** task, `run.py planet`, `monthly_going()` removed.
+   Left for this clean-up: `"cadence": "weekly"` (`region_cadence`, `regions_by_cadence`), which nothing counts now.
    [journal/2026-11-26-the-city-runs-clean-up-after-the-world-dailies-run-well.md](journal/2026-11-26-the-city-runs-clean-up-after-the-world-dailies-run-well.md)
 7. **Overture 12-16.0, the first unattended monthly release:** the watcher prepares it (`narrow`, `propose`, `auto`, the
    judge: `claude-opus-5-5` at high effort), the operator gets only exceptions; switch on 2027-01-01 (as of 11-26; owner,
