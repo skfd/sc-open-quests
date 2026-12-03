@@ -212,3 +212,52 @@ store, the row files and the counts, the engine's launch and its state, the proo
 - **For the plan:** the world day's 115 GiB bar is on a disk other projects fill without notice (Docker's file only
   grows; the page file went from 21.5 to 24 GB since 11-25). Stage 4b's saving of the 56 GB in `before/` is worth
   more than its seconds.
+
+### Stage 0's tool, merged; what the kept days say (12-03, 02:15-02:40)
+
+`tools/stream/day_model.py` (`model`, `limits`, `cores`, `qos`, `publish`; each takes `--json`) and
+`tests/test_day_model.py` (9 pass), merged into main at 5b7393116: a new file the loop does not import, it only
+reads. Built by an agent in a worktree (removed after the merge). Its findings on the real records:
+
+- **model (0a): the kept days cannot yet split the wall into a fixed part and a part that follows the change.**
+  11 days fitted (left out: 11-14, 11-22, 11-24, 11-26, 11-27 with no `steps.json`; 11-16, 11-21 resumed). Summed
+  over the steps the fixed cost reads 6,554 s of a median wall of 10,030 s (65%), bracket 6,326 to 8,426, but 6,326
+  of it is steps where no line holds, counted whole, and the wall's own line says 0 s (0 to 554): the two disagree
+  and the tool says so. The days mix regimes (six are catch-up runs, only four ran four engines at once). Lines that
+  held: update 668 s median, 97 fixed, follows km²; cover 211, 50 fixed, follows tiles read; notes 83, 51 fixed;
+  counts and note quests 558, 29 fixed, follows changed keys. Tier 2's reads, engines and delta, both store contexts
+  and the gate follow no size measure in these days. Days from 12-02 on, all in one regime, will say more.
+- **limits: 18 flags.** 11-29's compact 774 s (limit 73) and 11-30's tier 2 reads 2,950 s (limit 2,630) come out,
+  as they should. Two level shifts, not outliers: `loc check` about 23 s before 11-25 and about 180 s since;
+  `prepare: old ways` 83 s to about 160 s on four of the last five days. Neither has been looked at.
+- **cores (0f), fast % / slow % busy:**
+
+  | Day (mode) | Before tier 2 | Tier 2 | After tier 2 |
+  |---|---|---|---|
+  | 11-28 (default) | 19.7 / 28.2 | 84.1 / 89.0 | 15.8 / 26.9 |
+  | 11-29 (high) | 42.4 / 35.6 | 92.0 / 86.5 | 27.5 / 18.4 |
+  | 11-30 (high) | 40.1 / 32.9 | 91.6 / 87.2 | 37.1 / 23.2 |
+  | 12-01 (default) | 18.3 / 28.0 | 74.7 / 83.9 | 15.5 / 26.6 |
+
+  Inside a tier 2 side on 12-01: 85/92 while the reads go, 68/80 with engines only. The other parts are reckoned by
+  laying their seconds end to end: cover 3/10, member ways 8/13, touched and rects 4/12, tier 1 48/59, gate 56/73.
+- **qos (0e), the power-throttling trial: it cannot tell, and there are two leads that point opposite ways.**
+  - The engines' own clocks lean slower under `high`: CPU seconds 4-10% more in every phase (tier 2 per MB 1.07 and
+    1.10), total seconds 1.15-1.18; only the note engines' total seconds (1.18x, every pair of days across the arms
+    agreeing, inside-arm pairs 1.00 and 1.01) stand clear of the days.
+  - The serial steps lean faster under `high`: the fast cores are about twice as busy outside tier 2, and the high
+    days' steps ran at 0.45-0.64 of the default days' (old ways 0.45, cover 0.51, world prepare and update 0.57,
+    tier 1's rewrite and engine files 0.64). The days: 6,201 and 7,411 s (high) against 7,476 and 8,675 (default).
+    The days differ in size, so this is the days compared as much as the modes.
+  - Two days an arm: one arm landing wholly on one side of the other happens 1 time in 3 by chance. And `high` is
+    the throttling opt-out and a lower priority together, so the trial cannot say which acts.
+  - **What would settle it:** alternate the mode by day for about ten more days (`data/qos.txt` takes a dated
+    line), then `day_model.py qos` again, with the model's size line for the serial steps. The owner's trial, the
+    owner's file: proposed, not changed.
+- **publish (0d), 12-01, 1,122 s:** build 250 (pairs 43, `place/` 103, `children/` 53), verify 311, upload 502
+  (46,050 files), check 11, history 23, git 3, cloud 16. Medians of the five uploading runs: build 237, verify 280,
+  upload 368, total 909. A run with no new day still builds for 146-168 s. So `verify` is as large as the build, and
+  the upload is the largest part: packs (stage 5) aim at the right place.
+- **Not done:** the group count and PBF MB into `day.json` and the model wired into `day_metrics.py report` both
+  touch files the loop imports; they go in with an install. `finish: tier 2 engine` in `steps.json` is tier 2's wall
+  less the reads, not engine time.
