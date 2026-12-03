@@ -572,3 +572,24 @@ tier 2 inputs only. So the queue's step 5 gets a precondition: the engine built 
 the installed one on tier 1, a note run and tier 2 groups (started 10:45, the proofs' agent resumed for it).
 The 12-04 18:45 reminder was rewritten: the zlib1 proof exists, the compiler flag is gone from it, and each
 evening's turn schedules the queue's next step.
+
+### The merged tree's engine gives the installed engine's rows (12-03 10:55)
+
+Built from the combined tree (63a76defb) with the JBR 21 in 43 s: identity
+`c14b378412000cc34d1b5b51587ad338917423b54c9d7a4fde69ee0d3d376de3`, kind source. Main's installed engine:
+`20803c52f7cb7c3ee84da69431ecf77664f5247f818199f53870e362e46b15ed`, kind built, as expected. Old through main's
+launchers, new through the merged tree's, the same PBFs, cities, parts, quests file and parts cache.
+
+- **Equal, 11 of 11:** lone tier 2 counts f13 (66,884 rows), f12 (284,853), f15 (729,125); tier 1 f13 (98), f0
+  (1,662), f6 (4,125), and f13 without the parts cache; the note runs f0 and f13 with what the day reads from the
+  snapshot; a `jobs --file` launch of two jobs on f12 (11-10 with zlib6 blobs: 284,853; 11-09 with zlib1 blobs:
+  284,868) against the old engine's two lone counts. Equal covers the dump's records with their place sets by
+  content, the side file, `quests.json` and the snapshot but for `runSeconds`.
+- The dumps' bytes are not always equal (record order, place-set numbering): the old engine against itself differs
+  the same way.
+- **Not covered:** a true D-1 read (generation 0 of the rehearsal store is unreadable; the second job is the same
+  generation at another `--today`), planet-size inputs, a failing job, the launch through `engine_pair` with its
+  room and markers (the builder's launcher proof covers that against its own base), repeats.
+- This is what the queue's step 5 declares count-neutral through the guard: that id, if `engine/` has not changed
+  by then. Files: `.scratch/speed/merged-engine/`. The throwaway worktree is removed; 142.1 GiB free at 10:48; no
+  build process left.

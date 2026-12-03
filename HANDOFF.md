@@ -137,10 +137,10 @@ every quest, never an easier subset (DESIGN.md, "Don't").
     `TILESTORE_READ_INDEX=load`, `TILESTORE_READ_PAYLOADS=serial`).
     (4) `engine-guard`: merge, no engine rebuild, `adopt`, `status` says `same`.
     (5) the engine of `speed-t2-paired` (9e495b869, `jobs --file`): `installDist`, declared count-neutral
-    through the guard in the same HOLD, the switch off. **First** the engine built from the merged tree must
-    give main's installed engine's rows on tier 1, a note run and tier 2 groups (running 12-03 10:50 in the
-    throwaway worktree `.claude/worktrees/merge-check`, where the queue's four merges went in clean; remove it
-    when done), and it is that build's id that is declared.
+    through the guard in the same HOLD, the switch off. Proven 12-03: the merged tree's engine (id
+    `c14b37841200`, kind source) gives the installed engine's rows on tier 1, note runs, tier 2 groups and a
+    two-job launch (`.scratch/speed/merged-engine/results.json`); if `engine/` changes before this step the id
+    changes and the comparison is run again.
     (6) not before 12-14: `SCOQ_T2_PAIRED` on; it cuts the engines' CPU by a third, the trial's measure (Next 3).
     **Dropped after measuring:** the class-data archive, `-XX:TieredStopAtLevel=1`. **Next to build:** tier 1 and
     the note run in one launch (2c), the batch read, the publish (stage 5).
