@@ -141,6 +141,44 @@ class Tier2Groups(Base):
         self.assertEqual(self.runs, ["f2/new"])   # the key outside a day's work: parent/name
         self.assertEqual((st["kept"], st["groups"], st["pbf MB"]), (1, 2, 2.5))
 
+    def test_the_reads_blob_mode_is_passed_only_when_asked(self):
+        """SCOQ_READ_BLOBS: unset or zlib6 leaves the read's arguments as a binary from before the flag knows them;
+        zlib1 and raw pass --blobs; another value stops before any read"""
+        cities = self.d / "t2" / "cities.json"
+        cities.parent.mkdir(parents=True)
+        cities.write_text(json.dumps({"cities": [{"id": "f1c1-0", "box": [0, 0, 0.1, 0.1]}]}))
+        self.day.store = self.d / "store"
+        calls = []
+
+        def read(*args, **kw):
+            calls.append([str(a) for a in args])
+            Path(args[args.index("--out") + 1]).write_bytes(b"x")
+
+        def run(value, n):
+            env = {} if value is None else {"SCOQ_READ_BLOBS": value}
+            with mock.patch.dict(os.environ, env), mock.patch.object(WD, "tilestore", side_effect=read), \
+                    mock.patch.object(WD, "dump_rows", return_value=WD.np.zeros(0, WD.P.WREC)):
+                if value is None:
+                    os.environ.pop("SCOQ_READ_BLOBS", None)
+                WD.rect_rows(self.day, cities, self.d / "parts", 7, CLOCK, CLOCK, "new", self.d / "t2" / f"g{n}",
+                             None, [], "", workers=1)
+
+        for n, (value, want) in enumerate(((None, None), ("", None), ("zlib6", None), ("zlib1", "zlib1"),
+                                           ("raw", "raw"))):
+            calls.clear()
+            run(value, n)
+            self.assertEqual(len(calls), 1)
+            self.assertEqual(calls[0][0], "read")
+            if want is None:
+                self.assertNotIn("--blobs", calls[0])
+            else:
+                self.assertEqual(calls[0][calls[0].index("--blobs") + 1], want)
+        calls.clear()
+        with self.assertRaises(SystemExit) as e:
+            run("zlib9", 9)
+        self.assertIn("SCOQ_READ_BLOBS='zlib9'", str(e.exception))
+        self.assertEqual(calls, [])
+
 
 class RoomWait(unittest.TestCase):
     def test_pause_ends_an_engines_wait_for_room(self):

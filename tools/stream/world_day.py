@@ -418,6 +418,21 @@ def rect_groups(cities: Path, out: Path, cap_km2: float = T2_GROUP_KM2, ring_m: 
 T2_KEEP_PBF = os.environ.get("WORLD_T2_KEEP_PBF") == "1"
 
 
+def read_blobs(env=None) -> list[str]:
+    """`tilestore read`'s --blobs for tier 2's map data, from SCOQ_READ_BLOBS: zlib1 or raw (cheaper to write, larger
+    on disk until the group's engine has run; the engine reads both). Unset or zlib6 passes nothing, so a binary from
+    before the flag still works; anything else stops the run with the reason"""
+    v = ((os.environ if env is None else env).get("SCOQ_READ_BLOBS") or "").strip()
+    if v in ("", "zlib6"):
+        return []
+    if v in ("zlib1", "raw"):
+        return ["--blobs", v]
+    raise SystemExit(f"SCOQ_READ_BLOBS={v!r}: it is zlib6 (the default), zlib1 or raw")
+
+
+read_blobs()  # at import: a wrong value stops the loop before a day is taken, not at tier 2 after the store's update
+
+
 def _engine_then_drop(day: Day, pbf: Path, out: Path, clock: str, cities: Path, parts: Path, opts: str,
                       mb: float = 0.0) -> Path:
     dump = engine_dump(day, pbf, out, clock, cities, parts, True, opts, mark_extra={"pbf MB": round(mb, 3)})
@@ -434,6 +449,7 @@ def rect_rows(day: Day, cities: Path, parts: Path, gen: int, clock: str, stamp: 
     whose engine output is kept from a run that stopped (day_cache) is neither read nor run again"""
     from concurrent.futures import Future, ThreadPoolExecutor
     gs = rect_groups(cities, out, cap_km2)
+    blobs = read_blobs()
     st = {"groups": len(gs), "read s": 0.0, "pbf MB": 0.0, "kept": 0}
     with ThreadPoolExecutor(max(1, workers)) as ex:
         futs = []
@@ -450,7 +466,7 @@ def rect_rows(day: Day, cities: Path, parts: Path, gen: int, clock: str, stamp: 
             pbf = cf.parent / f"{which}.osm.pbf"
             t = time.time()
             tilestore("read", "--store", day.store, "--gen", gen, "--cities", cf, "--base", ROOT, "--ring",
-                      f"{RING_M:.0f}", "--out", pbf, "--stamp", stamp, log=day.log)
+                      f"{RING_M:.0f}", "--out", pbf, "--stamp", stamp, *blobs, log=day.log)
             st["read s"] += time.time() - t
             mb = pbf.stat().st_size / 1e6
             st["pbf MB"] += mb

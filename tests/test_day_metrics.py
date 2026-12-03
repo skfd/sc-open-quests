@@ -115,6 +115,26 @@ def test_the_stores_reads(tmp_path):
     assert set(r) == {"old"}
     assert (r["old"]["reads"], r["old"]["seconds"], r["old"]["tiles"], r["old"]["peakPrivateGiB"]) == (2, 12.0, 20, 4.5)
     assert r["old"]["longest"][0] == {"group": "t2/groups/f1", "s": 9.0, "pbfBytes": 100}
+    assert not set(r["old"]) & {*dm.READ_PARTS, "blobs"}                        # a binary from before the finer timers
+
+
+def test_the_stores_reads_in_parts(tmp_path):
+    """secondsTiles in its parts and the blob mode, summed where a read's file has them (2026-12-03); a day with
+    reads of both binaries (a swap, a resumed day) still adds up"""
+    old = {"by": "tilestore (Rust)", "tiles": 10, "pbfBytes": 100, "secondsTiles": 2.0, "secondsMerge": 0.5,
+           "secondsWrite": 0.5, "seconds": 3.0, "peakPrivateGiB": 1.0}
+    parts = {"secondsIndex": 0.75, "secondsKeys": 0.25, "secondsPayloads": 0.5, "secondsRelPayloads": 0.25,
+             "secondsDecode": 0.5}
+    for g, side, rec in (("f1", "new", {**old, **parts, "blobs": "zlib1"}), ("f2", "new", {**old, **parts, "blobs": "raw"}),
+                         ("f3", "new", old), ("f1", "old", {**old, **parts, "blobs": "zlib6"})):
+        d = tmp_path / "t2" / "groups" / g
+        d.mkdir(parents=True, exist_ok=True)
+        (d / f"{side}.osm.pbf.json").write_text(json.dumps(rec), encoding="utf-8")
+    r = dm.store_reads(tmp_path)
+    assert (r["new"]["reads"], r["new"]["seconds"], r["new"]["secondsTiles"]) == (3, 9.0, 6.0)
+    assert {k: r["new"][k] for k in dm.READ_PARTS} == {k: 2 * v for k, v in parts.items()}
+    assert r["new"]["blobs"] == ["raw", "zlib1"]
+    assert {k: r["old"][k] for k in dm.READ_PARTS} == parts and r["old"]["blobs"] == ["zlib6"]
 
 
 def test_a_resumed_day_is_read_whole():

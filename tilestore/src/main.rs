@@ -34,6 +34,10 @@
 //!       pack 0's whole 64 KiB units no live tile touches given back in place (sparse file, zeroed ranges), every
 //!       live tile hashed before and after; generation 0's pair indexes removed (punch.rs)
 //!   tilestore read --store S [--gen -1] --cities C.json [--base DIR] [--ring 300] --out Y.osm.pbf [--stamp T]
+//!       [--blobs zlib6|zlib1|raw]
+//!       the tiles under the cities' boxes and their ring joined into one PBF (read.rs); --blobs: how its blobs hold
+//!       their payload, zlib level 6 (the default, today's bytes), level 1 or not deflated (the engine reads all
+//!       three); Y.osm.pbf.json gets the counts, the seconds by step and the mode
 //!   tilestore ways --store S [--gen -1] --ids W.npy [--rels R.npy] --out DIR
 //!       each asked way's node refs and their places in generation G (ways.rs): through wtiles-G and a tile that holds
 //!       the way whole; a way in no tile from the relation store blobs of the relations in R.npy. W.npy and R.npy are
@@ -128,6 +132,7 @@ fn main() {
             ring: arg(&args, "--ring").map(|s| s.parse().unwrap()).unwrap_or(300.0),
             out: PathBuf::from(arg(&args, "--out").expect("--out")),
             stamp: arg(&args, "--stamp"),
+            blobs: arg(&args, "--blobs").map(|s| pbf::Blobs::parse(&s)).unwrap_or(pbf::Blobs::Zlib6),
         }),
         Some("ways") => ways::ways(&ways::Args {
             store: PathBuf::from(arg(&args, "--store").expect("--store")),
@@ -221,7 +226,7 @@ fn main() {
         ),
         _ => {
             eprintln!(
-                "usage: tilestore cut --pbf X.osm.pbf --out S --day D [--z 14]\n       tilestore scut --pbf X.osm.pbf --out S --day D [--z 14] [--bucket-z 8] [--keep-spill] [--at T]\n       tilestore at --pbf X.osh.pbf --at 2026-10-01T00:00:00Z [--out Y.osm.pbf] [--stamp T]\n       tilestore read --store S [--gen -1] --cities C.json [--base DIR] [--ring 300] --out Y.osm.pbf [--stamp 2026-11-12T00:00:00Z]"
+                "usage: tilestore cut --pbf X.osm.pbf --out S --day D [--z 14]\n       tilestore scut --pbf X.osm.pbf --out S --day D [--z 14] [--bucket-z 8] [--keep-spill] [--at T]\n       tilestore at --pbf X.osh.pbf --at 2026-10-01T00:00:00Z [--out Y.osm.pbf] [--stamp T]\n       tilestore read --store S [--gen -1] --cities C.json [--base DIR] [--ring 300] --out Y.osm.pbf [--stamp 2026-11-12T00:00:00Z] [--blobs zlib6|zlib1|raw]"
             );
             std::process::exit(2);
         }

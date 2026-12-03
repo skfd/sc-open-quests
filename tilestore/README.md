@@ -83,7 +83,7 @@ otherwise.
 
 | Command | What it does | Who calls it | Time |
 |---|---|---|---|
-| `read --store S [--gen -1] --cities C.json [--base DIR] [--ring 300] --out Y.osm.pbf [--stamp T]` | The tiles under each city's box plus the ring, joined into one PBF for the engine. Writes `Y.osm.pbf.json` beside it. | `world_day.py` (tier 2's reads), `world_cells.py`, `storecheck_cities.py` | 2–26 s a group |
+| `read --store S [--gen -1] --cities C.json [--base DIR] [--ring 300] --out Y.osm.pbf [--stamp T] [--blobs zlib6\|zlib1\|raw]` | The tiles under each city's box plus the ring, joined into one PBF for the engine. Writes `Y.osm.pbf.json` beside it (counts, the seconds by step, the blob mode). `--blobs`: the PBF's blobs at zlib level 6 (the default, the same bytes as before the flag), level 1, or not deflated; `world_day.py` passes it only with `SCOQ_READ_BLOBS=zlib1\|raw`, and `tilecheck/blobcmp.py` holds a mode against the default. | `world_day.py` (tier 2's reads), `world_cells.py`, `storecheck_cities.py` | 2–26 s a group |
 | `ways --store S [--gen -1] --ids W.npy [--rels R.npy] --out DIR` | Each way's refs and their places at G. | `world_day.py` (prepare, at D-1) | 9–82 s |
 | `context --store S [--gen -1] [--ways ...] [--rels ...] [--nodes N.npy --node-places NP.npy] [--points P.npy] [--crossing X.npy] ... --out DIR` | What tier 2's cover needs around the day's changes: ways, relations, nodes, the areas holding each point, crossing ways. Output files are listed in `context.rs`. | `tools/stream/store_context.py`, from `world_day.py` at D-1 and at D | 7–27 s a call |
 
@@ -157,11 +157,13 @@ for throwaway copies, never for the live store.
 
 ## Tests
 
-`cargo test` in `tilestore/` runs seven unit tests, in `src/` (there is no `tests/` folder):
+`cargo test` in `tilestore/` runs ten unit tests, in `src/` (there is no `tests/` folder):
 - `history.rs`: one object over three blocks; a deletion at a block's start; random files cut at random.
 - `osc.rs`: coordinates parsed as osmium parses them.
 - `punch.rs`: dead ranges are whole untouched units.
 - `context.rs`: points find what the old loop found; a tile places its closed ways once.
+- `pbf.rs`: a blob holds the same payload in every `--blobs` mode; the default is zlib level 6, byte for byte; an
+  unknown mode is refused.
 
 `tests/test_tilestore_update.py` (Python, run from the repo root) builds a small clip and a diff, then:
 - `test_rust_update_equals_fresh_cut`: the Rust cut, then its update, against its own cut of the clip after the diff,
