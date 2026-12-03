@@ -32,7 +32,7 @@ class Start(TLR.RunStartAndEnd):
                 PSD.STOPPED.write_text("2026-11-30T14:50:00 stopped by hand\n")
             return g
         with mock.patch.object(PSD, "daily_run_going", daily), mock.patch.object(PSD, "inputs_going", lambda: False), \
-                mock.patch.object(PSD, "monthly_going", lambda: False), mock.patch.object(PSD.time, "sleep", lambda s: None):
+                mock.patch.object(PSD.time, "sleep", lambda s: None):
             with self.assertRaises(SystemExit) as e:
                 self.main()
         self.assertEqual(e.exception.code, 1)

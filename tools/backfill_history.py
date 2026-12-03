@@ -20,8 +20,9 @@ planet once for all of them.
 Every subcommand also takes --planet history-<YYMMDD> (default: the newest history-<YYMMDD>.osm.pbf or .osh.pbf
 in the store's planet/ folder, by date); clips, slices and their metas carry its name, so a newer history file
 means new clips. `months --to` defaults to the last month whose 1st, 12:00Z, the history file reaches.
-`run.py weekly` runs clip, months and a slice at the history file's own timestamp for the regions with
-"cadence": "weekly" (weekly(), below).
+Nothing runs this on a schedule: the monthly planet job (`run.py planet`, and weekly() here for the regions
+with "cadence": "weekly") was removed on 2026-12-03. A history file is fetched on demand
+(`osm-extracts fetch planet-history`), then these subcommands are run by hand.
 
 Slices and staged snapshots live in data/backfill/<region>/ (gitignored). The daily pipeline never sees
 them until merge. osmium runs in the name-ru-repair-osmium image (osmium-tool 1.18, built by
@@ -58,8 +59,8 @@ IMAGE = "name-ru-repair-osmium"
 BACKFILL = run.ROOT / "data" / "backfill"
 
 # The scheduled update starts at 17:15 UTC (13:15 in summer, 12:15 in winter: the task's trigger carries
-# a fixed offset) and takes up to two hours; don't start an engine run across it, nor a longer step (the
-# monthly planet job) that would still run then. In UTC, so the window moves with the task.
+# a fixed offset) and takes up to two hours; don't start an engine run across it, nor a longer step that
+# would still run then. In UTC, so the window moves with the task.
 QUIET = ((16, 55), (19, 15))  # 13 regions and the Europe clip since 2026-11-02 (europe-central 10-20 min); an Ontario month takes 5 min
 
 
@@ -201,15 +202,6 @@ def clip(regions: list[Region]) -> None:
                 "derived_from": f"planet/{PLANET_FILE}",
                 **({"planet_derived_from": PLANET_DERIVED_FROM} if PLANET_DERIVED_FROM else {}),
                 "bytes": r.history.stat().st_size, "made_at": datetime.now(timezone.utc).isoformat()})
-
-
-def prune_clips(r: Region) -> None:
-    """Delete the region's clips of older planet history files: the current one holds all they do."""
-    for old in r.history_dir.glob(f"{r.id}-history-*.osh.pbf"):
-        if old != r.history and HISTORY_FILE.fullmatch(old.name.removeprefix(f"{r.id}-")):
-            run.log(f"deleting {old.name}, superseded by {r.history.name}")
-            old.unlink()
-            old.with_name(old.name + ".meta.json").unlink(missing_ok=True)
 
 
 def iso(t: datetime) -> str:
@@ -383,66 +375,6 @@ def months(regions: Region | list[Region], first: str, last: str, step: int, kee
                 run.log(f"{r.id} {snap.name} in {time.monotonic() - t0:.0f} s")
             if pbf and not keep:
                 pbf.unlink()
-
-
-def counts_slice(r: Region, t: datetime) -> bool:
-    """True if a staged or archived snapshot already counts this clip at t (the history file did not move
-    on). Its date is t's in the region's zone, so within a day of t's UTC date."""
-    target = f"{r.history.name}@{iso(t)}"
-    for d in (t.date() - timedelta(days=1), t.date(), t.date() + timedelta(days=1)):
-        for p in (r.staged / f"{d}.json", r.published / f"{d}.json"):
-            if p.exists() and run.read_json(p).get("source", {}).get("file") == target:
-                return True
-    return False
-
-
-def count_at(r: Region, t: datetime) -> Path | None:
-    """Slice the region at t, count it, delete the slice and stage the snapshot in
-    data/backfill/<region>/snapshots/. None if a snapshot already counts that slice, or if the region
-    already has one of its date (the 12:00Z slice of a 1st beats a weekly slice on the same date). The
-    count goes to data/backfill/<region>/now/ first: only the engine knows the date in the region's zone
-    (Python's zoneinfo needs the tzdata package on Windows)."""
-    if counts_slice(r, t):
-        run.log(f"{r.id}: the history file at {iso(t)} is already counted")
-        return None
-    pbf, meta = slice_at(r, t)
-    out = r.backfill / "now"
-    shutil.rmtree(out, ignore_errors=True)
-    snap = count(r, pbf, meta, out)
-    pbf.unlink()
-    if snap.stem in counted_dates(r):
-        run.log(f"{r.id} {snap.stem} already counted; the slice at {iso(t)} is dropped")
-        shutil.rmtree(out)
-        return None
-    r.staged.mkdir(parents=True, exist_ok=True)
-    (r.backfill / "grid").mkdir(parents=True, exist_ok=True)
-    staged = snap.replace(r.staged / snap.name)
-    for grid in (out / "grid").glob("*.json.gz"):
-        grid.replace(r.backfill / "grid" / grid.name)
-    if (out / "quests.json").exists():
-        (out / "quests.json").replace(r.backfill / "quests.json")
-    shutil.rmtree(out)
-    run.log(f"{r.id} {staged.name}: the history file at {iso(t)}")
-    return staged
-
-
-def weekly(region_ids: list[str]) -> datetime:
-    """The weekly regions' counting from the newest planet history file: clip them all in one pass (their
-    older clips deleted), count each 1st of the month since FIRST_MONTH not yet counted, then a slice at the
-    history file's own timestamp. Everything lands in data/backfill/<region>/; merge() then copies it into
-    the archive. Returns the history file's timestamp."""
-    set_planet(None)
-    t = planet_timestamp()
-    regions = [Region(i) for i in region_ids]
-    wait_for_quiet(ahead_minutes=90)  # a planet clip takes an hour or more
-    clip(regions)
-    for r in regions:
-        prune_clips(r)
-    for r in regions:
-        # the months first: a history file ending on a 1st must not take that date from its 12:00Z slice
-        months(r, FIRST_MONTH, last_month(t), 1, keep=False)
-        count_at(r, t)
-    return t
 
 
 def recount(r: Region, since: str | None = None) -> None:

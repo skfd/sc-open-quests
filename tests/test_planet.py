@@ -1,5 +1,5 @@
-"""The monthly planet job (once weekly): history file naming, the months' end, cadence, run.py planet.
-Run: python -m unittest"""
+"""What stays of the planet job (removed 2026-12-03): history file naming, the months' end, the quiet window,
+cadence, the publish commit. Run: python -m unittest"""
 import json
 import shutil
 import subprocess
@@ -103,13 +103,6 @@ class PlanetNamingTest(StoreCase):
         self.assertEqual(old.name, "bremen-history-261005.osh.pbf")
         self.assertEqual(new.history.name, "bremen-history-261007.osh.pbf")
         self.assertEqual(new.history_meta.name, "bremen-history-261007.osh.pbf.meta.json")
-        # the weekly path deletes the superseded clip once the new one is there
-        for p in (old, old.with_name(old.name + ".meta.json"), new.history, new.history_meta, new.poly):
-            p.parent.mkdir(parents=True, exist_ok=True)
-            p.write_bytes(b"")
-        bh.prune_clips(new)
-        self.assertEqual(sorted(p.name for p in new.history_dir.iterdir()),
-                         ["bremen-history-261007.osh.pbf", "bremen-history-261007.osh.pbf.meta.json", "bremen.poly"])
 
     def test_slice_meta_of_the_dump_is_unchanged(self):
         self.history_file("history-261005.osm.pbf", DUMP_META)
@@ -169,64 +162,6 @@ class LastMonthTest(StoreCase):
         self.assertEqual(self.months_to(["--planet", "history-261005"]), "2026-10")
 
 
-class CountAtTest(StoreCase):
-    def region(self):
-        self.history_file("history-261007.osh.pbf", DIFFED_META)
-        bh.set_planet(None)
-        r = bh.Region("bremen")
-        r.staged.mkdir(parents=True)
-        return r
-
-    def fake_engine(self, r, as_of_date):
-        def count(region, pbf, meta, out):
-            snap = out / "snapshots" / f"{as_of_date}.json"
-            snap.parent.mkdir(parents=True)
-            snap.write_text(json.dumps({"asOfDate": as_of_date, "source": {"file": run.read_json(meta)["file"]}}))
-            (out / "grid").mkdir()
-            (out / "grid" / f"{as_of_date}.json.gz").write_bytes(b"")
-            (out / "quests.json").write_text("{}")
-            return snap
-
-        def slice_at(region, t):
-            pbf, meta = region.backfill / "slice.osm.pbf", region.backfill / "slice.meta.json"
-            pbf.write_bytes(b"")
-            meta.write_text(json.dumps({"file": f"{region.history.name}@{bh.iso(t)}"}))
-            return pbf, meta
-        return mock.patch.object(bh, "count", side_effect=count), mock.patch.object(bh, "slice_at", side_effect=slice_at)
-
-    def test_now_is_staged_under_the_engines_date_then_counted_once(self):
-        r = self.region()
-        t = utc("2026-10-06T22:30:00Z")  # 00:30 on the 7th in Berlin
-        count, slice_at = self.fake_engine(r, "2026-10-07")
-        with count, slice_at:
-            self.assertEqual(bh.count_at(r, t), r.staged / "2026-10-07.json")
-            self.assertTrue((r.backfill / "grid" / "2026-10-07.json.gz").exists())
-            self.assertTrue((r.backfill / "quests.json").exists())
-            self.assertFalse((r.backfill / "now").exists())
-            self.assertIsNone(bh.count_at(r, t))  # a history file that did not move on
-            self.assertEqual(bh.count.call_count, 1)
-
-    def test_a_monthly_of_the_same_date_wins(self):
-        r = self.region()
-        (r.staged / "2026-11-01.json").write_text(json.dumps({"source": {"file": "x@2026-11-01T12:00:00Z"}}))
-        count, slice_at = self.fake_engine(r, "2026-11-01")  # 2026-11-02T00:00Z is the 1st in Toronto
-        with count, slice_at:
-            self.assertIsNone(bh.count_at(r, utc("2026-11-02T00:00:00Z")))
-        self.assertEqual(run.read_json(r.staged / "2026-11-01.json")["source"]["file"], "x@2026-11-01T12:00:00Z")
-        self.assertFalse((r.backfill / "now").exists())
-
-    def test_weekly_counts_the_months_first_then_now(self):
-        self.history_file("history-261007.osh.pbf", DIFFED_META)
-        calls = []
-        with mock.patch.object(bh, "clip"), mock.patch.object(bh, "prune_clips"), \
-                mock.patch.object(bh, "wait_for_quiet"), \
-                mock.patch.object(bh, "months", side_effect=lambda r, *a, **k: calls.append(("months", r.id, *a))), \
-                mock.patch.object(bh, "count_at", side_effect=lambda r, t: calls.append(("now", r.id, bh.iso(t)))):
-            t = bh.weekly(["bremen"])
-        self.assertEqual(t, utc("2026-10-07T00:00:00Z"))
-        self.assertEqual(calls, [("months", "bremen", "2017-01", "2026-10", 1), ("now", "bremen", "2026-10-07T00:00:00Z")])
-
-
 class QuietTest(unittest.TestCase):
     def test_window_and_lookahead(self):
         at = lambda hm: datetime(2026, 10, 26, *hm, tzinfo=timezone.utc)  # noqa: E731
@@ -236,7 +171,7 @@ class QuietTest(unittest.TestCase):
         self.assertTrue(bh.in_quiet(at((19, 0))))
         self.assertTrue(bh.in_quiet(at((15, 30)), ahead_minutes=90))
         self.assertFalse(bh.in_quiet(at((15, 20)), ahead_minutes=90))
-        self.assertFalse(bh.in_quiet(at((12, 30)), ahead_minutes=120))  # the planet job, 07:30 EST
+        self.assertFalse(bh.in_quiet(at((12, 30)), ahead_minutes=120))
 
     def test_window_follows_the_task_not_the_clock(self):
         # the task fires at 17:15 UTC: 13:15 in summer (EDT), 12:15 in winter (EST)
@@ -271,110 +206,6 @@ class CadenceTest(unittest.TestCase):
             run.backfill()
         self.assertEqual(calls, [["fetch", "bremen"], ["fetch", "notes"]])
         self.assertEqual(counted, ["bremen"])
-
-
-class WeeklyRunTest(unittest.TestCase):
-    def setUp(self):
-        self.tmp = Path(tempfile.mkdtemp())
-        self.addCleanup(shutil.rmtree, self.tmp)
-        (self.tmp / "planet").mkdir()
-        (self.tmp / "planet" / "history-261005.osm.pbf").write_bytes(b"")
-        (self.tmp / "planet" / "history-261005.meta.json").write_text(json.dumps(DUMP_META))
-        self.lock = self.tmp / "pipeline.lock"
-        for patch in (mock.patch.object(run, "OSM_DATA_DIR", self.tmp),
-                      mock.patch.object(run, "LOCK_DIR", self.tmp), mock.patch.object(run, "LOCK_PATH", self.lock),
-                      mock.patch.object(bh, "wait_for_quiet")):
-            patch.start()
-            self.addCleanup(patch.stop)
-        self.logs = []
-        p = mock.patch.object(run, "log", side_effect=self.logs.append)
-        p.start()
-        self.addCleanup(p.stop)
-
-    def fetch(self, returncode):
-        def fake(cmd, **kw):
-            self.assertEqual(cmd[2:], ["fetch", "planet-history"])
-            return subprocess.CompletedProcess(cmd, returncode)
-        return mock.patch.object(run.subprocess, "run", side_effect=fake)
-
-    def test_no_weekly_region_only_refreshes_the_history_file(self):
-        for code in (0, 1):
-            self.logs.clear()
-            with self.fetch(code), mock.patch.object(bh, "weekly") as counted, \
-                    mock.patch.object(run, "history") as hist, mock.patch.object(run, "publish") as pub:
-                run.planet(push=False)
-            counted.assert_not_called()
-            hist.assert_not_called()
-            pub.assert_not_called()
-            self.assertTrue(any("no region is weekly" in m for m in self.logs), self.logs)
-            self.assertEqual(any("fetch planet-history failed" in m for m in self.logs), code == 1)
-            self.assertFalse(self.lock.exists())
-
-    def test_weekly_regions_count_merge_and_publish_without_push(self):
-        weekly = {**BREMEN, "id": "bremen-weekly", "cadence": "weekly"}
-        merged = []
-        with self.fetch(1), mock.patch.object(run, "regions", return_value=[BREMEN, weekly]), \
-                mock.patch.object(bh, "weekly", return_value=utc("2026-10-07T00:00:00Z")) as counted, \
-                mock.patch.object(bh, "merge", side_effect=lambda r: merged.append((r.id, self.lock.exists()))), \
-                mock.patch.object(run, "history") as hist, mock.patch.object(run, "publish") as pub:
-            run.planet(push=False)
-        counted.assert_called_once_with(["bremen-weekly"])
-        self.assertEqual(merged, [("bremen-weekly", True)])  # under the pipeline lock
-        hist.assert_called_once_with()
-        pub.assert_called_once_with(message="data planet 2026-10-07", push=False)
-        self.assertFalse(self.lock.exists())
-
-    def clip_store(self, cut: bool):
-        (self.tmp / "eu").mkdir()
-        (self.tmp / "eu" / "clip.json").write_text("{}")
-        if cut:
-            (self.tmp / "eu" / "eu-history-261005.osh.pbf").write_bytes(b"")
-        return [BREMEN, {**BREMEN, "id": "eu-a", "extract": "eu"}, {**BREMEN, "id": "eu-b", "extract": "eu"}]
-
-    def run_planet(self, regs, recut_code):
-        calls, months, merged = [], [], []
-
-        def fake(cmd, **kw):
-            calls.append(cmd[2:])
-            return subprocess.CompletedProcess(cmd, recut_code if cmd[2:] == ["recut"] else 0)
-        with mock.patch.object(run.subprocess, "run", side_effect=fake),                 mock.patch.object(run, "regions", return_value=regs),                 mock.patch.object(bh, "months", side_effect=lambda rs, *a, **kw: months.append([r.id for r in rs])),                 mock.patch.object(bh, "merge", side_effect=lambda r: merged.append((r.id, self.lock.exists()))),                 mock.patch.object(run, "history") as hist, mock.patch.object(run, "publish") as pub:
-            run.planet(push=False)
-        return calls, months, merged, hist, pub
-
-    def test_clip_regions_are_recut_then_their_months_counted_and_published(self):
-        calls, months, merged, hist, pub = self.run_planet(self.clip_store(cut=True), 0)
-        self.assertEqual(calls, [["fetch", "planet-history"], ["recut"]])
-        self.assertEqual(months, [["eu-a", "eu-b"]])  # one call: the two regions share each slice
-        self.assertEqual(merged, [("eu-a", True), ("eu-b", True)])
-        hist.assert_called_once_with()
-        pub.assert_called_once_with(message="data planet 2026-10-05", push=False)
-
-    def test_a_failed_recut_counts_and_publishes_nothing(self):
-        calls, months, merged, hist, pub = self.run_planet(self.clip_store(cut=True), 1)
-        self.assertEqual(calls, [["fetch", "planet-history"], ["recut"]])
-        self.assertEqual(months, [])
-        pub.assert_not_called()
-        self.assertTrue(any("recut failed" in m for m in self.logs), self.logs)
-
-    def test_a_clip_without_its_history_cut_gets_no_months(self):
-        calls, months, merged, hist, pub = self.run_planet(self.clip_store(cut=False), 0)
-        self.assertEqual(months, [])
-        pub.assert_not_called()
-        self.assertTrue(any("is missing after the re-cut" in m for m in self.logs), self.logs)
-
-    def test_planet_is_the_command(self):
-        with mock.patch.object(run, "planet") as job:
-            self.assertEqual(run.main(["planet", "--no-push"]), 0)
-            self.assertEqual(run.main(["planet"]), 0)
-        self.assertEqual(job.call_args_list, [mock.call(push=False), mock.call(push=True)])
-
-    def test_a_weekly_region_without_any_history_file_fails(self):
-        shutil.rmtree(self.tmp / "planet")
-        (self.tmp / "planet").mkdir()
-        weekly = {**BREMEN, "id": "bremen-weekly", "cadence": "weekly"}
-        with self.fetch(1), mock.patch.object(run, "regions", return_value=[weekly]), \
-                self.assertRaises(RuntimeError):
-            run.planet(push=False)
 
 
 class PublishTest(unittest.TestCase):

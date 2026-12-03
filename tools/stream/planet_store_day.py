@@ -189,12 +189,6 @@ def inputs_going():
     return runmod.pid_alive(pid)
 
 
-def monthly_going():
-    """the monthly planet job (kk-SCOpenQuests-planet: about 170 GB while it writes the new history file) is running"""
-    p = subprocess.run(["schtasks", "/query", "/tn", "kk-SCOpenQuests-planet", "/fo", "csv", "/nh"], capture_output=True, text=True)
-    return '"Running"' in (p.stdout or "")
-
-
 def world_clock() -> str:
     return json.loads((WORLD / WS.WORLD_META).read_text(encoding="utf-8"))["clock"]
 
@@ -741,18 +735,7 @@ def main():
             log("today's inputs are being fetched: waiting for them (up to 1 h)")
         time.sleep(60)
         waited += 1
-    # the monthly planet job and this one both need tens of GB at once: wait for it, or leave the day to the next
-    # run (each run catches up every day it finds missing)
-    waited = 0
-    while not a.no_wait and monthly_going():
-        if waited == 0:
-            log("the monthly planet job is running: waiting for it (up to 8 h)")
-        if waited >= 480:
-            log("the monthly planet job is still running after 8 h: no days this run; the next run catches up")
-            return
-        time.sleep(60)
-        waited += 1
-    refuse_if_stopped()  # a stop written during the waits (up to 12 h) holds too (H1)
+    refuse_if_stopped()  # a stop written during the waits (up to 4 h) holds too (H1)
     if not claim_running():
         return
     try:
