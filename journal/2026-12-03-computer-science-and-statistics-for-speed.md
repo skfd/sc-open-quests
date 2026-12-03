@@ -593,3 +593,11 @@ launchers, new through the merged tree's, the same PBFs, cities, parts, quests f
 - This is what the queue's step 5 declares count-neutral through the guard: that id, if `engine/` has not changed
   by then. Files: `.scratch/speed/merged-engine/`. The throwaway worktree is removed; 142.1 GiB free at 10:48; no
   build process left.
+
+### The 13:45 disk check (12-03)
+
+138.7 GiB free (142.1 at 10:48; what took 3.4 GiB in three hours was not looked for), over the 118 the check
+asks for, so nothing was deleted and the standing yes was not used. No build agent is running; no cargo, rustc,
+java, gradle or du process is left; this session's build worktrees are all removed (the two older ones and the two
+sibling checkouts stay). No RUNNING, STOPPED, HOLD or PAUSE; the log's last lines are 12-02's refusal and its
+publish. The 14:45 run should take 12-02's and 12-03's days.

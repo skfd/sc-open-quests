@@ -9,8 +9,8 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 
 ## Now
 
-- **No day has run since 12-01; the disk has room again (as of 12-03 03:00): 141 GiB free, a day needs 115**
-  (142 at 10:37; 30 GiB came and went overnight, unexplained). 12-03's 14:45 run takes every day due (12-02's, 12-03's), so it ends about 20:15
+- **No day has run since 12-01; the disk has room (as of 12-03 13:45): 138.7 GiB free, a day needs 115**
+  (nothing freed at the 13:45 check, no build process left; 30 GiB came and went overnight, unexplained). 12-03's 14:45 run takes every day due (12-02's, 12-03's), so it ends about 20:15
   with about 115 free. **So `world-1101/files/*/world.bin` (52.7 GiB; owner: "Yes, tonight") must go before 12-04
   14:45,** once the first day on the new world has passed its gate and is published (the list in the next item)
   and the loop is idle; `world-1101/days/` stays (12-01's records are only there). Reminders in this session:
