@@ -757,3 +757,11 @@ Moved out of HANDOFF.md at 00:45 (verbatim), the two items this replaces:
   the live world has its own `files/F/cells` and `geo/` (147); no junction in the folder; no day running. The rest
   of `world-places` (its `report.json`, `places.json`, `parts.cache`, ...) stays: `tools/world_publish.py` names its
   `report.json` in a docstring, and the old scripts `tools/stream/world-days.sh` and `world-europe.sh` set it as W.
+
+### The 09:00 check before 12-04's run (12-04 09:00)
+
+The old world's rows were already gone (0 `world.bin` under `world-1101/files/`, deleted 00:42). 215.6 GiB free,
+over the 118 the check asks for: nothing deleted, the standing yes not used. No RUNNING, STOPPED, HOLD or PAUSE;
+the log's last line is 12-03 22:06's publish. The new `docs/places` was found live at 01:25 already (the entry
+above), so the evening's site check has nothing left to do. The 14:45 run should take 12-04's day under qos
+`high`, the first day of the power-throttling trial's second round.

@@ -14,7 +14,7 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   `.scratch/planet/world-2026-11-18.0`, generation 32; task `kk-SCOpenQuests-planetstore` (schedule, logs, healthy
   lines: [OPERATING.md](OPERATING.md)). 12-02's day stopped once at `loc check` on 30 nodes the Europe clip had
   filled from the live API; the clip was repaired and osm-extracts fixed (ffc5a61), both on the owner's word.
-  **Disk: 213.5 GiB free at 00:42** (52.7 freed; also gone 12-03: `rectgroups`, `storecheck`, P3's rehearsal data).
+  **Disk: 215.6 GiB free at 12-04 09:00** (a day needs 115; 52.7 freed 12-04 00:42; also gone 12-03: `rectgroups`, `storecheck`, P3's rehearsal data).
   The switch's checks are all done: the new `docs/places` is live (deployed 12-02 16:54Z), and the old
   `world-places/files/` and `geo/` are deleted (12-04 01:25). A stopped day resumes at
   its markers; PAUSE stops a running day at its next step, a HOLD takes no day
