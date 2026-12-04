@@ -9,11 +9,6 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 
 ## Now
 
-- **HOLD written 12-04 18:50 by the building session (CS and statistics ideas for speed) for the install of
-  `speed-read-blobs` (Next 10, step 1).** It is lifted by that session when the install is proven or undone. If
-  it is still there after 22:30: the install failed midway; copy `.scratch/speed/tilestore-before-read-blobs.exe`
-  over `tilestore/target/release/tilestore.exe`, `git revert -m 1` the merge if it is in, delete
-  `.scratch/planet-cut/HOLD` (a HOLD left there costs 12-05's day).
 - **World dailies on the new world (as of 12-04 00:45): 12-02 and 12-03 done, gates PASS (+11 both), published
   12-03 22:06; the old world's `world.bin` files are deleted (no way back to world-1101).** Live world
   `.scratch/planet/world-2026-11-18.0`, generation 32; task `kk-SCOpenQuests-planetstore` (schedule, logs, healthy
@@ -124,8 +119,13 @@ every quest, never an easier subset (DESIGN.md, "Don't").
     builds of 12-03 are done, worktrees removed, proofs in `.scratch/speed/`, numbers in the journal.
     **The queue, each the one change of its day by OPERATING.md section 5 (HOLD, the old binary or engine saved,
     HOLD deleted whatever happens), never after a failed gate; whoever installs one schedules the next:**
-    (1) 12-04 18:45 (reminder set): `speed-read-blobs` (8b26a4280), `SCOQ_READ_BLOBS` unset.
-    (2) zlib1 as the read's default (one line in `world_day.read_blobs`; the env is the way back).
+    (1) **Installed 12-04 18:47** (merge 7ccba69a7, `SCOQ_READ_BLOBS` unset, new exe sha256 def6ed85..., two
+    rehearsal groups read byte-identical by both exes). Way back: copy `.scratch/speed/tilestore-before-read-blobs.exe`
+    (a3c49f7e...) over `tilestore/target/release/tilestore.exe` and `git revert -m 1 7ccba69a7`. **Check on 12-05's
+    day:** gate PASS, `day_metrics.py report`, the reads' new timers (`secondsIndex`, `secondsPayloads`,
+    `secondsRelPayloads`, `secondsDecode`) and the longest reads, f127.
+    (2) 12-05 18:45 (reminder set): zlib1 as the read's default (one line in `world_day.read_blobs`; the env is
+    the way back), if 12-05's day on the new binary passes.
     (3) `speed-read-order` (98146916d: payloads in pack order, the index mapped; way back
     `TILESTORE_READ_INDEX=load`, `TILESTORE_READ_PAYLOADS=serial`).
     (4) `engine-guard`: merge, no engine rebuild, `adopt`, `status` says `same`.

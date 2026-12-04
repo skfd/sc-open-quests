@@ -765,3 +765,23 @@ over the 118 the check asks for: nothing deleted, the standing yes not used. No 
 the log's last line is 12-03 22:06's publish. The new `docs/places` was found live at 01:25 already (the entry
 above), so the evening's site check has nothing left to do. The 14:45 run should take 12-04's day under qos
 `high`, the first day of the power-throttling trial's second round.
+
+### The first install: `speed-read-blobs` (12-04 18:45-18:50; owner, 12-03 03:05: a session may install)
+
+- **Preconditions:** the loop idle (12-04's run: gate at 16:44:06 **PASS, 21 of 32 equal, clip 19,368,176, world
+  19,368,187 (+11)**; "== day 2026-12-04 done: generation 33" 16:51:31; publish exit 0 in 1,050 s at 17:09:13; no
+  RUNNING, STOPPED or HOLD); `gate.json` `ok: true` for 12-02, 12-03, 12-04, each published; nothing else installed
+  on 12-04. 190.6 GiB free.
+- **Steps:** HANDOFF line for the HOLD committed (7be987123); HOLD written 18:46:12 (copy in
+  `.scratch/anomalies/HOLD-2026-12-04.txt`); `tilestore/target/release/tilestore.exe` (sha256 a3c49f7ee70f...)
+  saved as `.scratch/speed/tilestore-before-read-blobs.exe`; `git merge --no-ff speed-read-blobs` -> 7ccba69a7 (only
+  OPERATING.md auto-merged); `cargo build --release` 25.8 s, new exe sha256 def6ed85cb18...; `cargo test --release`
+  10 passed; pytest on the touched files and the loop's (`test_day_cache`, `test_day_metrics`, `test_world_day`,
+  `test_loop_rules`, `test_loop_hazards`): 94 passed. **Proof:** groups f13 and f12 of `.scratch/r1/eu` (day 11-10)
+  read by both exes with the same arguments: the PBFs equal by sha256 (5911173783... and 1ddaf9943e...). The new
+  stats appear (f12: blobs zlib6, relBlobs 9,565, secondsIndex 0.0, secondsPayloads 0.03, secondsRelPayloads 0.02,
+  secondsDecode 0.15, secondsWrite 0.25). HOLD deleted 18:47. The task was not started by hand: no diff was due;
+  12-05's 14:45 run takes the new binary (the loop copies it at its start).
+- **The site:** today's publish said "docs/ and config/ are as deployed"; the last deploy's docs tree equals HEAD's
+  (f3db69ac8a26), so the new `docs/places` stays live.
+- **Next:** step 2 (zlib1 as the default) at 12-05 18:45, if 12-05's day on this binary passes its gate.
