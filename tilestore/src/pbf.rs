@@ -251,15 +251,55 @@ pub fn header_block(stamp: Option<i64>) -> Vec<u8> {
     h
 }
 
-/// one blob of the file: the length, the blob header, the blob with its payload deflated
+/// how a blob holds its payload: deflated at zlib level 6 (the default, and all `at` writes), at level 1, or as it
+/// is (`read --blobs`; the engine reads all three, Pbf.kt `inflate`)
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Blobs {
+    Zlib6,
+    Zlib1,
+    Raw,
+}
+
+impl Blobs {
+    pub fn parse(s: &str) -> Blobs {
+        match s {
+            "zlib6" => Blobs::Zlib6,
+            "zlib1" => Blobs::Zlib1,
+            "raw" => Blobs::Raw,
+            _ => panic!("--blobs is zlib6, zlib1 or raw, not {s}"),
+        }
+    }
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Blobs::Zlib6 => "zlib6",
+            Blobs::Zlib1 => "zlib1",
+            Blobs::Raw => "raw",
+        }
+    }
+}
+
+/// one blob of the file: the length, the blob header, the blob with its payload deflated (zlib level 6)
 pub fn blob(kind: &str, payload: &[u8]) -> Vec<u8> {
+    blob_as(kind, payload, Blobs::Zlib6)
+}
+
+/// one blob of the file, its payload held as `mode` says: deflated (raw_size, then zlib_data) or as it is (raw)
+pub fn blob_as(kind: &str, payload: &[u8], mode: Blobs) -> Vec<u8> {
     assert!(payload.len() < BLOB_MAX, "a {kind} block of {} bytes: over the PBF format's 32 MiB", payload.len());
-    let mut z = ZlibEncoder::new(Vec::with_capacity(payload.len() / 3), Compression::new(6));
-    z.write_all(payload).unwrap();
-    let z = z.finish().unwrap();
-    let mut b = Vec::with_capacity(z.len() + 16);
-    int(&mut b, 2, payload.len() as i64);
-    bytes(&mut b, 3, &z);
+    let mut b;
+    if mode == Blobs::Raw {
+        b = Vec::with_capacity(payload.len() + 8);
+        bytes(&mut b, 1, payload);
+    } else {
+        let level = if mode == Blobs::Zlib1 { 1 } else { 6 };
+        let mut z = ZlibEncoder::new(Vec::with_capacity(payload.len() / 3), Compression::new(level));
+        z.write_all(payload).unwrap();
+        let z = z.finish().unwrap();
+        b = Vec::with_capacity(z.len() + 16);
+        int(&mut b, 2, payload.len() as i64);
+        bytes(&mut b, 3, &z);
+    }
     let mut h = Vec::new();
     bytes(&mut h, 1, kind.as_bytes());
     int(&mut h, 3, b.len() as i64);
@@ -268,4 +308,107 @@ pub fn blob(kind: &str, payload: &[u8]) -> Vec<u8> {
     out.extend_from_slice(&h);
     out.extend_from_slice(&b);
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::Read;
+
+    fn unvarint(b: &[u8], at: &mut usize) -> u64 {
+        let (mut v, mut shift) = (0u64, 0);
+        loop {
+            let x = b[*at];
+            *at += 1;
+            v |= ((x & 0x7f) as u64) << shift;
+            if x < 0x80 {
+                return v;
+            }
+            shift += 7;
+        }
+    }
+
+    /// a message's fields in order: (field, the varint's value or the bytes)
+    fn fields(b: &[u8]) -> Vec<(u32, u64, &[u8])> {
+        let (mut at, mut out) = (0usize, Vec::new());
+        while at < b.len() {
+            let k = unvarint(b, &mut at);
+            match k & 7 {
+                0 => out.push(((k >> 3) as u32, unvarint(b, &mut at), &b[..0])),
+                2 => {
+                    let n = unvarint(b, &mut at) as usize;
+                    out.push(((k >> 3) as u32, 0, &b[at..at + n]));
+                    at += n;
+                }
+                w => panic!("wire type {w}"),
+            }
+        }
+        out
+    }
+
+    /// one blob taken apart as a reader does: its kind, the fields of its Blob, the payload
+    fn unblob(b: &[u8]) -> (String, Vec<u32>, Vec<u8>) {
+        let hn = u32::from_be_bytes(b[..4].try_into().unwrap()) as usize;
+        let h = fields(&b[4..4 + hn]);
+        assert_eq!(h.iter().map(|f| f.0).collect::<Vec<_>>(), [1, 3]);
+        let body = &b[4 + hn..];
+        assert_eq!(h[1].1 as usize, body.len(), "the header's datasize");
+        let f = fields(body);
+        let payload = match f.as_slice() {
+            &[(1, _, raw)] => raw.to_vec(),
+            &[(2, size, _), (3, _, z)] => {
+                let mut out = Vec::new();
+                flate2::read::ZlibDecoder::new(z).read_to_end(&mut out).unwrap();
+                assert_eq!(out.len() as u64, size, "raw_size");
+                out
+            }
+            _ => panic!("a blob is raw, or raw_size and zlib_data"),
+        };
+        (String::from_utf8(h[0].2.to_vec()).unwrap(), f.iter().map(|x| x.0).collect(), payload)
+    }
+
+    fn sample() -> Vec<u8> {
+        let tags = b"highway\0residential\0name\0Long Lane\0";
+        let nodes: Vec<Node> = (0..5000i64).map(|i| Node { id: 1000 + i * 3, lat7: 515_000_000 + (i * 37 % 1000) as i32, lon7: -1_000_000 + (i * 91 % 1000) as i32, version: 1 + (i % 4) as i32, seconds: 1_700_000_000 + i, tags: if i % 7 == 0 { &tags[..] } else { &[] } }).collect();
+        node_block(&nodes)
+    }
+
+    #[test]
+    fn every_mode_holds_the_same_payload() {
+        for payload in [sample(), header_block(Some(1_762_905_600)), Vec::new()] {
+            for (mode, shape) in [(Blobs::Zlib6, vec![2, 3]), (Blobs::Zlib1, vec![2, 3]), (Blobs::Raw, vec![1])] {
+                let (kind, got_shape, got) = unblob(&blob_as("OSMData", &payload, mode));
+                assert_eq!((kind.as_str(), got_shape, &got), ("OSMData", shape, &payload), "{mode:?}");
+                assert_eq!(Blobs::parse(mode.name()), mode);
+            }
+        }
+        // a raw blob is its payload and a few bytes of framing; level 1 is larger than level 6 on map data
+        let p = sample();
+        let (z6, z1, raw) = (blob_as("OSMData", &p, Blobs::Zlib6).len(), blob_as("OSMData", &p, Blobs::Zlib1).len(), blob_as("OSMData", &p, Blobs::Raw).len());
+        assert!(z6 < z1 && z1 < raw && raw < p.len() + 32, "{z6} {z1} {raw} of {}", p.len());
+    }
+
+    #[test]
+    fn the_default_is_zlib_level_6() {
+        let p = sample();
+        let mut z = ZlibEncoder::new(Vec::new(), Compression::new(6));
+        z.write_all(&p).unwrap();
+        let z = z.finish().unwrap();
+        let mut body = Vec::new();
+        int(&mut body, 2, p.len() as i64);
+        bytes(&mut body, 3, &z);
+        let mut h = Vec::new();
+        bytes(&mut h, 1, b"OSMData");
+        int(&mut h, 3, body.len() as i64);
+        let want = [&(h.len() as u32).to_be_bytes()[..], &h, &body].concat();
+        assert_eq!(blob("OSMData", &p), want);
+        assert_eq!(blob_as("OSMData", &p, Blobs::Zlib6), want);
+        assert_ne!(blob_as("OSMData", &p, Blobs::Zlib1), want);
+    }
+
+    #[test]
+    #[should_panic(expected = "--blobs is zlib6, zlib1 or raw")]
+    fn an_unknown_mode_is_refused() {
+        Blobs::parse("zlib9");
+    }
 }

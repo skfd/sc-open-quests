@@ -187,6 +187,8 @@ pub struct Args {
     pub ring: f64,
     pub out: PathBuf,
     pub stamp: Option<String>,
+    /// how the PBF's blobs hold their payload (`--blobs`; zlib level 6 unless asked)
+    pub blobs: pbf::Blobs,
 }
 
 pub fn read(a: &Args) {
@@ -200,21 +202,39 @@ pub fn read(a: &Args) {
     // the relation index of the newest generation up to g that wrote one
     let rg = gens.iter().copied().filter(|&x| x <= g && a.store.join(format!("relidx-{x:04}.npy")).exists()).max().expect("a relation index");
     let ridx = npy::load_idx(&a.store.join(format!("relidx-{rg:04}.npy")));
+    // secondsTiles in its parts, each the time since the one before: the index (store.json, idx-G and the relation
+    // index, loaded whole), the keys (the boxes' tiles and their rows; then the tiles' relation ids, sorted, and
+    // their rows), the payloads (the tiles', then the relation store's: secondsRelPayloads is that part of
+    // secondsPayloads) and the decode (the tiles, then the relation blobs, each with its buffers freed)
+    let mut last = t0;
+    let mut lap = move || {
+        let now = Instant::now();
+        let s = (now - last).as_secs_f64();
+        last = now;
+        s
+    };
+    let t_index = lap();
 
     let keys = tiles_of(&a.cities, &a.base, a.ring, z);
     let rows: Vec<_> = keys.iter().filter_map(|&k| find(&idx, k as i64)).collect();
+    let mut t_keys = lap();
     let bufs = payloads(&a.store, "pack", &rows);
+    let t_tile_payloads = lap();
     let tile_bytes: usize = bufs.iter().map(Vec::len).sum();
     let mut parts: Vec<Part> = bufs.par_iter().map(|b| Part::tile(b)).collect();
     drop(bufs);
+    let mut t_decode = lap();
     let mut rel_ids: Vec<i64> = parts.iter().flat_map(|p| p.rid.iter().copied()).collect();
     rel_ids.sort_unstable();
     rel_ids.dedup();
     let rrows: Vec<_> = rel_ids.iter().filter_map(|&r| find(&ridx, r)).collect();
+    t_keys += lap();
     let bufs = payloads(&a.store, "rel", &rrows);
+    let t_rel_payloads = lap();
     let rel_bytes: usize = bufs.iter().map(Vec::len).sum();
     parts.par_extend(bufs.par_iter().map(|b| Part::relation_blob(b)));
     drop(bufs);
+    t_decode += lap();
     let t_tiles = t0.elapsed().as_secs_f64();
 
     // one copy of each id; of a node, a copy that carries its tags if any tile holds one
@@ -270,7 +290,7 @@ pub fn read(a: &Args) {
                 }
             })
             .collect();
-        pbf::blob("OSMData", &pbf::node_block(&v))
+        pbf::blob_as("OSMData", &pbf::node_block(&v), a.blobs)
     });
     let way_blobs = way_ranges.into_par_iter().map(|r| {
         let ch = &ways[r];
@@ -281,7 +301,7 @@ pub fn read(a: &Args) {
                 pbf::Way { id, version: p.wver[j], seconds: p.wts[j], refs: &p.wrefs[p.w_roff[j]..p.w_roff[j + 1]], tags: &p.wtb[p.w_toff[j]..p.w_toff[j + 1]] }
             })
             .collect();
-        pbf::blob("OSMData", &pbf::way_block(&v))
+        pbf::blob_as("OSMData", &pbf::way_block(&v), a.blobs)
     });
     let rel_blobs = rel_ranges.into_par_iter().map(|r| {
         let ch = &rels[r];
@@ -302,14 +322,14 @@ pub fn read(a: &Args) {
                 }
             })
             .collect();
-        pbf::blob("OSMData", &pbf::relation_block(&v))
+        pbf::blob_as("OSMData", &pbf::relation_block(&v), a.blobs)
     });
     let blobs: Vec<Vec<u8>> = node_blobs.chain(way_blobs).chain(rel_blobs).collect();
     if let Some(d) = a.out.parent() {
         fs::create_dir_all(d).unwrap();
     }
     let mut f = BufWriter::with_capacity(1 << 22, File::create(&a.out).unwrap());
-    f.write_all(&pbf::blob("OSMHeader", &pbf::header_block(a.stamp.as_deref().map(stamp_seconds)))).unwrap();
+    f.write_all(&pbf::blob_as("OSMHeader", &pbf::header_block(a.stamp.as_deref().map(stamp_seconds)), a.blobs)).unwrap();
     let mut bytes = 0usize;
     for b in &blobs {
         f.write_all(b).unwrap();
@@ -319,11 +339,14 @@ pub fn read(a: &Args) {
     let t_write = t.elapsed().as_secs_f64();
 
     let st = format!(
-        "{{\"by\": \"tilestore (Rust)\", \"gen\": {g}, \"tiles\": {}, \"tileBytes\": {tile_bytes}, \"relBytes\": {rel_bytes}, \"nodes\": {}, \"ways\": {}, \"relations\": {}, \"pbfBytes\": {bytes}, \"secondsTiles\": {t_tiles:.2}, \"secondsMerge\": {t_merge:.2}, \"secondsWrite\": {t_write:.2}, \"seconds\": {:.2}, \"peakPrivateGiB\": {:.2}}}",
+        "{{\"by\": \"tilestore (Rust)\", \"gen\": {g}, \"tiles\": {}, \"tileBytes\": {tile_bytes}, \"relBlobs\": {}, \"relBytes\": {rel_bytes}, \"nodes\": {}, \"ways\": {}, \"relations\": {}, \"blobs\": \"{}\", \"pbfBytes\": {bytes}, \"secondsTiles\": {t_tiles:.2}, \"secondsIndex\": {t_index:.2}, \"secondsKeys\": {t_keys:.2}, \"secondsPayloads\": {:.2}, \"secondsRelPayloads\": {t_rel_payloads:.2}, \"secondsDecode\": {t_decode:.2}, \"secondsMerge\": {t_merge:.2}, \"secondsWrite\": {t_write:.2}, \"seconds\": {:.2}, \"peakPrivateGiB\": {:.2}}}",
         rows.len(),
+        rrows.len(),
         nodes.len(),
         ways.len(),
         rels.len(),
+        a.blobs.name(),
+        t_tile_payloads + t_rel_payloads,
         t0.elapsed().as_secs_f64(),
         crate::ptime::peak_private()
     );

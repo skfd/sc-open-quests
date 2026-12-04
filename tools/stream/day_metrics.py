@@ -173,10 +173,15 @@ def harvest(work: Path) -> dict:
             "reads": store_reads(work)}
 
 
+READ_PARTS = ("secondsIndex", "secondsKeys", "secondsPayloads", "secondsRelPayloads", "secondsDecode")
+
+
 def store_reads(work: Path) -> dict:
     """the tile store's reads of the day's map data (`tilestore read` leaves <pbf>.json beside each file it writes,
     and the json stays when the engine has dropped the pbf): per tier 2 date, the seconds of its steps summed, the
-    bytes, the most memory one read took, and the three longest"""
+    bytes, the most memory one read took, and the three longest (with their tiles and parts). secondsTiles in its parts (the index load, the keys,
+    the payload reads with the relation store's share, the decode) and the blob modes are there only when a read's
+    file has them: a binary from before 2026-12-03 writes neither"""
     out: dict[str, dict] = {}
     for f in sorted(work.rglob("*.osm.pbf.json")):
         try:
@@ -191,12 +196,23 @@ def store_reads(work: Path) -> dict:
         o["reads"] += 1
         for k in ("seconds", "secondsTiles", "secondsMerge", "secondsWrite"):
             o[k] = round(o[k] + float(r.get(k, 0)), 2)
+        for k in READ_PARTS:
+            if k in r:
+                o[k] = round(o.get(k, 0.0) + float(r[k]), 2)
+        if "blobs" in r:
+            o["blobs"] = sorted({*o.get("blobs", []), str(r["blobs"])})
         o["tiles"] += int(r.get("tiles", 0))
         o["pbfBytes"] += int(r.get("pbfBytes", 0))
         o["peakPrivateGiB"] = max(o["peakPrivateGiB"], float(r.get("peakPrivateGiB", 0)))
-        o["longest"].append((float(r["seconds"]), f.parent.relative_to(work).as_posix(), int(r.get("pbfBytes", 0))))
+        # a long read's own tiles, relation blobs and parts, where its file has them: the files go with the day's
+        # work, and a read is long by its tiles and blobs, which its bytes do not show (f127, 2026-12-01)
+        more = {}
+        if "secondsIndex" in r:
+            more = {k: r[k] for k in ("tiles", "relBlobs", *READ_PARTS, "secondsMerge", "secondsWrite") if k in r}
+        o["longest"].append((float(r["seconds"]), f.parent.relative_to(work).as_posix(), int(r.get("pbfBytes", 0)), more))
     for o in out.values():
-        o["longest"] = [{"group": g, "s": sec, "pbfBytes": b} for sec, g, b in sorted(o["longest"], reverse=True)[:3]]
+        o["longest"] = [{"group": g, "s": sec, "pbfBytes": b, **more}
+                        for sec, g, b, more in sorted(o["longest"], key=lambda x: x[:3], reverse=True)[:3]]
     return out
 
 
