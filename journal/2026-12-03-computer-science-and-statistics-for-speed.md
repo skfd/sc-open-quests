@@ -741,3 +741,19 @@ Moved out of HANDOFF.md at 00:45 (verbatim), the two items this replaces:
 >   **The loop's hazard fixes are live from 12-01 14:45** (merged 11-30 17:10; rules in
 >   [design/topics/the-world-loop-in-rust-what-it-must-keep.md](design/topics/the-world-loop-in-rust-what-it-must-keep.md)
 >   L1-L7); 12-01's run under them was checked. [journal/2026-11-30-loop-hazards.md](journal/2026-11-30-loop-hazards.md)
+
+### The switch's last two items (12-04 01:20-01:30; owner, 01:15: "do the two still todo items")
+
+- **The new `docs/places` is live.** `data/site-deployed.json` records the last deploy at 2026-12-02T16:54:30Z with
+  docs tree f3db69ac8a26 and config tree 2853b73a88dc, the very trees of HEAD, so it holds the switch's commit
+  770c69ce2 (12-01 23:34, 903 files under `docs/places`); every site run since says "as deployed". Two of the files
+  that commit changed (`places/za/d70e7bc4179d.json`, `places/zw/7c430753014e.json`), fetched from
+  street-complete-statistics.comentality.com: sha256 equal to the repo's. (`logs/site.log` has no line at the deploy's
+  time: it was not checked which task wrote it.)
+- **`.scratch/planet/world-places/files/` and `.scratch/planet/world-places/geo/` deleted** (owner's word of 11-26,
+  asked again tonight). Their size was small: `files/` had been deleted 11-26 but for the 2,244 `cells` restored for
+  world-1101; together 2,391 small files. Checked first: none of 517 JSON files of the live world (`world.json`,
+  `plan.json`, `places.json`, `notes-clips.json`, `parts.cache.json`, `files/*/*.json`) names `planet/world-places`;
+  the live world has its own `files/F/cells` and `geo/` (147); no junction in the folder; no day running. The rest
+  of `world-places` (its `report.json`, `places.json`, `parts.cache`, ...) stays: `tools/world_publish.py` names its
+  `report.json` in a docstring, and the old scripts `tools/stream/world-days.sh` and `world-europe.sh` set it as W.

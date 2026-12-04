@@ -15,9 +15,8 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   lines: [OPERATING.md](OPERATING.md)). 12-02's day stopped once at `loc check` on 30 nodes the Europe clip had
   filled from the live API; the clip was repaired and osm-extracts fixed (ffc5a61), both on the owner's word.
   **Disk: 213.5 GiB free at 00:42** (52.7 freed; also gone 12-03: `rectgroups`, `storecheck`, P3's rehearsal data).
-  **Still to check:** the 11:15 `site` run of 12-04 deployed the new `docs/places` (the 22:06 publish said
-  "docs/ and config/ are as deployed"). **Next to go, owner's word of 11-26, not done yet:**
-  `.scratch/planet/world-places/files/` and `geo/` (nothing live points into them now). A stopped day resumes at
+  The switch's checks are all done: the new `docs/places` is live (deployed 12-02 16:54Z), and the old
+  `world-places/files/` and `geo/` are deleted (12-04 01:25). A stopped day resumes at
   its markers; PAUSE stops a running day at its next step, a HOLD takes no day
   ([design/topics/the-world-day-resumable.md](design/topics/the-world-day-resumable.md)). Loop rules:
   [design/topics/the-world-loop-in-rust-what-it-must-keep.md](design/topics/the-world-loop-in-rust-what-it-must-keep.md).
