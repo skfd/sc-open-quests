@@ -9,6 +9,11 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 
 ## Now
 
+- **HOLD written 12-04 18:50 by the building session (CS and statistics ideas for speed) for the install of
+  `speed-read-blobs` (Next 10, step 1).** It is lifted by that session when the install is proven or undone. If
+  it is still there after 22:30: the install failed midway; copy `.scratch/speed/tilestore-before-read-blobs.exe`
+  over `tilestore/target/release/tilestore.exe`, `git revert -m 1` the merge if it is in, delete
+  `.scratch/planet-cut/HOLD` (a HOLD left there costs 12-05's day).
 - **World dailies on the new world (as of 12-04 00:45): 12-02 and 12-03 done, gates PASS (+11 both), published
   12-03 22:06; the old world's `world.bin` files are deleted (no way back to world-1101).** Live world
   `.scratch/planet/world-2026-11-18.0`, generation 32; task `kk-SCOpenQuests-planetstore` (schedule, logs, healthy
