@@ -686,3 +686,58 @@ the very versions the repair used; with the instant a day later all 30 are kept 
 before they existed, none is kept. That repo has no test suite; nothing else was run there. Live from the next
 clip (12-04's, made about 11:18). 12-03's clip, made before the fix, has no node newer than its instant (scanned).
 Not pushed.
+
+### Both days done and published; the old world's rows deleted (12-04 00:40)
+
+- **The resumed run (started 18:49:12):** 12-02's store checks: `cut` 47 s, `subcmp` interior 14,005, same 13,968,
+  differ 32, only planet 5, only clip 0; `why` 37 of 37 explained; `compact` 56 s; "== day 2026-12-02 done:
+  generation 31" at 18:56:21. Then 12-03's day straight on (diff 5195): gate at 21:22:39 **PASS, 21 of 32 equal,
+  clip 19,365,739, world 19,365,750 (+11), worst city 0.00177%**; its clip's `cut`/`subcmp`/`why` as clean;
+  `compact` 845 s; "== day 2026-12-03 done: generation 32" at 21:42:11; "planet store run ended: 1 days" (the
+  resumed day is not counted in that line). Publish exit 0 in 1,412 s at 22:06:23: verify 0 mismatches over 2,000
+  places, 147 cities, 2,000 children views and 33 days; **74,119 files uploaded** for the two days (under DAY_CAP
+  200k); bucket moved from 2026-12-01 to 2026-12-03; the check of `latest.json` and 40 files: 0 mismatches;
+  "site: docs/ and config/ are as deployed; nothing to do"; pushed.
+- `world-2026-11-18.0/days/2026-12-02/` and `2026-12-03/` hold `gate.json` (`ok: true`, 21 equal each), `day.json`,
+  `engines.json`, `cores.csv`, `qos.json` (12-02 has no `steps.json`: it was resumed).
+- **The watcher was cut by the 2 h limit** at about 20:50, before the run ended, so the old rows waited for this
+  turn (the 22:30 reminder, delivered after midnight).
+- **Deleted, by the owner's "Yes, tonight":** exactly `.scratch/planet/world-1101/files/*/world.bin`, 128 files,
+  52.7 GiB, each with one link. Free 160.82 -> 213.47 GiB. Kept: everything else in world-1101 (`days/` with 12-01's
+  `steps.json`, `engines.json`, `day.json`, `cores.csv`), `world-places/files`, `geo/`. Also deleted: this
+  session's own copy of the unrepaired 12-02 clip in `.scratch/anomalies/` (1.6 GiB; its meta stays).
+- **The 11:15 `site` run deployed the new `docs/places`:** pending until 12-04 after 11:15, not failed.
+- No RUNNING, STOPPED, HOLD or PAUSE at 00:40.
+
+Moved out of HANDOFF.md at 00:45 (verbatim), the two items this replaces:
+
+> - **12-02's day (the first on the new world) is running again since 12-03 18:49, resumed at the store's
+>   checks (as of 12-03 18:55).** It passed its gate (+11) at 16:53 and STOPPED at 16:57 on `loc check`, 30 nodes:
+>   the Europe clip of 12-02 held 30 API-filled nodes nine hours newer than its instant. **Repaired on the owner's
+>   word** (the 30 set to their versions at 12-02T00:00Z; the check then 0 differ; the old file and meta in
+>   `.scratch/anomalies/`, delete once the day is done), STOPPED deleted (copy in `.scratch/anomalies/`).
+>   **To do when this run has published:** check gate PASS, the publish line, no STOPPED; then delete
+>   `world-1101/files/*/world.bin` (52.7 GiB; owner: "Yes, tonight"; `world-1101/days/` stays) and start the task
+>   again for 12-03's day (it needs 115 GiB free and will have been refused). The building session watches the
+>   run and does this; else by hand. **Disk:** 56.6 GiB free at 18:49 after `rectgroups`, `storecheck` and P3's
+>   rehearsal data went (35.5 GiB, the standing yes: the resume's `cut` stops under 40); another project's osmium
+>   runs and Docker are taking disk tonight. No install while a day is stopped or running (Next 10).
+>   [journal/2026-12-03-computer-science-and-statistics-for-speed.md](journal/2026-12-03-computer-science-and-statistics-for-speed.md)
+> - **Switched to Overture 11-18.0 (as of 12-01 23:37): the live world is `.scratch/planet/world-2026-11-18.0`,
+>   seeded at 12-01; the HOLD lifted (owner, 22:50: "Adopt and lift it").** Cutover 18:29-23:32, its gate PASS +11,
+>   adopt 23:34, committed 770c69ce2 (numbers in the journal). **The first day taken on it (12-02's, not yet run) is
+>   the point of no return. Way back until then:** write a HOLD, then the rollback in adopt's last line of
+>   `logs/switch.log`. **Check after that day:** gate PASS, publish line, the day's file count under DAY_CAP 200k
+>   (about 76k expected), the 11:15 `site` run deployed the new `docs/places`. **Then** (owner, 11-26) the old world's
+>   `world.bin` files go, with `.scratch/planet/world-places/files/` and `geo/`. Note: `detach.py` needs the
+>   interpreter's absolute Windows path.
+>   [journal/2026-11-26-the-12-01-switch-to-overture-11-18-0-mapped-not-built.md](journal/2026-11-26-the-12-01-switch-to-overture-11-18-0-mapped-not-built.md)
+> - **World dailies (as of 12-03): every day from 11-27 to 12-01 published (12-01 is generation 30, the last on
+>   world-1101); none since, see above.** Task `kk-SCOpenQuests-planetstore` (schedule, logs, healthy lines:
+>   [OPERATING.md](OPERATING.md)). **Keep `.scratch/planet/world-places/files/` and `geo/` until a day has run on the
+>   new world** (world-1101, the rollback, points into them; 11-27 stopped on a deleted cell folder). A stopped day
+>   resumes at its markers; PAUSE stops a running day at its next step, a HOLD takes no day
+>   ([design/topics/the-world-day-resumable.md](design/topics/the-world-day-resumable.md)).
+>   **The loop's hazard fixes are live from 12-01 14:45** (merged 11-30 17:10; rules in
+>   [design/topics/the-world-loop-in-rust-what-it-must-keep.md](design/topics/the-world-loop-in-rust-what-it-must-keep.md)
+>   L1-L7); 12-01's run under them was checked. [journal/2026-11-30-loop-hazards.md](journal/2026-11-30-loop-hazards.md)

@@ -9,36 +9,19 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 
 ## Now
 
-- **12-02's day (the first on the new world) is running again since 12-03 18:49, resumed at the store's
-  checks (as of 12-03 18:55).** It passed its gate (+11) at 16:53 and STOPPED at 16:57 on `loc check`, 30 nodes:
-  the Europe clip of 12-02 held 30 API-filled nodes nine hours newer than its instant. **Repaired on the owner's
-  word** (the 30 set to their versions at 12-02T00:00Z; the check then 0 differ; the old file and meta in
-  `.scratch/anomalies/`, delete once the day is done), STOPPED deleted (copy in `.scratch/anomalies/`).
-  **To do when this run has published:** check gate PASS, the publish line, no STOPPED; then delete
-  `world-1101/files/*/world.bin` (52.7 GiB; owner: "Yes, tonight"; `world-1101/days/` stays) and start the task
-  again for 12-03's day (it needs 115 GiB free and will have been refused). The building session watches the
-  run and does this; else by hand. **Disk:** 56.6 GiB free at 18:49 after `rectgroups`, `storecheck` and P3's
-  rehearsal data went (35.5 GiB, the standing yes: the resume's `cut` stops under 40); another project's osmium
-  runs and Docker are taking disk tonight. No install while a day is stopped or running (Next 10).
+- **World dailies on the new world (as of 12-04 00:45): 12-02 and 12-03 done, gates PASS (+11 both), published
+  12-03 22:06; the old world's `world.bin` files are deleted (no way back to world-1101).** Live world
+  `.scratch/planet/world-2026-11-18.0`, generation 32; task `kk-SCOpenQuests-planetstore` (schedule, logs, healthy
+  lines: [OPERATING.md](OPERATING.md)). 12-02's day stopped once at `loc check` on 30 nodes the Europe clip had
+  filled from the live API; the clip was repaired and osm-extracts fixed (ffc5a61), both on the owner's word.
+  **Disk: 213.5 GiB free at 00:42** (52.7 freed; also gone 12-03: `rectgroups`, `storecheck`, P3's rehearsal data).
+  **Still to check:** the 11:15 `site` run of 12-04 deployed the new `docs/places` (the 22:06 publish said
+  "docs/ and config/ are as deployed"). **Next to go, owner's word of 11-26, not done yet:**
+  `.scratch/planet/world-places/files/` and `geo/` (nothing live points into them now). A stopped day resumes at
+  its markers; PAUSE stops a running day at its next step, a HOLD takes no day
+  ([design/topics/the-world-day-resumable.md](design/topics/the-world-day-resumable.md)). Loop rules:
+  [design/topics/the-world-loop-in-rust-what-it-must-keep.md](design/topics/the-world-loop-in-rust-what-it-must-keep.md).
   [journal/2026-12-03-computer-science-and-statistics-for-speed.md](journal/2026-12-03-computer-science-and-statistics-for-speed.md)
-- **Switched to Overture 11-18.0 (as of 12-01 23:37): the live world is `.scratch/planet/world-2026-11-18.0`,
-  seeded at 12-01; the HOLD lifted (owner, 22:50: "Adopt and lift it").** Cutover 18:29-23:32, its gate PASS +11,
-  adopt 23:34, committed 770c69ce2 (numbers in the journal). **The first day taken on it (12-02's, not yet run) is
-  the point of no return. Way back until then:** write a HOLD, then the rollback in adopt's last line of
-  `logs/switch.log`. **Check after that day:** gate PASS, publish line, the day's file count under DAY_CAP 200k
-  (about 76k expected), the 11:15 `site` run deployed the new `docs/places`. **Then** (owner, 11-26) the old world's
-  `world.bin` files go, with `.scratch/planet/world-places/files/` and `geo/`. Note: `detach.py` needs the
-  interpreter's absolute Windows path.
-  [journal/2026-11-26-the-12-01-switch-to-overture-11-18-0-mapped-not-built.md](journal/2026-11-26-the-12-01-switch-to-overture-11-18-0-mapped-not-built.md)
-- **World dailies (as of 12-03): every day from 11-27 to 12-01 published (12-01 is generation 30, the last on
-  world-1101); none since, see above.** Task `kk-SCOpenQuests-planetstore` (schedule, logs, healthy lines:
-  [OPERATING.md](OPERATING.md)). **Keep `.scratch/planet/world-places/files/` and `geo/` until a day has run on the
-  new world** (world-1101, the rollback, points into them; 11-27 stopped on a deleted cell folder). A stopped day
-  resumes at its markers; PAUSE stops a running day at its next step, a HOLD takes no day
-  ([design/topics/the-world-day-resumable.md](design/topics/the-world-day-resumable.md)).
-  **The loop's hazard fixes are live from 12-01 14:45** (merged 11-30 17:10; rules in
-  [design/topics/the-world-loop-in-rust-what-it-must-keep.md](design/topics/the-world-loop-in-rust-what-it-must-keep.md)
-  L1-L7); 12-01's run under them was checked. [journal/2026-11-30-loop-hazards.md](journal/2026-11-30-loop-hazards.md)
 - **Checks against StreetComplete (as of 11-28 20:10; owner chose "a").** Merged into main: `tools/oracle_check.py`
   (SC's own classes against the engine; four cities equal for all 52 custom and 140 filter quests) and
   `tools/app_check.py` (the real app in the emulator against the engine; 3,317 of 3,317). Neither runs on its own yet;
