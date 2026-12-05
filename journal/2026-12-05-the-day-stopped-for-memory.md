@@ -16,3 +16,8 @@ The first day on the speed-read-blobs binary (installed 12-04 18:47), qos `defau
 - Nothing restarted (the check was read-only). The 18:45 zlib1 install is off until 12-05 is gated and published.
 - Side effect of this check: `wsl -e` started the stopped Ubuntu distro for a moment; it was terminated again
   (`wsl -t Ubuntu`) within a minute.
+- 17:47, owner: "proceed if coast is clear and try running it again". Free commit 34.8 GB (claude: 59 processes,
+  25.9 GB, after the owner closed sessions); 189 GiB disk; two stray `grep --line-buffered -E END|DONE` from old
+  monitor pipes (12-04 23:23, 12-05 00:01; no file walk, no memory) left alone. STOPPED deleted, `schtasks /Run` at
+  17:48: `resuming (the store at generation 34, the world at 2026-12-04)`, cover and 253,064 rectangles kept, tier 1
+  126 of 128 engines kept, the last 2 started with 0 s waited.
