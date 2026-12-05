@@ -7,6 +7,9 @@ byte to its own file in [design/topics/](design/topics/); each line below keeps 
 code comment citing `DESIGN.md, "<heading>"` still finds its topic here. A cited phrase that is not a heading:
 `grep -rn '<phrase>' design/topics/`. A new decision gets its own topic file and a line here.
 
+How the design got here, stage by stage, with diagrams and the dos and don'ts walked:
+[design/architecture-history.md](design/architecture-history.md) (2026-12-05).
+
 ## Topics
 
 - The one idea → [design/topics/the-one-idea.md](design/topics/the-one-idea.md)

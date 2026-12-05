@@ -56,6 +56,11 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 
 ## Waiting on the owner
 
+- **The architecture history, for discussion (as of 12-05 15:30).** [design/architecture-history.md](design/architecture-history.md):
+  eight stages with diagrams, the dos and don'ts walked, proposed additions and five questions at its end. `do.md`
+  and `dont.md` are unchanged until the owner answers. One open item to verify: has world-2026-11-18.0 had its
+  monthly state checkpoint (the last one the commits name is 11-26's, of the deleted world-1101)?
+
 - **The engine guard refuses with a log line and no STOPPED (as of 12-03).** The topic had said "STOPPED, like a
   new quests file"; the builder's brief said otherwise. Say if STOPPED is wanted, before the queue's step 4.
 - **Read the new docs (as of 12-01 15:45).** [OPERATING.md](OPERATING.md), [CONTRIBUTING.md](CONTRIBUTING.md) and
