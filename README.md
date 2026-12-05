@@ -1,5 +1,7 @@
 # sc-open-quests
 
+[![Open StreetComplete quests around the world: the month's total and the six largest quest types](docs/img/share-card.png)](https://street-complete-statistics.comentality.com)
+
 **Start here.** [StreetComplete statistics](https://street-complete-statistics.comentality.com) counts the open
 [StreetComplete](https://streetcomplete.app/) (SC) quests in every place in the world, by quest type, every day
 since 2026-11-01, and in 147 cities with a longer history (monthly back to 2017). Each number is what an SC user
