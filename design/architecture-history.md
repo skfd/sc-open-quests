@@ -7,8 +7,8 @@ approaches tried, and what decided between them. The end has the dos and don'ts,
 proposals for new ones. Those are for discussion. Nothing in `do.md` or `dont.md` has been changed.
 
 Citations are short: a topic is its file name in [design/topics/](topics/), a journal file is `journal/<date>-...`,
-and a hash is a commit on main. Numbers were checked against their source. The Mermaid diagrams were parsed with
-Mermaid 11 (see the end).
+and a hash is a commit on main. The headline numbers were grep-checked against their source; the rest are as five
+readers of the record cited them. The Mermaid diagrams were parsed and rendered with Mermaid 11 (see the end).
 
 ## At a glance
 
@@ -26,7 +26,7 @@ gantt
   5 The stream (incremental)  :s5, 2026-11-09, 5d
   section The world
   6 Planet tile store in Rust :s6, 2026-11-14, 4d
-  7 Release 1, the world day  :s7, 2026-11-16, 10d
+  7 Toward release 1         :s7, 2026-11-16, 10d
   8 Hardening                 :s8, 2026-11-26, 10d
 ```
 
@@ -38,7 +38,7 @@ gantt
 | 4 | Speed and cells | 11-06 to 11-08 | Is a world count affordable on this machine? | A 2.2× faster engine, fast twins, cells as "cities" |
 | 5 | The stream | 11-09 to 11-13 | Can a day be counted from its diff instead of from scratch? | Tier 1, tier 2, ageing by due date, exact replays; Cloudflare hosting |
 | 6 | The planet tile store | 11-14 to 11-17 | Where do the world's map data live between days? | `tilestore` in Rust: z14 packs, generations, the node file |
-| 7 | Release 1: the world day | 11-16 to 11-26 | Can the world be published daily, safely? | The gated world day, sc-data on R2, schema 2, the city run retired |
+| 7 | Toward release 1: the world day | 11-16 to 11-26 | Can the world be published daily, safely? | The gated world day, sc-data on R2, schema 2, the city run retired |
 | 8 | Hardening | 11-26 to 12-05 | Can it run unattended, and is it right? | Resumable days, Overture switches, checks against the app, the Rust port and the speed plan on branches |
 
 ### How the code grew
@@ -75,7 +75,7 @@ flowchart TD
     H1["GitHub Pages"] --> H2["Cloudflare: Worker on R2"] --> H3["static assets + sc-data bucket + preview Worker"]
   end
   subgraph L["Languages"]
-    L1["Kotlin engine + stdlib Python glue"] --> L2["+ Python pipeline (numpy, pyosmium)"] --> L3["+ Rust tile store"] --> L4["Rust world day (branch)"]
+    L1["Kotlin engine + stdlib Python glue"] --> L2["adds a Python pipeline (numpy, pyosmium)"] --> L3["adds a Rust tile store"] --> L4["Rust world day (branch)"]
   end
 ```
 
@@ -89,8 +89,8 @@ The brief asked for open SC quests per city over time, from SC's own definitions
 minutes on 10-11 the open questions became decisions (f873f1604 to a3f67ffd9): a Kotlin engine on SC's own filter
 code, with no port of the grammar; app defaults for the headline numbers; Task Scheduler plus GitHub Pages; no
 outreach yet. A spike showed SC's `ElementFilterExpression` running on a plain JVM over the Ontario PBF in
-about 9 s (spike-result). About five hours after the first commit a live site showed 48 Ontario cities, and the
-first scheduled data commit landed at 00:56 (ffb34b417).
+about 9 s (spike-result). About two hours after the first commit the site showed 48 Ontario cities (da757d9dc, 21:53), and the
+first data commit landed at 00:56 (ffb34b417).
 
 ```mermaid
 flowchart TD
@@ -235,8 +235,9 @@ built in steps, each proven **exact** before the next:
 - **A planet node store** (107 GiB) and one planet day through tier 1 in about 400 s (the-stream-step-5-…).
 
 At the same time the whole planet was counted once as a reference (128 files, 2,244 cells, 1.07M places). The
-same days moved the site off GitHub Pages to Cloudflare. The Worker that served R2 hit the free plan's request
-cap, so the site moved to static assets with no script (hosting-on-cloudflare).
+same days moved the site off GitHub Pages to Cloudflare. A Worker serving R2 would have used up the free plan's
+100,000 daily requests after about 1,400 first visits, so the site moved to static assets with no script
+(hosting-on-cloudflare).
 
 ```mermaid
 flowchart TD
@@ -298,14 +299,15 @@ In parallel ran six rounds of batch-engine speed-up: Germany's f0 went 245 to 11
 91.5 s (batch-engine-speed-up, second round). Rounds 3 to 6 brought 15%, a few percent, 1–5%, 6%: diminishing returns,
 measured honestly as paired ratios.
 
-## Stage 7: release 1, the world day (11-16 to 11-26)
+## Stage 7: toward release 1, the world day (11-16 to 11-26)
 
-Two rules on 11-16 defined the release. **Publish only counts of every quest**, never an easier subset (dont.md,
+Release 1 is daily world updates with 30 published days (HANDOFF); as of 12-05 no source declares it shipped.
+Two rules on 11-16 defined it. **Publish only counts of every quest**, never an easier subset (dont.md,
 c16fa127a). And **backfill from November 1** (journal/2026-11-16-release-goals). The world day was designed,
 built by fanned-out agents, rehearsed on the Europe clip at 20–23 min a day, and run on the planet: the first
 day (11-02) took about 3 hours. Every day is held against a **gate**: the engine run from scratch on a Europe
 extract of the same instant, 32 cities, a 0.1% bar. The seed's own gate was +9 of 19,239,746
-(release-1-the-world-day-designed).
+(journal/2026-11-16-release-goals; release-1-the-world-day-designed).
 
 Publishing went to its own R2 bucket, `sc-data.comentality.com`, behind a **spend breaker** ($50 a month, trips
 at $40). The first publish format wrote each place at a dated path, 3.3M writes and about $15 a month, and was
@@ -384,7 +386,7 @@ flowchart TD
 | Clip + daily diffs | 3 | **kept** (now the gate's input) | 72/72 region-days equal |
 | Weekly/monthly planet history | 3 | archived 12-03 | 160 GB a run, nothing counted from it |
 | Systems-language rewrite of the engine | 4 | not built | The cost was algorithmic; 2.2× from the JVM |
-| Cells as cities | 4 | **kept** (until the stream) | Within 0.1%, by centre point |
+| Cells as cities | 4 | **kept**: the world's plan files and every reseed | Within 0.1%, by centre point |
 | Count from the day's diff (the stream) | 5 | **kept** | 0.03% of matches flip a day; exact replays |
 | Tier 2 by splice | 5 | replaced by delta | Off by one |
 | GitHub Pages | 5 | superseded by Cloudflare | Size caps; the world needs a bucket |
@@ -411,7 +413,7 @@ flowchart TD
 | Country gating for Canada and Ontario | **generalized** | Gating by position for the world. One gap left: DC AddCycleway +53 in the gate's direct runs (checking-counts-against-streetcomplete) |
 | Count by centre point in the real polygon | **held** | It is also what makes cells exact |
 | Take boundaries from `ontario-farmland` | **superseded** | OSM relations for the 147 cities, Overture divisions for the world |
-| Store denominators beside counts | **dropped by choice** | Road km gone 11-24: "we dont want that feature" |
+| Store denominators beside counts | **narrowed** | Per-road-km normalization dropped 11-24 ("we dont want that feature"); land area and population stay in the city config |
 | Read the extract from the shared store | **held, extended** | Planet history, diffs, clips and notes all go through osm-extracts. The 12-02 clip-fill bug was fixed there, not here |
 | Reuse the sibling plumbing (Pages, `run.py update`) | **superseded** | Cloudflare, and `run.py site` called from the loop |
 | Rely on extract timestamps | **held** | Generalized to stamped replication instants |
@@ -424,7 +426,7 @@ flowchart TD
 | Don't hand-write Overpass queries | **held** | Overpass was only ever used for boundaries and a benchmark |
 | Don't use ohsome | **held** | The planet history file did its job |
 | Don't silently approximate | **held, hardened** | Into "publish every quest" (11-16) |
-| Don't compare raw counts across cities | **weakened** | With road km gone, what normalizes the compare view? Worth a look |
+| Don't compare raw counts across cities | **weakened** | With road km gone, does the compare view still normalize by area or population? Worth a look |
 | Don't mix SC versions without marking | **held, extended** | To the engine itself: fixes ride the reseed |
 | Don't treat notes as noise | **held** | Matched in the emulator (Worpswede) |
 | Don't schedule at 12:00/12:30 | **held** | Tasks at 09:30, 11:15, 14:45 |
@@ -479,8 +481,9 @@ These are drawn from the record. Each happened more than once or cost a day.
   readable because of the split. The design topics read as a diary more than as decisions (the planet cut has
   thirteen subsections). A one-page "current design" beside the topic index might help a cold reader more
   than `contributing/` does.
-- **Rust is half in.** The store is Rust, the day is Python, and the port waits for "all or nothing". Two loops
-  live side by side until the merge, so every loop fix is made twice. The sooner that branch lands, the cheaper.
+- **Rust is half in.** The store is Rust, the day is Python, and the port waits for "all or nothing". Until it
+  lands, every fix to the Python loop also has to be carried into the port's steps (its loop skeleton is not built
+  yet). The longer the branch lives, the more of that there is.
 
 ### Questions for you
 
@@ -489,8 +492,9 @@ These are drawn from the record. Each happened more than once or cost a day.
 2. "Adding a city is a line of config" is broken. Restore it, or retire it now that every place is counted?
 3. Without road km, is "normalize before comparing" still a rule, and what does the compare view divide by?
 4. The world is checkpointed monthly (OPERATING.md). The last checkpoint the commits mention is 11-26's, of a
-   world deleted on 12-04. Has world-2026-11-18.0 had one? I did not verify this.
-5. Is the Rust world day's "merge only when complete" still right, given every loop fix is made twice until then?
+   world deleted on 12-04. No journal from 12-01 on mentions one of world-2026-11-18.0. Has it had one?
+   (`state_checkpoint.py list` would say; I did not run it beside the day.)
+5. Is the Rust world day's "merge only when complete" still right, given loop fixes must be carried into it until then?
 
 ---
 
