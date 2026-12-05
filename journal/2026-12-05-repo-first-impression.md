@@ -11,3 +11,7 @@ Owner's boundary: repo hygiene only, no public posts before release 1.
   stale. The fixture screenshot under the preview steps stays.
 - Still open: the GitHub description (still "per Ontario city"), being compared with the site's text. The repo's
   social preview is GitHub's generated card; uploading the share card is a manual step, left for near release.
+- Description (owner chose their own wording, "k", 12-05): "How many StreetComplete quests are still open in your part
+  of the world." Set on GitHub and as the site's `description` and `og:description` (`docs/index.html`), so it
+  deploys with the next `run.py site`. Weighed and set aside: adding "and how that has changed" (history) and "counted
+  daily with the app's own filters".
