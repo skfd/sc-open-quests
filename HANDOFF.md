@@ -9,6 +9,7 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 
 ## Now
 
+- **STOPPED: 12-05's day, 16:30, for memory, not the new binary (as of 12-05 17:30).** Tier 1 (t1/f19, f21) waited 60 min for 7.5 GB of commit charge (12-14 GB left, 8 kept back), so the engine room refused to start it. Prepare and update had passed (611 s, 692 s). Seen at 17:25: 84.7 of 111.6 GB committed, 76 `claude` processes holding 33.5 GB (49 of them, 19.3 GB, started on 12-05), pools 9.7 GB; 27.7 GB free once the day had ended. Nothing restarted. **To resume:** close idle Claude sessions, delete `.scratch/planet-cut/STOPPED`, start `kk-SCOpenQuests-planetstore`; the day resumes at its markers. **The 18:45 zlib1 install does not go ahead** (its preconditions need 12-05 gated and published). [journal/2026-12-05-the-day-stopped-for-memory.md](journal/2026-12-05-the-day-stopped-for-memory.md)
 - **World dailies on the new world (as of 12-04 00:45): 12-02 and 12-03 done, gates PASS (+11 both), published
   12-03 22:06; the old world's `world.bin` files are deleted (no way back to world-1101).** Live world
   `.scratch/planet/world-2026-11-18.0`, generation 32; task `kk-SCOpenQuests-planetstore` (schedule, logs, healthy
