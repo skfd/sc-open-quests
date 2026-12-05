@@ -124,7 +124,7 @@ every quest, never an easier subset (DESIGN.md, "Don't").
     (a3c49f7e...) over `tilestore/target/release/tilestore.exe` and `git revert -m 1 7ccba69a7`. **Check on 12-05's
     day:** gate PASS, `day_metrics.py report`, the reads' new timers (`secondsIndex`, `secondsPayloads`,
     `secondsRelPayloads`, `secondsDecode`) and the longest reads, f127.
-    (2) 12-05 18:45 (reminder set): zlib1 as the read's default (one line in `world_day.read_blobs`; a revert is
+    (2) 12-05 18:45 (reminder moved 12-05 12:30 to the session "Watching 12-05 world day, zlib1 install"; the speed-plan session was archived, its environment deleted; checks of 12-05's day there at 15:15 and 17:20): zlib1 as the read's default (one line in `world_day.read_blobs`; a revert is
     the way back), if 12-05's day on the new binary passes.
     (3) `speed-read-order` (98146916d: payloads in pack order, the index mapped; way back
     `TILESTORE_READ_INDEX=load`, `TILESTORE_READ_PAYLOADS=serial`).
