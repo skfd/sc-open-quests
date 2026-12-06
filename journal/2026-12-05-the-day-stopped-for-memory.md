@@ -21,3 +21,45 @@ The first day on the speed-read-blobs binary (installed 12-04 18:47), qos `defau
   monitor pipes (12-04 23:23, 12-05 00:01; no file walk, no memory) left alone. STOPPED deleted, `schtasks /Run` at
   17:48: `resuming (the store at generation 34, the world at 2026-12-04)`, cover and 253,064 rectangles kept, tier 1
   126 of 128 engines kept, the last 2 started with 0 s waited.
+- 18:45, the zlib1 install turn: still running (tier 2 new done 18:41, f127 engine 70 s); rechecked at 20:30.
+- 19:02 gate PASS: 21 of 32 cities equal; clip 19,372,749, world 19,372,763 (+14; the three days before were +11);
+  worst city 0.00177%; europe-msk heap peak 28,528 of 29,696 MB. 19:11 day done (generation 34); 19:28 publish exit 0
+  in 1,041 s.
+
+## Step 1 checked on 12-05's day (speed-read-blobs, exe def6ed85...)
+
+Gate PASS and published, above. From the day's engines.json `reads` (127 reads each way):
+
+| | 12-04 new | 12-05 new | 12-04 old | 12-05 old |
+|---|---|---|---|---|
+| seconds summed | 655 | 717 | 751 | 692 |
+| tiles | 450,751 | 392,853 | 449,399 | 391,207 |
+| secondsWrite | 119 | 148 | 135 | 143 |
+| index / keys / payloads / rel payloads / decode | - | 115 / 8 / 288 / 174 / 69 | - | 108 / 8 / 298 / 181 / 60 |
+| peak GiB | 11.35 | 10.72 | 11.94 | 11.64 |
+
+Longest reads, 12-05 new: f127 36.6 s (86,499 tiles, 6,517 relation blobs; payloads 25.0, decode 4.4, merge 4.9),
+f103 32.6 s (35,798 tiles, 196,836 relation blobs; payloads 22.4, relation payloads 9.2), f94 18.8 s. Old: f127
+34.4 s (payloads 26.0), f69 22.4, f37 14.8. On 12-04 f127 took 23.0 / 23.2 s. Nothing off against 12-04 in the sums;
+f127 is longer, and its time is the payload reads, which `speed-read-order` (step 3) addresses. The resumed run's
+tier 2 ran beside the memory waits (1,860 s summed for tier 2 new), so its seconds are not a clean measure.
+
+## Step 2: zlib1 as the read's default, installed 20:32
+
+- Preconditions: loop idle, 12-05 gated and published on exe def6ed85..., the timers present, no code change since
+  the 12-04 install (8 commits, none under tools/, tilestore/, engine/, config/, data/).
+- HANDOFF line for the HOLD committed; HOLD written 20:31:18 (copy in `.scratch/anomalies/HOLD-2026-12-05.txt`).
+- `world_day.read_blobs`: unset or empty means zlib1 (`--blobs zlib1`); zlib6 passes nothing; zlib1 and raw as before;
+  anything else stops the run. Docstring, `test_world_day`, `test_day_cache`, OPERATING.md section 8's row and
+  tilestore/README.md's line updated. pytest on those and `test_loop_rules`, `test_loop_hazards`, `test_day_metrics`:
+  94 passed.
+- Proof (`.scratch/speed/zlib1-install/prove.py`, results.json beside it): rehearsal group f13 of `.scratch/r1/eu`
+  through world_day's own `tilestore()` with rect_rows' argument list; env unset: blobs zlib1, 11,530,601 bytes;
+  zlib6: 10,748,321 bytes; blobcmp equal, 172 blobs, 26,119,115 payload bytes, 0 different. The engine's rows on zlib1
+  were proven equal on f13, f12, f15 on 12-03 (`.scratch/speed/zlib1-engine/results-a1.json`).
+- Committed f0190afe7; HOLD deleted 20:32:51; 192 GiB free.
+- The task's environment: its action is `conhost.exe --headless cmd.exe /c cd /d ... && python
+  tools/stream/planet_store_day.py`, no variables set; `SCOQ_READ_BLOBS` is set neither for the user nor the machine.
+  The way back is `git revert f0190afe7`; a `setx SCOQ_READ_BLOBS zlib6` reaching the task is untested.
+- To check on 12-06's day: gate PASS, tier 2 reads' secondsWrite against 12-05's (148 / 143 s summed), the disk low
+  point.

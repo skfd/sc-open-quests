@@ -9,10 +9,9 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 
 ## Now
 
-- **HOLD for the install of zlib1 as the read's default (as of 12-05 20:40):** `.scratch/planet-cut/HOLD`, written by the session "Watching 12-05 world day, zlib1 install". It lifts it itself when the install ends, whatever happens. If it is still there after 22:30, delete it (copy its text to `.scratch/anomalies/HOLD-2026-12-05.txt` first) and `git revert` any "Speed stage 1a" commit.
-- **12-05's day resumed 17:48 after a stop for memory at 16:30 (as of 12-05 17:50; owner: "try running it again").** Tier 1 (t1/f19, f21) had waited 60 min for 7.5 GB of commit (12-14 GB left, 8 kept back); 76 `claude` processes held 33.5 GB. The owner closed sessions (59 left, 25.9 GB); 34.8 GB free at the restart, STOPPED deleted, task run by hand. The resume kept cover, rectangles and 126 of 128 tier 1 engines; the last 2 started with no wait. The gate's engine peaks about 27 GB (+8 kept back), so a `not now` at the gate is possible: it exits 0 and resumes at the gate. **The 18:45 zlib1 turn waits for this day's gate and publish** (checks again 20:30, 22:00; no start after 22:30). [journal/2026-12-05-the-day-stopped-for-memory.md](journal/2026-12-05-the-day-stopped-for-memory.md)
-- **World dailies on the new world (as of 12-04 00:45): 12-02 and 12-03 done, gates PASS (+11 both), published
-  12-03 22:06; the old world's `world.bin` files are deleted (no way back to world-1101).** Live world
+- **12-05's day done after a stop for memory, gate PASS (+14), published 19:28 (as of 12-05 20:35).** It stopped at 16:30 (tier 1 found no room in the commit charge: 76 `claude` processes held 33.5 GB); the owner closed sessions and it resumed 17:48 (34.8 GB free). **Keep the commit charge in mind before 14:45:** 12-04's engines already waited 2,897 s for memory. A resumed day writes no steps.json, so 12-05 has no row in the report's steps table. [journal/2026-12-05-the-day-stopped-for-memory.md](journal/2026-12-05-the-day-stopped-for-memory.md)
+- **World dailies on the new world (as of 12-05 20:35): 12-02 to 12-05 done, gates PASS (+11, +11, +11, +14), 12-05
+  published 19:28; the old world's `world.bin` files are deleted (no way back to world-1101).** Live world
   `.scratch/planet/world-2026-11-18.0`, generation 32; task `kk-SCOpenQuests-planetstore` (schedule, logs, healthy
   lines: [OPERATING.md](OPERATING.md)). 12-02's day stopped once at `loc check` on 30 nodes the Europe clip had
   filled from the live API; the clip was repaired and osm-extracts fixed (ffc5a61), both on the owner's word.
@@ -126,13 +125,18 @@ every quest, never an easier subset (DESIGN.md, "Don't").
     builds of 12-03 are done, worktrees removed, proofs in `.scratch/speed/`, numbers in the journal.
     **The queue, each the one change of its day by OPERATING.md section 5 (HOLD, the old binary or engine saved,
     HOLD deleted whatever happens), never after a failed gate; whoever installs one schedules the next:**
-    (1) **Installed 12-04 18:47** (merge 7ccba69a7, `SCOQ_READ_BLOBS` unset, new exe sha256 def6ed85..., two
-    rehearsal groups read byte-identical by both exes). Way back: copy `.scratch/speed/tilestore-before-read-blobs.exe`
-    (a3c49f7e...) over `tilestore/target/release/tilestore.exe` and `git revert -m 1 7ccba69a7`. **Check on 12-05's
-    day:** gate PASS, `day_metrics.py report`, the reads' new timers (`secondsIndex`, `secondsPayloads`,
-    `secondsRelPayloads`, `secondsDecode`) and the longest reads, f127.
-    (2) 12-05 18:45 (reminder moved 12-05 12:30 to the session "Watching 12-05 world day, zlib1 install"; the speed-plan session was archived, its environment deleted; checks of 12-05's day there at 15:15 and 17:20): zlib1 as the read's default (one line in `world_day.read_blobs`; a revert is
-    the way back), if 12-05's day on the new binary passes.
+    (1) **Installed 12-04 18:47, checked on 12-05's day: passed.** Merge 7ccba69a7, exe sha256 def6ed85...; gate PASS,
+    published; the new timers in every read (new map: index 115 s, payloads 288, relation payloads 174, decode 69 of
+    717 s summed; 12-04 655 s without them); f127 still the longest read, 36.6 s (12-04: 23.0), 25 s of it payloads
+    over 86,499 tiles, the part (3) targets. Way back: `.scratch/speed/tilestore-before-read-blobs.exe` (a3c49f7e...)
+    over `tilestore/target/release/tilestore.exe` and `git revert -m 1 7ccba69a7`.
+    (2) **Installed 12-05 20:32: zlib1 as the read's default** (f0190afe7; `SCOQ_READ_BLOBS` unset now passes `--blobs
+    zlib1`; rehearsal f13 through rect_rows' own arguments: blobcmp equal on 172 blobs; HOLD 20:31-20:32). Way back:
+    `git revert f0190afe7`. `SCOQ_READ_BLOBS=zlib6` also gives the old blobs, but the task (`cmd /c ... python
+    tools\stream\planet_store_day.py`) sets no variables and none is set for the user, so a `setx` reaching it is
+    untested: prefer the revert. **Check on 12-06's day:** gate PASS, tier 2 reads' `secondsWrite` against 12-05's
+    (148 s new, 143 old, summed), the day's disk low point (zlib1 files are about 7% larger until each engine runs).
+    Step (3) is scheduled for 12-06 18:45 in that session.
     (3) `speed-read-order` (98146916d: payloads in pack order, the index mapped; way back
     `TILESTORE_READ_INDEX=load`, `TILESTORE_READ_PAYLOADS=serial`).
     (4) `engine-guard`: merge, no engine rebuild, `adopt`, `status` says `same`.
