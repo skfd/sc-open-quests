@@ -16,3 +16,13 @@
   11-26's (3e4af1732), of world-1101, whose rows were deleted on 12-04. No journal from 12-01 on mentions a newer one.
 - Not verified: whether release 1 has been declared. HANDOFF still lists release day under Next.
 - `do.md` and `dont.md` are unchanged. The proposed additions and five questions wait on the owner.
+
+## The owner's answers (12-05, about 15:00, through the wizard; the first round of questions in chat text was
+corrected: "wizard means use interactive wizard (as in installation wizard) to ask questions instead of just text in chat")
+
+- Dos and don'ts: "Rewrite as today's rules". do.md and dont.md rewritten; the old text verbatim in
+  [2026-12-05-the-dos-and-donts-of-10-11.md](2026-12-05-the-dos-and-donts-of-10-11.md).
+- "Adding a city is a line of config": "Retire the rule".
+- Normalizing: "never by road length, but maybe by km2 or population, will explore this later".
+- The checkpoint: "Check after tonight's publish" (state_checkpoint.py list; make one under HOLD if missing).
+- The Rust merge: "Decide later".

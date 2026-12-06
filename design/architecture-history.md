@@ -4,7 +4,7 @@ Written 2026-12-05, from the commits (1,315 on main), the design topics and the 
 stages: from one Ontario extract counted on a laptop to every place on the planet counted daily from a tile
 store of our own. Each stage below has a small diagram of the system as it stood at the end of it, the
 approaches tried, and what decided between them. The end has the dos and don'ts, walked item by item, with
-proposals for new ones. Those are for discussion. Nothing in `do.md` or `dont.md` has been changed.
+proposals for new ones. The owner answered on 12-05; `do.md` and `dont.md` were rewritten as today's rules the same day (see the end).
 
 Citations are short: a topic is its file name in [design/topics/](topics/), a journal file is `journal/<date>-...`,
 and a hash is a commit on main. The headline numbers were grep-checked against their source; the rest are as five
@@ -485,7 +485,16 @@ These are drawn from the record. Each happened more than once or cost a day.
   lands, every fix to the Python loop also has to be carried into the port's steps (its loop skeleton is not built
   yet). The longer the branch lives, the more of that there is.
 
-### Questions for you
+### The owner's answers (2026-12-05, about 15:00)
+
+- Dos and don'ts: **rewrite as today's rules.** Done: [do.md](topics/do.md), [dont.md](topics/dont.md); the old text is
+  verbatim in [journal/2026-12-05-the-dos-and-donts-of-10-11.md](../journal/2026-12-05-the-dos-and-donts-of-10-11.md).
+- A city as a line of config: **retired.**
+- Normalizing: "never by road length, but maybe by km2 or population, will explore this later" (BACKLOG).
+- The checkpoint: **checked after the 12-05 publish**, and made under HOLD if missing.
+- The Rust merge: **decide later** (BACKLOG).
+
+### The questions as they were put
 
 1. Should `do.md`/`dont.md` be rewritten as today's rules, with the 10-11 version kept as history? Or should the
    proposals above be added under a dated heading?

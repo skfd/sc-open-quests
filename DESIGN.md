@@ -13,8 +13,8 @@ How the design got here, stage by stage, with diagrams and the dos and don'ts wa
 ## Topics
 
 - The one idea → [design/topics/the-one-idea.md](design/topics/the-one-idea.md)
-- Do → [design/topics/do.md](design/topics/do.md)
-- Don't → [design/topics/dont.md](design/topics/dont.md)
+- Do (rewritten as today's rules 2026-12-05) → [design/topics/do.md](design/topics/do.md)
+- Don't (rewritten 2026-12-05) → [design/topics/dont.md](design/topics/dont.md)
 - Decisions (agreed 2026-10-11) → [design/topics/decisions.md](design/topics/decisions.md)
 - Spike result (2026-10-11) → [design/topics/spike-result.md](design/topics/spike-result.md)
 - Engine (milestone 1, 2026-10-11) → [design/topics/engine.md](design/topics/engine.md)

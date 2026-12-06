@@ -57,11 +57,6 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 
 ## Waiting on the owner
 
-- **The architecture history, for discussion (as of 12-05 14:45).** [design/architecture-history.md](design/architecture-history.md):
-  eight stages with diagrams, the dos and don'ts walked, proposed additions and five questions at its end. `do.md`
-  and `dont.md` are unchanged until the owner answers. One open item to verify: has world-2026-11-18.0 had its
-  monthly state checkpoint (the last one the commits name is 11-26's, of the deleted world-1101)?
-
 - **The engine guard refuses with a log line and no STOPPED (as of 12-03).** The topic had said "STOPPED, like a
   new quests file"; the builder's brief said otherwise. Say if STOPPED is wanted, before the queue's step 4.
 - **Read the new docs (as of 12-01 15:45).** [OPERATING.md](OPERATING.md), [CONTRIBUTING.md](CONTRIBUTING.md) and
@@ -75,6 +70,11 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 
 ## Next, in order
 
+0. **The world's state checkpoint, after the 12-05 publish (as of 12-05 15:05; owner chose "Check after tonight's
+   publish").** `python tools/state_checkpoint.py list`: if world-2026-11-18.0 has no whole checkpoint (the last
+   one the commits name is 11-26's, of the deleted world-1101), run `upload --from-world` under HOLD (OPERATING.md,
+   "The world state checkpoint", about 1.5 h) once the 18:45 zlib1 install has released its HOLD.
+   [journal/2026-12-05-architecture-history.md](journal/2026-12-05-architecture-history.md)
 1. **The checks on a clean world day, not done yet (as of 11-30):** take 11-28 (not resumed, qos `default`; 11-26
    and 11-27 resumed and write no steps.json). The list "To check on the first world day after the HOLD is lifted"
    (the four speed-ups installed 11-26: engine room waits, `points` seconds, timers, the day's wall against 11-25's

@@ -3,6 +3,13 @@
 Parked ideas and later work, one short entry each; the detail is in the linked journal entry. When one is picked up,
 it moves to HANDOFF.md's Next and leaves here.
 
+- **Normalizing the compare view per km² or per resident** (owner, 12-05: "never by road length, but maybe by km2 or
+  population, will explore this later"). Road km was dropped on 11-24; land area and population are in the city config.
+  [journal/2026-12-05-architecture-history.md](journal/2026-12-05-architecture-history.md)
+- **When the Rust world day merges** (owner, 12-05: "Decide later"). It stays all-or-nothing (11-28) until then; until
+  it lands, fixes to the Python loop must be carried into the port.
+  [journal/2026-12-05-architecture-history.md](journal/2026-12-05-architecture-history.md)
+
 - **The world's monthly backfill (release 2):** monthly points for the world from 2017-01, as the cities have
   (owner, 11-16). [journal/2026-11-16-release-goals.md](journal/2026-11-16-release-goals.md)
   **History cut rehearsed on Berlin (11-27):** cut-then-slice equals slice-then-cut, every number, at 2017-01, 2020-01,
