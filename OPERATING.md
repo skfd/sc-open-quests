@@ -398,7 +398,7 @@ Legacy commands (`download`, `count`, `backfill`, `update`; `planet` was removed
 | `SCOQ_DAY_CACHE=0` | ignore every reuse marker; redo the day's steps |
 | `SCOQ_ROOM_SIZED=0` | fixed engine heaps (the pre-11-26 rule) |
 | `SCOQ_HEAP_WAIT_MINUTES` | how long the engine room and the gate wait for memory, 60 |
-| `SCOQ_READ_BLOBS=zlib1\|raw` | tier 2's reads write their PBF with zlib level 1 blobs, or blobs not deflated (`tilestore read --blobs`; larger files until each group's engine has run); unset or `zlib6` is the default and passes nothing, so an older binary still works; any other value stops the run at its start |
+| `SCOQ_READ_BLOBS=zlib6\|raw` | tier 2's reads write their PBF's blobs at zlib level 1 when unset (the default since 2026-12-05, `tilestore read --blobs zlib1`; larger files until each group's engine has run, the same rows); `zlib6` passes nothing (the old default, the same bytes as before the flag); `raw` writes blobs not deflated; any other value stops the run at its start |
 | `data/world.json` | which world is live; `adopt` flips it |
 | `data/inputs.lock`, `data/pipeline.lock` | pid locks of `inputs` and of `history`/deploy; a stale one is cleared by the next run |
 | `data/site-deployed.json` | the last deploy's trees; deleting it forces a deploy |

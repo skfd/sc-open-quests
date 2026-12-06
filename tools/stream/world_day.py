@@ -419,15 +419,16 @@ T2_KEEP_PBF = os.environ.get("WORLD_T2_KEEP_PBF") == "1"
 
 
 def read_blobs(env=None) -> list[str]:
-    """`tilestore read`'s --blobs for tier 2's map data, from SCOQ_READ_BLOBS: zlib1 or raw (cheaper to write, larger
-    on disk until the group's engine has run; the engine reads both). Unset or zlib6 passes nothing, so a binary from
-    before the flag still works; anything else stops the run with the reason"""
-    v = ((os.environ if env is None else env).get("SCOQ_READ_BLOBS") or "").strip()
-    if v in ("", "zlib6"):
+    """`tilestore read`'s --blobs for tier 2's map data, from SCOQ_READ_BLOBS. Unset means zlib1 (since 2026-12-05:
+    cheaper to write, larger on disk until the group's engine has run; the engine reads it to the same rows); raw
+    writes blobs not deflated; zlib6 passes nothing, the old behaviour, which a binary from before the flag also
+    gives; anything else stops the run with the reason"""
+    v = ((os.environ if env is None else env).get("SCOQ_READ_BLOBS") or "").strip() or "zlib1"
+    if v == "zlib6":
         return []
     if v in ("zlib1", "raw"):
         return ["--blobs", v]
-    raise SystemExit(f"SCOQ_READ_BLOBS={v!r}: it is zlib6 (the default), zlib1 or raw")
+    raise SystemExit(f"SCOQ_READ_BLOBS={v!r}: it is zlib1 (the default), zlib6 (the old default) or raw")
 
 
 read_blobs()  # at import: a wrong value stops the loop before a day is taken, not at tier 2 after the store's update
