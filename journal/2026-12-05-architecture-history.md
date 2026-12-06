@@ -31,3 +31,5 @@ corrected: "wizard means use interactive wizard (as in installation wizard) to a
 
 - The day of 12-05 published at 19:28 and zlib1's install lifted its HOLD. `state_checkpoint.py list`: `2026-11-14: whole`,
   `2026-11-25: whole`, nothing of world-2026-11-18.0. HOLD written 20:47; `upload --from-world` detached, pid 48940.
+- 21:33 the upload ended: "uploaded 2026-12-05 to r2:sc-open-quests-archive/state/2026-12-05; every file there at its
+  size; done written; the local links removed". `list`: `2026-12-05: whole`. HOLD deleted 21:35. Spend line $15.95 of $40.
