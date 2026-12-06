@@ -1,0 +1,39 @@
+# 2026-12-06: 12-06's day stopped for memory, in the count
+
+The first day with zlib1 as the read's default (f0190afe7, installed 12-05 20:32); qos `high`.
+
+- 14:45 start; diff 5198 on generation 34. Tier 2 old and new ran through (128 groups each); tier 2 new's engines
+  waited 2,830 s summed in the engine room (12-05: 1,860), about 20 GB of commit left throughout.
+- 16:21 tier 2: 253,841 rectangles; recount rows 46,442,168 at D-1, 46,725,818 at D.
+- 16:23-16:25: note engines start (f21, f36, f68, f125), 3 alive, 19-20 GB commit left, 8 kept back.
+- 16:27:42 `STOPPED: world finish 2026-12-06 failed: MemoryError: Unable to allocate 9.33 GiB for an array with shape
+  (139200134, 9) and data type int64`. Traceback: `planet_store_day.world_finish` -> `world_day.finish` (961) ->
+  `counts_at` (789) -> `place_counts.count_files` (114) -> `expand` (98) -> `add_up` (79), `np.concatenate`.
+  The run ended with 0 days; the 16:29 publish (136 s) had no new day.
+- Why: the commit charge, as on 12-05, but this time the loop's own Python, not an engine. The engine room keeps 8 GB
+  back and admits engines against what is left; the count's 9.33 GiB array (plus its parts) is not reserved, so note
+  engines started beside it took the room. Finding only, nothing changed.
+- 18:50: 36.6 GB commit free of 111.6, 53.7 GB RAM free; private bytes 60.0 GB, `claude` 61 processes 27.3 GB; next
+  WindowsTerminal 2.6, qbittorrent 2.6, vmmemWSL 2.1. Disk 95 GiB free (the stopped day's work).
+
+## Step 2 (zlib1) seen on the day's tier 2 reads
+
+From the reads' own .json files in the day's work folder (no engines.json: the day did not finish):
+
+| | 12-05 new | 12-06 new | 12-05 old | 12-06 old |
+|---|---|---|---|---|
+| reads | 127 | 128 | 127 | 128 |
+| blobs | zlib6 | zlib1 | zlib6 | zlib1 |
+| seconds summed | 717 | 526 | 692 | 695 |
+| secondsWrite | 148 | 52 | 143 | 63 |
+| index / payloads / rel payloads / decode | 115 / 288 / 174 / 69 | 107 / 230 / 122 / 61 | 108 / 298 / 181 / 60 | 178 / 279 / 160 / 73 |
+| peak GiB | 10.72 | 6.87 | 11.64 | 6.73 |
+| tiles | 392,853 | 370,851 | 391,207 | 370,204 |
+
+Longest, new: f89 22.1 s, f103 20.8, f107 19.6; old: f111 25.0, f71 16.0, f103 16.0. f127 is not among them.
+secondsWrite fell by about 60%, as zlib1 was for. The old reads' index time (178 s) is the one figure up.
+
+## Step 3 not installed
+
+The preconditions need 12-06 gated and published. Nothing installed, nothing restarted; reminders at 20:30 and 22:00
+in case the owner resumes the day, else step 3 moves to the next passing day (12-07 18:45).

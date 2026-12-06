@@ -9,7 +9,7 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 
 ## Now
 
-- **12-05's day done after a stop for memory, gate PASS (+14), published 19:28 (as of 12-05 20:35).** It stopped at 16:30 (tier 1 found no room in the commit charge: 76 `claude` processes held 33.5 GB); the owner closed sessions and it resumed 17:48 (34.8 GB free). **Keep the commit charge in mind before 14:45:** 12-04's engines already waited 2,897 s for memory. A resumed day writes no steps.json, so 12-05 has no row in the report's steps table. [journal/2026-12-05-the-day-stopped-for-memory.md](journal/2026-12-05-the-day-stopped-for-memory.md)
+- **STOPPED: 12-06's day, 16:27, for memory again, in the loop's own Python (as of 12-06 18:55).** `counts_at` -> `place_counts.add_up` could not allocate 9.33 GiB (139,200,134 x 9 int64) while three note engines ran and the engine room saw about 20 GB of commit left (it reserves room for engines only, not for the loop's own peak). Tier 2 had finished (128 + 128 groups). 18:50: 36.6 GB commit free, 61 `claude` processes 27.3 GB; **disk 95 GiB** (the stopped day's work is on it). Nothing restarted. **To resume:** close idle Claude sessions, delete `.scratch/planet-cut/STOPPED`, `schtasks /Run /TN kk-SCOpenQuests-planetstore`; it resumes at its markers (12-05 resumed the same way). 12-05 had also stopped for memory (16:30, tier 1). [journal/2026-12-06-the-day-stopped-for-memory-in-the-count.md](journal/2026-12-06-the-day-stopped-for-memory-in-the-count.md)
 - **World dailies on the new world (as of 12-05 20:35): 12-02 to 12-05 done, gates PASS (+11, +11, +11, +14), 12-05
   published 19:28; the old world's `world.bin` files are deleted (no way back to world-1101).** Live world
   `.scratch/planet/world-2026-11-18.0`, generation 32; task `kk-SCOpenQuests-planetstore` (schedule, logs, healthy
@@ -136,6 +136,10 @@ every quest, never an easier subset (DESIGN.md, "Don't").
     untested: prefer the revert. **Check on 12-06's day:** gate PASS, tier 2 reads' `secondsWrite` against 12-05's
     (148 s new, 143 old, summed), the day's disk low point (zlib1 files are about 7% larger until each engine runs).
     Step (3) is scheduled for 12-06 18:45 in that session.
+    **Step 2 seen on 12-06's tier 2, before the stop (as of 12-06 18:55): it works.** All 256 reads zlib1; secondsWrite
+    52 s new / 63 s old summed (12-05: 148 / 143); the reads' peak memory 6.9 GiB (12-05: 10.7); f127 no longer among
+    the three longest. Gate and publish not reached, so **step 3 is not installed**; it waits for a passing day (a
+    reminder at 20:30 and 22:00 tonight in case the day is resumed, else 12-07 18:45).
     (3) `speed-read-order` (98146916d: payloads in pack order, the index mapped; way back
     `TILESTORE_READ_INDEX=load`, `TILESTORE_READ_PAYLOADS=serial`).
     (4) `engine-guard`: merge, no engine rebuild, `adopt`, `status` says `same`.
