@@ -70,10 +70,11 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 
 ## Next, in order
 
-0. **The world's state checkpoint, after the 12-05 publish (as of 12-05 15:05; owner chose "Check after tonight's
-   publish").** `python tools/state_checkpoint.py list`: if world-2026-11-18.0 has no whole checkpoint (the last
-   one the commits name is 11-26's, of the deleted world-1101), run `upload --from-world` under HOLD (OPERATING.md,
-   "The world state checkpoint", about 1.5 h) once the 18:45 zlib1 install has released its HOLD.
+0. **The world's state checkpoint: uploading under HOLD (as of 12-05 20:47).** `state_checkpoint.py list` showed
+   only 11-14 and 11-25 (world-1101), none of world-2026-11-18.0. `upload --from-world` runs detached, pid 48940,
+   log `logs/state-checkpoint-2026-12-05.log`, about 1.5 h; `.scratch/planet-cut/HOLD` is this session's. **If
+   restarted:** when pid 48940 is gone, run `list`; "whole" for the new clock → delete the HOLD; otherwise rerun the
+   upload under the same HOLD. Delete the HOLD before 14:45 12-06 whatever happens.
    [journal/2026-12-05-architecture-history.md](journal/2026-12-05-architecture-history.md)
 1. **The checks on a clean world day, not done yet (as of 11-30):** take 11-28 (not resumed, qos `default`; 11-26
    and 11-27 resumed and write no steps.json). The list "To check on the first world day after the HOLD is lifted"

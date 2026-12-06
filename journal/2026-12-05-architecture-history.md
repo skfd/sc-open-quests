@@ -26,3 +26,8 @@ corrected: "wizard means use interactive wizard (as in installation wizard) to a
 - Normalizing: "never by road length, but maybe by km2 or population, will explore this later".
 - The checkpoint: "Check after tonight's publish" (state_checkpoint.py list; make one under HOLD if missing).
 - The Rust merge: "Decide later".
+
+## The checkpoint (12-05, 20:46)
+
+- The day of 12-05 published at 19:28 and zlib1's install lifted its HOLD. `state_checkpoint.py list`: `2026-11-14: whole`,
+  `2026-11-25: whole`, nothing of world-2026-11-18.0. HOLD written 20:47; `upload --from-world` detached, pid 48940.
