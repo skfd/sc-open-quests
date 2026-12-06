@@ -9,6 +9,7 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 
 ## Now
 
+- **HOLD for the install of zlib1 as the read's default (as of 12-05 20:40):** `.scratch/planet-cut/HOLD`, written by the session "Watching 12-05 world day, zlib1 install". It lifts it itself when the install ends, whatever happens. If it is still there after 22:30, delete it (copy its text to `.scratch/anomalies/HOLD-2026-12-05.txt` first) and `git revert` any "Speed stage 1a" commit.
 - **12-05's day resumed 17:48 after a stop for memory at 16:30 (as of 12-05 17:50; owner: "try running it again").** Tier 1 (t1/f19, f21) had waited 60 min for 7.5 GB of commit (12-14 GB left, 8 kept back); 76 `claude` processes held 33.5 GB. The owner closed sessions (59 left, 25.9 GB); 34.8 GB free at the restart, STOPPED deleted, task run by hand. The resume kept cover, rectangles and 126 of 128 tier 1 engines; the last 2 started with no wait. The gate's engine peaks about 27 GB (+8 kept back), so a `not now` at the gate is possible: it exits 0 and resumes at the gate. **The 18:45 zlib1 turn waits for this day's gate and publish** (checks again 20:30, 22:00; no start after 22:30). [journal/2026-12-05-the-day-stopped-for-memory.md](journal/2026-12-05-the-day-stopped-for-memory.md)
 - **World dailies on the new world (as of 12-04 00:45): 12-02 and 12-03 done, gates PASS (+11 both), published
   12-03 22:06; the old world's `world.bin` files are deleted (no way back to world-1101).** Live world
