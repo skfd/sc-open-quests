@@ -37,3 +37,5 @@ secondsWrite fell by about 60%, as zlib1 was for. The old reads' index time (178
 
 The preconditions need 12-06 gated and published. Nothing installed, nothing restarted; reminders at 20:30 and 22:00
 in case the owner resumes the day, else step 3 moves to the next passing day (12-07 18:45).
+- 20:30 recheck: still STOPPED, not resumed; disk 94 GiB. Nothing installed or restarted. Step 3 moved to 12-07
+  18:45; while STOPPED stands, 12-07's 14:45 run refuses as well.
