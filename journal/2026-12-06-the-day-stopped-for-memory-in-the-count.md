@@ -106,3 +106,7 @@ in case the owner resumes the day, else step 3 moves to the next passing day (12
 - Branch `empty-read` (65bbdea64): `rect_rows` checks the read's .json (`read_was_empty`: tiles, nodes, ways and
   relations all 0); such a group logs a line, drops its PBF, adds no rows and runs no engine. A test with three
   groups (empty, non-empty, no .json). Suite 550 passed, 3 skipped. Not installed.
+- 16:37, owner: "Install and resume" (empty-read). Merged 42aaa9177; 88 tests on main pass. 16:50:56 publish of 12-06
+  exit 0 in 1,040 s. 16:52 STOPPED copied to `.scratch/anomalies/STOPPED-2026-12-07.txt` and deleted, task run:
+  `== day 2026-12-07: resuming (the store at generation 36, the world at 2026-12-06)`. 16:57:18 `tier 2 old: group f71
+  read no tiles at generation 35; no engine, no rows`; 127 of 128 old groups kept from the stopped run.
