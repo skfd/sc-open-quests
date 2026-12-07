@@ -73,3 +73,19 @@ in case the owner resumes the day, else step 3 moves to the next passing day (12
 - 14:25:10 `STOPPED: world finish 2026-12-06 failed: MemoryError: Unable to allocate 1.04 GiB for an array with
   shape (139200134,) and data type int64`, again in `np.unique` (argsort) in `place_counts.add_up` under `expand`.
   The 14:45 run refuses while STOPPED stands.
+
+## The count in pieces, built (12-07 afternoon, loop stopped; not installed)
+
+- Branch `count-in-pieces` (d4caf9bee), worktree `../sc-open-quests-count-pieces`. `place_counts.expand`: member
+  slots sorted by part, each slot weighted by its set's (set, quest) rows; cut into pieces of about 8 M expanded rows
+  on part boundaries; per piece the indexes, `pcode` and the gathered sums, then `add_up`; the pieces' (sorted,
+  disjoint) results concatenated. Input codes sorted first if they are not. `expand_whole` is the old function.
+- Tests: `test_expand` at piece sizes 1, 2, 4 and 1e9; a new random test (30 trials of sets, some empty; piece sizes
+  1, 3, 17, 1e9; shuffled input) against `expand_whole`, dtypes included. Suite on the branch: 549 passed, 3 skipped.
+- Proof on the live world as it stands (clock 2026-12-05, 2,383,608 sets, 1,404,712 parts, 193 quests),
+  `.scratch/speed/count-pieces/prove.py`, read-only: 32 files: 7,220,335 (set, quest) rows to 7,913,833, equal
+  (whole 9.8 s, pieces 12.1 s); 104 files (25 to 128; meant to be the last 24, the slice was wrong): 20,050,200 to
+  21,862,972, equal (whole 34.0 s, pieces 25.4 s), the process's peak 26.05 GiB with the whole expansion in it;
+  all 128 files, pieces only: 25,557,851 (set, quest) rows, 139,197,456 expanded rows, 27,820,828 out, 33.3 s, peak
+  8.64 GiB (7.90 before the expansion). The old way was not run on all 128: it would take the machine's commit.
+- So 12-05's state expands to the same 139.2 M rows as 12-06's: 12-05 got through on room alone.
