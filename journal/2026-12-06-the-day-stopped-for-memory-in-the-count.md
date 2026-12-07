@@ -92,3 +92,17 @@ in case the owner resumes the day, else step 3 moves to the next passing day (12
 - 14:40, owner: "Install and resume". Merged as 0233cdb4f; 88 tests on main pass. STOPPED copied to
   `.scratch/anomalies/STOPPED-2026-12-06-3.txt` and deleted 14:41; not started by hand, the 14:45 run took it:
   `== day 2026-12-06: resuming (the store at generation 35, the world at 2026-12-05)`, qos default (12-07's line).
+
+## 12-06 through; 12-07 stopped on an empty read (12-07 afternoon)
+
+- 15:05 `world finish 2026-12-06: 1136 s`, `counts: count files` 218.0 s (12-03 204.5, 12-04 201.9, 12-05 209.6).
+  15:10 gate PASS: 21 of 32 equal; clip 19,377,082, world 19,377,093 (+11); worst city 0.00177%. 15:18 day done,
+  generation 35. 15:23 `== day 2026-12-07: diff 5199 on generation 35`.
+- 16:33:35 `STOPPED: world finish 2026-12-07 failed: SystemExit: engine failed (1)`, t2/groups/f71/old. The group:
+  one city `f71c6-0`, box 64.5010..64.5023 N, 142.6177..142.6133 W (America/Dawson). Its read at generation 35:
+  tiles 0, nodes 0, ways 0, relations 0, blobs zlib1, a 113-byte PBF (header only). The engine: `read 0 blobs`, then
+  `error: the area pass needs the main pass's nodes kept`. No earlier day had a group with an empty read (126-128
+  reads each way every day since 11-28). The publish of 12-06 started 16:33 (`run.py site`, `world_publish.py`).
+- Branch `empty-read` (65bbdea64): `rect_rows` checks the read's .json (`read_was_empty`: tiles, nodes, ways and
+  relations all 0); such a group logs a line, drops its PBF, adds no rows and runs no engine. A test with three
+  groups (empty, non-empty, no .json). Suite 550 passed, 3 skipped. Not installed.
