@@ -9,9 +9,9 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 
 ## Now
 
-- **12-07's day resumed 16:52 with two fixes in; 12-06 published 16:50 (as of 12-07 17:00).** 12-06: gate PASS 15:10 (+11) after the count in pieces (merge 0233cdb4f, 14:41; `counts: count files` 218 s, 12-03..05 202-210); it had stopped three times for memory in that count. 12-07 stopped 16:33 on group f71 (one box in the Yukon with no tile at D-1; the engine refuses a file with no data); **merge 42aaa9177 (`empty-read`, 16:38; owner: "Install and resume")**: such a group adds no rows and runs no engine. 16:57: `tier 2 old: group f71 read no tiles at generation 35; no engine, no rows`. Way back for either: `git revert -m 1` of its merge. Worktree `../sc-open-quests-empty-read` can go once 12-07 is published. [journal/2026-12-06-the-day-stopped-for-memory-in-the-count.md](journal/2026-12-06-the-day-stopped-for-memory-in-the-count.md)
-- **World dailies on the new world (as of 12-05 20:35): 12-02 to 12-05 done, gates PASS (+11, +11, +11, +14), 12-05
-  published 19:28; the old world's `world.bin` files are deleted (no way back to world-1101).** Live world
+- **Caught up: 12-06 and 12-07 published (16:50, 18:11) with two fixes installed 12-07 (as of 12-07 18:15).** The count in pieces (merge 0233cdb4f): 12-06 had stopped three times for memory in `place_counts.expand`; now about 8 M rows at a time, peak 8.6 GiB, `counts: count files` 218 s (202-210 before). Empty reads (merge 42aaa9177): a tier 2 group whose read finds no tile adds no rows and runs no engine (12-07, f71, a Yukon box). Gates PASS: 12-06 +11, 12-07 +11. Way back for either: `git revert -m 1` of its merge. 12-05 and 12-06 also stopped for commit charge beside many Claude sessions (60, about 26 GB); the engine room still reserves no room for the loop's own peaks. [journal/2026-12-06-the-day-stopped-for-memory-in-the-count.md](journal/2026-12-06-the-day-stopped-for-memory-in-the-count.md)
+- **World dailies on the new world (as of 12-07 18:15): 12-02 to 12-07 done, gates PASS (+11, +11, +11, +14, +11,
+  +11), 12-07 published 18:11; the old world's `world.bin` files are deleted (no way back to world-1101).** Live world
   `.scratch/planet/world-2026-11-18.0`, generation 32; task `kk-SCOpenQuests-planetstore` (schedule, logs, healthy
   lines: [OPERATING.md](OPERATING.md)). 12-02's day stopped once at `loc check` on 30 nodes the Europe clip had
   filled from the live API; the clip was repaired and osm-extracts fixed (ffc5a61), both on the owner's word.

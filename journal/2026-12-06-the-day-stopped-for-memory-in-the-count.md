@@ -110,3 +110,6 @@ in case the owner resumes the day, else step 3 moves to the next passing day (12
   exit 0 in 1,040 s. 16:52 STOPPED copied to `.scratch/anomalies/STOPPED-2026-12-07.txt` and deleted, task run:
   `== day 2026-12-07: resuming (the store at generation 36, the world at 2026-12-06)`. 16:57:18 `tier 2 old: group f71
   read no tiles at generation 35; no engine, no rows`; 127 of 128 old groups kept from the stopped run.
+- 17:47:31 gate 2026-12-07: PASS; 21 of 32 equal; clip 19,380,018, world 19,380,029 (+11); worst city 0.00177%.
+  17:55:29 day done, generation 36. 18:11:21 publish exit 0 in 952 s. Caught up. Worktree `../sc-open-quests-empty-read`
+  and branch `empty-read` removed.
