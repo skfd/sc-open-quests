@@ -39,3 +39,6 @@ The preconditions need 12-06 gated and published. Nothing installed, nothing res
 in case the owner resumes the day, else step 3 moves to the next passing day (12-07 18:45).
 - 20:30 recheck: still STOPPED, not resumed; disk 94 GiB. Nothing installed or restarted. Step 3 moved to 12-07
   18:45; while STOPPED stands, 12-07's 14:45 run refuses as well.
+- 23:01: still STOPPED; 35.9 GB commit free, claude 62 processes 27.4 GB. 23:05, owner: "resume". STOPPED copied to
+  `.scratch/anomalies/STOPPED-2026-12-06.txt` and deleted; `schtasks /Run` 23:06:57, qos high: `resuming (the store at
+  generation 35, the world at 2026-12-05)`.
