@@ -42,3 +42,22 @@ in case the owner resumes the day, else step 3 moves to the next passing day (12
 - 23:01: still STOPPED; 35.9 GB commit free, claude 62 processes 27.4 GB. 23:05, owner: "resume". STOPPED copied to
   `.scratch/anomalies/STOPPED-2026-12-06.txt` and deleted; `schtasks /Run` 23:06:57, qos high: `resuming (the store at
   generation 35, the world at 2026-12-05)`.
+
+## The resume stopped too (23:22)
+
+- 23:08 put back to 12-05 (126 files' rows); cover, rectangles, tier 1 (128 of 128), tier 2 old and new (128 of 128
+  each) kept; no engine started. 23:13 tier 2 groups; 23:18 tier 2 recount rows as at 16:21.
+- 23:22:17 `STOPPED: world finish 2026-12-06 failed: MemoryError: Unable to allocate 1.04 GiB for an array with
+  shape (139200134,) and data type int64`. Same path as 16:27 but one step further: `place_counts.add_up` line 81,
+  `np.unique(codes, return_inverse=True)` (16:27 failed at line 79, the 9.33 GiB `np.concatenate` of the sums).
+  23:22:21 `qos: processes not read (OSError: [Errno 1455] CreateToolhelp32Snapshot)`: the paging file is too small,
+  i.e. the commit charge was used up. No engine was alive, so the count alone took the ~36 GB that was free.
+- 00:50 (12-07): 37.4 GB commit free of 111.6; `claude` 58 processes 26.5 GB; page file C:\pagefile.sys
+  system-managed, 24,576 MB allocated, peak use 9,626 MB; disk 112 GiB free. Nothing restarted (overnight, the owner
+  asleep; the check was told to restart nothing).
+- Reading: the expansion of 46.7 M recount rows to 139.2 M place rows, with its 9-column sums, a copy at the
+  concatenate and the sort in `np.unique`, needs more than 36 GB on top of the loop's own state. 12-05 got through
+  the same step after its resume with 34.8 GB free at the restart; whether its expansion was smaller is not logged.
+- Ways forward, for the owner: free much more commit before a resume (most of the 26.5 GB of Claude sessions; Docker
+  Desktop if needed, back before 11:15), or count in pieces (by place-code range, so no 139 M x 9 array exists at
+  once). Neither done.
