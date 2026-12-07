@@ -471,11 +471,24 @@ def rect_rows(day: Day, cities: Path, parts: Path, gen: int, clock: str, stamp: 
             st["read s"] += time.time() - t
             mb = pbf.stat().st_size / 1e6
             st["pbf MB"] += mb
+            if read_was_empty(pbf):
+                # no tile under the group's boxes and their ring at this generation: no element, so no quest there,
+                # and the engine refuses a file with no data (12-07, f71 old: one box in the Yukon mapped on 12-06)
+                st["empty"] = st.get("empty", 0) + 1
+                if day.log:
+                    day.log(f"tier 2 {which}: group {gid} read no tiles at generation {gen}; no engine, no rows")
+                if not T2_KEEP_PBF:
+                    pbf.unlink()
+                f = Future()
+                f.set_result((None, 0.0))
+                futs.append((gid, mb, f))
+                continue
             futs.append((gid, mb, ex.submit(_engine_timed, day, pbf, cf.parent / which, clock, cf, parts, opts, mb)))
         dumps = []
         for i, (gid, mb, f) in enumerate(futs, 1):  # a line per group: tier 2 was hours without one
             d, s = f.result()
-            dumps.append(d)
+            if d is not None:
+                dumps.append(d)
             if day.log and s:
                 day.log(f"tier 2 {which}: group {gid} ({mb:,.0f} MB) engine {s:.0f} s; {i} of {len(futs)} done")
     if day.log:
@@ -485,6 +498,17 @@ def rect_rows(day: Day, cities: Path, parts: Path, gen: int, clock: str, stamp: 
     rows = [dump_rows(d, sets, names, rects=True) for d in dumps]
     st = {k: round(v, 1) if isinstance(v, float) else v for k, v in st.items()}
     return (np.unique(np.concatenate(rows)) if rows else np.zeros(0, P.WREC)), st
+
+
+def read_was_empty(pbf: Path) -> bool:
+    """`tilestore read` found no tile and wrote no element (its <pbf>.json says so); a read without that file, or
+    with any element, is not empty"""
+    try:
+        r = json.loads(Path(str(pbf) + ".json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    return (isinstance(r, dict) and r.get("tiles") == 0
+            and all(r.get(k) == 0 for k in ("nodes", "ways", "relations")))
 
 
 def _engine_timed(*args) -> tuple[Path, float]:
