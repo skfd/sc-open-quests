@@ -61,3 +61,15 @@ in case the owner resumes the day, else step 3 moves to the next passing day (12
 - Ways forward, for the owner: free much more commit before a resume (most of the 26.5 GB of Claude sessions; Docker
   Desktop if needed, back before 11:15), or count in pieces (by place-code range, so no 139 M x 9 array exists at
   once). Neither done.
+
+## Third try (12-07 14:05), stopped 14:25
+
+- 02:54 (12-07): 38.1 GB commit free, `claude` 59 processes 25.6 GB. Asked the owner how to get through: count in
+  pieces (recommended), close idle sessions and retry, retry as is, or leave it. The answer, "Retry as is", came at
+  about 14:05.
+- 14:05:28 STOPPED copied to `.scratch/anomalies/STOPPED-2026-12-06-2.txt` and deleted; task run by hand;
+  `resuming (the store at generation 35, the world at 2026-12-05)`. 14:06: 27.1 GB commit free with the run's state
+  loaded, `claude` 60 processes 26.4 GB.
+- 14:25:10 `STOPPED: world finish 2026-12-06 failed: MemoryError: Unable to allocate 1.04 GiB for an array with
+  shape (139200134,) and data type int64`, again in `np.unique` (argsort) in `place_counts.add_up` under `expand`.
+  The 14:45 run refuses while STOPPED stands.
