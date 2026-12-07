@@ -136,10 +136,11 @@ every quest, never an easier subset (DESIGN.md, "Don't").
     untested: prefer the revert. **Check on 12-06's day:** gate PASS, tier 2 reads' `secondsWrite` against 12-05's
     (148 s new, 143 old, summed), the day's disk low point (zlib1 files are about 7% larger until each engine runs).
     Step (3) is scheduled for 12-06 18:45 in that session.
-    **Step 2 seen on 12-06's tier 2, before the stop (as of 12-06 18:55): it works.** All 256 reads zlib1; secondsWrite
-    52 s new / 63 s old summed (12-05: 148 / 143); the reads' peak memory 6.9 GiB (12-05: 10.7); f127 no longer among
-    the three longest. Gate and publish not reached, so **step 3 is not installed**; it waits for a passing day moved
-    to 12-07 18:45 at the 20:30 recheck: that turn installs nothing while STOPPED stands, and moves itself a day).
+    **Step 2 checked on 12-07's day (as of 12-07 18:50): passed.** Gate PASS (+11), published 18:11; all 256 reads
+    zlib1; secondsWrite 62 s new / 50 s old summed (12-05 zlib6: 148 / 143); the reads 469 / 403 s summed (12-05:
+    717 / 692); peak 12.2 GiB (12-06: 6.9, 12-05: 10.7-11.6); f127 the longest new read, 24.8 s, 17.9 of it
+    payloads; disk 184 GiB or more. **Step 3 not installed on 12-07:** two fixes went into the loop that day (the
+    count in pieces, empty reads), and the queue takes one change a day. It is scheduled for 12-08 18:45.
     (3) `speed-read-order` (98146916d: payloads in pack order, the index mapped; way back
     `TILESTORE_READ_INDEX=load`, `TILESTORE_READ_PAYLOADS=serial`).
     (4) `engine-guard`: merge, no engine rebuild, `adopt`, `status` says `same`.

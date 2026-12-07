@@ -113,3 +113,23 @@ in case the owner resumes the day, else step 3 moves to the next passing day (12
 - 17:47:31 gate 2026-12-07: PASS; 21 of 32 equal; clip 19,380,018, world 19,380,029 (+11); worst city 0.00177%.
   17:55:29 day done, generation 36. 18:11:21 publish exit 0 in 952 s. Caught up. Worktree `../sc-open-quests-empty-read`
   and branch `empty-read` removed.
+
+## Step 2 (zlib1) checked on 12-07's day; step 3 deferred (12-07 18:45 turn)
+
+From 12-07's engines.json `reads` (12-06's beside it, both zlib1, 128 reads each way):
+
+| | 12-06 new | 12-07 new | 12-06 old | 12-07 old |
+|---|---|---|---|---|
+| seconds summed | 526 | 469 | 695 | 403 |
+| secondsWrite | 52 | 62 | 63 | 50 |
+| index / payloads / rel payloads / decode | 106 / 230 / 122 / 61 | 87 / 203 / 125 / 54 | 178 / 279 / 160 / 73 | 77 / 178 / 105 / 47 |
+| peak GiB | 6.87 | 12.22 | 6.73 | 12.32 |
+| tiles | 370,851 | 380,603 | 370,204 | 375,910 |
+
+Longest, 12-07 new: f127 24.8 s (89,295 tiles; payloads 17.9), f121 12.4, f4 12.0; old: f127 16.7, f4 9.5, f11 9.2.
+Gate PASS +11, published 18:11; disk 184 GiB at the end (punch skipped). The peak went back up to 12-05's level; the
+12-06 reads ran in a different session with the memory short, so 6.9 may be the outlier.
+
+Step 3 (`speed-read-order`) not installed: the preconditions ask for no other change that day, and 12-07 took two
+(0233cdb4f, the count in pieces; 42aaa9177, empty reads). Scheduled for 12-08 18:45, with 12-08's day as the one
+it must pass.
