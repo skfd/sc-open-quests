@@ -89,3 +89,6 @@ in case the owner resumes the day, else step 3 moves to the next passing day (12
   all 128 files, pieces only: 25,557,851 (set, quest) rows, 139,197,456 expanded rows, 27,820,828 out, 33.3 s, peak
   8.64 GiB (7.90 before the expansion). The old way was not run on all 128: it would take the machine's commit.
 - So 12-05's state expands to the same 139.2 M rows as 12-06's: 12-05 got through on room alone.
+- 14:40, owner: "Install and resume". Merged as 0233cdb4f; 88 tests on main pass. STOPPED copied to
+  `.scratch/anomalies/STOPPED-2026-12-06-3.txt` and deleted 14:41; not started by hand, the 14:45 run took it:
+  `== day 2026-12-06: resuming (the store at generation 35, the world at 2026-12-05)`, qos default (12-07's line).
