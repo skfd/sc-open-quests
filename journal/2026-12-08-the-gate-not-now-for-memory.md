@@ -25,5 +25,5 @@ The first clean day with the count in pieces (0233cdb4f) and empty reads (42aaa9
   WindowsTerminal 2.9, qbittorrent 2.6, vmmemWSL 2.1. Disk 81 GiB.
 - Step 3 (`speed-read-order`) not installed: 12-08 is neither gated nor published. No run started by hand: with 30.5
   GB free the gate would wait an hour and say not now again. Moved to 12-09 18:45.
-- The fourth day of five stopped or held for memory (12-05 tier 1, 12-06 the count, 12-08 the gate); each time about
+- Three of the last four days stopped or held for memory (12-05 tier 1, 12-06 the count, 12-08 the gate); each time about
   60 Claude processes held about 26 GB.
