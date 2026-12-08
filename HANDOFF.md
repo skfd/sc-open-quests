@@ -9,6 +9,7 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 
 ## Now
 
+- **12-08 not gated: `not now` at 17:40, memory (as of 12-08 18:50).** The europe-central gate engine needs 27 GB of heap; after 60 min the machine could spare 20 (29 GB commit left, 8 kept back). Exit 0, no STOPPED; the next run resumes at the gate. 18:50: 30.5 GB commit free (a gate needs about 35), 60 `claude` processes 26.3 GB; **disk 81 GiB** (a new day needs 115; finishing 12-08 gives space back). Tomorrow's 14:45 run takes 12-08's gate then 12-09 if memory and disk allow. **To finish 12-08 tonight:** close idle Claude sessions until about 35 GB is free, then `schtasks /Run /TN kk-SCOpenQuests-planetstore` (gate and publish, about 40 min). Nothing started by this session. Tier 2 was fine: `counts: count files` 154 s (the count in pieces' second day), no empty reads; but f127 now has 149 K tiles (89 K on 12-07) and the reads peaked at 17.4 GiB.
 - **Caught up: 12-06 and 12-07 published (16:50, 18:11) with two fixes installed 12-07 (as of 12-07 18:15).** The count in pieces (merge 0233cdb4f): 12-06 had stopped three times for memory in `place_counts.expand`; now about 8 M rows at a time, peak 8.6 GiB, `counts: count files` 218 s (202-210 before). Empty reads (merge 42aaa9177): a tier 2 group whose read finds no tile adds no rows and runs no engine (12-07, f71, a Yukon box). Gates PASS: 12-06 +11, 12-07 +11. Way back for either: `git revert -m 1` of its merge. 12-05 and 12-06 also stopped for commit charge beside many Claude sessions (60, about 26 GB); the engine room still reserves no room for the loop's own peaks. [journal/2026-12-06-the-day-stopped-for-memory-in-the-count.md](journal/2026-12-06-the-day-stopped-for-memory-in-the-count.md)
 - **World dailies on the new world (as of 12-07 18:15): 12-02 to 12-07 done, gates PASS (+11, +11, +11, +14, +11,
   +11), 12-07 published 18:11; the old world's `world.bin` files are deleted (no way back to world-1101).** Live world
@@ -136,11 +137,9 @@ every quest, never an easier subset (DESIGN.md, "Don't").
     untested: prefer the revert. **Check on 12-06's day:** gate PASS, tier 2 reads' `secondsWrite` against 12-05's
     (148 s new, 143 old, summed), the day's disk low point (zlib1 files are about 7% larger until each engine runs).
     Step (3) is scheduled for 12-06 18:45 in that session.
-    **Step 2 checked on 12-07's day (as of 12-07 18:50): passed.** Gate PASS (+11), published 18:11; all 256 reads
-    zlib1; secondsWrite 62 s new / 50 s old summed (12-05 zlib6: 148 / 143); the reads 469 / 403 s summed (12-05:
-    717 / 692); peak 12.2 GiB (12-06: 6.9, 12-05: 10.7-11.6); f127 the longest new read, 24.8 s, 17.9 of it
-    payloads; disk 184 GiB or more. **Step 3 not installed on 12-07:** two fixes went into the loop that day (the
-    count in pieces, empty reads), and the queue takes one change a day. It is scheduled for 12-08 18:45.
+    **Step 2 checked on 12-07's day: passed** (all reads zlib1; secondsWrite 62 / 50 s against zlib6's 148 / 143).
+    **Step 3 not installed on 12-08 (as of 12-08 18:50):** the day was not gated (`not now`, memory); scheduled
+    for 12-09 18:45, only if a day is gated and published by then and nothing else was installed that day.
     (3) `speed-read-order` (98146916d: payloads in pack order, the index mapped; way back
     `TILESTORE_READ_INDEX=load`, `TILESTORE_READ_PAYLOADS=serial`).
     (4) `engine-guard`: merge, no engine rebuild, `adopt`, `status` says `same`.

@@ -1,0 +1,29 @@
+# 2026-12-08: the gate said not now, for memory
+
+The first clean day with the count in pieces (0233cdb4f) and empty reads (42aaa9177), zlib1's third; qos `high`.
+
+- 14:45 start; 14:48 `== day 2026-12-08: diff 5200 on generation 36`.
+- 16:39:52 `world finish 2026-12-08: 5614 s`; `counts: count files` 154.0 s (12-06, the count in pieces' first day:
+  218.0; 12-03..05 on the old count: 204.5, 201.9, 209.6). No `read no tiles` line.
+- Tier 2 reads (from the reads' .json files; no engines.json, the day is not done), 127 each way, all zlib1:
+
+| | 12-07 new | 12-08 new | 12-07 old | 12-08 old |
+|---|---|---|---|---|
+| seconds summed | 469 | 522 | 403 | 517 |
+| secondsWrite | 62 | 57 | 50 | 56 |
+| index / payloads / rel payloads / decode | 87 / 203 / 125 / 54 | 99 / 235 / 128 / 63 | 77 / 178 / 105 / 47 | 100 / 234 / 126 / 62 |
+| peak GiB | 12.22 | 16.77 | 12.32 | 17.44 |
+| tiles | 380,603 | 494,938 | 375,910 | 488,825 |
+
+  Longest: f127 45.5 s new (149,119 tiles; payloads 32.8), 33.2 s old (149,092; payloads 25.3); f127 had 89,295
+  tiles on 12-07. The next longest are 10-13 s. The peak follows f127's size.
+- 16:40:55 `gate heap: europe-west given 22,528 MB, peak 23,741 MB (105% of it)`. Then europe-central waited:
+  17:40:55 `not now: not enough memory for the engine for gate europe-central after waiting 60 min: the machine can
+  spare 20 GB of heap (45 GB free, 29 GB commit left, 8 GB kept back) and the engine for gate europe-central needs
+  27 GB`. Run ended with 0 days, exit 0, no STOPPED; 17:43 publish (135 s) had no new day.
+- 18:45 (the step 3 turn): 30.5 GB commit free of 111.6, 44.7 GB RAM free; `claude` 60 processes 26.3 GB; svchost 4.7,
+  WindowsTerminal 2.9, qbittorrent 2.6, vmmemWSL 2.1. Disk 81 GiB.
+- Step 3 (`speed-read-order`) not installed: 12-08 is neither gated nor published. No run started by hand: with 30.5
+  GB free the gate would wait an hour and say not now again. Moved to 12-09 18:45.
+- The fourth day of five stopped or held for memory (12-05 tier 1, 12-06 the count, 12-08 the gate); each time about
+  60 Claude processes held about 26 GB.
