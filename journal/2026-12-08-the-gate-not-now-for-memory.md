@@ -27,3 +27,7 @@ The first clean day with the count in pieces (0233cdb4f) and empty reads (42aaa9
   GB free the gate would wait an hour and say not now again. Moved to 12-09 18:45.
 - Three of the last four days stopped or held for memory (12-05 tier 1, 12-06 the count, 12-08 the gate); each time about
   60 Claude processes held about 26 GB.
+- 12-09 13:02, owner: "can we continue?". 31.8 GB commit free, `claude` 58 processes 25.0 GB, disk 71 GiB (81 at
+  12-08 18:50, the loop idle). 13:03 `schtasks /Run`: `== day 2026-12-08: resuming (the store at generation 37, the world
+  at 2026-12-08)`; `memory busy: the machine can spare 23 GB of heap (46 GB free, 31 GB commit left, 8 GB kept back)
+  and the engine for gate europe-central needs 27 GB; waited 0 of up to 60 min`.
