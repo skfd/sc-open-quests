@@ -31,3 +31,5 @@ The first clean day with the count in pieces (0233cdb4f) and empty reads (42aaa9
   12-08 18:50, the loop idle). 13:03 `schtasks /Run`: `== day 2026-12-08: resuming (the store at generation 37, the world
   at 2026-12-08)`; `memory busy: the machine can spare 23 GB of heap (46 GB free, 31 GB commit left, 8 GB kept back)
   and the engine for gate europe-central needs 27 GB; waited 0 of up to 60 min`.
+- 13:03-14:03 `memory busy` every 5 min, 23 to 25 GB to spare (31-33 GB commit left); 14:03:06 `not now` again, run
+  ended with 0 days. Disk 69 GiB at 14:03. The 14:45 scheduled run is the next try.
