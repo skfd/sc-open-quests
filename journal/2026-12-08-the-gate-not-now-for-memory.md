@@ -33,3 +33,9 @@ The first clean day with the count in pieces (0233cdb4f) and empty reads (42aaa9
   and the engine for gate europe-central needs 27 GB; waited 0 of up to 60 min`.
 - 13:03-14:03 `memory busy` every 5 min, 23 to 25 GB to spare (31-33 GB commit left); 14:03:06 `not now` again, run
   ended with 0 days. Disk 69 GiB at 14:03. The 14:45 scheduled run is the next try.
+- 14:45 the scheduled run: `== day 2026-12-08: resuming (the store at generation 37, the world at 2026-12-08)`;
+  15:45:03 `not now` again (24 GB to spare, 48 GB free, 33 GB commit left). 15:47 publish (174 s), no new day.
+- 18:45 (the step 3 turn): 33.2 GB commit free, `claude` 57 processes 24.5 GB; disk 69 GiB. Under the 36 GB the turn
+  asks before a retry: nothing started, nothing installed; the turn moved to 12-10 18:45.
+- Three `not now` at the same gate, each 2-7 GB short. Ways out, for the owner: free commit (Claude sessions), raise
+  the commit limit (a larger page file), or a smaller heap for the gate's europe-central engine (not built).
