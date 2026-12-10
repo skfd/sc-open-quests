@@ -58,6 +58,11 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 
 ## Waiting on the owner
 
+- **The monthly backfill (release 2) is talked over again on 12-16 18:30 (as of 12-10):** the one-shot task
+  `kk-SCOpenQuests-backfilltalk` opens a new session for it (`.scratch/backfill-talk/`); delete the task after it fires.
+  Open there: which AVDs (`mapsme-fork-watch`, `SC_Video`) and how much of Docker may go. Decided so far: BACKLOG.md,
+  release 2. [journal/2026-12-10-when-the-monthly-backfill-can-start.md](journal/2026-12-10-when-the-monthly-backfill-can-start.md)
+
 - **The engine guard refuses with a log line and no STOPPED (as of 12-03).** The topic had said "STOPPED, like a
   new quests file"; the builder's brief said otherwise. Say if STOPPED is wanted, before the queue's step 4.
 - **Read the new docs (as of 12-01 15:45).** [OPERATING.md](OPERATING.md), [CONTRIBUTING.md](CONTRIBUTING.md) and
