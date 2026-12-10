@@ -50,3 +50,7 @@ The first clean day with the count in pieces (0233cdb4f) and empty reads (42aaa9
   12-09 at 01:28 (diff 5201); the publish comes at the run's end. 02:26: disk 157.4 GiB free (the 65 of 00:55 was the
   held day's own files), so 12-09 is not short of disk. The first watcher hit its 90 min limit at 02:25, before the
   publish; a second one is armed.
+- 04:27: 12-09 still in tier 2 (its clock 12,682 s), engines one at a time: `20 GB commit left, 1 alive`, waits of 69
+  and 242 s. Commit 16.7 GB free; the loop's own python holds 20.1 GB, `claude` 36 processes 11.9 GB. Disk 83.8 GiB.
+  The second watcher hit its 2 h limit (the longest allowed) before the gate; not re-armed. The 14:45 task run or
+  the 18:45 step-3 turn reads how it ended.
