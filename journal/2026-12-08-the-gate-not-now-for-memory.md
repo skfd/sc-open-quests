@@ -54,3 +54,9 @@ The first clean day with the count in pieces (0233cdb4f) and empty reads (42aaa9
   and 242 s. Commit 16.7 GB free; the loop's own python holds 20.1 GB, `claude` 36 processes 11.9 GB. Disk 83.8 GiB.
   The second watcher hit its 2 h limit (the longest allowed) before the gate; not re-armed. The 14:45 task run or
   the 18:45 step-3 turn reads how it ended.
+
+## 12-10 17:55: caught up
+
+12-09 finished in the hand-started run at 05:22 (14,053 s; gate PASS +11, 21 of 32 cities equal; compact 625 s,
+40.3 times its 26-day median; tier 1 engines 2.1 times theirs) and both 12-08 and 12-09 published at 05:39 (983 s).
+12-10 ran on the schedule at 14:45: 7,599 s, gate PASS +11, published 17:09. Disk 184 GiB free at 17:53.
