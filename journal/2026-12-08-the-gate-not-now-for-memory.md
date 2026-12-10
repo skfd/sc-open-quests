@@ -39,3 +39,9 @@ The first clean day with the count in pieces (0233cdb4f) and empty reads (42aaa9
   asks before a retry: nothing started, nothing installed; the turn moved to 12-10 18:45.
 - Three `not now` at the same gate, each 2-7 GB short. Ways out, for the owner: free commit (Claude sessions), raise
   the commit limit (a larger page file), or a smaller heap for the gate's europe-central engine (not built).
+
+## 12-10, 00:55: the gate runs
+
+- The owner asked how things were going (00:55). 42.2 GB commit free, `claude` 38 processes 12.7 GB; disk 65.3 GiB.
+  Over the 36 GB, so `schtasks /Run /TN kk-SCOpenQuests-planetstore` at 00:55 (no-quiet-hours applies here).
+  00:55:56 `engine heap, gate europe-central: -Xmx33g`: the engine started. qos `high` (12-10's line).
