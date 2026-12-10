@@ -22,6 +22,10 @@ it moves to HANDOFF.md's Next and leaves here.
   **Ideas for its speed (12-03, nothing built):** months coarse to fine (ten Januaries first, then halving the gaps),
   one sweep of a file's history for all its slices, jobs by file so one engine loads a file's polygons once.
   [design/topics/speed-after-release-1-the-build-plan.md](design/topics/speed-after-release-1-the-build-plan.md), stage 6
+  **Disk decided (owner, 12-10 ~18:10): on C:, freeing everything but `~/Downloads/Old_Downloads`;** the cut in 4
+  passes of 32 files (peak about 205 GB: history 155 + a pass 45), each pass's months counted and its cut deleted.
+  Not before 12-14 (speed queue, QoS trial); pause for the 01-01 Overture switch.
+  [journal/2026-12-10-when-the-monthly-backfill-can-start.md](journal/2026-12-10-when-the-monthly-backfill-can-start.md)
 - **That backfill on several machines** (owner, 11-24: "parking this idea for now, will return when less busy"): months and
   plan files share no state, about 15,100 independent jobs.
   [journal/2026-11-24-parked-the-worlds-monthly-backfill-on-several-machines.md](journal/2026-11-24-parked-the-worlds-monthly-backfill-on-several-machines.md)
