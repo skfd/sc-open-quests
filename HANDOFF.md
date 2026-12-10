@@ -9,7 +9,7 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 
 ## Now
 
-- **12-08's gate running since 12-10 00:55 (as of 12-10 00:56).** Held for memory three times (12-08 17:40, 12-09 14:03, 15:45: the europe-central gate engine needs 27 GB of heap, the machine could spare 20-25). At 00:55 42.2 GB of commit was free (38 `claude` processes, 12.7 GB), so the task was run by hand; the engine started at -Xmx33g. Gate and publish take about 40 min; log `logs/planet-store-20261210-005554-37780.out`. **If restarted:** read that log's tail; `not now` or no `gate` PASS line means rerun the task once 36 GB of commit is free. Disk 65.3 GiB: a new day needs 115, so 12-09's day will be held for disk until about 50 GiB is freed (something besides the loop is filling C:). Step 3 of the speed queue still waits for a gated day (12-10 18:45 turn). [journal/2026-12-08-the-gate-not-now-for-memory.md](journal/2026-12-08-the-gate-not-now-for-memory.md)
+- **12-08 gated PASS (+11) at 12-10 01:03 and done 01:19; 12-09's day running in the same run (as of 12-10 02:26).** 12-08 had been held for memory three times (12-08 17:40, 12-09 14:03, 15:45); at 00:55 42 GB of commit was free, so the task was run by hand and the europe-central engine got -Xmx33g (peak 110% of it). 12-09 started 01:28 (diff 5201); both days publish at the run's end. Log `logs/planet-store-20261210-005554-37780.out`. **If restarted:** read its tail; `publish: exit 0` means both are up; a STOPPED or `not now` for 12-09 means rerun the task when free. Disk 157 GiB at 02:26 (fine). Step 3 of the speed queue: its 12-10 18:45 turn can go ahead once 12-09 is published. [journal/2026-12-08-the-gate-not-now-for-memory.md](journal/2026-12-08-the-gate-not-now-for-memory.md)
 - **Caught up: 12-06 and 12-07 published (16:50, 18:11) with two fixes installed 12-07 (as of 12-07 18:15).** The count in pieces (merge 0233cdb4f): 12-06 had stopped three times for memory in `place_counts.expand`; now about 8 M rows at a time, peak 8.6 GiB, `counts: count files` 218 s (202-210 before). Empty reads (merge 42aaa9177): a tier 2 group whose read finds no tile adds no rows and runs no engine (12-07, f71, a Yukon box). Gates PASS: 12-06 +11, 12-07 +11. Way back for either: `git revert -m 1` of its merge. 12-05 and 12-06 also stopped for commit charge beside many Claude sessions (60, about 26 GB); the engine room still reserves no room for the loop's own peaks. [journal/2026-12-06-the-day-stopped-for-memory-in-the-count.md](journal/2026-12-06-the-day-stopped-for-memory-in-the-count.md)
 - **World dailies on the new world (as of 12-07 18:15): 12-02 to 12-07 done, gates PASS (+11, +11, +11, +14, +11,
   +11), 12-07 published 18:11; the old world's `world.bin` files are deleted (no way back to world-1101).** Live world
@@ -138,8 +138,8 @@ every quest, never an easier subset (DESIGN.md, "Don't").
     (148 s new, 143 old, summed), the day's disk low point (zlib1 files are about 7% larger until each engine runs).
     Step (3) is scheduled for 12-06 18:45 in that session.
     **Step 2 checked on 12-07's day: passed** (all reads zlib1; secondsWrite 62 / 50 s against zlib6's 148 / 143).
-    **Step 3 not installed (as of 12-09 18:50):** no day gated since 12-07 (`not now`, memory); scheduled for
-    12-10 18:45, only if a day is gated and published by then and nothing else was installed that day.
+    **Step 3 not installed (as of 12-10 02:26):** 12-08 gated PASS 12-10 01:03, publish pending at the run's end;
+    scheduled for 12-10 18:45, only if a day is gated and published by then and nothing else was installed that day.
     (3) `speed-read-order` (98146916d: payloads in pack order, the index mapped; way back
     `TILESTORE_READ_INDEX=load`, `TILESTORE_READ_PAYLOADS=serial`).
     (4) `engine-guard`: merge, no engine rebuild, `adopt`, `status` says `same`.

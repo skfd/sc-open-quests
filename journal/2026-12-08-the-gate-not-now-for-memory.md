@@ -45,3 +45,8 @@ The first clean day with the count in pieces (0233cdb4f) and empty reads (42aaa9
 - The owner asked how things were going (00:55). 42.2 GB commit free, `claude` 38 processes 12.7 GB; disk 65.3 GiB.
   Over the 36 GB, so `schtasks /Run /TN kk-SCOpenQuests-planetstore` at 00:55 (no-quiet-hours applies here).
   00:55:56 `engine heap, gate europe-central: -Xmx33g`: the engine started. qos `high` (12-10's line).
+- 01:03:05 `gate 2026-12-08: PASS`, +11 (19,382,835 clip, 19,382,846 world; worst city 0.00177%). europe-central
+  given 33,792 MB, peak 37,008 MB (110%); east 85%, msk 83%. 01:19:57 day 12-08 done (generation 37). The run went on to
+  12-09 at 01:28 (diff 5201); the publish comes at the run's end. 02:26: disk 157.4 GiB free (the 65 of 00:55 was the
+  held day's own files), so 12-09 is not short of disk. The first watcher hit its 90 min limit at 02:25, before the
+  publish; a second one is armed.
