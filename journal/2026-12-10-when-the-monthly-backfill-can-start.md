@@ -18,3 +18,4 @@
   Old_Downloads that is tight (Docker's share uncertain) and may need 5-6 passes.
 - **Not done yet:** nothing deleted. The AVDs and Docker are machine-wide and other projects use them: ask before
   touching them (which AVD; Docker prune or compact). The project leftovers go when the backfill starts.
+- **Follow-up scheduled (owner, 12-10 ~18:05 local):** "we will reconvine on 15th, schedule a session on 16th to continue discussion"; a one-shot message into this session at 12-16 18:30 Eastern (trigger trig_01Th3VAry7Z3GQxhV6Y9aziB).
