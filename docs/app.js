@@ -967,9 +967,64 @@ function selectShown(on) {   // the header tick: every counted row the search bo
 }
 
 function selectionChanged() {
+  presetMessage("");
   writeURL();
   if (state.view === "places") renderPlaces();
   else renderCity();
+}
+
+// ---------- StreetComplete preset links ----------
+// A player's preset from the app sets the ticks; the ticks go back out as a link the app opens (docs/preset.js).
+
+function presetMessage(text, bad = false) {
+  const m = $("#preset-msg");
+  if (!m) return;
+  m.textContent = text;
+  m.classList.toggle("bad", bad);
+}
+
+function applyPreset(text) {
+  if (!String(text || "").trim()) return;
+  const p = parsePresetLink(text);
+  if (!p) {
+    presetMessage("That isn't a StreetComplete preset link (one starts https://streetcomplete.app/s?).", true);
+    return;
+  }
+  const byOrdinal = new Map(quests.quests.filter((q) => q.ordinal != null).map((q) => [q.ordinal, q.name]));
+  const picked = p.ordinals.filter((o) => byOrdinal.has(o)).map((o) => byOrdinal.get(o));
+  if (!picked.length) {
+    presetMessage(p.q == null ? "That link carries no quests (no q=)." : "None of that link's quests is one this site knows.", true);
+    return;
+  }
+  state.selected = new Set(picked);
+  selectionChanged();
+  const dropped = p.ordinals.length - picked.length;
+  presetMessage(`${p.name ? `Preset "${p.name}"` : "Preset"}: ${picked.length} quest type${picked.length === 1 ? "" : "s"}` +
+    (dropped ? `, and ${dropped} this site doesn't know left out.` : "."));
+}
+
+async function copyPreset() {
+  const ticked = quests.quests.filter((q) => selected(q.name));
+  const ordinals = ticked.filter((q) => q.ordinal != null).map((q) => q.ordinal);
+  if (!ordinals.length) { presetMessage("Tick some quests first.", true); return; }
+  const link = presetLink(ordinals);
+  const input = $("#preset-link");
+  input.value = link;
+  let copied = false;
+  try { await navigator.clipboard.writeText(link); copied = true; } catch { /* the link is in the box, selected */ }
+  input.select();
+  const missing = ticked.length - ordinals.length;
+  presetMessage(`${copied ? "Copied" : "Copy the link above"}: ${ordinals.length} quest type${ordinals.length === 1 ? "" : "s"}` +
+    (missing ? `; ${missing} the app can't name in a link left out.` : ". Open it on the phone, or paste it into the widget."));
+}
+
+function initPreset() {
+  const form = $("#preset");
+  form.hidden = !quests.quests.some((q) => q.ordinal != null);   // a quests.json from before 2026-12-11 has none
+  const input = $("#preset-link");
+  form.addEventListener("submit", (e) => { e.preventDefault(); applyPreset(input.value); });
+  input.addEventListener("paste", () => setTimeout(() => applyPreset(input.value), 0));
+  $("#preset-copy").addEventListener("click", copyPreset);
 }
 
 // ---------- the place page ----------
@@ -2258,6 +2313,7 @@ async function main() {
   $("#place-change").addEventListener("click", () => $("#city-button").click());
   $("#select-shown").addEventListener("change", (e) => { if (hist) selectShown(e.target.checked); });
   $("#select-defaults").addEventListener("click", () => { state.selected = baseSet("app"); selectionChanged(); });
+  initPreset();
   $("#compare-quest").addEventListener("change", (e) => { state.compareQuest = e.target.value; writeURL(); renderCompare(); });
   for (const t of document.querySelectorAll(".tab"))
     t.addEventListener("click", (e) => { e.preventDefault(); setView(t.dataset.view); });
