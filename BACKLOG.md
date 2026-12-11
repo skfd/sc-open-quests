@@ -3,6 +3,9 @@
 Parked ideas and later work, one short entry each; the detail is in the linked journal entry. When one is picked up,
 it moves to HANDOFF.md's Next and leaves here.
 
+- **Preset links in the phone widgets** (12-11): `widget-quests.json`'s `ordinals` (branch `sc-preset-link`) decode a
+  StreetComplete preset link; the widgets could take one as their quest selection. A row in the widget repo's
+  `features.json` for every product. [journal/2026-12-11-streetcomplete-preset-links.md](journal/2026-12-11-streetcomplete-preset-links.md)
 - **Normalizing the compare view per km² or per resident** (owner, 12-05: "never by road length, but maybe by km2 or
   population, will explore this later"). Road km was dropped on 11-24; land area and population are in the city config.
   [journal/2026-12-05-architecture-history.md](journal/2026-12-05-architecture-history.md)
