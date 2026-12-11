@@ -30,3 +30,6 @@
   app makes or replaces a preset named "Open Quests" and leaves Default alone; this replaces the nameless link above.
   `n` is encoded as SC's `createConfigUrl` does (a space as `+`). Copy now gives
   `https://streetcomplete.app/s?n=Open+Quests&q=2fesdxoie01ygpr2porjr878j5eykkzc4mwz1kan` for kosta, the same `q`.
+
+- **12:30, merged and published (owner: "yes merge and push everything").** sc-preset-link merged into main (9b22b9197);
+  the apps page rebuilt from the widget repo (both widgets now read a preset link). Live with the next deploy.
