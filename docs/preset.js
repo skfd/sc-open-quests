@@ -60,7 +60,9 @@ function presetQ(ordinals) {
   return n.toString(36);
 }
 
-// The link the app reads for these ordinals; no name, so the app asks for one.
+// The link the app reads for these ordinals. It has no name (n), and the app applies a nameless link to its Default
+// preset, replacing that preset's quests (UrlConfigController.kt, apply: presetId 0); a named one goes to the preset of
+// that name, made if missing.
 function presetLink(ordinals) {
   return `https://streetcomplete.app/s?q=${presetQ(ordinals)}`;
 }

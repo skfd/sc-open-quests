@@ -1015,12 +1015,16 @@ async function copyPreset() {
   input.select();
   const missing = ticked.length - ordinals.length;
   presetMessage(`${copied ? "Copied" : "Copy the link above"}: ${ordinals.length} quest type${ordinals.length === 1 ? "" : "s"}` +
-    (missing ? `; ${missing} the app can't name in a link left out.` : ". Open it on the phone, or paste it into the widget."));
+    (missing ? `; ${missing} the app can't name in a link left out` : "") +
+    ". Opened in StreetComplete, it sets the quests of the app's Default preset.");
 }
 
 function initPreset() {
   const form = $("#preset");
-  form.hidden = !quests.quests.some((q) => q.ordinal != null);   // a quests.json from before 2026-12-11 has none
+  if (!form) return;
+  // a quests.json from before 2026-12-11 has no ordinals; without docs/preset.js there is nothing to read them with
+  form.hidden = typeof parsePresetLink !== "function" || !quests.quests.some((q) => q.ordinal != null);
+  if (form.hidden) return;
   const input = $("#preset-link");
   form.addEventListener("submit", (e) => { e.preventDefault(); applyPreset(input.value); });
   input.addEventListener("paste", () => setTimeout(() => applyPreset(input.value), 0));

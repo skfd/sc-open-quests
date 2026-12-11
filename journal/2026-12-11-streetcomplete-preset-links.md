@@ -18,5 +18,11 @@
   on by default"; after pasting kosta, `Preset "kosta": 156 quest types.`, "Counting the 156 of 193 quest types ticked",
   URL `on=` the five and `off=` the eight above, the same after a reload; copy gave
   `https://streetcomplete.app/s?q=2fesdxoie01ygpr2porjr878j5eykkzc4mwz1kan`. No page errors.
-- **Not done:** merging (it publishes the site and the two data files). The widgets (`~/Code/sc-open-quests-widget`)
-  don't read `ordinals` yet; a preset feature there needs its `features.json` row for every product.
+- **The copied link has no `n` (as asked), and SC applies a nameless link to the Default preset**, replacing its quests
+  (`UrlConfigController.apply`: `presetId = 0` when `presetName` is null; a named link goes to that preset, made if
+  missing). The copy message says so; adding an `n` would send it to its own preset instead, the owner's call.
+- **Other readers of `quests.json`:** the Android widget parses with org.json (extra keys are fine), the Worker
+  (`cloudflare/src/site.js`, `preview.js`) reads named fields; `docs/` deploys as a whole folder, so `preset.js` ships.
+- **Not done:** merging (it publishes the site and the two data files). The widget repo's work on presets (a reader of
+  `ordinals` / `ordinal` appeared in its `ios/open-quests.js` from another session) is that repo's, with its
+  `features.json` row.
