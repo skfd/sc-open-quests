@@ -60,11 +60,14 @@ function presetQ(ordinals) {
   return n.toString(36);
 }
 
-// The link the app reads for these ordinals. It has no name (n), and the app applies a nameless link to its Default
-// preset, replacing that preset's quests (UrlConfigController.kt, apply: presetId 0); a named one goes to the preset of
-// that name, made if missing.
-function presetLink(ordinals) {
-  return `https://streetcomplete.app/s?q=${presetQ(ordinals)}`;
+// The site's links are named (owner, 2026-12-11): the app applies a named link to the preset of that name, made if
+// missing and replaced if there, and a nameless one to its Default preset (UrlConfigController.kt, apply: presetId 0).
+const SITE_PRESET_NAME = "Open Quests";
+
+// The link the app reads for these ordinals, n encoded as SC's createConfigUrl does (a space as +).
+function presetLink(ordinals, name = SITE_PRESET_NAME) {
+  const n = encodeURIComponent(name).replace(/%20/g, "+");
+  return `https://streetcomplete.app/s?n=${n}&q=${presetQ(ordinals)}`;
 }
 
-if (typeof module !== "undefined") module.exports = { parsePresetLink, presetQ, presetLink, SC_PRESET_PREFIXES };
+if (typeof module !== "undefined") module.exports = { parsePresetLink, presetQ, presetLink, SC_PRESET_PREFIXES, SITE_PRESET_NAME };

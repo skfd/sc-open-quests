@@ -26,3 +26,7 @@
 - **Not done:** merging (it publishes the site and the two data files). The widget repo's work on presets (a reader of
   `ordinals` / `ordinal` appeared in its `ios/open-quests.js` from another session) is that repo's, with its
   `features.json` row.
+- **Owner decided (12-11, via the coordinator): the copied link always carries `n=Open+Quests`**, no name box, so the
+  app makes or replaces a preset named "Open Quests" and leaves Default alone; this replaces the nameless link above.
+  `n` is encoded as SC's `createConfigUrl` does (a space as `+`). Copy now gives
+  `https://streetcomplete.app/s?n=Open+Quests&q=2fesdxoie01ygpr2porjr878j5eykkzc4mwz1kan` for kosta, the same `q`.

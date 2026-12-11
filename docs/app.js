@@ -1016,7 +1016,7 @@ async function copyPreset() {
   const missing = ticked.length - ordinals.length;
   presetMessage(`${copied ? "Copied" : "Copy the link above"}: ${ordinals.length} quest type${ordinals.length === 1 ? "" : "s"}` +
     (missing ? `; ${missing} the app can't name in a link left out` : "") +
-    ". Opened in StreetComplete, it sets the quests of the app's Default preset.");
+    `. Opened in StreetComplete, it makes or replaces the app's preset "${SITE_PRESET_NAME}".`);
 }
 
 function initPreset() {

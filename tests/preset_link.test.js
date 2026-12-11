@@ -5,7 +5,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const { parsePresetLink, presetQ, presetLink } = require("../docs/preset.js");
+const { parsePresetLink, presetQ, presetLink, SITE_PRESET_NAME } = require("../docs/preset.js");
 
 const KOSTA_Q = "2fesdxoie01ygpr2porjr878j5eykkzc4mwz1kan";
 const KOSTA = `https://streetcomplete.app/s?n=kosta&q=${KOSTA_Q}&os=e7&o=1`;
@@ -31,8 +31,13 @@ test("the kosta link decodes to its 156 quests", () => {
 test("encoding the decoded ordinals gives the same q, and the link reads back", () => {
   const p = parsePresetLink(KOSTA);
   assert.equal(presetQ(p.ordinals), KOSTA_Q);
-  assert.equal(presetLink(p.ordinals), `https://streetcomplete.app/s?q=${KOSTA_Q}`);
-  assert.deepEqual(parsePresetLink(presetLink(p.ordinals)).ordinals, p.ordinals);
+  assert.equal(SITE_PRESET_NAME, "Open Quests");
+  assert.equal(presetLink(p.ordinals), `https://streetcomplete.app/s?n=Open+Quests&q=${KOSTA_Q}`);
+  const back = parsePresetLink(presetLink(p.ordinals));
+  assert.deepEqual(back.ordinals, p.ordinals);
+  assert.equal(back.q, KOSTA_Q);
+  assert.equal(back.name, "Open Quests");
+  assert.equal(parsePresetLink(presetLink([1], "a&b=c d")).name, "a&b=c d");
   assert.equal(presetQ([]), "0");
   assert.equal(presetQ([0, 1, 36]), (2n ** 36n + 3n).toString(36));
 });

@@ -24,9 +24,10 @@
   preset" or a paste ticks exactly the preset's quests and the usual path follows (URL as base plus diff, totals,
   charts). A quest the site doesn't know is left out and counted in the message; a link that isn't one, or names no
   quest the site knows, gets an inline error and leaves the ticks alone. "Copy as StreetComplete preset link" writes the
-  ticks back out (`q` only, no `n`), copies it and leaves it selected in the box. The app applies a nameless link to
-  its Default preset, replacing that preset's quests (SC's `UrlConfigController.apply`, preset id 0; a named link goes
-  to the preset of that name, made if missing); the copy message says so.
+  ticks back out as `n=Open+Quests&q=...` (owner, 12-11; no name box), copies it and leaves it selected in the box. The
+  app applies a named link to the preset of that name, made if missing and replaced if there, and leaves Default alone
+  (a nameless link would replace the Default preset's quests: SC's `UrlConfigController.apply`, preset id 0); the copy
+  message says it makes or replaces the app's preset "Open Quests".
 - **The key is SC's registry ordinal, not `order`.** `q`'s bit i is the quest of ordinal i in `QuestTypesRegistry.kt`
   (fixed, with gaps: 64.1 has 193 quests, 0 to 202). `tools/site_quests.py` puts `ordinal` into `quests.json` and
   `ordinals` (parallel to `names`, null where unknown) into `widget-quests.json` from `data/quests/v<scVersion>.json`,
