@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="vendor/uplot-1.6.31/uPlot.min.css">
 <link rel="stylesheet" href="style.css">
 <script src="vendor/uplot-1.6.31/uPlot.iife.min.js"></script>
+<script src="preset.js" defer></script>
 <script src="app.js" defer></script>
 <script data-goatcounter="https://osm-ontario.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
@@ -109,6 +110,15 @@
       <p class="sub">Tick the quests you care about: the totals and the chart above count only those. Pin a
         quest to chart it on its own. Quests the app doesn't offer in this country are listed greyed at the
         bottom, under the reason.</p>
+      <form class="preset" id="preset" hidden>
+        <label class="field">
+          <span class="visually-hidden">StreetComplete preset link</span>
+          <input type="text" id="preset-link" placeholder="Paste a StreetComplete preset link" autocomplete="off" spellcheck="false" inputmode="url">
+        </label>
+        <button type="submit" class="btn" title="Tick exactly the quests of the preset in the link">Use preset</button>
+        <button type="button" class="btn" id="preset-copy" title="A link the StreetComplete app opens as a preset of the ticked quests">Copy as StreetComplete preset link</button>
+        <p class="preset-msg" id="preset-msg" aria-live="polite"></p>
+      </form>
       <div class="table-wrap">
         <table class="data" id="quest-table">
           <thead><tr>

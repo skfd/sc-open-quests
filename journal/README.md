@@ -72,3 +72,4 @@ section, named by the date in its heading. Code comments citing `HANDOFF, "<head
 - [2026-12-03-computer-science-and-statistics-for-speed.md](2026-12-03-computer-science-and-statistics-for-speed.md): Computer science and statistics for speed (2026-12-03, 00:53-02:00; owner: "think what computer science, statistics etc can be applied to this project to speed it up")
 - [2026-12-03-the-planet-job-archived.md](2026-12-03-the-planet-job-archived.md): The planet job archived (2026-12-03; owner: not needed)
 - [2026-12-10-when-the-monthly-backfill-can-start.md](2026-12-10-when-the-monthly-backfill-can-start.md): When the world's monthly backfill can start (2026-12-10; owner: disk on C:, everything but Old_Downloads)
+- [2026-12-11-streetcomplete-preset-links.md](2026-12-11-streetcomplete-preset-links.md): StreetComplete preset links on the site (2026-12-11; branch `sc-preset-link`, not merged)

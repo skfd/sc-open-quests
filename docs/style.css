@@ -131,11 +131,20 @@ h2 { font-size: 1.1rem; }
   border: 1px solid var(--axis); border-radius: 8px; padding: 7px 10px; cursor: pointer; white-space: nowrap;
 }
 .btn:hover { background: var(--wash); color: var(--ink); }
-select, input[type="search"] {
+select, input[type="search"], input[type="text"] {
   font: inherit; color: var(--ink); background: var(--surface);
   border: 1px solid var(--axis); border-radius: 8px; padding: 7px 10px; min-width: 200px;
 }
 select:focus, input:focus { outline: 2px solid var(--series-1); outline-offset: 1px; }
+
+/* a StreetComplete preset link in, the ticks out as one (docs/preset.js) */
+.preset { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 0 0 12px; }
+.preset[hidden] { display: none; }
+.preset .field { flex: 1 1 260px; }
+.preset input { width: 100%; box-sizing: border-box; min-width: 0; }
+.preset-msg { flex-basis: 100%; margin: 0; font-size: 0.85rem; color: var(--ink-2); }
+.preset-msg:empty { display: none; }
+.preset-msg.bad { color: var(--bad); }
 
 /* ---------- the city picker: a button, and a sheet that fills a phone ---------- */
 .city-button {

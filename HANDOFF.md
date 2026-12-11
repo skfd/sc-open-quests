@@ -58,6 +58,11 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 
 ## Waiting on the owner
 
+- **Branch `sc-preset-link` ready, not merged: merging publishes (as of 12-11).** A StreetComplete preset link pasted
+  in the quest card sets the ticks; "Copy as StreetComplete preset link" writes them back out as the app's preset "Open Quests" (owner, 12-11); `quests.json` gets
+  `ordinal`, `widget-quests.json` `ordinals`. Worktree `~/Code/sc-open-quests-preset`. If either data file
+  conflicts at the merge, take main's and rebuild (`python tools/site_quests.py build`).
+  [design/topics/selection-pins-and-the-link.md](design/topics/selection-pins-and-the-link.md)
 - **The monthly backfill (release 2) is talked over again on 12-16 18:30 (as of 12-10):** the one-shot task
   `kk-SCOpenQuests-backfilltalk` opens a new session for it (`.scratch/backfill-talk/`); delete the task after it fires.
   Open there: which AVDs (`mapsme-fork-watch`, `SC_Video`) and how much of Docker may go. Decided so far: BACKLOG.md,
