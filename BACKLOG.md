@@ -10,6 +10,10 @@ it moves to HANDOFF.md's Next and leaves here.
   consistant with other sizes, it should be efficient and stylish"). Night on Scriptable is partial: the sparkline,
   pills and bubbles keep day colours. The "1x1" is read as Scriptable's small square (it clips "314,…"), not
   confirmed. [journal/2026-12-12-widget-future-work.md](journal/2026-12-12-widget-future-work.md)
+- **Widget: graph pins without leader lines** (owner, 12-12: "this might need a step back and a search for algo, not
+  hacking on our own"). Place each pill close to its slope, no overlap and no callout line. Today a first-fit tries
+  beside the step, then 30-90 pt along on a leader. Start from the label-placement literature; at most three pills
+  makes an exhaustive search over candidates cheap. [journal/2026-12-12-widget-future-work.md](journal/2026-12-12-widget-future-work.md)
 - **Normalizing the compare view per km² or per resident** (owner, 12-05: "never by road length, but maybe by km2 or
   population, will explore this later"). Road km was dropped on 11-24; land area and population are in the city config.
   [journal/2026-12-05-architecture-history.md](journal/2026-12-05-architecture-history.md)

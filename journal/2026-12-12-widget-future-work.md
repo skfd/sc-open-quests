@@ -33,3 +33,32 @@ number at 34 pt, the 4-week chip and "as of".
 The owner's direction for the redesign: a size does not have to match the others; it should be efficient and stylish.
 That is about how a size looks and what it puts first, not about the Android/iPhone feature parity of
 `features.json`.
+
+## Pins without leader lines
+
+The owner, 2026-12-12, same conversation:
+
+> let's try to avoid connecting callout lines in graph, we need to work on algo specifically how we position bubbles
+> relative to slopes so that they close to them dont overlap and dont require collouts. this might need a step back
+> and a search for algo, not hacking on our own?
+
+Where it stands (`placePins()` in the widget's `ios/open-quests.js`, the rule in its README under the jump pin): greedy,
+biggest change first. Each pill tries beside its step's middle, above the line for a rise and below for a drop, then
+the other side; then 30, 60 and 90 pt further along, which is where the leader line comes from. A pill may not cover
+the line, another pill or the graph's edge, and pills keep their steps' order so leaders never cross. A pin that fits
+nowhere is left out. Android carries the same rule.
+
+Proposed (not yet searched or decided): treat it as the known problem it is, label placement for point and line
+features, and start from the literature rather than more offsets. Leads to check, from memory, not verified:
+- the fixed-position model (a few candidate spots per label) and its survey with simulated annealing: Christensen,
+  Marks and Shieber, 1995;
+- the slider model, where a label slides continuously along its anchor (van Kreveld, Strijk and Wolff), close to
+  "slide the pill along the slope";
+- Vega's label transform, an occupancy bitmap of the marks, then the nearest free candidate per label (Kittivorawong,
+  Moritz, Wongsuphasawat and Heer, 2020);
+- force-based repel (ggrepel, adjustText) for contrast: they fall back on leader lines, which is what is to be avoided.
+
+Our case is small: at most three pills on a graph a few hundred points wide. That allows trying every combination of
+a dense candidate set hugging each slope (beside it, along it, above and below), scored by distance from the step,
+with no overlap allowed, instead of first-fit. Open for the owner: when no spot near the slope is free, drop the pin,
+or shrink it (number only) before dropping.
