@@ -11,7 +11,7 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 
 - **The world dailies run on their own: 12-10 to 12-16 each in one unattended run, gates all PASS (12-16 +18) (as of
   12-16 17:55).** 12-16 took 10,400 s instead of the usual 7,400-8,400, because it compacted pack 38 (1,544 s); its
-  publish started 17:44: not yet confirmed here, see `logs/site.log`. 198 GiB free at 17:47. 12-08 to 12-10, held for memory and caught up by hand:
+  publish ended 18:02, 0 mismatches. 198 GiB free at 17:47. 12-08 to 12-10, held for memory and caught up by hand:
   [journal/2026-12-08-the-gate-not-now-for-memory.md](journal/2026-12-08-the-gate-not-now-for-memory.md). Not checked:
   whether step 3 of the speed queue went in (due 12-10 18:45) and what the QoS trial judged (due 12-14): neither is in git.
 - **Caught up: 12-06 and 12-07 published (16:50, 18:11) with two fixes installed 12-07 (as of 12-07 18:15).** The count in pieces (merge 0233cdb4f): 12-06 had stopped three times for memory in `place_counts.expand`; now about 8 M rows at a time, peak 8.6 GiB, `counts: count files` 218 s (202-210 before). Empty reads (merge 42aaa9177): a tier 2 group whose read finds no tile adds no rows and runs no engine (12-07, f71, a Yukon box). Gates PASS: 12-06 +11, 12-07 +11. Way back for either: `git revert -m 1` of its merge. 12-05 and 12-06 also stopped for commit charge beside many Claude sessions (60, about 26 GB); the engine room still reserves no room for the loop's own peaks. [journal/2026-12-06-the-day-stopped-for-memory-in-the-count.md](journal/2026-12-06-the-day-stopped-for-memory-in-the-count.md)
@@ -49,7 +49,7 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   Branch `rust-world-day`, worktree `../sc-open-quests-rust-day`, main merged in 12-16; sixteen steps behind
   `SCOQ_RUST_*=0`, the main loop not started. The shadow ended itself for disk before its results, so equal results are
   not proven on the planet. Prepare to the end of tier 2's recount: **Rust 7,687 s, Python 7,199**; the engine files
-  alone 2,222 against 232, cause not known; the rest 5,465 against 6,967. Peak memory outside the engines 20.6 GiB
+  alone 2,222 against 232 (tested alone, Rust writes them half as fast as Python; the rest not explained); the rest 5,465 against 6,967. Peak memory outside the engines 20.6 GiB
   against 29.0.
   **Merged only once the whole
   world day is in Rust (owner, 11-28)**. Keep `.scratch/r1/eu`; the worktree's `.scratch` holds junctions into main's

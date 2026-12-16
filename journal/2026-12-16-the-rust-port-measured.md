@@ -151,3 +151,16 @@ the shadow reached; notes refresh before it and gate, checks, compaction, publis
   11-25 min x 517 = 4-9 days saved, of at least 45-62 (517 x a daily day's 7,500-10,400 s; a week's diff reaches more
   than a day's, unmeasured). Nobody has designed this way yet.
 - In both designs the engines are most of the CPU, so a saving there weighs more than the port's main loop.
+
+**Published** 18:02, `publish: exit 0`, 0 mismatches. The task `kk-SCOpenQuests-rustshadow` is deleted.
+
+**The engine files alone (18:02-18:06):** 51,121 files (a twelfth of 12-16's rectangles) by each writer, 8 threads for
+Rust, in a folder like the shadow's and in one beside the live day's, order R P P R R P P R, the live world only read:
+
+| | shadow's folder | live day's side |
+|---|---:|---:|
+| Rust, files a second | 1,337 and 1,372 | 1,377 and 1,379 |
+| Python, files a second | 2,805 and 2,812 | 2,836 and 2,819 |
+
+So the folder does not matter and the program does: **`tilestore engfiles` is half as fast as Python**, as in the dry run
+(1,600 a second). Why is not known. The shadow day's 276 a second was five times slower still and was not reproduced.
