@@ -1,0 +1,28 @@
+# 2026-12-16 18:30: the backfill talk, what was found and proposed
+
+Proposals until the owner answers; nothing was deleted or started.
+
+- **Speed queue:** steps 3-6 are not in. `speed-read-order`, `engine-guard` and `speed-t2-paired` are unmerged, and
+  `tilestore.exe` is 12-04's.
+- **The power-throttling trial** had not been judged on 12-14. Run now, `day_model.py qos`: "cannot tell: with 7 high and
+  12 default days, no phase's pairs across the arms stand clear of the pairs inside an arm".
+- **StreetComplete v65.0 (12-15) and v65.1 (12-16) are out;** issue 6, "Repin to StreetComplete v65.1", is open. The
+  repin rides the 01-01 switch (design/topics/engine-fixes-ride-the-monthly-reseed.md).
+  So the backfill must choose its version. With 64.1 the months meet the dailies since 10-27 without a seam, and the
+  series has one step on 01-01. With 65.1 the dailies of 10-27 to 12-31 lie between two 65.1 stretches: two steps.
+- **The 4-pass cut and "Januaries first" work against each other:** a January of the world needs all 128 files, so
+  with 4 passes every round over the dates needs all four cuts made again.
+- **A smaller history file, tried on Berlin** (`berlin-history-261005`, 413.4 MB): `osmium time-filter` to the range
+  2017-01-01 to 2027-01-01 leaves 343.2 MB (31 s), and `add_metadata=version+timestamp` 294.6 MB (15 s), 71%.
+  Slices at 2017-01-01, 2020-01-01 and 2026-09-01 (12:00Z) from it and from the whole clip are equal, compared as OPL
+  with version and timestamp. Not counted by the engine; the planet's ratio is not known.
+  At 71% the planet's 170.7 GB would be about 122 GB, and its 128 files about 125 GB.
+- **The time-filter reads its input once, so it might run on the download as a stream** and the 171 GB would never lie
+  on the disk. Not tried; osm-extracts would need it (it is the only downloader).
+- **Disk, 18:31:** 195 GiB free. One cut of all 128 trimmed files: peak about 230 GiB (trimmed planet and files
+  together), then about 116 GiB for as long as the months are counted, beside the 115 a world day needs to start.
+  So about 55 GiB more must be free for the cut with 20 spare. The Overture switch (net about 112 GB until the old
+  world goes) and the Rust shadow days (178 GiB free at the start) do not fit beside it.
+- **Docker** (63.6 GB on disk): volumes 39.1 GB, the largest `opbench-full` 18.7, `osmium-windows-fast-data` 9.0,
+  `osm-extracts-overpass-ontario` 7.6 (in use). The cut itself runs in Docker. Emulators: `mapsme-fork-watch` 17.4 GB,
+  `Medium_Phone` 11.6, `SC_Video` 8.0.
