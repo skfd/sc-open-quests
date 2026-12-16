@@ -45,13 +45,14 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   that `WD.quiet` has waited for nothing since 11-27, so the file now guards only the legacy `backfill_history`, and
   the loop still reads `logs/scheduler.log` (keep it too).
   [journal/2026-11-26-the-city-runs-clean-up-after-the-world-dailies-run-well.md](journal/2026-11-26-the-city-runs-clean-up-after-the-world-dailies-run-well.md)
-- **Rust port of the world day: measured on 12-16's diff (as of 12-16 17:55); the decision is under "Waiting on the owner".**
+- **Rust port of the world day: measured on 12-16's diff (as of 12-16 18:15); owner, 12-16 about 18:10: "Finish the port".**
   Branch `rust-world-day`, worktree `../sc-open-quests-rust-day`, main merged in 12-16; sixteen steps behind
   `SCOQ_RUST_*=0`, the main loop not started. The shadow ended itself for disk before its results, so equal results are
   not proven on the planet. Prepare to the end of tier 2's recount: **Rust 7,687 s, Python 7,199**; the engine files
   alone 2,222 against 232 (tested alone, Rust writes them half as fast as Python; the rest not explained); the rest 5,465 against 6,967. Peak memory outside the engines 20.6 GiB
   against 29.0.
-  **Merged only once the whole
+  Order: 1. `tilestore engfiles` as fast as Python or faster; 2. the main loop, by the topic below; 3. whole shadow days
+  with equal results (at least 130 GiB above the 48 floor free at the start); 4. the merge. **Merged only once the whole
   world day is in Rust (owner, 11-28)**. Keep `.scratch/r1/eu`; the worktree's `.scratch` holds junctions into main's
   (`r1`, `world-places`): unlink them, never delete through them. What is left of the port:
   [design/topics/the-world-loop-in-rust-what-it-must-keep.md](design/topics/the-world-loop-in-rust-what-it-must-keep.md) §8.
@@ -62,9 +63,6 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 
 ## Waiting on the owner
 
-- **Rust port: finish, take the proven pieces, or park (as of 12-16 17:55).** Numbers above and in
-  [journal/2026-12-16-the-rust-port-measured.md](journal/2026-12-16-the-rust-port-measured.md). Asked in the session "Is the
-  Rust world day still wanted". Taking pieces needs the 11-28 merge ruling changed.
 - **Weekly or monthly backfill? (as of 12-16 17:55)** The owner on 12-16 spoke of a *weekly* backfill; the written plan is
   monthly. From 2017-01: 118 months (12-17 days of this machine) or about 517 weeks (54-75), each date counted whole.
   Rolling forward by weekly diffs instead is not designed; only there does the Rust port matter (4-9 days saved if its

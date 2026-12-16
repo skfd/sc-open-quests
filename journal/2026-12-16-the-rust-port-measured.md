@@ -164,3 +164,8 @@ Rust, in a folder like the shadow's and in one beside the live day's, order R P 
 
 So the folder does not matter and the program does: **`tilestore engfiles` is half as fast as Python**, as in the dry run
 (1,600 a second). Why is not known. The shadow day's 276 a second was five times slower still and was not reproduced.
+
+## Decided: finish the port (owner, 12-16 about 18:10)
+
+Asked after the comparison, with parking recommended: the owner chose "Finish the port" (fix the file-writing step, port the
+main loop, then whole shadow days before merging). The 11-28 merge ruling stands.
