@@ -93,3 +93,57 @@ peak private memory 33.1 GiB in all, 20.6 outside the engines; tilestore's CPU 8
 looks at each new file, differently by folder or by program, is one to test. The tier 1 rewrite took about 100 s here
 (406 in the dry run).
 The watcher goes on and measures the live day.
+
+## The comparison on the planet, 12-16's diff (written 12-16 17:50)
+
+**The live day:** gate PASS (+18, worst city 0.00177%), generation 45, 10,400 s from 14:50 to 17:43, because it compacted
+pack 38 (1,544 s against a median of 23; no link to the shadow: packs 38, 42 and 44 were past a quarter dead).
+
+**Same stretch on both sides:** from the start of prepare to the end of tier 2's recount (`tier 2 groups`), the last point
+the shadow reached; notes refresh before it and gate, checks, compaction, publish after it left out. Rust 11:31:39 to
+13:39:46, Python 14:50:34 to 16:50:33.
+
+| | Rust | Python |
+|---|---:|---:|
+| seconds, the stretch | 7,687 | 7,199 |
+| of it the engine files | 2,222 | 232 |
+| the rest | 5,465 | 6,967 |
+| CPU outside the engines | 8,472 s | 12,570 s |
+| the engines' CPU | 61,955 s | 62,014 s |
+| peak memory outside the engines | 20.6 GiB | 29.0 GiB |
+| mean memory outside the engines | 8.4 GiB | 13.3 GiB |
+| peak memory, all | 33.1 GiB | 38.5 GiB |
+| mean memory, all | 13.3 GiB | 18.0 GiB |
+| read / written | 454 / 130 GiB | 564 / 126 GiB |
+
+| step, wall by the logs' lines | Rust | Python |
+|---|---:|---:|
+| prepare, with day.pkl | 409 | 504 |
+| update (the same Rust on both sides) | 693 | 900 |
+| day.pkl back, context after, member ways | 286 | 452 |
+| cover and rectangles | 106 | 420 |
+| engine files | 2,222 | 232 |
+| tier 1's small pbf | 17 | 51 |
+| tier 1's engines (the same) | 336 | 421 |
+| tier 1's ingest and rewrite | 106 | 180 |
+| tier 2's reads, engines, ingest | 3,512 | 4,038 |
+
+- **Results:** not compared, the shadow had none. What both logs state on the way is equal: all 33 cover statistics,
+  307,734 rectangles from 6,071,861 runs, tier 1's rows (621,649 out, 1,002,741 in), the MB of each of the 254 groups.
+  Strong for the steps up to the engines, nothing about the last rewrite, notes and counts on this day.
+- **What the port cannot touch:** the engines are 83% of the live stretch's CPU. By the clock, tier 2's reads (2,726, Rust
+  already), the engines (1,733) and the update (896) are 5,355 of 7,199 s, 74%.
+- **Tier 2 was 526 s shorter by Rust with the same engines and reads' code.** The engine room waited for free memory
+  2,268 s (summed over engines) beside Python, 399 beside Rust: the smaller parent lets engines start. The free memory
+  also depends on what else is open, so this is likely, not proven.
+- **What the port would save up to there, were the engine files as fast as Python's:** 25 min as measured; 22 without the
+  update's difference, which is not the port's; 13 without tier 2's too. After it, 997 s of Python's steps not compared;
+  alone on copies: the files' count 56 s against 225, the day's record 1 against 96.
+- **Caveats:** one day; Rust ran first (colder disk); what else was open on the machine differed between the two.
+
+**For the weekly backfill** (517 dates from 2017-01):
+- *Each date cut from history and counted whole* (the written design): none of the ported steps run. The port saves
+  nothing. 54-75 days at 2.5-3.5 h a date.
+- *Rolled forward by weekly diffs:* 13-25 min x 517 = 5-9 days, of at least 45-62 (517 x a daily day's 7,500-10,400 s; a
+  week's diff reaches more than a day's, unmeasured). Nobody has designed this way yet.
+- In both designs the engines are most of the CPU, so a saving there weighs more than the port's main loop.
