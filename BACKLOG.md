@@ -6,10 +6,9 @@ it moves to HANDOFF.md's Next and leaves here.
 - **Preset links in the phone widgets** (12-11): `widget-quests.json`'s `ordinals` (branch `sc-preset-link`) decode a
   StreetComplete preset link; the widgets could take one as their quest selection. A row in the widget repo's
   `features.json` for every product. [journal/2026-12-11-streetcomplete-preset-links.md](journal/2026-12-11-streetcomplete-preset-links.md)
-- **Widget: the smallest size redesigned** (owner, 12-12: "every size does not have to be consistant with other sizes,
-  it should be efficient and stylish"). The "1x1" is read as Scriptable's small square (it clips "314,…"), not
-  confirmed. Dark mode on the iPhone is built, merged and published 12-15; only the owner's look at it on a phone is
-  left (the widget repo's `journal/2026-12-12-iphone-night.md`). [journal/2026-12-12-widget-future-work.md](journal/2026-12-12-widget-future-work.md)
+- **Widget: the iPhone's night and small square, seen on a phone.** Both are built and merged (12-15); the owner's
+  look at them on an iPhone is left (the widget repo's `journal/2026-12-12-iphone-night.md` and
+  `2026-12-12-small-square.md`). [journal/2026-12-12-widget-future-work.md](journal/2026-12-12-widget-future-work.md)
 - **Normalizing the compare view per km² or per resident** (owner, 12-05: "never by road length, but maybe by km2 or
   population, will explore this later"). Road km was dropped on 11-24; land area and population are in the city config.
   [journal/2026-12-05-architecture-history.md](journal/2026-12-05-architecture-history.md)
