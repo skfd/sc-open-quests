@@ -74,3 +74,5 @@ rows dropped a run, 60 s of rest before each, 04:46-04:54):
 So the rewrite's code is twice as fast by Rust, and the 406 s were the disk's state inside that run; why is not known.
 The engine files were not tested alone. Wall seconds of the disk steps in one run against another are weak evidence:
 read them beside the bytes a second in `shadow-mem.csv` and `live-mem.csv`.
+
+The branch's whole suite after these changes (a83ee62a6, pytest, 04:57): 600 passed, 1 skipped.
