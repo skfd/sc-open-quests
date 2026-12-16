@@ -34,7 +34,7 @@ const WORLD = "https://sc-data.comentality.com";
 const DEFAULT_CITY = "Toronto";
 const VERSION = "0.1.0";
 // The commit of this copy; tools/apps-page.js stamps it into the published one.
-const BUILD = "f4d5f29";
+const BUILD = "96f78a5";
 
 // ---------------------------------------------------------------------------------------------------
 // Model: plain JavaScript, no Scriptable API, so Node can test it.
@@ -315,19 +315,38 @@ function jumps(h, defaultOn, s) {
   });
 }
 
+const PLACE = { clear: 3, near: 6, before: 2, column: 200, side: 400, reach: 90, leader: 1000, cell: 4, keep: 200 };
+
 /**
- * Where up to [max] of [pins] go on a graph [g] = { width, height, pad, pillHeight, gap }, drawn as the
- * sparkline draws ([range] from chartRange, x by day, y by value): each a pill of width [widthOf(pin)]
- * beside its step, above the line for a rise and under it for a drop, else the other side, else 30, 60
- * or 90 further along; never over the line, another pill or the graph's edge, and in the steps' order
- * left to right so no two leaders cross. A pin that fits nowhere is left out. Returns
- * [{ pin, x, y, w, h, mx, my }]: the pill's rect and the middle of its step, in the graph's units.
+ * Where up to [max] of [pins] go on a graph [g] = { width, height, pad, pillHeight }, drawn as the sparkline
+ * draws ([range] from chartRange, x by day, y by value). Label placement in the slider model (van Kreveld,
+ * Strijk and Wolff, 1999): each pill slides along its own slope, touching it, with no leader line; and since a
+ * graph has at most three pills, every combination is tried rather than first-fit (journal, 2026-12-12).
+ * - A spot: whole units, at least PLACE.clear from the line and its dots, inside the graph, and no nearer
+ *   another placed pin's slope than its own. It touches the slope (within PLACE.near of its segments), or else
+ *   stands in line with the step's end on the usual side, straight under a drop's bottom or over a rise's
+ *   summit, as far as it needs (owner, 12-12: "down can fit below graph"), for PLACE.column more.
+ * - Its cost: the distance to the step's end, a rise's summit or a drop's bottom (owner: "a rising pill should
+ *   try to be at the top and falling try to be at the bottom"); plus PLACE.before for a pill centred before
+ *   that end ("up can be just right of the summit"); plus PLACE.side for a touching spot on the other side
+ *   from the usual one (above the line for a rise, under it for a drop).
+ * - The set: the biggest pin placed beats any number of smaller ones, then the least cost; pills never overlap.
+ * - The exception (owner, 12-12: no dropping): a pin with none of those sits on the line within PLACE.reach
+ *   of its slope, as before, with a leader to its step's middle; each leader costs PLACE.leader.
+ * Returns [{ pin, x, y, w, h, mx, my, leader }]: the pill's rect, the middle of its step and whether it needs a
+ * leader, in the graph's units, biggest pin first.
  */
 function placePins(pins, s, range, g, widthOf, max = 3) {
   const x = (d) => g.pad + (g.width - 2 * g.pad) * d / s.windowDays;
   const y = (v) => g.pad + (g.height - 2 * g.pad) * (1 - (v - range.lo) / (range.hi - range.lo));
   const pts = s.points;
-  const lineY = (px) => {
+  // The line as drawn: its segments (a gap over 2 days stays open) and each dot as a segment of no length.
+  const line = [];
+  for (let i = 0; i < pts.length; i++) {
+    line.push([x(pts[i].day), y(pts[i].value), x(pts[i].day), y(pts[i].value)]);
+    if (i > 0 && pts[i].day - pts[i - 1].day <= 2) line.push([x(pts[i - 1].day), y(pts[i - 1].value), x(pts[i].day), y(pts[i].value)]);
+  }
+  const lineAt = (px) => {
     for (let i = 1; i < pts.length; i++) {
       const x0 = x(pts[i - 1].day), x1 = x(pts[i].day);
       if (px >= x0 && px <= x1) return y(pts[i - 1].value) + (y(pts[i].value) - y(pts[i - 1].value)) * (px - x0) / (x1 - x0 || 1);
@@ -335,33 +354,210 @@ function placePins(pins, s, range, g, widthOf, max = 3) {
     return null;
   };
   const at = (d) => pts.find((p) => p.day === d);
-  const placed = [];
+  const slopes = []; // each pin that can be drawn: its slope's segments and middle
   for (const pin of pins) {
-    if (placed.length === max) break;
+    const segs = [];
+    for (let d = pin.from; d < pin.to; d++) {
+      const a = at(d), b = at(d + 1);
+      if (a && b) segs.push([x(a.day), y(a.value), x(b.day), y(b.value)]);
+    }
     const a = at(pin.from), b = at(pin.to);
-    if (!a || !b) continue;
-    const w = widthOf(pin), h = g.pillHeight;
-    const mx = (x(a.day) + x(b.day)) / 2, my = (y(a.value) + y(b.value)) / 2;
-    const sides = [g.gap, 30, 60, 90].flatMap((o) => [mx - o - w, mx + o]);
-    const verts = pin.change > 0 ? ["above", "below"] : ["below", "above"];
-    let spot = null;
-    for (const px of sides) {
-      for (const v of verts) {
-        if (spot || px < 0 || px + w > g.width) continue;
-        const ys = [];
-        for (let q = Math.floor(px) - 2; q <= px + w + 2; q++) { const ly = lineY(q); if (ly != null) ys.push(ly); }
-        if (ys.length === 0) continue;
-        const py = v === "above" ? Math.min(...ys) - h - 3 : Math.max(...ys) + 3;
-        if (py < 0 || py + h > g.height) continue;
+    if (!a || !b || segs.length === 0) continue;
+    slopes.push({ pin, segs, w: widthOf(pin), mx: (x(a.day) + x(b.day)) / 2, my: (y(a.value) + y(b.value)) / 2, ex: x(b.day), ey: y(b.value) });
+  }
+  const near = (r, segs, limit = null) => segs.reduce((m, sg) => Math.min(m, rectSegment(r, sg, limit)), Infinity);
+  const h = g.pillHeight;
+  const crossing = (px, w) => line.filter((sg) => Math.max(sg[0], sg[2]) >= px - PLACE.clear && Math.min(sg[0], sg[2]) <= px + w + PLACE.clear);
+  const usual = (sl, r) => {
+    const cy = lineAt(r.x + r.w / 2);
+    return (r.y + r.h / 2 < (cy == null ? sl.my : cy)) === sl.pin.change > 0;
+  };
+  // kind: "touch", "column" or "leader".
+  const spot = (sl, r, kind) => {
+    const cost = rectPoint(r, sl.ex, sl.ey) + (r.x + r.w / 2 < sl.ex ? PLACE.before : 0) + (kind === "touch" && !usual(sl, r) ? PLACE.side : 0) +
+      (kind === "column" ? PLACE.column : 0) + (kind === "leader" ? PLACE.leader : 0);
+    // Its distance to each slope, for telling them apart. A touching pill's own is within PLACE.near, so past it
+    // any value past it will do; a pill with a leader is told by its leader.
+    const d = kind === "leader" ? [] : slopes.map((o) => near(r, o.segs, kind === "touch" ? PLACE.near : null));
+    // Tried in tiers, each only when the one before leaves a pin out: touching on the usual side, in line with
+    // the step's end, touching on the other side, with a leader.
+    const tier = kind === "touch" ? (usual(sl, r) ? 0 : 2) : kind === "column" ? 1 : 3;
+    return { ...r, cost, leader: kind === "leader", d, tier };
+  };
+  const bySpot = (p, q) => p.cost - q.cost || p.x - q.x || p.y - q.y;
+  for (const sl of slopes) {
+    const w = sl.w;
+    sl.spots = [];
+    const left = Math.min(...sl.segs.map((sg) => Math.min(sg[0], sg[2]))), right = Math.max(...sl.segs.map((sg) => Math.max(sg[0], sg[2])));
+    for (let px = Math.max(0, Math.ceil(left - w - PLACE.near)); px + w <= g.width && px <= right + PLACE.near; px++) {
+      const by = crossing(px, w);
+      let top = Infinity, bottom = -Infinity; // only rows that can come within PLACE.near of the slope here
+      for (const sg of sl.segs) {
+        if (Math.max(sg[0], sg[2]) < px - PLACE.near || Math.min(sg[0], sg[2]) > px + w + PLACE.near) continue;
+        top = Math.min(top, sg[1], sg[3]);
+        bottom = Math.max(bottom, sg[1], sg[3]);
+      }
+      for (let py = Math.max(0, Math.ceil(top - PLACE.near - h)); py + h <= g.height && py <= bottom + PLACE.near; py++) {
         const r = { x: px, y: py, w, h };
-        if (placed.some((t) => r.x < t.x + t.w + 3 && t.x < r.x + r.w + 3 && r.y < t.y + t.h + 2 && t.y < r.y + r.h + 2)) continue;
-        if (placed.some((t) => (r.x + r.w / 2 - (t.x + t.w / 2)) * (mx - t.mx) < 0)) continue;
-        spot = r;
+        if (near(r, sl.segs, PLACE.near) > PLACE.near) continue;
+        if (by.some((sg) => rectSegment(r, sg, PLACE.clear) < PLACE.clear)) continue;
+        sl.spots.push(spot(sl, r, "touch"));
       }
     }
-    if (spot) placed.push({ pin, ...spot, mx, my });
+    sl.spots.sort(bySpot);
   }
-  return placed;
+  // In line with the step's end: the pill's span holds its x, on the usual side, not touching (those are above).
+  const withColumns = () => {
+    for (const sl of slopes) {
+      const w = sl.w, extra = [];
+      for (let px = Math.max(0, Math.ceil(sl.ex - w)); px <= sl.ex && px + w <= g.width; px++) {
+        const by = crossing(px, w);
+        for (let py = 0; py + h <= g.height; py++) {
+          const r = { x: px, y: py, w, h };
+          if (sl.pin.change > 0 ? py + h > sl.ey : py < sl.ey) continue;
+          if (!usual(sl, r) || near(r, sl.segs, PLACE.near) <= PLACE.near) continue;
+          if (by.some((sg) => rectSegment(r, sg, PLACE.clear) < PLACE.clear)) continue;
+          extra.push(spot(sl, r, "column"));
+        }
+      }
+      sl.spots = sl.spots.concat(extra).sort(bySpot);
+    }
+  };
+  // On the line within PLACE.reach, above or under it, for a leader: only when needed, as the old rule did.
+  const withLeaders = () => {
+    for (const sl of slopes) {
+      const w = sl.w, extra = [];
+      for (let px = Math.max(0, Math.ceil(sl.mx - PLACE.reach - w)); px + w <= g.width && px <= sl.mx + PLACE.reach; px++) {
+        const by = crossing(px, w);
+        const ys = [];
+        for (let q = px - PLACE.clear; q <= px + w + PLACE.clear; q++) { const ly = lineAt(q); if (ly != null) ys.push(ly); }
+        if (ys.length === 0) continue;
+        for (const py of [Math.floor(Math.min(...ys) - PLACE.clear - h), Math.ceil(Math.max(...ys) + PLACE.clear)]) {
+          if (py < 0 || py + h > g.height) continue;
+          const r = { x: px, y: py, w, h };
+          if (near(r, sl.segs, PLACE.near) <= PLACE.near) continue; // a spot of its own already
+          if (by.some((sg) => rectSegment(r, sg, PLACE.clear) < PLACE.clear)) continue;
+          extra.push(spot(sl, r, "leader"));
+        }
+      }
+      sl.spots = sl.spots.concat(extra).sort(bySpot);
+    }
+  };
+  const clash = (p, q) => p.x < q.x + q.w + 3 && q.x < p.x + p.w + 3 && p.y < q.y + q.h + 2 && q.y < p.y + p.h + 2;
+  const leaderOf = (p, sl) => [p.x + p.w / 2 < sl.mx ? p.x + p.w - 3 : p.x + 3, p.y + p.h / 2 < sl.my ? p.y + p.h - 1 : p.y + 1, sl.mx, sl.my];
+  // Two pills fit together when they do not overlap, neither is nearer the other's slope than its own (a pill
+  // with a leader is told by its leader), no leader crosses the other pill, and two leaders do not cross.
+  const fits = (i, p, j, q) => !clash(p, q) &&
+    (p.leader || p.d[i] <= p.d[j]) && (q.leader || q.d[j] <= q.d[i]) &&
+    (!p.leader || rectSegment(q, leaderOf(p, slopes[i]), 0) > 0) && (!q.leader || rectSegment(p, leaderOf(q, slopes[j]), 0) > 0) &&
+    (!p.leader || !q.leader || !segmentsCross(...leaderOf(p, slopes[i]), ...leaderOf(q, slopes[j])));
+  // The sets of pins to try, best first: the biggest pin placed beats any number of smaller ones.
+  const n = slopes.length;
+  const sets = [];
+  for (let m = (1 << n) - 1; m > 0; m--) {
+    const set = [];
+    for (let i = 0; i < n; i++) if (m & (1 << (n - 1 - i))) set.push(i);
+    if (set.length <= max) sets.push(set);
+  }
+  sets.sort((p, q) => {
+    for (let i = 0; i < n; i++) { const a = p.includes(i), b = q.includes(i); if (a !== b) return a ? -1 : 1; }
+    return 0;
+  });
+  // A pin's spots for a tier, cheapest first: one to a PLACE.cell square (its neighbours differ by a unit or
+  // two) and at most PLACE.keep, so that proving a set has no room stays quick.
+  const shortlist = (sl, tier) => {
+    const cells = new Set(), out = [];
+    for (const sp of sl.spots) {
+      if (sp.tier > tier) continue;
+      const key = Math.floor(sp.x / PLACE.cell) * 100000 + Math.floor(sp.y / PLACE.cell);
+      if (cells.has(key)) continue;
+      cells.add(key);
+      out.push(sp);
+      if (out.length === PLACE.keep) break;
+    }
+    return out;
+  };
+  const search = (tier) => {
+    const spots = slopes.map((sl) => shortlist(sl, tier));
+    for (const set of sets) {
+      if (!set.every((i) => spots[i].length > 0)) continue;
+      let best = null, bestCost = Infinity;
+      const chosen = [];
+      // Depth-first over the set's pins in order, each over its spots cheapest first, keeping for the pins
+      // still to come only the spots that fit with those chosen.
+      const go = (k, cost, lists) => {
+        if (k === set.length) { if (cost < bestCost) { bestCost = cost; best = chosen.slice(); } return; }
+        let rest = 0;
+        for (let j = k + 1; j < set.length; j++) rest += lists[j][0].cost;
+        for (const sp of lists[k]) {
+          if (cost + sp.cost + rest >= bestCost) break; // cheapest first: none after does better
+          const next = lists.slice();
+          let ok = true;
+          for (let j = k + 1; j < set.length && ok; j++) {
+            next[j] = lists[j].filter((q) => fits(set[k], sp, set[j], q));
+            ok = next[j].length > 0;
+          }
+          if (!ok) continue;
+          chosen.push({ sl: slopes[set[k]], sp });
+          go(k + 1, cost + sp.cost, next);
+          chosen.pop();
+        }
+      };
+      go(0, 0, set.map((i) => spots[i]));
+      if (best) return best;
+    }
+    return [];
+  };
+  let best = [];
+  for (let tier = 0; tier <= 3 && best.length < Math.min(n, max); tier++) {
+    if (tier === 1) withColumns();
+    if (tier === 3) withLeaders();
+    best = search(tier);
+  }
+  // The shortlists may have missed a pin's room: any pin still out takes its cheapest spot of all that fits
+  // beside those placed, so a pin is left out only when none does (owner, 12-12: no dropping).
+  for (let i = 0; i < n && best.length < max; i++) {
+    if (best.some((b) => b.sl === slopes[i])) continue;
+    const sp = slopes[i].spots.find((q) => best.every((b) => fits(slopes.indexOf(b.sl), b.sp, i, q)));
+    if (sp) best.push({ sl: slopes[i], sp });
+  }
+  best.sort((p, q) => slopes.indexOf(p.sl) - slopes.indexOf(q.sl));
+  return best.map(({ sl, sp }) => ({ pin: sl.pin, x: sp.x, y: sp.y, w: sp.w, h: sp.h, mx: sl.mx, my: sl.my, leader: sp.leader }));
+}
+
+/** The distance from rect [r] to the point ([px], [py]): 0 inside. */
+function rectPoint(r, px, py) {
+  const dx = Math.max(r.x - px, 0, px - (r.x + r.w)), dy = Math.max(r.y - py, 0, py - (r.y + r.h));
+  return Math.sqrt(dx * dx + dy * dy);
+}
+
+/**
+ * The distance from rect [r] to the segment [[x0, y0, x1, y1]]: 0 if they meet. With [limit], a value at
+ * past it stands for any distance past it.
+ */
+function rectSegment(r, sg, limit = null) {
+  const x0 = sg[0], y0 = sg[1], x1 = sg[2], y1 = sg[3], rx = r.x + r.w, ry = r.y + r.h;
+  // The gap to the segment's bounding box is a lower bound: past it, nothing nearer to find.
+  const bx = Math.max(Math.min(x0, x1) - rx, 0, r.x - Math.max(x0, x1)), by = Math.max(Math.min(y0, y1) - ry, 0, r.y - Math.max(y0, y1));
+  if (limit != null && (bx > limit || by > limit)) return Math.max(bx, by);
+  if ((x0 >= r.x && x0 <= rx && y0 >= r.y && y0 <= ry) || (x1 >= r.x && x1 <= rx && y1 >= r.y && y1 <= ry)) return 0;
+  if (segmentsCross(x0, y0, x1, y1, r.x, r.y, rx, r.y) || segmentsCross(x0, y0, x1, y1, rx, r.y, rx, ry) ||
+    segmentsCross(x0, y0, x1, y1, r.x, ry, rx, ry) || segmentsCross(x0, y0, x1, y1, r.x, r.y, r.x, ry)) return 0;
+  return Math.min(rectPoint(r, x0, y0), rectPoint(r, x1, y1), pointSegment(r.x, r.y, x0, y0, x1, y1),
+    pointSegment(rx, r.y, x0, y0, x1, y1), pointSegment(r.x, ry, x0, y0, x1, y1), pointSegment(rx, ry, x0, y0, x1, y1));
+}
+
+function pointSegment(px, py, x0, y0, x1, y1) {
+  const dx = x1 - x0, dy = y1 - y0, len = dx * dx + dy * dy;
+  const t = len === 0 ? 0 : Math.max(0, Math.min(1, ((px - x0) * dx + (py - y0) * dy) / len));
+  const ex = x0 + t * dx - px, ey = y0 + t * dy - py;
+  return Math.sqrt(ex * ex + ey * ey);
+}
+
+function segmentsCross(ax, ay, bx, by, cx, cy, dx, dy) {
+  const o1 = Math.sign((bx - ax) * (cy - ay) - (by - ay) * (cx - ax)), o2 = Math.sign((bx - ax) * (dy - ay) - (by - ay) * (dx - ax));
+  const o3 = Math.sign((dx - cx) * (ay - cy) - (dy - cy) * (ax - cx)), o4 = Math.sign((dx - cx) * (by - cy) - (dy - cy) * (bx - cx));
+  return o1 !== o2 && o3 !== o4 && o1 * o2 <= 0 && o3 * o4 <= 0;
 }
 
 /** This week's movers less any group holding a quest a placed pin names: each shows once (owner, 12-11). */
@@ -1201,14 +1397,13 @@ const C = typeof Color === "undefined" ? null : {
   muted: Color.dynamic(new Color("#5B5D72"), new Color("#A9ABC2")),
   chipBg: Color.dynamic(new Color("#DDE1F9"), new Color("#3A3F57")),
   chipFg: Color.dynamic(new Color("#1B1B21"), new Color("#E4E1EC")),
-  fallingBg: Color.dynamic(new Color("#C8E6C9"), new Color("#2E7D32")),
+  // A drop's green: the graph's see-through drop pill over this background (DROP_FILL), so all three match.
+  fallingBg: Color.dynamic(new Color("#BCF2BD"), new Color("#3A713E")),
   fallingFg: Color.dynamic(new Color("#1B5E20"), new Color("#FFFFFF")),
   rise: Color.dynamic(new Color("#B07A00"), new Color("#FFD75E")),
   aging: Color.dynamic(new Color("#D84315"), new Color("#FF8A50")),
   drop: Color.dynamic(new Color("#2E7D32"), new Color("#7BD88F")),
   stale: Color.dynamic(new Color("#BA1A1A"), new Color("#FFB4AB")),
-  // The sparkline is a picture, drawn before iOS knows day from night: one tone that reads on both.
-  line: new Color("#7C80C8"),
 };
 
 function text(stack, s, font, color, lines = 1) {
@@ -1231,12 +1426,12 @@ function title(s) {
 
 /**
  * The pills' and bubbles' colours, day and night (owner, 12-12): the pins' by day, Android's at night. Stacks
- * and texts take them as they are; the chevrons, drawn, are tinted with them. The graph's pins are drawn
- * into the sparkline and keep the day's.
+ * and texts take them as they are; the chevrons, drawn, are tinted with them. The graph's pins are in the
+ * sparkline's ink (INK).
  */
 const BUBBLE = typeof Color === "undefined" ? null : {
   rise: { bg: Color.dynamic(new Color("#DDE1F9"), new Color("#3A3F57")), fg: Color.dynamic(new Color("#1B1B21"), new Color("#E4E1EC")) },
-  drop: { bg: Color.dynamic(new Color("#C8E6C9"), new Color("#2E7D32")), fg: Color.dynamic(new Color("#1B5E20"), new Color("#FFFFFF")) },
+  drop: { bg: Color.dynamic(new Color("#BCF2BD"), new Color("#3A713E")), fg: Color.dynamic(new Color("#1B5E20"), new Color("#FFFFFF")) },
   open: { bg: Color.dynamic(new Color("#E3E5F3"), new Color("#33384A")), fg: Color.dynamic(new Color("#3A3D4F"), new Color("#C5C7DD")) },
 };
 
@@ -1279,11 +1474,9 @@ function chip(stack, s, locale, size) {
 
 // The sparkline image's size and margin: drawn 340 wide and scaled by iOS (addSparkline).
 const SPARK = { width: 340, pad: 4 };
-// A jump pin: 18 high, 12 pt semibold change, 14 pt symbols. The sparkline is one picture, drawn before iOS
-// knows day from night, so the pills take the day chip's colours in both (light pills on a night widget).
+// A jump pin: 18 high, 12 pt semibold change, 14 pt symbols, in the sparkline's ink (INK).
 // chevron: the column's width at the pill's start, in place of the sign (owner, 12-12), then chevronGap.
-const PIN = { height: 18, padX: 6, icon: 14, gap: 3, font: 12, beside: 6, chevron: 5.5, chevronGap: 3,
-  rise: { bg: "#DDE1F9", fg: "#1B1B21" }, drop: { bg: "#C8E6C9", fg: "#1B5E20" } };
+const PIN = { height: 18, padX: 6, icon: 14, gap: 3, font: 12, beside: 6, chevron: 5.5, chevronGap: 3 };
 
 /** The width of a pin's change at PIN.font semibold: Scriptable measures no text, so per character. */
 function pinTextWidth(t) {
@@ -1316,13 +1509,42 @@ function pinsFor(s, height, locale) {
     (p) => pinWidth(p, locale));
 }
 
-function sparkline(s, width, height, placed = [], locale = "en-US") {
+/**
+ * The sparkline at night (owner, 12-12). iOS cannot swap a picture for night, and a colour drawn into
+ * one is fixed when it is drawn; it can tint a whole picture with one day-and-night colour. So the
+ * line, its leaders, the pills and their numbers are one black ink at each part's strength, which iOS
+ * tints [day] or [night]. The quests' symbols and a drop's green, which keep their colours, are drawn
+ * into a second picture under it (addSparkline). A pill is the ink's [pill] strength, its number full.
+ */
+const INK = { day: "#373B86", night: "#D9DBF7", line: 0.62, lead: 0.45, pill: 0.14, text: 1 };
+// A drop's pill is green (owner, 12-12): see-through, in the picture under the ink, so the widget's own
+// background shows through: #BCF2BD by day, #3A713E at night, the chip's and the bubbles' greens (C,
+// BUBBLE). Android's #C8E6C9 / #2E7D32 can't both be hit this way: a see-through colour lightens all three
+// channels alike, Android's pair does not. These are the nearest.
+const DROP_FILL = { color: "#5FF543", alpha: 0.35 };
+
+function newCanvas(width, height) {
   const ctx = new DrawContext();
   ctx.size = new Size(width, height);
   ctx.opaque = false;
   ctx.respectScreenScale = true;
+  return ctx;
+}
+
+/** The ink at [part]'s strength (INK). */
+function ink(part) {
+  return new Color("#000000", INK[part]);
+}
+
+/**
+ * The sparkline's two pictures, both [width] x [height]: { line } the ink, to be tinted, and { under }
+ * the symbols and drop pills, drawn as they are.
+ */
+function sparkline(s, width, height, placed = [], locale = "en-US") {
+  const ctx = newCanvas(width, height);
+  const under = newCanvas(width, height);
   const pts = s.points;
-  if (pts.length === 0) return ctx.getImage();
+  if (pts.length === 0) return { line: ctx.getImage(), under: under.getImage() };
   // Never zoom closer than the line's own pace (chartRange), so a wobble is not a cliff.
   const { lo, hi } = chartRange(s);
   const pad = SPARK.pad;
@@ -1336,47 +1558,50 @@ function sparkline(s, width, height, placed = [], locale = "en-US") {
     ctx.setLineWidth(lineWidth);
     ctx.strokePath();
   };
-  ctx.setStrokeColor(C.line);
+  ctx.setStrokeColor(ink("line"));
   for (let i = 1; i < pts.length; i++) {
     const gap = pts[i].day - pts[i - 1].day;
     if (gap > 2) continue; // a longer gap stays open
     segment(pts[i - 1], pts[i], gap === 1 ? 2 : 1); // one missing day: a faint bridge, never a value
   }
-  // A pinned jump: its steps drawn thicker, in the line's own colour, and a thin leader to its pill.
+  // A pinned jump: its steps drawn thicker, in the line's own colour. Its pill touches them; only one that
+  // found no room there has a thin leader to its step's middle (placePins).
   for (const p of placed) {
     for (let d = p.pin.from; d < p.pin.to; d++) {
       const a = pts.find((q) => q.day === d), b = pts.find((q) => q.day === d + 1);
       if (a && b) segment(a, b, 4);
     }
+    if (!p.leader) continue;
     const ex = p.x + p.w / 2 < p.mx ? p.x + p.w - 3 : p.x + 3;
     const ey = p.y + p.h / 2 < p.my ? p.y + p.h - 1 : p.y + 1;
     const lead = new Path();
     lead.move(new Point(ex, ey));
     lead.addLine(new Point(p.mx, p.my));
-    ctx.setStrokeColor(new Color(C.line.hex, 0.7));
+    ctx.setStrokeColor(ink("lead"));
     ctx.addPath(lead);
     ctx.setLineWidth(1);
     ctx.strokePath();
-    ctx.setStrokeColor(C.line);
+    ctx.setStrokeColor(ink("line"));
   }
-  ctx.setFillColor(C.line);
+  ctx.setFillColor(ink("line"));
   for (const p of pts) ctx.fillEllipse(new Rect(x(p.day) - 2, y(p.value) - 2, 4, 4));
-  for (const p of placed) drawPin(ctx, p, locale);
-  return ctx.getImage();
+  for (const p of placed) drawPin(ctx, under, p, locale);
+  return { line: ctx.getImage(), under: under.getImage() };
 }
 
-/** A pin's pill: the change, then its quests' symbols. */
-function drawPin(ctx, p, locale) {
-  const tone = p.pin.change > 0 ? PIN.rise : PIN.drop;
+/** A pin's pill: the change in [ctx]'s ink, then its quests' symbols in [under] (and a drop's green). */
+function drawPin(ctx, under, p, locale) {
   const pill = new Path();
   pill.addRoundedRect(new Rect(p.x, p.y, p.w, p.h), p.h / 2, p.h / 2);
-  ctx.setFillColor(new Color(tone.bg));
-  ctx.addPath(pill);
-  ctx.fillPath();
+  const drop = p.pin.change < 0;
+  const fill = drop ? under : ctx;
+  fill.setFillColor(drop ? new Color(DROP_FILL.color, DROP_FILL.alpha) : ink("pill"));
+  fill.addPath(pill);
+  fill.fillPath();
   // The chevrons as the footer's (5.5 wide, 2.8 high, 1.3 apart), centred on the pill's middle.
-  const up = p.pin.change > 0, n = pinChevrons(p.pin.change), ch = 2.8, cg = 1.3;
+  const up = !drop, n = pinChevrons(p.pin.change), ch = 2.8, cg = 1.3;
   const cy0 = p.y + (p.h - (n * ch + (n - 1) * cg)) / 2, cx0 = p.x + PIN.padX;
-  ctx.setStrokeColor(new Color(tone.fg));
+  ctx.setStrokeColor(ink("text"));
   ctx.setLineWidth(1.6);
   for (let i = 0; i < n; i++) {
     const top = cy0 + i * (ch + cg), bottom = top + ch;
@@ -1391,23 +1616,28 @@ function drawPin(ctx, p, locale) {
   const tw = pinTextWidth(label);
   const tx = cx0 + PIN.chevron + PIN.chevronGap;
   ctx.setFont(Font.semiboldSystemFont(PIN.font));
-  ctx.setTextColor(new Color(tone.fg));
+  ctx.setTextColor(ink("text"));
   ctx.setTextAlignedLeft();
   ctx.drawTextInRect(label, new Rect(tx, p.y + (p.h - PIN.font - 3) / 2, tw + 2, PIN.font + 3));
   let ix = tx + tw + PIN.gap;
   for (const q of p.pin.quests) {
     if (!ICONS[q]) continue;
-    ctx.drawImageInRect(ICONS[q], new Rect(ix, p.y + (p.h - PIN.icon) / 2, PIN.icon, PIN.icon));
+    under.drawImageInRect(ICONS[q], new Rect(ix, p.y + (p.h - PIN.icon) / 2, PIN.icon, PIN.icon));
     ix += PIN.icon + PIN.gap;
   }
 }
 
 /**
  * The sparkline, drawn wide and scaled down by iOS to the width the widget has: a medium widget is
- * 292pt wide on an iPhone SE and 364pt on a Pro Max, so no one fixed width fits.
+ * 292pt wide on an iPhone SE and 364pt on a Pro Max, so no one fixed width fits. The tinted ink fills
+ * a stack whose background is the picture under it, so both scale together.
  */
 function addSparkline(w, s, height, placed = [], locale = "en-US") {
-  const img = w.addImage(sparkline(s, SPARK.width, height, placed, locale));
+  const pics = sparkline(s, SPARK.width, height, placed, locale);
+  const st = w.addStack();
+  st.backgroundImage = pics.under;
+  const img = st.addImage(pics.line);
+  img.tintColor = Color.dynamic(new Color(INK.day), new Color(INK.night));
   img.resizable = true;
   img.centerAlignImage();
 }
