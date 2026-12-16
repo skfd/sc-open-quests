@@ -34,7 +34,7 @@ const WORLD = "https://sc-data.comentality.com";
 const DEFAULT_CITY = "Toronto";
 const VERSION = "0.1.0";
 // The commit of this copy; tools/apps-page.js stamps it into the published one.
-const BUILD = "09f562e";
+const BUILD = "b694475";
 
 // ---------------------------------------------------------------------------------------------------
 // Model: plain JavaScript, no Scriptable API, so Node can test it.
@@ -1618,13 +1618,22 @@ function ink(part) {
 
 /**
  * The sparkline's two pictures, both [width] x [height]: { line } the ink, to be tinted, and { under }
- * the symbols and drop pills, drawn as they are.
+ * the symbols and drop pills, drawn as they are. One is finished before the other is begun: Scriptable puts
+ * text and images into, and getImage() returns, the picture begun last, whichever DrawContext is asked
+ * (seen on the owner's iPhone, 12-16: drawn side by side, the two came out swapped).
  */
 function sparkline(s, width, height, placed = [], locale = "en-US") {
-  const ctx = newCanvas(width, height);
+  const line = sparklineInk(s, width, height, placed, locale);
   const under = newCanvas(width, height);
+  for (const p of placed) drawPinUnder(under, p, locale);
+  return { line, under: under.getImage() };
+}
+
+/** The sparkline's ink: the line, its leaders, and its pins' pills and numbers. */
+function sparklineInk(s, width, height, placed, locale) {
+  const ctx = newCanvas(width, height);
   const pts = s.points;
-  if (pts.length === 0) return { line: ctx.getImage(), under: under.getImage() };
+  if (pts.length === 0) return ctx.getImage();
   // Never zoom closer than the line's own pace (chartRange), so a wobble is not a cliff.
   const { lo, hi } = chartRange(s);
   const pad = SPARK.pad;
@@ -1665,19 +1674,39 @@ function sparkline(s, width, height, placed = [], locale = "en-US") {
   }
   ctx.setFillColor(ink("line"));
   for (const p of pts) ctx.fillEllipse(new Rect(x(p.day) - 2, y(p.value) - 2, 4, 4));
-  for (const p of placed) drawPin(ctx, under, p, locale);
-  return { line: ctx.getImage(), under: under.getImage() };
+  for (const p of placed) drawPinInk(ctx, p, locale);
+  return ctx.getImage();
 }
 
-/** A pin's pill: the change in [ctx]'s ink, then its quests' symbols in [under] (and a drop's green). */
-function drawPin(ctx, under, p, locale) {
+/** Where a pin's number starts. */
+function pinTextX(p) {
+  return p.x + PIN.padX + PIN.chevron + PIN.chevronGap;
+}
+
+/** A pin's pill, filled with [color]. */
+function fillPill(ctx, p, color) {
   const pill = new Path();
   pill.addRoundedRect(new Rect(p.x, p.y, p.w, p.h), p.h / 2, p.h / 2);
+  ctx.setFillColor(color);
+  ctx.addPath(pill);
+  ctx.fillPath();
+}
+
+/** A pin's part of the picture under the ink: a drop's green pill, and its quests' symbols. */
+function drawPinUnder(under, p, locale) {
+  if (p.pin.change < 0) fillPill(under, p, new Color(DROP_FILL.color, DROP_FILL.alpha));
+  let ix = pinTextX(p) + pinTextWidth(pinLabel(p.pin, locale)) + PIN.gap;
+  for (const q of p.pin.quests) {
+    if (!ICONS[q]) continue;
+    under.drawImageInRect(ICONS[q], new Rect(ix, p.y + (p.h - PIN.icon) / 2, PIN.icon, PIN.icon));
+    ix += PIN.icon + PIN.gap;
+  }
+}
+
+/** A pin's part of the ink: its chevrons and number, and a rise's pill. */
+function drawPinInk(ctx, p, locale) {
   const drop = p.pin.change < 0;
-  const fill = drop ? under : ctx;
-  fill.setFillColor(drop ? new Color(DROP_FILL.color, DROP_FILL.alpha) : ink("pill"));
-  fill.addPath(pill);
-  fill.fillPath();
+  if (!drop) fillPill(ctx, p, ink("pill"));
   // The chevrons as the footer's (5.5 wide, 2.8 high, 1.3 apart), centred on the pill's middle.
   const up = !drop, n = pinChevrons(p.pin.change), ch = 2.8, cg = 1.3;
   const cy0 = p.y + (p.h - (n * ch + (n - 1) * cg)) / 2, cx0 = p.x + PIN.padX;
@@ -1693,18 +1722,10 @@ function drawPin(ctx, under, p, locale) {
     ctx.strokePath();
   }
   const label = pinLabel(p.pin, locale);
-  const tw = pinTextWidth(label);
-  const tx = cx0 + PIN.chevron + PIN.chevronGap;
   ctx.setFont(Font.semiboldSystemFont(PIN.font));
   ctx.setTextColor(ink("text"));
   ctx.setTextAlignedLeft();
-  ctx.drawTextInRect(label, new Rect(tx, p.y + (p.h - PIN.font - 3) / 2, tw + PIN.icon, PIN.font + 3)); // room to spare: never cut
-  let ix = tx + tw + PIN.gap;
-  for (const q of p.pin.quests) {
-    if (!ICONS[q]) continue;
-    under.drawImageInRect(ICONS[q], new Rect(ix, p.y + (p.h - PIN.icon) / 2, PIN.icon, PIN.icon));
-    ix += PIN.icon + PIN.gap;
-  }
+  ctx.drawTextInRect(label, new Rect(pinTextX(p), p.y + (p.h - PIN.font - 3) / 2, pinTextWidth(label) + PIN.icon, PIN.font + 3)); // room to spare: never cut
 }
 
 /**
