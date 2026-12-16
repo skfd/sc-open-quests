@@ -76,3 +76,20 @@ The engine files were not tested alone. Wall seconds of the disk steps in one ru
 read them beside the bytes a second in `shadow-mem.csv` and `live-mem.csv`.
 
 The branch's whole suite after these changes (a83ee62a6, pytest, 04:57): 600 passed, 1 skipped.
+
+## The shadow day: ended by its own disk floor, no results to compare (11:26-13:42)
+
+On 12-16's diff (5208). At 13:42:00 the script ended it at 47 GiB free, under its floor of 48, inside tier 2's delta, the
+last rewrite of the world's files. Left undone: the rest of the delta, notes, counts, record, hashes. **So there is no
+planet-size proof that the results are equal.** Cause: the space was set too tight. The dry run had used 120 GiB; this run
+started from 176 free and used 129, the notes refresh among it (the owner was told about 105). The copy was deleted by
+13:45, no live file moved (7,815 compared), no HOLD; 185 GiB free at 14:19, the live day asks for 115.
+
+Measured until then: 8,144 s with the notes refresh (325 s); prepare 409 s, update 690 s; tier 2 from 12:41 to 13:39;
+peak private memory 33.1 GiB in all, 20.6 outside the engines; tilestore's CPU 8,406 s, the engines' 61,955 s.
+
+**The engine files took 2,221 s** (446 in the dry run, 223 by Python in the live 12-15 day): 613,446 small files,
+0.4 GiB written, 378 s of tilestore's CPU; so it waited on making files, not on bytes. Cause not known; a scanner that
+looks at each new file, differently by folder or by program, is one to test. The tier 1 rewrite took about 100 s here
+(406 in the dry run).
+The watcher goes on and measures the live day.
