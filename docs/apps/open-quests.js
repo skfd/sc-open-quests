@@ -34,7 +34,7 @@ const WORLD = "https://sc-data.comentality.com";
 const DEFAULT_CITY = "Toronto";
 const VERSION = "0.1.0";
 // The commit of this copy; tools/apps-page.js stamps it into the published one.
-const BUILD = "96f78a5";
+const BUILD = "abf7202+";
 
 // ---------------------------------------------------------------------------------------------------
 // Model: plain JavaScript, no Scriptable API, so Node can test it.
@@ -315,7 +315,7 @@ function jumps(h, defaultOn, s) {
   });
 }
 
-const PLACE = { clear: 3, near: 6, before: 2, column: 200, side: 400, reach: 90, leader: 1000, cell: 4, keep: 200 };
+const PLACE = { clear: 3, near: 6, before: 2, column: 200, side: 400, row: 600, beside: 60, reach: 90, leader: 1000, cell: 4, keep: 200 };
 
 /**
  * Where up to [max] of [pins] go on a graph [g] = { width, height, pad, pillHeight }, drawn as the sparkline
@@ -331,6 +331,9 @@ const PLACE = { clear: 3, near: 6, before: 2, column: 200, side: 400, reach: 90,
  *   that end ("up can be just right of the summit"); plus PLACE.side for a touching spot on the other side
  *   from the usual one (above the line for a rise, under it for a drop).
  * - The set: the biggest pin placed beats any number of smaller ones, then the least cost; pills never overlap.
+ * - The order (owner, 12-15): pills stand left to right as their slopes do, side by side on the same side of the
+ *   line. Where slopes are too close for each pill to be nearest its own, the order alone tells them apart: the
+ *   pills stand on the line in a row, each within PLACE.beside of its slope, for PLACE.row more.
  * - The exception (owner, 12-12: no dropping): a pin with none of those sits on the line within PLACE.reach
  *   of its slope, as before, with a leader to its step's middle; each leader costs PLACE.leader.
  * Returns [{ pin, x, y, w, h, mx, my, leader }]: the pill's rect, the middle of its step and whether it needs a
@@ -368,21 +371,22 @@ function placePins(pins, s, range, g, widthOf, max = 3) {
   const near = (r, segs, limit = null) => segs.reduce((m, sg) => Math.min(m, rectSegment(r, sg, limit)), Infinity);
   const h = g.pillHeight;
   const crossing = (px, w) => line.filter((sg) => Math.max(sg[0], sg[2]) >= px - PLACE.clear && Math.min(sg[0], sg[2]) <= px + w + PLACE.clear);
-  const usual = (sl, r) => {
+  const over = (sl, r) => {
     const cy = lineAt(r.x + r.w / 2);
-    return (r.y + r.h / 2 < (cy == null ? sl.my : cy)) === sl.pin.change > 0;
+    return r.y + r.h / 2 < (cy == null ? sl.my : cy);
   };
-  // kind: "touch", "column" or "leader".
+  const usual = (sl, r) => over(sl, r) === sl.pin.change > 0;
+  // kind: "touch", "column", "row" or "leader".
   const spot = (sl, r, kind) => {
     const cost = rectPoint(r, sl.ex, sl.ey) + (r.x + r.w / 2 < sl.ex ? PLACE.before : 0) + (kind === "touch" && !usual(sl, r) ? PLACE.side : 0) +
-      (kind === "column" ? PLACE.column : 0) + (kind === "leader" ? PLACE.leader : 0);
+      (kind === "column" ? PLACE.column : 0) + (kind === "row" ? PLACE.row : 0) + (kind === "leader" ? PLACE.leader : 0);
     // Its distance to each slope, for telling them apart. A touching pill's own is within PLACE.near, so past it
     // any value past it will do; a pill with a leader is told by its leader.
     const d = kind === "leader" ? [] : slopes.map((o) => near(r, o.segs, kind === "touch" ? PLACE.near : null));
     // Tried in tiers, each only when the one before leaves a pin out: touching on the usual side, in line with
-    // the step's end, touching on the other side, with a leader.
-    const tier = kind === "touch" ? (usual(sl, r) ? 0 : 2) : kind === "column" ? 1 : 3;
-    return { ...r, cost, leader: kind === "leader", d, tier };
+    // the step's end, touching on the other side, beside the slope in the slopes' order, with a leader.
+    const tier = kind === "touch" ? (usual(sl, r) ? 0 : 2) : kind === "column" ? 1 : kind === "row" ? 3 : 4;
+    return { ...r, cost, leader: kind === "leader", over: over(sl, r), d, tier };
   };
   const bySpot = (p, q) => p.cost - q.cost || p.x - q.x || p.y - q.y;
   for (const sl of slopes) {
@@ -423,8 +427,9 @@ function placePins(pins, s, range, g, widthOf, max = 3) {
       sl.spots = sl.spots.concat(extra).sort(bySpot);
     }
   };
-  // On the line within PLACE.reach, above or under it, for a leader: only when needed, as the old rule did.
-  const withLeaders = () => {
+  // On the line, above or under it: within PLACE.beside of the slope ("row"), or within PLACE.reach of its
+  // middle for a leader.
+  const alongLine = (kind) => {
     for (const sl of slopes) {
       const w = sl.w, extra = [];
       for (let px = Math.max(0, Math.ceil(sl.mx - PLACE.reach - w)); px + w <= g.width && px <= sl.mx + PLACE.reach; px++) {
@@ -435,9 +440,10 @@ function placePins(pins, s, range, g, widthOf, max = 3) {
         for (const py of [Math.floor(Math.min(...ys) - PLACE.clear - h), Math.ceil(Math.max(...ys) + PLACE.clear)]) {
           if (py < 0 || py + h > g.height) continue;
           const r = { x: px, y: py, w, h };
-          if (near(r, sl.segs, PLACE.near) <= PLACE.near) continue; // a spot of its own already
+          const away = near(r, sl.segs);
+          if (away <= PLACE.near || (kind === "row" && away > PLACE.beside)) continue; // touching: a spot already
           if (by.some((sg) => rectSegment(r, sg, PLACE.clear) < PLACE.clear)) continue;
-          extra.push(spot(sl, r, "leader"));
+          extra.push(spot(sl, r, kind));
         }
       }
       sl.spots = sl.spots.concat(extra).sort(bySpot);
@@ -445,10 +451,17 @@ function placePins(pins, s, range, g, widthOf, max = 3) {
   };
   const clash = (p, q) => p.x < q.x + q.w + 3 && q.x < p.x + p.w + 3 && p.y < q.y + q.h + 2 && q.y < p.y + p.h + 2;
   const leaderOf = (p, sl) => [p.x + p.w / 2 < sl.mx ? p.x + p.w - 3 : p.x + 3, p.y + p.h / 2 < sl.my ? p.y + p.h - 1 : p.y + 1, sl.mx, sl.my];
-  // Two pills fit together when they do not overlap, neither is nearer the other's slope than its own (a pill
-  // with a leader is told by its leader), no leader crosses the other pill, and two leaders do not cross.
-  const fits = (i, p, j, q) => !clash(p, q) &&
-    (p.leader || p.d[i] <= p.d[j]) && (q.leader || q.d[j] <= q.d[i]) &&
+  // Pills stand left to right as their slopes do (owner, 12-15): side by side on the same side of the line, by
+  // their middles when one is above it and one under.
+  const inOrder = (i, p, j, q) => {
+    const [a, b] = slopes[i].mx < slopes[j].mx ? [p, q] : [q, p];
+    return a.over === b.over ? a.x + a.w <= b.x : a.x + a.w / 2 < b.x + b.w / 2;
+  };
+  // Two pills fit together when they do not overlap, they stand in their slopes' order, neither is nearer the
+  // other's slope than its own (until tier 3, where the order alone tells them apart), no leader crosses the
+  // other pill, and two leaders do not cross.
+  const fits = (i, p, j, q, tier) => !clash(p, q) && inOrder(i, p, j, q) &&
+    (tier >= 3 || (p.d[i] <= p.d[j] && q.d[j] <= q.d[i])) &&
     (!p.leader || rectSegment(q, leaderOf(p, slopes[i]), 0) > 0) && (!q.leader || rectSegment(p, leaderOf(q, slopes[j]), 0) > 0) &&
     (!p.leader || !q.leader || !segmentsCross(...leaderOf(p, slopes[i]), ...leaderOf(q, slopes[j])));
   // The sets of pins to try, best first: the biggest pin placed beats any number of smaller ones.
@@ -494,7 +507,7 @@ function placePins(pins, s, range, g, widthOf, max = 3) {
           const next = lists.slice();
           let ok = true;
           for (let j = k + 1; j < set.length && ok; j++) {
-            next[j] = lists[j].filter((q) => fits(set[k], sp, set[j], q));
+            next[j] = lists[j].filter((q) => fits(set[k], sp, set[j], q, tier));
             ok = next[j].length > 0;
           }
           if (!ok) continue;
@@ -509,16 +522,17 @@ function placePins(pins, s, range, g, widthOf, max = 3) {
     return [];
   };
   let best = [];
-  for (let tier = 0; tier <= 3 && best.length < Math.min(n, max); tier++) {
+  for (let tier = 0; tier <= 4 && best.length < Math.min(n, max); tier++) {
     if (tier === 1) withColumns();
-    if (tier === 3) withLeaders();
+    if (tier === 3) alongLine("row");
+    if (tier === 4) alongLine("leader");
     best = search(tier);
   }
   // The shortlists may have missed a pin's room: any pin still out takes its cheapest spot of all that fits
   // beside those placed, so a pin is left out only when none does (owner, 12-12: no dropping).
   for (let i = 0; i < n && best.length < max; i++) {
     if (best.some((b) => b.sl === slopes[i])) continue;
-    const sp = slopes[i].spots.find((q) => best.every((b) => fits(slopes.indexOf(b.sl), b.sp, i, q)));
+    const sp = slopes[i].spots.find((q) => best.every((b) => fits(slopes.indexOf(b.sl), b.sp, i, q, 4)));
     if (sp) best.push({ sl: slopes[i], sp });
   }
   best.sort((p, q) => slopes.indexOf(p.sl) - slopes.indexOf(q.sl));
@@ -761,17 +775,17 @@ function bubbleWidth(b) {
 }
 
 /**
- * [bubbles] in up to SECTION.lines lines of [width]: the movers first, "+N" for those that don't fit (then no
+ * [bubbles] in up to [max] lines of [width]: the movers first, "+N" for those that don't fit (then no
  * most open); else "·" and the most open, as many as fit. { title, lines: [[bubble | { kind: "dot" }]], more }.
  */
-function flowSection(bubbles, width) {
+function flowSection(bubbles, width, max = SECTION.lines) {
   const lines = [[]];
   let x = 0;
   // perLine: a Glance row holds 10 children, "+N" one of them.
   const place = (items, w) => {
     const line = lines[lines.length - 1];
     if (line.length > 0 && (x + w > width || line.length + items.length > SECTION.perLine)) {
-      if (lines.length === SECTION.lines) return false;
+      if (lines.length === max) return false;
       lines.push([]);
       x = 0;
     }
@@ -786,7 +800,7 @@ function flowSection(bubbles, width) {
   for (let i = 0; i < movers.length; i++) {
     const last = i === movers.length - 1;
     // "+N" needs room on the last line when more movers follow.
-    const reserve = !last && lines.length === SECTION.lines ? SECTION.more : 0;
+    const reserve = !last && lines.length === max ? SECTION.more : 0;
     if (!place([movers[i]], bubbleWidth(movers[i]) + reserve)) { more = movers.length - i; break; }
     if (reserve) x -= SECTION.more;
     shownMovers++;
@@ -812,6 +826,43 @@ function flowSection(bubbles, width) {
   if (end.length && end[end.length - 1].kind === "dot") end.pop();
   const title = shownMovers && shownTops ? "This week · Most open" : shownMovers ? "This week" : "Most open";
   return { title, lines: lines.filter((l) => l.length > 0), more };
+}
+
+// The small square (owner, 12-12): padding, the biggest number on the smallest phone and on the others, the
+// height of a title line, the chip, a bubble line and the gap between two.
+const SMALL = { padX: 13, padY: 10, number: 28, numberWide: 36, title: 16, chip: 20, bubble: 22, gap: 4 };
+
+/** The small widget's side in points on a screen [width] wide, never more than Apple's table gives. */
+function smallSide(width) {
+  return width >= 428 ? 170 : width >= 414 ? 169 : width >= 390 ? 158 : 148;
+}
+
+/** The biggest size, up to [max], at which [t] fits [width]: a rounded bold digit is about 0.62 em wide. */
+function fitSize(t, width, max) {
+  let em = 0;
+  for (const ch of t) em += /\d/.test(ch) ? 0.62 : 0.3;
+  return Math.min(max, Math.floor(width / em));
+}
+
+/**
+ * How the small square of [side] points is shared out: the room across, the title's lines (two for one quest
+ * type, or a name that would have to shrink below 85 %), the number's size, the height left under the chip, and how
+ * many lines of bubbles go there, two at most.
+ */
+function smallLayout(side, name, number, oneQuest) {
+  const width = side - 2 * SMALL.padX;
+  const titleLines = oneQuest || name.length * 6.5 * 0.85 > width ? 2 : 1;
+  const size = fitSize(number, width, side > 148 ? SMALL.numberWide : SMALL.number);
+  const room = side - 2 * SMALL.padY - titleLines * SMALL.title - Math.ceil(size * 1.2) - SMALL.chip;
+  return { width, titleLines, size, room, lines: room >= 2 * (SMALL.bubble + SMALL.gap) ? 2 : 1 };
+}
+
+/** [bubbles], each with no more symbols than fit [width] beside its number: the first ones, at least one. */
+function trimSymbols(bubbles, width) {
+  return bubbles.map((b) => {
+    const spare = Math.floor((width - bubbleWidth({ ...b, quests: [] })) / SECTION.icon);
+    return { ...b, quests: b.quests.slice(0, Math.max(1, spare)) };
+  });
 }
 
 /** "AddBusStopShelter" -> "Bus stop shelter"; "OsmNoteQuestType" -> "Notes". */
@@ -1742,15 +1793,74 @@ function footer(w, s, week, locale) {
   else text(row, splitText(s, locale), Font.systemFont(12), C.muted).minimumScaleFactor = 0.8;
 }
 
+/**
+ * The line alone, [width] x [height], over a faint fill, in the sparkline's ink (INK).
+ */
+function smallGraph(w, s, width, height) {
+  const ctx = newCanvas(width, height);
+  const pts = s.points;
+  if (pts.length < 2) return;
+  const { lo, hi } = chartRange(s);
+  const pad = 2;
+  const at = (p) => new Point(pad + (width - 2 * pad) * p.day / s.windowDays,
+    pad + (height - 2 * pad) * (1 - (p.value - lo) / (hi - lo)));
+  ctx.setStrokeColor(ink("line"));
+  ctx.setFillColor(ink("pill"));
+  // Whole runs, not steps: see-through steps would show where they meet. A longer gap than a day ends a run.
+  const runs = [];
+  pts.forEach((p, i) => {
+    if (i === 0 || p.day - pts[i - 1].day > 2) runs.push([]);
+    runs[runs.length - 1].push(at(p));
+  });
+  ctx.setLineWidth(2);
+  for (const run of runs.filter((r) => r.length > 1)) {
+    const area = new Path(), line = new Path();
+    area.move(new Point(run[0].x, height));
+    run.forEach((p, i) => { area.addLine(p); if (i === 0) line.move(p); else line.addLine(p); });
+    area.addLine(new Point(run[run.length - 1].x, height));
+    area.closeSubpath();
+    ctx.addPath(area);
+    ctx.fillPath();
+    ctx.addPath(line);
+    ctx.strokePath();
+  }
+  const img = w.addImage(ctx.getImage());
+  img.imageSize = new Size(width, height);
+  img.tintColor = Color.dynamic(new Color(INK.day), new Color(INK.night));
+}
+
+/**
+ * The small square (owner, 12-12: "C"): the name, the number, the chip with the date, then this week's bubbles
+ * and the most open, as many lines as fit. One quest type, or nothing to put in bubbles, gets the line.
+ */
 function buildSmall(w, s, week, locale) {
-  titleRow(w, s, 14);
-  bigNumber(w, s, locale, 34);
-  w.addSpacer(4);
+  w.setPadding(SMALL.padY, SMALL.padX, SMALL.padY, SMALL.padX);
+  const screen = Device.screenSize();
+  const number = formatCount(s.open, locale);
+  const fit = smallLayout(smallSide(Math.min(screen.width, screen.height)), title(s), number, !!s.quest);
+  if (s.quest) {
+    const row = w.addStack();
+    row.centerAlignContent();
+    icon(row, s.quest, 16, 4);
+    text(row, questLabel(s.quest), Font.semiboldSystemFont(13), C.text).minimumScaleFactor = 0.7;
+    text(w, s.name, Font.mediumSystemFont(12), C.muted).minimumScaleFactor = 0.7;
+  } else {
+    text(w, title(s), Font.semiboldSystemFont(13), C.muted, fit.titleLines).minimumScaleFactor = 0.75;
+  }
+  text(w, number, Font.boldRoundedSystemFont(fit.size), C.text).minimumScaleFactor = 0.5;
   const row = w.addStack();
-  chip(row, s, locale, 13);
+  row.centerAlignContent();
+  chip(row, s, locale, 11);
+  row.addSpacer(6);
+  // The date alone, where the bigger sizes say "as of".
+  text(row, shortDate(s.asOf), Font.mediumSystemFont(10), isStale(s.asOf) ? C.stale : C.muted).minimumScaleFactor = 0.8;
   row.addSpacer();
   w.addSpacer();
-  asOf(w, s, 11);
+  const has = (q) => !!ICONS[q];
+  const f = week && flowSection(trimSymbols(sectionBubbles(week, week.open.filter(([q]) => has(q)), has), fit.width),
+    fit.width, fit.lines);
+  if (f && f.lines.length > 0) bubbleLines(w, f, SMALL.gap);
+  else smallGraph(w, s, fit.width, fit.room - 6);
 }
 
 function buildMedium(w, s, week, locale) {
@@ -1826,8 +1936,14 @@ function sectionView(w, week, placed) {
   const f = flowSection(sectionBubbles(week, top, has), SECTION.room);
   if (f.lines.length === 0) return;
   text(w, f.title, Font.semiboldSystemFont(14), C.text);
+  w.addSpacer(5);
+  bubbleLines(w, f, 5);
+}
+
+/** flowSection's lines as stacks in [w], [gap] apart: the large widget's section and the small square's. */
+function bubbleLines(w, f, gap) {
   f.lines.forEach((line, i) => {
-    w.addSpacer(5);
+    if (i > 0) w.addSpacer(gap);
     const row = w.addStack();
     row.centerAlignContent();
     line.forEach((b, k) => {
