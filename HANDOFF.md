@@ -41,17 +41,18 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   that `WD.quiet` has waited for nothing since 11-27, so the file now guards only the legacy `backfill_history`, and
   the loop still reads `logs/scheduler.log` (keep it too).
   [journal/2026-11-26-the-city-runs-clean-up-after-the-world-dailies-run-well.md](journal/2026-11-26-the-city-runs-clean-up-after-the-world-dailies-run-well.md)
-- **Rust port of the world day (as of 11-30 17:30):** branch `rust-world-day` (head 056f28b6f, main merged in),
-  worktree `../sc-open-quests-rust-day`; suites pass (593 Python, 1 skipped; Rust 13). Sixteen steps in `tilestore`,
-  each behind `SCOQ_RUST_*=0` with a Python fallback, each proven equal on real data (the D-1 planet check passed 11-29).
-  **Merged only once the whole world day is in Rust (owner, 11-28)**, with `cargo build --release` in main's
-  `tilestore/` first. **Keep `.scratch/r1/eu`** (the proofs' rehearsal day). **The worktree's `.scratch` holds
-  junctions into main's (`r1`, `world-places`): unlink them, never delete through them, before removing it.** Decided
-  (owner, 11-30): `day.pkl` becomes JSON in the Rust loop only; shadow days after measuring a hard-linked planet copy's
-  disk; `notes_table`/`open_keys` ported too. **Next:** that port, the disk measure, the skeleton (`tilestore day`), the
-  tests on both loops, shadow days, the merge between days. Never beside a running day (14:45 until publish). Plan:
-  [design/topics/the-world-loop-in-rust-what-it-must-keep.md](design/topics/the-world-loop-in-rust-what-it-must-keep.md)
-  §8; story: [journal/2026-11-28-rust-for-the-world-days-python.md](journal/2026-11-28-rust-for-the-world-days-python.md)
+- **Rust port of the world day: being measured (as of 12-16 03:00; owner: "finish it to a point where we have concrete
+  numbers to compare").** Branch `rust-world-day`, worktree `../sc-open-quests-rust-day`, main merged in 12-16; sixteen
+  steps behind `SCOQ_RUST_*=0`, the main loop not started. **Today 11:26 the one-off task `kk-SCOpenQuests-rustshadow`**
+  runs 12-16's day by Rust on a hard-linked copy (`.scratch/rust-shadow`, about 105 GiB), ends by 14:15, then watches
+  the live 14:45 day and compares. Results: the worktree's `.scratch/shadow-out/2026-12-16/` (`shadow.log`,
+  `report.json`, about 17:30). **If HOLD names shadowday.py, live files changed under it: look before any day runs.**
+  If `.scratch/rust-shadow` is still there after 14:20, delete it (hard links: the live names keep their bytes). Delete
+  the task after it ran. Then the owner decides: finish, take the pieces, or park. Still **merged only once the whole
+  world day is in Rust (owner, 11-28)**. Keep `.scratch/r1/eu`; the worktree's `.scratch` holds junctions into main's
+  (`r1`, `world-places`): unlink them, never delete through them. What is left of the port:
+  [design/topics/the-world-loop-in-rust-what-it-must-keep.md](design/topics/the-world-loop-in-rust-what-it-must-keep.md) §8.
+  [journal/2026-12-16-the-rust-port-measured.md](journal/2026-12-16-the-rust-port-measured.md)
 - **Worktrees (as of 11-30):** `.claude/worktrees/agent-a9b152efd4c2e1246` (P3's; its rehearsal data deleted 12-03), `.claude/worktrees/agent-ac85a897205a71a0d` (`gate-beyond-europe`, merges after 12-01),
   `../sc-open-quests-place-ids` (branch `place-ids`, merged), `../sc-open-quests-rust-day` (`rust-world-day`). Leave
   all four.
