@@ -34,7 +34,7 @@ const WORLD = "https://sc-data.comentality.com";
 const DEFAULT_CITY = "Toronto";
 const VERSION = "0.1.0";
 // The commit of this copy; tools/apps-page.js stamps it into the published one.
-const BUILD = "abf7202+";
+const BUILD = "abf7202";
 
 // ---------------------------------------------------------------------------------------------------
 // Model: plain JavaScript, no Scriptable API, so Node can test it.
@@ -315,7 +315,7 @@ function jumps(h, defaultOn, s) {
   });
 }
 
-const PLACE = { clear: 3, near: 6, before: 2, column: 200, side: 400, row: 600, beside: 60, reach: 90, leader: 1000, cell: 4, keep: 200 };
+const PLACE = { clear: 3, near: 6, before: 2, column: 200, side: 400, reach: 90, leader: 1000, cell: 4, keep: 200 };
 
 /**
  * Where up to [max] of [pins] go on a graph [g] = { width, height, pad, pillHeight }, drawn as the sparkline
@@ -331,9 +331,6 @@ const PLACE = { clear: 3, near: 6, before: 2, column: 200, side: 400, row: 600, 
  *   that end ("up can be just right of the summit"); plus PLACE.side for a touching spot on the other side
  *   from the usual one (above the line for a rise, under it for a drop).
  * - The set: the biggest pin placed beats any number of smaller ones, then the least cost; pills never overlap.
- * - The order (owner, 12-15): pills stand left to right as their slopes do, side by side on the same side of the
- *   line. Where slopes are too close for each pill to be nearest its own, the order alone tells them apart: the
- *   pills stand on the line in a row, each within PLACE.beside of its slope, for PLACE.row more.
  * - The exception (owner, 12-12: no dropping): a pin with none of those sits on the line within PLACE.reach
  *   of its slope, as before, with a leader to its step's middle; each leader costs PLACE.leader.
  * Returns [{ pin, x, y, w, h, mx, my, leader }]: the pill's rect, the middle of its step and whether it needs a
@@ -371,22 +368,21 @@ function placePins(pins, s, range, g, widthOf, max = 3) {
   const near = (r, segs, limit = null) => segs.reduce((m, sg) => Math.min(m, rectSegment(r, sg, limit)), Infinity);
   const h = g.pillHeight;
   const crossing = (px, w) => line.filter((sg) => Math.max(sg[0], sg[2]) >= px - PLACE.clear && Math.min(sg[0], sg[2]) <= px + w + PLACE.clear);
-  const over = (sl, r) => {
+  const usual = (sl, r) => {
     const cy = lineAt(r.x + r.w / 2);
-    return r.y + r.h / 2 < (cy == null ? sl.my : cy);
+    return (r.y + r.h / 2 < (cy == null ? sl.my : cy)) === sl.pin.change > 0;
   };
-  const usual = (sl, r) => over(sl, r) === sl.pin.change > 0;
-  // kind: "touch", "column", "row" or "leader".
+  // kind: "touch", "column" or "leader".
   const spot = (sl, r, kind) => {
     const cost = rectPoint(r, sl.ex, sl.ey) + (r.x + r.w / 2 < sl.ex ? PLACE.before : 0) + (kind === "touch" && !usual(sl, r) ? PLACE.side : 0) +
-      (kind === "column" ? PLACE.column : 0) + (kind === "row" ? PLACE.row : 0) + (kind === "leader" ? PLACE.leader : 0);
+      (kind === "column" ? PLACE.column : 0) + (kind === "leader" ? PLACE.leader : 0);
     // Its distance to each slope, for telling them apart. A touching pill's own is within PLACE.near, so past it
     // any value past it will do; a pill with a leader is told by its leader.
     const d = kind === "leader" ? [] : slopes.map((o) => near(r, o.segs, kind === "touch" ? PLACE.near : null));
     // Tried in tiers, each only when the one before leaves a pin out: touching on the usual side, in line with
-    // the step's end, touching on the other side, beside the slope in the slopes' order, with a leader.
-    const tier = kind === "touch" ? (usual(sl, r) ? 0 : 2) : kind === "column" ? 1 : kind === "row" ? 3 : 4;
-    return { ...r, cost, leader: kind === "leader", over: over(sl, r), d, tier };
+    // the step's end, touching on the other side, with a leader.
+    const tier = kind === "touch" ? (usual(sl, r) ? 0 : 2) : kind === "column" ? 1 : 3;
+    return { ...r, cost, leader: kind === "leader", d, tier };
   };
   const bySpot = (p, q) => p.cost - q.cost || p.x - q.x || p.y - q.y;
   for (const sl of slopes) {
@@ -427,9 +423,8 @@ function placePins(pins, s, range, g, widthOf, max = 3) {
       sl.spots = sl.spots.concat(extra).sort(bySpot);
     }
   };
-  // On the line, above or under it: within PLACE.beside of the slope ("row"), or within PLACE.reach of its
-  // middle for a leader.
-  const alongLine = (kind) => {
+  // On the line within PLACE.reach, above or under it, for a leader: only when needed, as the old rule did.
+  const withLeaders = () => {
     for (const sl of slopes) {
       const w = sl.w, extra = [];
       for (let px = Math.max(0, Math.ceil(sl.mx - PLACE.reach - w)); px + w <= g.width && px <= sl.mx + PLACE.reach; px++) {
@@ -440,10 +435,9 @@ function placePins(pins, s, range, g, widthOf, max = 3) {
         for (const py of [Math.floor(Math.min(...ys) - PLACE.clear - h), Math.ceil(Math.max(...ys) + PLACE.clear)]) {
           if (py < 0 || py + h > g.height) continue;
           const r = { x: px, y: py, w, h };
-          const away = near(r, sl.segs);
-          if (away <= PLACE.near || (kind === "row" && away > PLACE.beside)) continue; // touching: a spot already
+          if (near(r, sl.segs, PLACE.near) <= PLACE.near) continue; // a spot of its own already
           if (by.some((sg) => rectSegment(r, sg, PLACE.clear) < PLACE.clear)) continue;
-          extra.push(spot(sl, r, kind));
+          extra.push(spot(sl, r, "leader"));
         }
       }
       sl.spots = sl.spots.concat(extra).sort(bySpot);
@@ -451,17 +445,10 @@ function placePins(pins, s, range, g, widthOf, max = 3) {
   };
   const clash = (p, q) => p.x < q.x + q.w + 3 && q.x < p.x + p.w + 3 && p.y < q.y + q.h + 2 && q.y < p.y + p.h + 2;
   const leaderOf = (p, sl) => [p.x + p.w / 2 < sl.mx ? p.x + p.w - 3 : p.x + 3, p.y + p.h / 2 < sl.my ? p.y + p.h - 1 : p.y + 1, sl.mx, sl.my];
-  // Pills stand left to right as their slopes do (owner, 12-15): side by side on the same side of the line, by
-  // their middles when one is above it and one under.
-  const inOrder = (i, p, j, q) => {
-    const [a, b] = slopes[i].mx < slopes[j].mx ? [p, q] : [q, p];
-    return a.over === b.over ? a.x + a.w <= b.x : a.x + a.w / 2 < b.x + b.w / 2;
-  };
-  // Two pills fit together when they do not overlap, they stand in their slopes' order, neither is nearer the
-  // other's slope than its own (until tier 3, where the order alone tells them apart), no leader crosses the
-  // other pill, and two leaders do not cross.
-  const fits = (i, p, j, q, tier) => !clash(p, q) && inOrder(i, p, j, q) &&
-    (tier >= 3 || (p.d[i] <= p.d[j] && q.d[j] <= q.d[i])) &&
+  // Two pills fit together when they do not overlap, neither is nearer the other's slope than its own (a pill
+  // with a leader is told by its leader), no leader crosses the other pill, and two leaders do not cross.
+  const fits = (i, p, j, q) => !clash(p, q) &&
+    (p.leader || p.d[i] <= p.d[j]) && (q.leader || q.d[j] <= q.d[i]) &&
     (!p.leader || rectSegment(q, leaderOf(p, slopes[i]), 0) > 0) && (!q.leader || rectSegment(p, leaderOf(q, slopes[j]), 0) > 0) &&
     (!p.leader || !q.leader || !segmentsCross(...leaderOf(p, slopes[i]), ...leaderOf(q, slopes[j])));
   // The sets of pins to try, best first: the biggest pin placed beats any number of smaller ones.
@@ -507,7 +494,7 @@ function placePins(pins, s, range, g, widthOf, max = 3) {
           const next = lists.slice();
           let ok = true;
           for (let j = k + 1; j < set.length && ok; j++) {
-            next[j] = lists[j].filter((q) => fits(set[k], sp, set[j], q, tier));
+            next[j] = lists[j].filter((q) => fits(set[k], sp, set[j], q));
             ok = next[j].length > 0;
           }
           if (!ok) continue;
@@ -522,17 +509,16 @@ function placePins(pins, s, range, g, widthOf, max = 3) {
     return [];
   };
   let best = [];
-  for (let tier = 0; tier <= 4 && best.length < Math.min(n, max); tier++) {
+  for (let tier = 0; tier <= 3 && best.length < Math.min(n, max); tier++) {
     if (tier === 1) withColumns();
-    if (tier === 3) alongLine("row");
-    if (tier === 4) alongLine("leader");
+    if (tier === 3) withLeaders();
     best = search(tier);
   }
   // The shortlists may have missed a pin's room: any pin still out takes its cheapest spot of all that fits
   // beside those placed, so a pin is left out only when none does (owner, 12-12: no dropping).
   for (let i = 0; i < n && best.length < max; i++) {
     if (best.some((b) => b.sl === slopes[i])) continue;
-    const sp = slopes[i].spots.find((q) => best.every((b) => fits(slopes.indexOf(b.sl), b.sp, i, q, 4)));
+    const sp = slopes[i].spots.find((q) => best.every((b) => fits(slopes.indexOf(b.sl), b.sp, i, q)));
     if (sp) best.push({ sl: slopes[i], sp });
   }
   best.sort((p, q) => slopes.indexOf(p.sl) - slopes.indexOf(q.sl));
