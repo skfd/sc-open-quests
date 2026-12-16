@@ -418,7 +418,7 @@ jbr otherwise), while the gate's engines (`run.engine_env`) and `overture_switch
 | W`files/`, `plan.json`, `places.json`, `world.json` | the live world | **never** |
 | W`days/<D>/gate.json` | what makes a day "gated" for publish, facts and backup | **never**; daily data is kept |
 | W`days/<D>/{day,engines,steps,qos}.json`, `cores.csv` | the day's record; heaps are sized from `engines.json` | never |
-| `.scratch/planet/world-places/files/*/cells`, `geo/` | world-1101's cell boundaries | not before 12-02's day passes its gate on world-2026-11-18.0 (world-1101 is the rollback until then) |
+| `.scratch/planet/world-1101/counts/`, `days/` | the old world's counted days; the rest of it was deleted 12-16 | no |
 | `.scratch/planet/diffs-keep/` | every daily diff, hard-linked so osm-extracts' prune can't take them | no |
 | `.scratch/world-publish/work/bucket.json` | what sc-data holds | no: losing it means a full re-upload |
 | `data/place-ids/registry.tsv.gz` | the only copy of the place ids | **never** |

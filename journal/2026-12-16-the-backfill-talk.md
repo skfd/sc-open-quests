@@ -46,3 +46,15 @@ Proposals until the owner answers; nothing was deleted or started.
   Free with the leftovers gone: about 256. The first does not fit without Docker and the emulators; the second does.
 - **Weekly or monthly:** the dates come coarse to fine, so weekly could follow monthly with the same driver and files.
   The files would then lie through the 02-01 switch too, which has no room beside them.
+
+## Decided (owner, 12-16 about 18:50)
+
+- **Monthly first.** Weekly may follow later.
+- **StreetComplete: "latest when we start"** (typed "latestcwhen we start"), not the proposed 64.1. Today that is v65.1. Known cost: the world's
+  days 2026-11-01 to 12-31, counted with 64.1, lie between two stretches of the later version.
+- **One trimmed cut in January,** after the 01-01 switch, in place of the 4 passes of 12-10.
+- **The leftovers deleted now** (18:54): `planet/world-1101` without `counts/` (33 days) and `days/`,
+  `planet-cut/oracle-1101`, `planet-cut/clip-1102`, `switch/2026-11-18.0`, `planet/world-places`. Checked before: no
+  junction in or into them, no process using them, no live world file naming them. Kept beyond the question:
+  `planet/world-places/plan.json` (0.4 MB), which `tests/test_world_tier2.py` reads. 38.6 GB freed, 262.6 GiB free after.
+  Emulators and Docker untouched. The one-shot task `kk-SCOpenQuests-backfilltalk` is deleted too.

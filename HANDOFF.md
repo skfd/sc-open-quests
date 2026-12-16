@@ -63,11 +63,6 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 
 ## Waiting on the owner
 
-- **The monthly backfill (release 2), talked over 12-16 18:30; proposed, not decided (as of 12-16 18:50):** monthly first
-  (weekly can follow with the same driver); StreetComplete 64.1 for all months, with its own copy of engine and quests;
-  one cut of a trimmed history file after the 01-01 switch instead of the 4 passes; project leftovers deleted (31.8 GB),
-  emulators and Docker left alone. Nothing deleted or started. The one-shot task `kk-SCOpenQuests-backfilltalk` has
-  fired and can go. [journal/2026-12-16-the-backfill-talk.md](journal/2026-12-16-the-backfill-talk.md)
 - **StreetComplete v65.1 is out (12-16; issue 6):** the repin rides the 01-01 switch, so it has to be built before then
   ([REPIN.md](REPIN.md), about half a day) (as of 12-16 18:50).
 
@@ -84,6 +79,13 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 
 ## Next, in order
 
+- **The world's monthly backfill (release 2): decided 12-16, nothing built yet (as of 12-16 18:55).** Before 01-01: the
+  v65.1 repin, the month driver (its own copy of engine and quests), the per-month check, the site's monthly points, an
+  engine count of Berlin from a trimmed history file. After the 01-01 switch and a clean day: download and trim the
+  planet history, measure its size, one cut of 128 files (peak about 230 GiB, then 116), the planet canary, then
+  Januaries 2017-2026, then halving the gaps. It should end before the 02-01 switch, which has no room beside the files.
+  The Rust shadow days (178 GiB free) go before the cut or after the backfill. 262.6 GiB free after the leftovers went.
+  [journal/2026-12-16-the-backfill-talk.md](journal/2026-12-16-the-backfill-talk.md)
 0. **The world's state checkpoint: done (as of 12-05 21:35).** `2026-12-05: whole` in
    `r2:sc-open-quests-archive/state/` (world-2026-11-18.0, 52.7 GiB of rows, 46 min); local links removed; HOLD lifted
    21:35. Next one due early January (OPERATING.md, "The world state checkpoint (monthly)").

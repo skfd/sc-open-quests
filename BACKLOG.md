@@ -25,9 +25,10 @@ it moves to HANDOFF.md's Next and leaves here.
   **Ideas for its speed (12-03, nothing built):** months coarse to fine (ten Januaries first, then halving the gaps),
   one sweep of a file's history for all its slices, jobs by file so one engine loads a file's polygons once.
   [design/topics/speed-after-release-1-the-build-plan.md](design/topics/speed-after-release-1-the-build-plan.md), stage 6
-  **Disk decided (owner, 12-10 ~18:10): on C:, freeing everything but `~/Downloads/Old_Downloads`;** the cut in 4
-  passes of 32 files (peak about 205 GB: history 155 + a pass 45), each pass's months counted and its cut deleted.
-  Not before 12-14 (speed queue, QoS trial); pause for the 01-01 Overture switch.
+  **Decided (owner, 12-16):** monthly first, weekly perhaps later; the latest StreetComplete version when it starts; one cut
+  of a trimmed history file (2017 on, no user metadata; 71% on Berlin) in January after the 01-01 switch, in place of
+  the 4 passes of 12-10; on C:, the project's leftovers deleted 12-16.
+  [journal/2026-12-16-the-backfill-talk.md](journal/2026-12-16-the-backfill-talk.md)
   [journal/2026-12-10-when-the-monthly-backfill-can-start.md](journal/2026-12-10-when-the-monthly-backfill-can-start.md)
 - **That backfill on several machines** (owner, 11-24: "parking this idea for now, will return when less busy"): months and
   plan files share no state, about 15,100 independent jobs.
