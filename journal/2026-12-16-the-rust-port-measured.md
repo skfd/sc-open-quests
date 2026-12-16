@@ -136,14 +136,18 @@ the shadow reached; notes refresh before it and gate, checks, compaction, publis
 - **Tier 2 was 526 s shorter by Rust with the same engines and reads' code.** The engine room waited for free memory
   2,268 s (summed over engines) beside Python, 399 beside Rust: the smaller parent lets engines start. The free memory
   also depends on what else is open, so this is likely, not proven.
-- **What the port would save up to there, were the engine files as fast as Python's:** 25 min as measured; 22 without the
-  update's difference, which is not the port's; 13 without tier 2's too. After it, 997 s of Python's steps not compared;
-  alone on copies: the files' count 56 s against 225, the day's record 1 against 96.
-- **Caveats:** one day; Rust ran first (colder disk); what else was open on the machine differed between the two.
+- **As measured Rust was 488 s slower.** Without the engine files on both sides it was 1,502 s (25 min) shorter. That is
+  what leaving that one step to Python (`SCOQ_RUST_ENGINE_FILES=0`) could give, not measured in one run; Rust's best
+  there so far is 446 s, twice Python's. Of the 25 min, steps with the same code on both sides make up 818 s (update
+  207, tier 1's engines 85, tier 2 526, part of that likely the memory waits): so 11 to 25 min. After the stretch, 997 s
+  of Python's steps not compared; alone on copies: the files' count 56 s against 225, the day's record 1 against 96.
+- **Caveats:** one day; the two ran at different hours, and the same code ran faster in the shadow's (update 693 s against
+  900, tier 1's engines 336 against 421), so the hour favoured Rust; what else was open on the machine differed.
 
 **For the weekly backfill** (517 dates from 2017-01):
 - *Each date cut from history and counted whole* (the written design): none of the ported steps run. The port saves
   nothing. 54-75 days at 2.5-3.5 h a date.
-- *Rolled forward by weekly diffs:* 13-25 min x 517 = 5-9 days, of at least 45-62 (517 x a daily day's 7,500-10,400 s; a
-  week's diff reaches more than a day's, unmeasured). Nobody has designed this way yet.
+- *Rolled forward by weekly diffs:* as measured, about 3 days lost over 517 dates; with the engine files left to Python,
+  11-25 min x 517 = 4-9 days saved, of at least 45-62 (517 x a daily day's 7,500-10,400 s; a week's diff reaches more
+  than a day's, unmeasured). Nobody has designed this way yet.
 - In both designs the engines are most of the CPU, so a saving there weighs more than the port's main loop.
