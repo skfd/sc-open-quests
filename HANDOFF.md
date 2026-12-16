@@ -41,12 +41,13 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   that `WD.quiet` has waited for nothing since 11-27, so the file now guards only the legacy `backfill_history`, and
   the loop still reads `logs/scheduler.log` (keep it too).
   [journal/2026-11-26-the-city-runs-clean-up-after-the-world-dailies-run-well.md](journal/2026-11-26-the-city-runs-clean-up-after-the-world-dailies-run-well.md)
-- **Rust port of the world day: being measured (as of 12-16 03:00; owner: "finish it to a point where we have concrete
+- **Rust port of the world day: being measured (as of 12-16 05:00; owner: "finish it to a point where we have concrete
   numbers to compare").** Branch `rust-world-day`, worktree `../sc-open-quests-rust-day`, main merged in 12-16; sixteen
   steps behind `SCOQ_RUST_*=0`, the main loop not started. **Today 11:26 the one-off task `kk-SCOpenQuests-rustshadow`**
   runs 12-16's day by Rust on a hard-linked copy (`.scratch/rust-shadow`, about 105 GiB), ends by 14:15, then watches
   the live 14:45 day and compares. Results: the worktree's `.scratch/shadow-out/2026-12-16/` (`shadow.log`,
-  `report.json`, about 17:30). **If HOLD names shadowday.py, live files changed under it: look before any day runs.**
+  `report.json`, about 17:30). Rehearsed overnight: every step has run at planet size, not yet all in one run.
+  **If HOLD names shadowday.py, live files changed under it: look before any day runs.**
   If `.scratch/rust-shadow` is still there after 14:20, delete it (hard links: the live names keep their bytes). Delete
   the task after it ran. Then the owner decides: finish, take the pieces, or park. Still **merged only once the whole
   world day is in Rust (owner, 11-28)**. Keep `.scratch/r1/eu`; the worktree's `.scratch` holds junctions into main's

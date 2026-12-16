@@ -47,3 +47,30 @@ copy of the store and the world (`.scratch/rust-shadow`, about 105 GiB, deleted 
 watches the live Python day on the same diff and compares seconds, memory, CPU, disk and a hash of every result. Files
 written in place are copied, not linked; the live files' sizes and times are compared before and after, and a change
 writes HOLD. One-off task `kk-SCOpenQuests-rustshadow`, 12-16 11:26. A dry run on 12-15's diff started 02:53.
+
+## The dry run of the shadow (02:53-04:35) and what followed
+
+On 12-15's diff, already applied, so its counts mean nothing; its seconds and bytes do. It stopped at the note engines,
+97 minutes in: the script's fault, not the port's (`note_quests` took its base from the worktree, where the cells'
+boundaries are not). Fixed in a83ee62a6; a failed engine's log is now kept. No live file moved, the copy deleted itself.
+
+What it had not reached was then run on copies of the world at 12-15, each deleted after, no live file moved:
+the notes refresh (225 s, all 128 clips as the live ones), the note engines and counts (205 s; the counts as the live
+day's), the hashes and the comparison, and the day's record (`touched.npy`, `rects.npy` as numpy makes them). So every
+step has run at planet size, but **not yet all in one run**.
+
+Measured to the point it stopped: prepare 333 s, update 702 s; 5,917 s in all; peak private memory outside the engines
+19.0 GiB (the update's tilestore), all together 32.5 GiB; tilestore's CPU 8,394 s, the engines' 58,071 s; the disk's low
+62 GiB free from 182 (the script ends itself under 48).
+
+**Two disk steps looked slow there against the live 12-15:** the tier 1 rewrite 406 s against 187, the engine files 446 s
+(432 of them writes) against 223. The rewrite run alone, both ways on one copy (57 GB read and written, about 3.9 million
+rows dropped a run, 60 s of rest before each, 04:46-04:54):
+
+| run | 1 Rust | 2 Python | 3 Python | 4 Rust |
+|---|---:|---:|---:|---:|
+| seconds | 48 | 100 | 89 | 43 |
+
+So the rewrite's code is twice as fast by Rust, and the 406 s were the disk's state inside that run; why is not known.
+The engine files were not tested alone. Wall seconds of the disk steps in one run against another are weak evidence:
+read them beside the bytes a second in `shadow-mem.csv` and `live-mem.csv`.
