@@ -12,8 +12,8 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 - **The world dailies run on their own: 12-10 to 12-16 each in one unattended run, gates all PASS (12-16 +18) (as of
   12-16 17:55).** 12-16 took 10,400 s instead of the usual 7,400-8,400, because it compacted pack 38 (1,544 s); its
   publish ended 18:02, 0 mismatches. 198 GiB free at 17:47. 12-08 to 12-10, held for memory and caught up by hand:
-  [journal/2026-12-08-the-gate-not-now-for-memory.md](journal/2026-12-08-the-gate-not-now-for-memory.md). Not checked:
-  whether step 3 of the speed queue went in (due 12-10 18:45) and what the QoS trial judged (due 12-14): neither is in git.
+  [journal/2026-12-08-the-gate-not-now-for-memory.md](journal/2026-12-08-the-gate-not-now-for-memory.md). Checked
+  12-16 18:35: steps 3-6 of the speed queue are not in; the QoS trial cannot tell (Next 3).
 - **Caught up: 12-06 and 12-07 published (16:50, 18:11) with two fixes installed 12-07 (as of 12-07 18:15).** The count in pieces (merge 0233cdb4f): 12-06 had stopped three times for memory in `place_counts.expand`; now about 8 M rows at a time, peak 8.6 GiB, `counts: count files` 218 s (202-210 before). Empty reads (merge 42aaa9177): a tier 2 group whose read finds no tile adds no rows and runs no engine (12-07, f71, a Yukon box). Gates PASS: 12-06 +11, 12-07 +11. Way back for either: `git revert -m 1` of its merge. 12-05 and 12-06 also stopped for commit charge beside many Claude sessions (60, about 26 GB); the engine room still reserves no room for the loop's own peaks. [journal/2026-12-06-the-day-stopped-for-memory-in-the-count.md](journal/2026-12-06-the-day-stopped-for-memory-in-the-count.md)
 - **World dailies on the new world (as of 12-07 18:15): 12-02 to 12-07 done, gates PASS (+11, +11, +11, +14, +11,
   +11), 12-07 published 18:11; the old world's `world.bin` files are deleted (no way back to world-1101).** Live world
@@ -63,14 +63,13 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 
 ## Waiting on the owner
 
-- **Weekly or monthly backfill? (as of 12-16 17:55)** The owner on 12-16 spoke of a *weekly* backfill; the written plan is
-  monthly. From 2017-01: 118 months (12-17 days of this machine) or about 517 weeks (54-75), each date counted whole.
-  Rolling forward by weekly diffs instead is not designed; only there does the Rust port matter (4-9 days saved if its
-  engine files are fixed or left to Python, about 3 lost as it is). Settle this first in the 18:30 talk.
-- **The monthly backfill (release 2) is talked over again on 12-16 18:30 (as of 12-10):** the one-shot task
-  `kk-SCOpenQuests-backfilltalk` opens a new session for it (`.scratch/backfill-talk/`); delete the task after it fires.
-  Open there: which AVDs (`mapsme-fork-watch`, `SC_Video`) and how much of Docker may go. Decided so far: BACKLOG.md,
-  release 2. [journal/2026-12-10-when-the-monthly-backfill-can-start.md](journal/2026-12-10-when-the-monthly-backfill-can-start.md)
+- **The monthly backfill (release 2), talked over 12-16 18:30; proposed, not decided (as of 12-16 18:50):** monthly first
+  (weekly can follow with the same driver); StreetComplete 64.1 for all months, with its own copy of engine and quests;
+  one cut of a trimmed history file after the 01-01 switch instead of the 4 passes; project leftovers deleted (31.8 GB),
+  emulators and Docker left alone. Nothing deleted or started. The one-shot task `kk-SCOpenQuests-backfilltalk` has
+  fired and can go. [journal/2026-12-16-the-backfill-talk.md](journal/2026-12-16-the-backfill-talk.md)
+- **StreetComplete v65.1 is out (12-16; issue 6):** the repin rides the 01-01 switch, so it has to be built before then
+  ([REPIN.md](REPIN.md), about half a day) (as of 12-16 18:50).
 
 - **The engine guard refuses with a log line and no STOPPED (as of 12-03).** The topic had said "STOPPED, like a
   new quests file"; the builder's brief said otherwise. Say if STOPPED is wanted, before the queue's step 4.
@@ -98,11 +97,8 @@ every quest, never an easier subset (DESIGN.md, "Don't").
    the live world-2026-11-18.0 ends 2027-02-03 (warns from 01-27), not world-1101's 2027-01-04.
    29 tests; merged cleanly onto main at 11-27. Open: days joined from the old world after a late
    switch are judged by the new seed. [journal/2026-11-27-the-horizon-guard.md](journal/2026-11-27-the-horizon-guard.md) (on the branch)
-3. **The power-throttling trial: ten more days, 12-04 to 12-13, `high` and `default` in turn (as of 12-03
-   03:10; owner: "do all of them yeah").** The four days could not tell (serial steps at 0.45-0.64 under `high`,
-   the engines' own clocks 5-18% longer). The lines are in `data/qos.txt` (gitignored; 12-04 `high`; the bare
-   line `default`; `SCOQ_QOS=off` turns `tools/stream/qos.py` off). **Judge on 12-14:** `python
-   tools/stream/day_model.py qos`. Its measure is engine CPU (Next 10, step 6). Then osmium-windows-fast's README "Cause 3".
+3. **The power-throttling trial is over, judged 12-16: "cannot tell"** (7 `high` and 12 `default` days; no phase clear of
+   the spread between days). It runs on `default`. Left: osmium-windows-fast's README "Cause 3".
    [design/topics/the-world-day-off-power-throttling.md](design/topics/the-world-day-off-power-throttling.md)
 4. **Release day (12-01 at the earliest):** redraw the share card (`python design/project_card.py && python
    design/render_share_card.py`, in a loop gap), look at `docs/img/share-card.png`, commit. From then on the 11:15
@@ -152,8 +148,7 @@ every quest, never an easier subset (DESIGN.md, "Don't").
     (148 s new, 143 old, summed), the day's disk low point (zlib1 files are about 7% larger until each engine runs).
     Step (3) is scheduled for 12-06 18:45 in that session.
     **Step 2 checked on 12-07's day: passed** (all reads zlib1; secondsWrite 62 / 50 s against zlib6's 148 / 143).
-    **Step 3 not installed yet (as of 12-10 17:55):** its condition is met (12-08 to 12-10 gated and published,
-    nothing else installed today); its turn is 12-10 18:45, after today's publish and before 12-11's 14:45 run.
+    **Steps 3 to 6 not installed (as of 12-16 18:35);** nobody has scheduled them, and the trial no longer holds step 6.
     (3) `speed-read-order` (98146916d: payloads in pack order, the index mapped; way back
     `TILESTORE_READ_INDEX=load`, `TILESTORE_READ_PAYLOADS=serial`).
     (4) `engine-guard`: merge, no engine rebuild, `adopt`, `status` says `same`.
