@@ -169,3 +169,25 @@ So the folder does not matter and the program does: **`tilestore engfiles` is ha
 
 Asked after the comparison, with parking recommended: the owner chose "Finish the port" (fix the file-writing step, port the
 main loop, then whole shadow days before merging). The 11-28 merge ruling stands.
+
+## Why the engine files are slow: not `engfiles` itself (12-16 18:13-18:45)
+
+- **Threads do not matter:** `tilestore engfiles` on the same 51,121 files with 1 to 8 threads: 1,219 to 1,397 a second; of
+  37 s the text is 2. The standalone writer says why: files made in one folder go one at a time below the program
+  (20,000 files of dummy text: Rust 2,390-2,490 a second with 4 or 8 threads or with 4 processes in one folder, 4,420-4,470 with
+  4 processes in 4 folders).
+- **On dummy text Rust equals Python** (2,555-2,604 with 4 threads). **On the real contents a bare Rust writer is as slow as
+  tilestore** (1,203-1,442 a second against Python's 2,760). So it is not `engfiles`' code; a scanner that reads contents
+  and trusts python.exe more would fit, not shown. Reading the 51,121 fresh files back took the bare writer about five
+  minutes.
+- **The engines pay for the same files.** Their own startup timings, tier 2, summed over 254 engines (four at a time):
+  opening and parsing the boundary and parts files 1,126 s on 12-14, 1,646 on 12-15, 1,644 on 12-16; by the clock
+  roughly 5-7 min a day, beside the 232 s of writing them and their deletion. It is so in the live Python day too.
+- **They need not exist:** each rectangle's box is in `cities.json` already (`tilestore read` takes it from there, for
+  this reason); its parts are a subset of its cell's registry in the world's folder, so a list of places in that
+  registry would do. An engine change (Cities.kt), so the live day and the gate share it: proposed to the owner as an
+  item of its own on main, not behind the port's merge rule. Not built.
+
+**The shadow's disk (129 GiB):** the world's files rewritten (world.bin 52.8, keys 8.0), the update's new files, the copies,
+the engines' dumps (17.7, kept to the end for a resume the shadow never makes). Deleting each side's dumps once they are
+rows brings it to about 111.
