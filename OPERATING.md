@@ -30,16 +30,17 @@ Scheduler on 12-01.
 | `kk-SCOpenQuests-planetstore` | 14:45 | the loop, no arguments: every day the store lacks, gated, then `run.py site` | the log, then `logs/site.log` | 12 h |
 | `kk-SCOpenQuests-spend` | hourly | `tools/spend_breaker.py` | `logs/spend.log` | 10 min |
 
-Off or gone: `kk-SCOpenQuests-planet` (the monthly planet job) is **disabled**, but the loop still waits up to 8 h while it
-reads "Running". `kk-SCOpenQuests` (the city run) was deleted 11-26, and the one-off `kk-SCOpenQuests-d1window` is gone.
+Gone: `kk-SCOpenQuests-planet` (the monthly planet job) was unregistered on 12-03 with its code and the loop's wait
+for it (owner: not needed; [design/topics/the-planet-job-monthly-with-clips.md](design/topics/the-planet-job-monthly-with-clips.md)).
+`kk-SCOpenQuests` (the city run) was deleted 11-26, and the one-off `kk-SCOpenQuests-d1window` is gone.
 
 - Every task runs under `conhost.exe --headless`, so **Task Scheduler's "last result" is always 0**: read the logs, not
   the result. A command rewritten for the planetstore task must keep the `conhost.exe --headless` front.
 - Only the inputs task can be rebuilt from the repo (`schedule-inputs-add.ps1`, as Administrator). The planetstore,
   overture and spend tasks exist only in Task Scheduler: see each with `schtasks /query /tn <name> /v /fo list`;
   exported definitions are in `~/Code/.task-backups`.
-- `schedule-add.ps1`/`schedule-remove.ps1` belong to the retired city run and `schedule-planet-*.ps1` to the disabled
-  monthly planet job ([design/legacy-city-run.md](design/legacy-city-run.md)).
+- `schedule-add.ps1`/`schedule-remove.ps1` belong to the retired city run
+  ([design/legacy-city-run.md](design/legacy-city-run.md)).
 
 ## 2. A healthy day
 
@@ -96,7 +97,6 @@ log can be a no-op; the proof of a publish is `uploaded D` in site.log.
 - `day D: the world's notes end at ... and no newer notes dump is in the store yet; done for now`
 - `another run holds ...RUNNING (...): not starting`
 - `not now: ... No STOPPED written, ...; the next run resumes the day at its gate` (not enough memory for the gate)
-- the monthly planet job still "Running" after 8 h
 
 ## 3. Stopping, holding, resuming
 
@@ -118,7 +118,7 @@ PAUSE has been tested through mocks only, not through the real task.
 
 **To start a run by hand:** `schtasks /Run /TN kk-SCOpenQuests-planetstore` (same command, same 12 h limit). Or from the
 repo root, detached: `python tools/stream/planet_store_day.py [--max-days N] [--no-wait] [--console]`; `--no-wait`
-skips the start-up waits (inputs lock 1 h, the monthly job 8 h, the dead city run 3 h). A start beside a live run
+skips the start-up waits (inputs lock 1 h, the dead city run 3 h). A start beside a live run
 refuses by itself.
 
 **To resume after a stop:**
@@ -359,7 +359,8 @@ pools with `WORLD_FILE_POOL=1`; the engine's area index with `-Dopenquests.areaI
   Its line saying `run.py update` publishes is out of date: `run.py site` does.
 - **Checks against StreetComplete:** `tools/oracle_check.py` and `tools/app_check.py`, by hand, not scheduled
   ([design/topics/checking-counts-against-streetcomplete.md](design/topics/checking-counts-against-streetcomplete.md)).
-- **The planet history file** (rare; its task is disabled): `osm-extracts fetch planet-history --download` (about 155 GB,
+- **The planet history file** (rare, on demand; nothing refreshes it since the planet job went on 12-03):
+  `osm-extracts fetch planet-history --download` (about 155 GB,
   resumable: run the same command again). A recut of the store from it takes about 1 h 45 min and peaks about 287 GiB of
   disk; there is no store between the delete and "scut done".
 
@@ -383,7 +384,7 @@ From the repo root.
 | `python tools/detach.py <log> <cwd> <cmd...>` | starts a command fully detached: anything past a session's 2 h background limit | — |
 | `tools/overture_release.py ...`, `tools/overture_switch.py ...` | the Overture release and switch (section 6) | `adopt` prints what to commit |
 
-Legacy commands (`download`, `count`, `backfill`, `update`, `planet`) are in
+Legacy commands (`download`, `count`, `backfill`, `update`; `planet` was removed 12-03) are in
 [design/legacy-city-run.md](design/legacy-city-run.md).
 
 ## 8. Switches
@@ -398,7 +399,7 @@ Legacy commands (`download`, `count`, `backfill`, `update`, `planet`) are in
 | `SCOQ_ROOM_SIZED=0` | fixed engine heaps (the pre-11-26 rule) |
 | `SCOQ_HEAP_WAIT_MINUTES` | how long the engine room and the gate wait for memory, 60 |
 | `TILESTORE_READ_INDEX=load`, `TILESTORE_READ_PAYLOADS=serial` | read by the `tilestore` binary itself, not the loop: every `read` loads its indexes whole and reads its payloads one after another in key order, as before 12-03 (`--index`, `--payloads`); unset is mapped and ordered; the PBFs are the same bytes |
-| `SCOQ_READ_BLOBS=zlib1\|raw` | tier 2's reads write their PBF with zlib level 1 blobs, or blobs not deflated (`tilestore read --blobs`; larger files until each group's engine has run); unset or `zlib6` is the default and passes nothing, so an older binary still works; any other value stops the run at its start |
+| `SCOQ_READ_BLOBS=zlib6\|raw` | tier 2's reads write their PBF's blobs at zlib level 1 when unset (the default since 2026-12-05, `tilestore read --blobs zlib1`; larger files until each group's engine has run, the same rows); `zlib6` passes nothing (the old default, the same bytes as before the flag); `raw` writes blobs not deflated; any other value stops the run at its start |
 | `data/world.json` | which world is live; `adopt` flips it |
 | `data/inputs.lock`, `data/pipeline.lock` | pid locks of `inputs` and of `history`/deploy; a stale one is cleared by the next run |
 | `data/site-deployed.json` | the last deploy's trees; deleting it forces a deploy |
@@ -418,7 +419,7 @@ jbr otherwise), while the gate's engines (`run.engine_env`) and `overture_switch
 | W`files/`, `plan.json`, `places.json`, `world.json` | the live world | **never** |
 | W`days/<D>/gate.json` | what makes a day "gated" for publish, facts and backup | **never**; daily data is kept |
 | W`days/<D>/{day,engines,steps,qos}.json`, `cores.csv` | the day's record; heaps are sized from `engines.json` | never |
-| `.scratch/planet/world-places/files/*/cells`, `geo/` | world-1101's cell boundaries | not before 12-02's day passes its gate on world-2026-11-18.0 (world-1101 is the rollback until then) |
+| `.scratch/planet/world-1101/counts/`, `days/` | the old world's counted days; the rest of it was deleted 12-16 | no |
 | `.scratch/planet/diffs-keep/` | every daily diff, hard-linked so osm-extracts' prune can't take them | no |
 | `.scratch/world-publish/work/bucket.json` | what sc-data holds | no: losing it means a full re-upload |
 | `data/place-ids/registry.tsv.gz` | the only copy of the place ids | **never** |

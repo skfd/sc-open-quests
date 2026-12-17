@@ -7,11 +7,14 @@ byte to its own file in [design/topics/](design/topics/); each line below keeps 
 code comment citing `DESIGN.md, "<heading>"` still finds its topic here. A cited phrase that is not a heading:
 `grep -rn '<phrase>' design/topics/`. A new decision gets its own topic file and a line here.
 
+How the design got here, stage by stage, with diagrams and the dos and don'ts walked:
+[design/architecture-history.md](design/architecture-history.md) (2026-12-05).
+
 ## Topics
 
 - The one idea → [design/topics/the-one-idea.md](design/topics/the-one-idea.md)
-- Do → [design/topics/do.md](design/topics/do.md)
-- Don't → [design/topics/dont.md](design/topics/dont.md)
+- Do (rewritten as today's rules 2026-12-05) → [design/topics/do.md](design/topics/do.md)
+- Don't (rewritten 2026-12-05) → [design/topics/dont.md](design/topics/dont.md)
 - Decisions (agreed 2026-10-11) → [design/topics/decisions.md](design/topics/decisions.md)
 - Spike result (2026-10-11) → [design/topics/spike-result.md](design/topics/spike-result.md)
 - Engine (milestone 1, 2026-10-11) → [design/topics/engine.md](design/topics/engine.md)
@@ -19,7 +22,7 @@ code comment citing `DESIGN.md, "<heading>"` still finds its topic here. A cited
 - Area quests (2026-10-12, decided while the owner was away) → [design/topics/area-quests.md](design/topics/area-quests.md)
 - Country-metadata quests (2026-10-12) → [design/topics/country-metadata-quests.md](design/topics/country-metadata-quests.md)
 - Area unit: the whole city (2026-10-12) → [design/topics/area-unit-the-whole-city.md](design/topics/area-unit-the-whole-city.md)
-- Monthly history from the planet history file (2026-10-12) → [design/topics/monthly-history-from-the-planet-history-file.md](design/topics/monthly-history-from-the-planet-history-file.md)
+- Monthly history from the planet history file (2026-10-12) → [design/topics/monthly-history-from-the-planet-history-file.md](design/topics/monthly-history-from-the-planet-history-file.md) (on demand only since 2026-12-03)
 - Notes (2026-10-12, decided while the owner was away) → [design/topics/notes.md](design/topics/notes.md)
 - Resurvey settings, "show all notes" and tile grids (2026-10-13) → [design/topics/resurvey-settings-show-all-notes-and-tile-grids.md](design/topics/resurvey-settings-show-all-notes-and-tile-grids.md)
 - Site look: StreetComplete's own (2026-10-13) → [design/topics/site-look-streetcompletes-own.md](design/topics/site-look-streetcompletes-own.md)
@@ -35,12 +38,12 @@ code comment citing `DESIGN.md, "<heading>"` still finds its topic here. A cited
 - Pipeline: shared extracts and one notes pass (2026-10-24) → [design/topics/pipeline-shared-extracts-and-one-notes-pass.md](design/topics/pipeline-shared-extracts-and-one-notes-pass.md)
 - Engine: ready for any country (2026-10-24) → [design/topics/engine-ready-for-any-country.md](design/topics/engine-ready-for-any-country.md)
 - Engine heap: what the machine can spare (2026-10-24) → [design/topics/engine-heap-what-the-machine-can-spare.md](design/topics/engine-heap-what-the-machine-can-spare.md)
-- Weekly planet job (2026-10-24) → [design/topics/weekly-planet-job.md](design/topics/weekly-planet-job.md)
-- Planet job: monthly while nothing counts from it (2026-10-30) → [design/topics/planet-job-monthly-while-nothing-counts-from-it.md](design/topics/planet-job-monthly-while-nothing-counts-from-it.md)
+- Weekly planet job (2026-10-24) → [design/topics/weekly-planet-job.md](design/topics/weekly-planet-job.md) (archived 2026-12-03)
+- Planet job: monthly while nothing counts from it (2026-10-30) → [design/topics/planet-job-monthly-while-nothing-counts-from-it.md](design/topics/planet-job-monthly-while-nothing-counts-from-it.md) (archived 2026-12-03)
 - World: a seeded bar plus requests (2026-10-30) → [design/topics/world-a-seeded-bar-plus-requests.md](design/topics/world-a-seeded-bar-plus-requests.md)
 - Current clips in osm-extracts (2026-10-31) → [design/topics/current-clips-in-osm-extracts.md](design/topics/current-clips-in-osm-extracts.md)
 - The first European cities: ranked by StreetComplete changesets (2026-10-31) → [design/topics/the-first-european-cities-ranked-by-streetcomplete.md](design/topics/the-first-european-cities-ranked-by-streetcomplete.md)
-- The planet job, monthly, with clips (2026-10-31, on branch `europe`) → [design/topics/the-planet-job-monthly-with-clips.md](design/topics/the-planet-job-monthly-with-clips.md)
+- The planet job, monthly, with clips (2026-10-31, on branch `europe`) → [design/topics/the-planet-job-monthly-with-clips.md](design/topics/the-planet-job-monthly-with-clips.md) (archived 2026-12-03)
 - Repin to StreetComplete v64.1 (2026-11-03) → [design/topics/repin-to-streetcomplete-v64-1.md](design/topics/repin-to-streetcomplete-v64-1.md)
 - Only quests the app had then (2026-11-03) → [design/topics/only-quests-the-app-had-then.md](design/topics/only-quests-the-app-had-then.md)
 - The city picker (2026-11-06) → [design/topics/the-city-picker.md](design/topics/the-city-picker.md)
@@ -135,3 +138,5 @@ code comment citing `DESIGN.md, "<heading>"` still finds its topic here. A cited
 - Checking our counts against StreetComplete: three questions, three checks (2026-11-28; owner: "c") → [design/topics/checking-counts-against-streetcomplete.md](design/topics/checking-counts-against-streetcomplete.md)
 - Documentation for contributors (2026-12-01; owner: "both, layered", Mermaid) → [design/topics/documentation-for-contributors.md](design/topics/documentation-for-contributors.md)
 - Engine fixes ride the monthly reseed (2026-12-01; owner: "Ride the monthly reseed"; the guard not built) → [design/topics/engine-fixes-ride-the-monthly-reseed.md](design/topics/engine-fixes-ride-the-monthly-reseed.md)
+- Speed after release 1: the build plan (2026-12-03; owner: "record and plan the build", then "ok go ahead with build"; what is built: "As of" below) → [design/topics/speed-after-release-1-the-build-plan.md](design/topics/speed-after-release-1-the-build-plan.md)
+- The world's monthly backfill: how it is built (2026-12-16, release 2; owner: monthly, the latest SC version, one trimmed cut in January) → [design/topics/the-worlds-monthly-backfill.md](design/topics/the-worlds-monthly-backfill.md)

@@ -94,17 +94,17 @@ class RectToCellTest(unittest.TestCase):
             self.assertEqual(got, [["f2c3-0", "f2c3-1"], ["f2c4-0"], ["f10c0-0"]])
 
     def test_the_reads_blob_switch(self):
-        """SCOQ_READ_BLOBS: nothing passed for unset, empty or zlib6 (a binary from before --blobs still works); zlib1
-        and raw passed; anything else refused with the value named"""
-        for v in (None, "", " ", "zlib6"):
-            self.assertEqual(WD.read_blobs({} if v is None else {"SCOQ_READ_BLOBS": v}), [])
-        self.assertEqual(WD.read_blobs({"SCOQ_READ_BLOBS": "zlib1"}), ["--blobs", "zlib1"])
+        """SCOQ_READ_BLOBS: unset or empty means zlib1 (the default since 2026-12-05); zlib6 passes nothing (the old
+        behaviour); zlib1 and raw passed; anything else refused with the value named"""
+        for v in (None, "", " ", "zlib1"):
+            self.assertEqual(WD.read_blobs({} if v is None else {"SCOQ_READ_BLOBS": v}), ["--blobs", "zlib1"])
+        self.assertEqual(WD.read_blobs({"SCOQ_READ_BLOBS": "zlib6"}), [])
         self.assertEqual(WD.read_blobs({"SCOQ_READ_BLOBS": "raw"}), ["--blobs", "raw"])
         for v in ("1", "RAW", "zlib9", "none"):
             with self.assertRaises(SystemExit) as e:
                 WD.read_blobs({"SCOQ_READ_BLOBS": v})
             self.assertIn(f"SCOQ_READ_BLOBS={v!r}", str(e.exception))
-            self.assertIn("zlib1 or raw", str(e.exception))
+            self.assertIn("zlib1 (the default), zlib6 (the old default) or raw", str(e.exception))
 
 
 def poly(w, s, e, n):

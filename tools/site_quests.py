@@ -20,6 +20,7 @@ sys.path.insert(0, str(ROOT))
 import run  # noqa: E402
 
 BASE = ROOT / "config" / "site-quests.json"
+REGISTRY = ROOT / "data" / "quests"   # v<SC>.json, the registry dumps (tools/sc-harness), with each quest's ordinal
 
 
 def enabled_in(countries: dict, codes: list[str]) -> bool:
@@ -59,9 +60,38 @@ def base(path: Path = BASE, archive: Path | None = None) -> dict:
     return without_status(best)
 
 
-def document(doc: dict, cities: list[dict]) -> dict:
+def ordinals(sc_version: str | None, registry: Path = REGISTRY) -> dict[str, int]:
+    """Quest name -> its ordinal in StreetComplete's QuestTypesRegistry.kt, from that exact version's dump.
+
+    The ordinal is what SC's preset links count in (`q`, a base-36 number whose bit i is the quest of ordinal i); it
+    is fixed in the registry and has gaps, and is not `order`. No dump for the version: {} (no quest gets one, never
+    another version's).
+    """
+    path = registry / f"v{sc_version}.json"
+    if not sc_version or not path.exists():
+        return {}
+    return {q["name"]: q["ordinal"] for q in run.read_json(path)["quests"] if q.get("ordinal") is not None}
+
+
+def with_ordinal(quest: dict, known: dict[str, int]) -> dict:
+    """The quest with `ordinal` after `order`, or without one if its name is not in `known`."""
+    out = {}
+    for k, v in quest.items():
+        if k == "ordinal":
+            continue
+        out[k] = v
+        if k == "order" and quest["name"] in known:
+            out["ordinal"] = known[quest["name"]]
+    if quest["name"] in known and "ordinal" not in out:
+        out["ordinal"] = known[quest["name"]]
+    return out
+
+
+def document(doc: dict, cities: list[dict], registry: Path = REGISTRY) -> dict:
     cities = sorted(cities, key=lambda c: c["id"])
-    return {**doc, "quests": [{**q, "status": {c["id"]: status(q, c) for c in cities}} for q in doc["quests"]]}
+    known = ordinals(doc.get("scVersion"), registry)
+    return {**doc, "quests": [{**with_ordinal(q, known), "status": {c["id"]: status(q, c) for c in cities}}
+                              for q in doc["quests"]]}
 
 
 def widget_document(doc: dict) -> dict:
@@ -69,7 +99,8 @@ def widget_document(doc: dict) -> dict:
 
     A Scriptable widget run is ended by iOS while it takes in quests.json (the owner's phone, 2026-12-01). `names` in
     the list's order; `on`, the indices of the quests on by default; `notCounted`, for every city, the indices of the
-    quests whose status there is not "counted".
+    quests whose status there is not "counted"; `ordinals`, parallel to `names`, each quest's ordinal in SC's registry
+    (null where unknown), which decodes a StreetComplete preset link (DATA-FORMAT.md).
     """
     quests = doc["quests"]
     cities = sorted({c for q in quests for c in q.get("status", {})})
@@ -77,6 +108,7 @@ def widget_document(doc: dict) -> dict:
         "schema": 1,
         "scVersion": doc.get("scVersion"),
         "names": [q["name"] for q in quests],
+        "ordinals": [q.get("ordinal") for q in quests],
         "on": [i for i, q in enumerate(quests) if not q.get("defaultDisabled")],
         "notCounted": {c: [i for i, q in enumerate(quests) if q.get("status", {}).get(c) != "counted"] for c in cities},
     }

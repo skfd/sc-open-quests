@@ -84,6 +84,31 @@ class CountsTest(unittest.TestCase):
         c, s = C.expand(codes, sums, sets, 3)
         got = {int(k): int(v[0]) for k, v in zip(c, s)}
         self.assertEqual(got, {0 * 3 + 0: 5, 1 * 3 + 0: 12, 2 * 3 + 0: 7, 1 * 3 + 2: 1, 2 * 3 + 2: 1})
+        for piece in (1, 2, 4, 10**9):
+            c2, s2 = C.expand(codes, sums, sets, 3, piece_rows=piece)
+            self.assertTrue(np.array_equal(c, c2) and np.array_equal(s, s2), piece)
+
+    def test_expand_in_pieces_is_the_whole(self):
+        """random sets (some empty, a part in many), codes sorted or not: every piece size gives the arrays of the
+        expansion in one go, dtype included"""
+        rng = np.random.default_rng(7)
+        for trial in range(30):
+            n_parts, n_q = int(rng.integers(1, 40)), int(rng.integers(1, 7))
+            sets = [tuple(sorted(rng.choice(n_parts, int(rng.integers(0, min(6, n_parts) + 1)), replace=False)))
+                    for _ in range(int(rng.integers(1, 25)))]
+            n = int(rng.integers(0, 120))
+            codes = np.unique(rng.integers(0, len(sets) * n_q, n)).astype(np.int64)
+            sums = rng.integers(0, 50, (len(codes), len(C.MEASURES))).astype(np.int64)
+            want = C.expand_whole(codes, sums, sets, n_q)
+            for piece in (1, 3, 17, 10**9):
+                got = C.expand(codes, sums, sets, n_q, piece_rows=piece)
+                self.assertEqual((got[0].dtype, got[1].dtype), (want[0].dtype, want[1].dtype))
+                self.assertTrue(np.array_equal(got[0], want[0]) and np.array_equal(got[1], want[1]),
+                                (trial, piece))
+            if len(codes) > 1:
+                o = rng.permutation(len(codes))
+                got = C.expand(codes[o], sums[o], sets, n_q, piece_rows=5)
+                self.assertTrue(np.array_equal(got[0], want[0]) and np.array_equal(got[1], want[1]))
 
     def test_seed_and_counts(self):
         with tempfile.TemporaryDirectory() as t:

@@ -1,5 +1,12 @@
 ## The planet job, monthly, with clips (2026-10-31, on branch `europe`)
 
+**Archived 2026-12-03 (owner: the planet job is not needed).** The world dailies replaced the city run, and a
+planet history file can still be fetched on demand (`osm-extracts fetch planet-history`, `osm-extracts recut`;
+`tools/backfill_history.py` for the months). Removed that day: `run.py planet`, `backfill_history.weekly()`, the task `kk-SCOpenQuests-planet` with
+`schedule-planet-*.ps1`, and the world loop's wait of up to 8 h for it. Still true below: the months of a
+clip's regions share one slice (`backfill_history.py months`), and osm-extracts' container names. What follows is history, kept as written.
+[journal/2026-12-03-the-planet-job-archived.md](../../journal/2026-12-03-the-planet-job-archived.md)
+
 - **`run.py planet`** replaces `weekly`, which stays as its old name. The task is renamed too: from
   `kk-SCOpenQuests-weekly` to `kk-SCOpenQuests-planet`, with its log in `logs/planet.log`. The steps:
   `fetch planet-history`, then `osm-extracts recut`, then the months each clip region lacks, from the
