@@ -195,3 +195,9 @@ rows brings it to about 111.
 **Confirmed (owner, 12-16 21:19):** told that the backfill, settled as monthly and counted whole, uses almost none of the
 ported steps, so that the port speeds only the daily run: "and afyer finish the port we will measure some more". So the port
 is finished first, then measured again.
+
+**`notes_table` and `open_keys` ported (12-16 21:35, branch `rust-world-day`):** `tilestore notekeys` reads the clip
+itself, on all threads, and keeps no table. 12-16's clip (5,497,702 notes) at four clocks: the same arrays as Python's,
+4.7 s (Python's `open_keys` alone 16.3 s with its cached table). It runs in the 12-17 shadow. The branch's suite: 603 passed,
+2 failed beside the running group proof (`test_qos`, which wants 80% of a core; passes when the machine is free). Left of
+the port: the main loop (`tilestore day`) and the glue listed with it in the topic's §8.

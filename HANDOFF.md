@@ -55,7 +55,7 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   uses about 111, ends by 14:15, then watches the live day; results in the worktree's `.scratch/shadow-out/2026-12-17/`
   (`report.json` about 17:45). If `.scratch/rust-shadow` is there after 14:20, delete it (hard links); a HOLD naming
   shadowday.py means live files changed: look first. Delete the task after.
-  Order: 1. a whole shadow day with the engine files left to Python; 2. `notes_table` with `open_keys`, then the main loop, by the topic below; 3. whole shadow days
+  Order: 1. a whole shadow day with the engine files left to Python; 2. the main loop, by the topic below (`notes_table` and `open_keys` done 12-16); 3. whole shadow days
   with equal results (at least 130 GiB above the 48 floor free at the start); 4. the merge. **Merged only once the whole
   world day is in Rust (owner, 11-28)**. Keep `.scratch/r1/eu`; the worktree's `.scratch` holds junctions into main's
   (`r1`, `world-places`): unlink them, never delete through them. What is left of the port:
