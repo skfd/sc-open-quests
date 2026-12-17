@@ -76,9 +76,12 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   the Berlin count from a trimmed file), `world-months-site` (the site's months). Heavy work only until 12-17 11:15, then
   again after the publish; 170 GiB free left for the shadow day. If restarted: read the branches' logs; the design is
   [design/topics/the-worlds-monthly-backfill.md](design/topics/the-worlds-monthly-backfill.md).
-- **Speed steps 3 to 5 (Next 10): step 3 due 12-17 after the publish, then one an evening (as of 12-16 22:45).** Their
-  branches are from 12-03: merge main in, rebuild, run each proof again before installing. Agree the evening with the
-  Rust session first (`engine-inline-boxes` wants the same slot).
+- **Speed steps 3 to 5 (Next 10), one an evening after the publish (as of 12-16 22:50):** 12-17 belongs to
+  `engine-inline-boxes`; then step 3 on 12-18, step 4 on 12-19, step 5 on 12-20. Their branches are from 12-03: merge main
+  in, rebuild, run each proof again first. Step 3: merged and built (768bcdc9b, worktree `../sc-open-quests-speed`, 16
+  tests pass), its proof runs again now (`.scratch/speed/read-order-1216/`, `rehearsal.log` and `planet.log`: every line
+  must say EQUAL). Step 5's proof is void once `engine-inline-boxes` is in: run it against that engine. The reminder
+  for 12-18 18:23 lives only in the session "World monthly backfill plan"; if that is gone, the next session installs.
 
 ## Waiting on the owner
 
