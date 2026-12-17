@@ -201,3 +201,22 @@ itself, on all threads, and keeps no table. 12-16's clip (5,497,702 notes) at fo
 4.7 s (Python's `open_keys` alone 16.3 s with its cached table). It runs in the 12-17 shadow. The branch's suite: 603 passed,
 2 failed beside the running group proof (`test_qos`, which wants 80% of a core; passes when the machine is free). Left of
 the port: the main loop (`tilestore day`) and the glue listed with it in the topic's §8.
+
+## The small engine files gone: proven equal on the planet's 127 groups (12-16 21:16-22:16)
+
+Branch `engine-inline-boxes` (owner, 12-16: "Build it, ask before install"): `cities.json` holds each rectangle's box and the
+places of its parts in its cell's registry; the engine (Cities.kt) takes a city without "boundary" so, and reads one with it as
+before. `SCOQ_INLINE_BOXES=0` writes the files again. `tilecheck/inlineproof.py`, 12-16's 307,734 rectangles on generation 45,
+every group counted by the live engine over files and by the new one without, on the same map data:
+
+- **58,038,814 rows with their place sets equal in all 127 groups**, and the snapshots. (One, f9, named another commit: main was
+  committed to between its two runs; run eight times more, all equal.) An engine numbers its place sets as its threads
+  meet them, the live one against itself too, so the rows are compared as the day reads them, not byte for byte.
+- Writing: 13 s against 360 here (183 and 344 in the trials before; 232 in the live day).
+- Engines: 4,337 s summed against 4,765, four at a time; their start 235 against 587. One date; a day does two. The live
+  12-16 day spent 1,644 s summed on opening and parsing these files over both, more than here.
+- So about 7 minutes a day: 3.7 of writing, 1.8 a date of engines by the clock; not measured in a whole day.
+- Tests: Python 554 passed, 3 skipped; engine 121, none failed, 4 skipped.
+
+Install (the owner's word first): merge to main and `installDist`, between days. The port's `engfiles.rs` then follows the
+same form.
