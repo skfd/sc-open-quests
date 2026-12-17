@@ -164,10 +164,12 @@ def count_files(paths: list[Path], dtype, clock_min: int, sets: list[tuple[int, 
     return codes, sums
 
 
-def write(out: Path, codes: np.ndarray, sums: np.ndarray, n_quests: int, clock: str, quests: list[str], parts: list[str]):
+def write(out: Path, codes: np.ndarray, sums: np.ndarray, n_quests: int, clock: str, quests: list[str], parts: list[str],
+          measures: list[str] = MEASURES, head: dict | None = None):
+    """`measures` names the columns of `sums`; `head`: more keys of counts.json, after the clock (a month's)"""
     out.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(out / "counts.npz", part=(codes // n_quests).astype(np.uint32), quest=(codes % n_quests).astype(np.uint16), m=sums)
-    (out / "counts.json").write_text(json.dumps({"clock": clock, "measures": MEASURES, "quests": quests, "parts": parts}),
+    (out / "counts.json").write_text(json.dumps({"clock": clock, **(head or {}), "measures": measures, "quests": quests, "parts": parts}),
                                      encoding="utf-8")
 
 
