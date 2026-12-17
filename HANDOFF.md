@@ -70,7 +70,20 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   `../sc-open-quests-place-ids` (branch `place-ids`, merged), `../sc-open-quests-rust-day` (`rust-world-day`). Leave
   all four.
 
+- **The backfill's parts are being built (as of 12-16 22:45; owner, 22:31: "work autonomously to do all those").** Three
+  agents of the session "World monthly backfill plan", each on its own branch, none merged: `sc-v65.1` (the repin; stays
+  on its branch until the 01-01 gap, since a new quests file on main stops the loop), `world-months` (the driver, with
+  the Berlin count from a trimmed file), `world-months-site` (the site's months). Heavy work only until 12-17 11:15, then
+  again after the publish; 170 GiB free left for the shadow day. If restarted: read the branches' logs; the design is
+  [design/topics/the-worlds-monthly-backfill.md](design/topics/the-worlds-monthly-backfill.md).
+- **Speed steps 3 to 5 (Next 10): step 3 due 12-17 after the publish, then one an evening (as of 12-16 22:45).** Their
+  branches are from 12-03: merge main in, rebuild, run each proof again before installing. Agree the evening with the
+  Rust session first (`engine-inline-boxes` wants the same slot).
+
 ## Waiting on the owner
+
+- **Who downloads the planet history in January? (as of 12-16 22:45)** Piped through the trim it never lies on the disk
+  (171 GB saved), but then osm-extracts needs a streaming fetch, or this project downloads once by itself.
 
 - **StreetComplete v65.1 is out (12-16; issue 6):** the repin rides the 01-01 switch, so it has to be built before then
   ([REPIN.md](REPIN.md), about half a day) (as of 12-16 18:50).
