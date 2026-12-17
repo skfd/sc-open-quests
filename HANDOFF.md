@@ -51,12 +51,19 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   not proven on the planet. Prepare to the end of tier 2's recount: **Rust 7,687 s, Python 7,199**; the engine files
   alone 2,222 against 232 (tested alone 37 s against 18, not by `engfiles`' own code; the rest not explained); the rest 5,465 against 6,967. Peak memory outside the engines 20.6 GiB
   against 29.0.
+  **Second shadow day 12-17 11:26 (owner, 12-16 18:50; task `kk-SCOpenQuests-rustshadow`)**: needs 165 GiB free to start,
+  uses about 111, ends by 14:15, then watches the live day; results in the worktree's `.scratch/shadow-out/2026-12-17/`
+  (`report.json` about 17:45). If `.scratch/rust-shadow` is there after 14:20, delete it (hard links); a HOLD naming
+  shadowday.py means live files changed: look first. Delete the task after.
   Order: 1. a whole shadow day with the engine files left to Python; 2. `notes_table` with `open_keys`, then the main loop, by the topic below; 3. whole shadow days
   with equal results (at least 130 GiB above the 48 floor free at the start); 4. the merge. **Merged only once the whole
   world day is in Rust (owner, 11-28)**. Keep `.scratch/r1/eu`; the worktree's `.scratch` holds junctions into main's
   (`r1`, `world-places`): unlink them, never delete through them. What is left of the port:
   [design/topics/the-world-loop-in-rust-what-it-must-keep.md](design/topics/the-world-loop-in-rust-what-it-must-keep.md) §8.
   [journal/2026-12-16-the-rust-port-measured.md](journal/2026-12-16-the-rust-port-measured.md)
+- **The 613,000 small engine files removed: being built (as of 12-16 18:55; owner: "Build it, ask before install").** Branch
+  `engine-inline-boxes`, worktree `.claude/worktrees/engine-inline-boxes`, from main: rectangles' boxes and parts from
+  `cities.json`. Nothing of it goes live before the owner has seen equal counts and the numbers.
 - **Worktrees (as of 11-30):** `.claude/worktrees/agent-a9b152efd4c2e1246` (P3's; its rehearsal data deleted 12-03), `.claude/worktrees/agent-ac85a897205a71a0d` (`gate-beyond-europe`, merges after 12-01),
   `../sc-open-quests-place-ids` (branch `place-ids`, merged), `../sc-open-quests-rust-day` (`rust-world-day`). Leave
   all four.
