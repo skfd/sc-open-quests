@@ -1,7 +1,8 @@
 """Tier 2's groups of the world's last day counted twice from the same map data: by the live engine over a boundary and a
 parts file for each rectangle, and by this checkout's engine over the rectangles within cities.json. The engines' rows
 with their place sets must be equal as the day reads them (same_rows), and the snapshots but for their seconds and the commit they name; what
-differs in the raw files is listed. --control runs the live engine on the files twice instead: what differs by itself.
+differs in the raw files is listed. --control runs the live engine on the files twice instead: what differs by itself. --old-form runs this checkout's engine on the files against the live engine (what an install
+changes for files written before it); --only names the groups; each side's peak heap is kept.
 
   python tools/stream/tilecheck/inlineproof.py [--groups N] [--workers 4] [--stop HH:MM]
 
@@ -93,6 +94,8 @@ def main():
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--stop", default="")
     ap.add_argument("--control", action="store_true")
+    ap.add_argument("--old-form", action="store_true")
+    ap.add_argument("--only", default="")
     a = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     t_stop = time.time() + 12 * 3600
@@ -118,11 +121,16 @@ def main():
         log(f"{name}: written in {secs[name]} s; {cf.stat().st_size / 1e6:.0f} MB of cities.json; {st}")
     assert list(gs["files"]) == list(gs["inline"])
     ids = list(gs["files"])[:: max(1, len(gs["files"]) // a.groups) if a.groups else 1]
+    if a.only:
+        ids = [g for g in a.only.split(",") if g in gs["files"]]
     log(f"{len(ids)} of {len(gs['files'])} groups; generation {gen} at {clock}")
     engines = {"files": MAIN / BIN, "inline": MAIN / BIN if a.control else ROOT / BIN}
     if a.control:
         gs["inline"], dirs["inline"] = gs["files"], dirs["files"]
         log("CONTROL: both sides are the live engine on the files")
+    if a.old_form:
+        gs["inline"], dirs["inline"] = gs["files"], dirs["files"]
+        log("OLD FORM: the live engine and this checkout's on the same files")
     total = {"files": 0.0, "inline": 0.0}
     bad, done = [], 0
 
@@ -146,6 +154,7 @@ def main():
             txt = (out / "engine.log").read_text(encoding="utf-8", errors="replace")
             m = re.search(r"timing: startup: (.*)", txt)
             sec[side + " startup"] = m.group(1) if m else ""
+            sec[side + " heap MB"] = max((int(x) for x in re.findall(r"peak heap \(sum of pool peaks\) (\d+) MB", txt)), default=None)
         d = differing(got["files"], got["inline"])
         equal, rows = same_rows(*(OUT / "runs" / gid / s / "state.bin" for s in ("files", "inline")))
         snap = [x for x in d if x.startswith("out/") and not x.endswith((":runSeconds", ":engineCommit"))]
@@ -154,10 +163,10 @@ def main():
             for s in total:
                 total[s] += sec[s]
             with open(OUT / "result.jsonl", "a", encoding="utf-8", newline="\n") as f:
-                f.write(json.dumps({"group": gid, "rows": rows, "rowsEqual": equal, "snapshotDiffers": snap, "rawDiffers": d, "control": a.control, "files": len(got["files"]), **sec}) + "\n")
+                f.write(json.dumps({"group": gid, "rows": rows, "rowsEqual": equal, "snapshotDiffers": snap, "rawDiffers": d, "control": a.control, "oldForm": a.old_form, "files": len(got["files"]), **sec}) + "\n")
             if not equal or snap:
                 bad.append(gid)
-        log(f"{gid}: files {sec['files']} s, inline {sec['inline']} s; {rows:,} rows, equal {equal}; snapshot differs {snap[:5]}; {done} done")
+        log(f"{gid}: files {sec['files']} s, inline {sec['inline']} s; heap MB {sec['files heap MB']} / {sec['inline heap MB']}; {rows:,} rows, equal {equal}; snapshot differs {snap[:5]}; {done} done")
         shutil.rmtree(OUT / "runs" / gid, ignore_errors=True)
         pbf.unlink()
 
