@@ -61,9 +61,10 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   (`r1`, `world-places`): unlink them, never delete through them. What is left of the port:
   [design/topics/the-world-loop-in-rust-what-it-must-keep.md](design/topics/the-world-loop-in-rust-what-it-must-keep.md) §8.
   [journal/2026-12-16-the-rust-port-measured.md](journal/2026-12-16-the-rust-port-measured.md)
-- **The 613,000 small engine files removed: built and proven, not installed (as of 12-16 22:20).** Branch `engine-inline-boxes`,
-  worktree `.claude/worktrees/engine-inline-boxes`: equal rows in all 127 groups of 12-16; about 7 minutes a day. Install only
-  on the owner's word, between days: merge to main, `installDist` in main's `engine/`; way back `SCOQ_INLINE_BOXES=0`.
+- **The 613,000 small engine files removed: built and proven; goes live 12-17 in the evening (owner, 12-16 about 22:25).** Branch `engine-inline-boxes`,
+  worktree `.claude/worktrees/engine-inline-boxes`: equal rows in all 127 groups of 12-16; about 7 minutes a day. After
+  12-17's day has published and the Rust comparison is done: merge to main, the engine's data-bound tests there (4 skipped
+  in the worktree), `installDist` in main's `engine/`, stop if any fails; first day 12-18; way back `SCOQ_INLINE_BOXES=0`.
   [journal/2026-12-16-the-rust-port-measured.md](journal/2026-12-16-the-rust-port-measured.md)
 - **Worktrees (as of 11-30):** `.claude/worktrees/agent-a9b152efd4c2e1246` (P3's; its rehearsal data deleted 12-03), `.claude/worktrees/agent-ac85a897205a71a0d` (`gate-beyond-europe`, merges after 12-01),
   `../sc-open-quests-place-ids` (branch `place-ids`, merged), `../sc-open-quests-rust-day` (`rust-world-day`). Leave
