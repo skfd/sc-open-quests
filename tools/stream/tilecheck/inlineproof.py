@@ -1,6 +1,6 @@
 """Tier 2's groups of the world's last day counted twice from the same map data: by the live engine over a boundary and a
 parts file for each rectangle, and by this checkout's engine over the rectangles within cities.json. The engines' rows
-with their place sets must be equal as the day reads them (same_rows), and the snapshots but for their seconds; what
+with their place sets must be equal as the day reads them (same_rows), and the snapshots but for their seconds and the commit they name; what
 differs in the raw files is listed. --control runs the live engine on the files twice instead: what differs by itself.
 
   python tools/stream/tilecheck/inlineproof.py [--groups N] [--workers 4] [--stop HH:MM]
@@ -148,7 +148,7 @@ def main():
             sec[side + " startup"] = m.group(1) if m else ""
         d = differing(got["files"], got["inline"])
         equal, rows = same_rows(*(OUT / "runs" / gid / s / "state.bin" for s in ("files", "inline")))
-        snap = [x for x in d if x.startswith("out/") and not x.endswith(":runSeconds")]
+        snap = [x for x in d if x.startswith("out/") and not x.endswith((":runSeconds", ":engineCommit"))]
         with lock:
             done += 1
             for s in total:
