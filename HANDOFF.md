@@ -53,13 +53,10 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   not proven on the planet. Prepare to the end of tier 2's recount: **Rust 7,687 s, Python 7,199**; the engine files
   alone 2,222 against 232 (tested alone 37 s against 18, not by `engfiles`' own code; the rest not explained); the rest 5,465 against 6,967. Peak memory outside the engines 20.6 GiB
   against 29.0.
-  **Rehearsal of the second shadow day, started 12-16 22:51** (`shadowday.py dry`, ends itself by 03:00; its log
-  `.scratch/shadow-out/2026-12-17-dry/shadow.log` in the worktree). `sc-open-quests-rust-day` stays as it is, no edits or builds,
-  until the 12-17 watcher has ended, except to mend what the rehearsal finds.
-  **Second shadow day 12-17 11:26 (owner, 12-16 18:50; task `kk-SCOpenQuests-rustshadow`)**: needs 165 GiB free to start,
-  uses about 111, ends by 14:15, then watches the live day; results in the worktree's `.scratch/shadow-out/2026-12-17/`
-  (`report.json` about 17:45). If `.scratch/rust-shadow` is there after 14:20, delete it (hard links); a HOLD naming
-  shadowday.py means live files changed: look first. Delete the task after.
+  **No second shadow day yet (as of 12-17 14:20):** the PC crashed 12-16 23:03 (bugcheck 0x119, video) during its rehearsal; the
+  copy left behind made the 12-17 11:26 run refuse. It is deleted, the live store and world are untouched. The watcher measures
+  the live 12-17 day's memory; then delete task `kk-SCOpenQuests-rustshadow`. A new date needs the owner's word. Before it:
+  `shadowday.py all` must clear a dead run's copy itself.
   Order: 1. a whole shadow day with the engine files left to Python; 2. the main loop (`notes_table` and `open_keys`
   done 12-16, the rehearsal day equal in 6,947 files); 3. whole shadow days
   with equal results (at least 130 GiB above the 48 floor free at the start); 4. the merge. **Merged only once the whole

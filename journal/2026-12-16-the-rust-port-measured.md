@@ -228,3 +228,10 @@ every file's rows, the sets, the parts and the counts by part id, in any order (
 flag, place, repeat or count is seen; 248 s on the planet). Full rehearsal of the 12-17 shadow started 22:51 on 5208
 (`shadow-out/2026-12-17-dry`). The main loop is begun in its own worktree, `sc-open-quests-rust-loop` (branch `rust-world-loop`), so that the
 12-17 shadow's code stays as rehearsed: engine room, markers, launcher; 39 Rust tests pass.
+
+**12-17 14:20: no second shadow day.** The PC crashed on 12-16 at 23:03 (bugcheck 0x119, Windows' video scheduler; the earlier
+unclean stops 10-25 and 11-27 not looked into), twelve minutes into the rehearsal, in the store's update on the copy, which held
+about 4 GiB then. The copy stayed behind, so the 11:26 run refused to start ("a shadow before this one was not cleaned up"),
+deleted it and went on to watch the live day. Nothing of the live store or world has changed since the rehearsal began;
+store, world and the node file are at 12-16. Still not reached by any full-size run: the tail after tier 2's recount and the
+comparison of results. To mend before the next: `shadowday.py all` clears a copy left by a dead run, then starts.
