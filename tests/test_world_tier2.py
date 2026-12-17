@@ -245,8 +245,8 @@ class CoverTest(unittest.TestCase):
         _, _, rects = self.cover(last_way={7: way([1, 2])})
         ids = np.array(["far", "near"])
         bbox = np.array([[20.0, 60.0, 20.1, 60.1], [9.9, 51.9, 10.1, 52.1]])
-        cf, pdir, st = W.write_engine_files(rects, self.cells, self.tmp, self.tmp / "work", self.tmp,
-                                            W.PartBoxes(ids, bbox, self.plan["cityParts"]))
+        boxes = W.PartBoxes(ids, bbox, self.plan["cityParts"])
+        cf, pdir, st = W.write_engine_files(rects, self.cells, self.tmp, self.tmp / "work", self.tmp, boxes, inline=False)
         cities = json.loads(cf.read_text())["cities"]
         self.assertEqual(st["rectangles"], len(cities))
         c = cities[0]
@@ -257,6 +257,13 @@ class CoverTest(unittest.TestCase):
         self.assertEqual([b["bounds"][k] for k in ("minlat", "minlon", "maxlat", "maxlon")], c["box"])
         parts = json.loads((pdir / f"{c['id']}.json").read_text())["parts"]
         self.assertEqual(sorted(p["id"] for p in parts), ["near", "osm-x"])
+        # and within cities.json, the default
+        cf, pdir, st2 = W.write_engine_files(rects, self.cells, self.tmp, self.tmp / "work2", self.tmp, boxes)
+        d = json.loads(cf.read_text())["cities"][0]
+        self.assertEqual((st2, d["id"], d["box"]), (st, c["id"], c["box"]))
+        self.assertNotIn("boundary", d)
+        reg = json.loads((self.tmp / d["partsFrom"]).read_text())["parts"]
+        self.assertEqual([reg[i] for i in d["partsAt"]], parts)
 
 
 class PlaceBboxesTest(unittest.TestCase):
