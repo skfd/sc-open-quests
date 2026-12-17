@@ -79,8 +79,8 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 - **Speed steps 3 to 5 (Next 10), one an evening after the publish (as of 12-16 22:50):** 12-17 belongs to
   `engine-inline-boxes`; then step 3 on 12-18, step 4 on 12-19, step 5 on 12-20. Their branches are from 12-03: merge main
   in, rebuild, run each proof again first. Step 3: merged and built (768bcdc9b, worktree `../sc-open-quests-speed`, 16
-  tests pass), its proof runs again now (`.scratch/speed/read-order-1216/`, `rehearsal.log` and `planet.log`: every line
-  must say EQUAL). Step 5's proof is void once `engine-inline-boxes` is in: run it against that engine. The reminder
+  tests pass), proven again 12-16 22:44 against the installed binary: 302 of 302 reads equal, 30 groups; ready to install
+  (`.scratch/speed/read-order-1216/tilestore-order.exe`, sha256 25a0a39e...). Step 5's proof is void once `engine-inline-boxes` is in: run it against that engine. The reminder
   for 12-18 18:23 lives only in the session "World monthly backfill plan"; if that is gone, the next session installs.
 
 - **The v65.1 repin is done in two halves, for the 14-day package rule (as of 12-16 23:00).** Four packages it needs are too
