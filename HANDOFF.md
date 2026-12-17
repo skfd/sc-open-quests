@@ -45,7 +45,7 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   that `WD.quiet` has waited for nothing since 11-27, so the file now guards only the legacy `backfill_history`, and
   the loop still reads `logs/scheduler.log` (keep it too).
   [journal/2026-11-26-the-city-runs-clean-up-after-the-world-dailies-run-well.md](journal/2026-11-26-the-city-runs-clean-up-after-the-world-dailies-run-well.md)
-- **Rust port of the world day: measured on 12-16's diff (as of 12-16 18:15); owner, 12-16 about 18:10: "Finish the port".**
+- **Rust port of the world day: measured on 12-16's diff (as of 12-16 18:15); owner, 12-16 about 18:10: "Finish the port", and 21:19, after the backfill was settled as monthly: "after finish the port we will measure some more".**
   Branch `rust-world-day`, worktree `../sc-open-quests-rust-day`, main merged in 12-16; sixteen steps behind
   `SCOQ_RUST_*=0`, the main loop not started. The shadow ended itself for disk before its results, so equal results are
   not proven on the planet. Prepare to the end of tier 2's recount: **Rust 7,687 s, Python 7,199**; the engine files

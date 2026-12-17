@@ -191,3 +191,7 @@ main loop, then whole shadow days before merging). The 11-28 merge ruling stands
 **The shadow's disk (129 GiB):** the world's files rewritten (world.bin 52.8, keys 8.0), the update's new files, the copies,
 the engines' dumps (17.7, kept to the end for a resume the shadow never makes). Deleting each side's dumps once they are
 rows brings it to about 111.
+
+**Confirmed (owner, 12-16 21:19):** told that the backfill, settled as monthly and counted whole, uses almost none of the
+ported steps, so that the port speeds only the daily run: "and afyer finish the port we will measure some more". So the port
+is finished first, then measured again.
