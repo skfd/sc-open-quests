@@ -288,7 +288,7 @@ class PooledPassesTest(unittest.TestCase):
             (work / "cells").mkdir(parents=True)
             (work / "cells" / "left-from-a-run-before.json").write_text("{}", encoding="utf-8")
             with mock.patch.object(FP, "SMALL_BATCH", batch):
-                cf, pdir, st = T2.write_engine_files(rects, cells, wd, work, self.d / name, boxes, pool=pool)
+                cf, pdir, st = T2.write_engine_files(rects, cells, wd, work, self.d / name, boxes, pool=pool, inline=False)
             got[name] = (cf.relative_to(self.d / name).as_posix(), pdir.relative_to(self.d / name).as_posix(),
                          json.dumps(st), tree(self.d / name))
         for name in ("p4", "p4small", "p2"):
@@ -300,6 +300,27 @@ class PooledPassesTest(unittest.TestCase):
         self.assertGreater(sum(n.startswith("work/parts/") for n in files), 100)
         self.assertLess(sum(n.startswith("work/parts/") for n in files), 160)   # cell 3 has no parts
         self.assertEqual(json.loads(got["p1"][2])["rectangles"], 160)
+
+        # the same rectangles and parts within cities.json alone
+        work = self.d / "inline" / "work"
+        (work / "parts").mkdir(parents=True)
+        (work / "parts" / "left-from-a-run-before.json").write_text("{}", encoding="utf-8")
+        cf, pdir, st = T2.write_engine_files(rects, cells, wd, work, self.d, boxes, inline=True)
+        self.assertEqual(json.dumps(st), got["p1"][2])
+        self.assertEqual([p.name for p in work.rglob("*") if p.is_file()], ["cities.json"])
+        a = json.loads(files["work/cities.json"])["cities"]
+        b = json.loads(cf.read_text(encoding="utf-8"))["cities"]
+        self.assertEqual([{k: v for k, v in x.items() if k != "boundary"} for x in a],
+                         [{k: v for k, v in x.items() if k not in ("partsFrom", "partsAt")} for x in b])
+        for x, y in zip(a, b):
+            ring = json.loads(files[f"work/cells/{x['id']}.json"])["members"][0]["geometry"]
+            s, w_, n, e = y["box"]
+            self.assertEqual([(p["lat"], p["lon"]) for p in ring], [(s, w_), (s, e), (n, e), (n, w_), (s, w_)])
+            own = files.get(f"work/parts/{x['id']}.json")
+            self.assertEqual(own is None, "partsAt" not in y)
+            if own is not None:
+                reg = json.loads((self.d / y["partsFrom"]).read_text(encoding="utf-8"))["parts"]
+                self.assertEqual(json.loads(own)["parts"], [reg[i] for i in y["partsAt"]])
 
     def test_a_small_file_that_cannot_be_written_is_an_error(self):
         with self.assertRaises(OSError):

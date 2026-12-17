@@ -2,9 +2,12 @@ package openquests
 
 import kotlinx.datetime.TimeZone
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.double
+import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -23,19 +26,29 @@ class City(
     val population: Long?,
     val landAreaKm2: Double?,
     val polygon: Polygon,
+    /** a rectangle given by its "box" alone, with no file of its own: its parts are [partsFrom], never a file look-up */
+    val inline: Boolean = false,
+    val partsFrom: PartsFrom? = null,
 ) {
     /** the zone the city's age filters are evaluated in (`today` and the start of a day) */
     val zone: TimeZone = TimeZone.of(timeZone)
 }
 
-/** [lap]: the clock of the log's `timing: startup` line (Timing.kt); null for none */
+/** A rectangle city's parts as places in another registry: the entries [at] (ascending) of the parts file [file]. */
+class PartsFrom(val file: String, val at: IntArray)
+
+/** The cities of a cities file. One with a "boundary" has its polygon from that file; one without is the rectangle
+ *  "box": [south, west, north, east], the same polygon as a boundary file of that ring gives, and may name its parts by
+ *  "partsFrom" (a parts file, relative to [baseDir]) and "partsAt" (places in it). Tier 2's rectangles come so: hundreds
+ *  of thousands a world day, whose files cost minutes to write and to open (tools/stream/world_tier2.py).
+ *  [lap]: the clock of the log's `timing: startup` line (Timing.kt); null for none */
 fun loadCities(file: File, baseDir: File, lap: Timing.Lap? = null): List<City> {
     val root = Json.parseToJsonElement(file.readText()).jsonObject
     lap?.to("cities file")
     val cities = root["cities"]!!.jsonArray.mapIndexed { i, e ->
         val c = e as JsonObject
         val relation = c["relation"]!!.jsonPrimitive.long
-        val boundary = File(baseDir, c.str("boundary")!!)
+        val boundary = c.str("boundary")?.let { File(baseDir, it) }
         lap?.to("city entries")
         City(
             index = i,
@@ -46,7 +59,16 @@ fun loadCities(file: File, baseDir: File, lap: Timing.Lap? = null): List<City> {
             timeZone = c.str("timeZone")!!,
             population = c["population"]?.takeIf { it !is JsonNull }?.jsonPrimitive?.long,
             landAreaKm2 = c["landAreaKm2"]?.takeIf { it !is JsonNull }?.jsonPrimitive?.double,
-            polygon = Polygon.fromOverpassJson(boundary, relation, lap),
+            polygon = if (boundary != null) Polygon.fromOverpassJson(boundary, relation, lap) else {
+                val b = requireNotNull(c["box"]) { "${file.path}: ${c.str("id")} has neither boundary nor box" }
+                    .jsonArray.map { it.jsonPrimitive.double }
+                require(b.size == 4) { "${file.path}: ${c.str("id")}: box is [south, west, north, east]" }
+                Polygon.ofBox(b[0], b[1], b[2], b[3])
+            },
+            inline = boundary == null,
+            partsFrom = if (boundary != null) null else c.str("partsFrom")?.let { from ->
+                PartsFrom(from, c["partsAt"]!!.jsonArray.map { it.jsonPrimitive.int }.toIntArray())
+            },
         )
     }
     val ids = cities.map { it.id }
@@ -71,23 +93,36 @@ fun partsByCity(cityCount: Int, parts: List<Part>): Array<IntArray> {
 }
 
 /** The parts of [cities] from `<dir>/<cityId>.json` where that file exists (DATA-FORMAT.md, "Places
- *  and parts"); geometry paths are relative to [baseDir]. In city order, each city's in registry order. */
+ *  and parts"), or for an inline city from its [City.partsFrom]; geometry paths are relative to [baseDir]. In city order, each city's in registry order. */
 fun loadParts(dir: File, cities: List<City>, baseDir: File, cache: PartsCache.Reader? = null, lap: Timing.Lap? = null): List<Part> {
     val parts = ArrayList<Part>()
     // a place in many cells (a world run's country or county) is read once; a Polygon is immutable
     val polygons = HashMap<String, Polygon>()
-    for (city in cities) {
-        val file = File(dir, "${city.id}.json")
-        val isFile = file.isFile
-        lap?.to("parts file look-up")
-        if (!isFile) continue
+    fun read(file: File): JsonObject {
         val text = file.readText()
         lap?.to("parts file read")
-        val root = Json.parseToJsonElement(text).jsonObject
-        lap?.to("parts file parse")
-        require(root.str("city") == city.id) { "${file.path} is the registry of ${root.str("city")}, not ${city.id}" }
+        return Json.parseToJsonElement(text).jsonObject.also { lap?.to("parts file parse") }
+    }
+    val registries = HashMap<String, JsonArray>()   // an inline city's neighbours share their cell's
+    for (city in cities) {
+        val file: File
+        val entries: List<JsonElement>
+        if (city.inline) {
+            val from = city.partsFrom ?: continue
+            file = File(baseDir, from.file)
+            val all = registries.getOrPut(from.file) { read(file)["parts"]!!.jsonArray }
+            entries = from.at.map { all[it] }
+        } else {
+            file = File(dir, "${city.id}.json")
+            val isFile = file.isFile
+            lap?.to("parts file look-up")
+            if (!isFile) continue
+            val root = read(file)
+            require(root.str("city") == city.id) { "${file.path} is the registry of ${root.str("city")}, not ${city.id}" }
+            entries = root["parts"]!!.jsonArray
+        }
         val seen = HashSet<String>()
-        for (e in root["parts"]!!.jsonArray) {
+        for (e in entries) {
             val p = e.jsonObject
             val id = p.str("id")!!
             require(seen.add(id)) { "${file.path}: part $id twice" }
