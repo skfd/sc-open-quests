@@ -83,6 +83,13 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   must say EQUAL). Step 5's proof is void once `engine-inline-boxes` is in: run it against that engine. The reminder
   for 12-18 18:23 lives only in the session "World monthly backfill plan"; if that is gone, the next session installs.
 
+- **The v65.1 repin is done in two halves, for the 14-day package rule (as of 12-16 23:00).** Four packages it needs are too
+  new: kermit 2.2.1 (old enough 12-22), osmfeatures 9.0.0 (12-25), osm-opening-hours 0.5.0 and dev.nucleusframework
+  3.0.7 (12-28). Now, on `sc-v65.1`: everything that does not need them. **12-29 in the morning, before 14:45:** the real
+  versions, the registry dump, tests and oracle, by the list on the branch. So the switch on 01-01 has three days to
+  spare; if the second half fails, the switch goes on 64.1 and the repin waits for 02-01, and the backfill with it or on
+  64.1 (owner's choice then). The reminder lives only in the session "World monthly backfill plan".
+
 ## Waiting on the owner
 
 - **Who downloads the planet history in January? (as of 12-16 22:45)** Piped through the trim it never lies on the disk
