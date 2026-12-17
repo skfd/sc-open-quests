@@ -220,3 +220,11 @@ every group counted by the live engine over files and by the new one without, on
 
 Install (the owner's word first): merge to main and `installDist`, between days. The port's `engfiles.rs` then follows the
 same form.
+
+**12-16, 22:15-23:00, the port goes on.** The rehearsal day both ways with the notes step: 6,947 files equal, none differ (its
+`dayctx before` falls back to Python as it always has there: the rehearsal's store is at D already). An engine lists its place
+sets as its threads meet them, so two right planet days number a day's new sets differently: `shadowday.py` now also compares
+every file's rows, the sets, the parts and the counts by part id, in any order (a renumbered, shuffled world is equal; a changed
+flag, place, repeat or count is seen; 248 s on the planet). Full rehearsal of the 12-17 shadow started 22:51 on 5208
+(`shadow-out/2026-12-17-dry`). The main loop is begun in its own worktree, `sc-open-quests-rust-loop` (branch `rust-world-loop`), so that the
+12-17 shadow's code stays as rehearsed: engine room, markers, launcher; 39 Rust tests pass.

@@ -47,19 +47,25 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   [journal/2026-11-26-the-city-runs-clean-up-after-the-world-dailies-run-well.md](journal/2026-11-26-the-city-runs-clean-up-after-the-world-dailies-run-well.md)
 - **Rust port of the world day: measured on 12-16's diff (as of 12-16 18:15); owner, 12-16 about 18:10: "Finish the port", and 21:19, after the backfill was settled as monthly: "after finish the port we will measure some more".**
   Branch `rust-world-day`, worktree `../sc-open-quests-rust-day`, main merged in 12-16; sixteen steps behind
-  `SCOQ_RUST_*=0`, the main loop not started. The shadow ended itself for disk before its results, so equal results are
+  `SCOQ_RUST_*=0`. **The main loop is begun (12-16 23:00)** in its own worktree `../sc-open-quests-rust-loop` (branch
+  `rust-world-loop`, `tilestore/src/day/`): engine room, markers, launcher done; next `finish`, then `prepare`, the state
+  machine, QoS (topic §9). The shadow ended itself for disk before its results, so equal results are
   not proven on the planet. Prepare to the end of tier 2's recount: **Rust 7,687 s, Python 7,199**; the engine files
   alone 2,222 against 232 (tested alone 37 s against 18, not by `engfiles`' own code; the rest not explained); the rest 5,465 against 6,967. Peak memory outside the engines 20.6 GiB
   against 29.0.
+  **Rehearsal of the second shadow day, started 12-16 22:51** (`shadowday.py dry`, ends itself by 03:00; its log
+  `.scratch/shadow-out/2026-12-17-dry/shadow.log` in the worktree). `sc-open-quests-rust-day` stays as it is, no edits or builds,
+  until the 12-17 watcher has ended, except to mend what the rehearsal finds.
   **Second shadow day 12-17 11:26 (owner, 12-16 18:50; task `kk-SCOpenQuests-rustshadow`)**: needs 165 GiB free to start,
   uses about 111, ends by 14:15, then watches the live day; results in the worktree's `.scratch/shadow-out/2026-12-17/`
   (`report.json` about 17:45). If `.scratch/rust-shadow` is there after 14:20, delete it (hard links); a HOLD naming
   shadowday.py means live files changed: look first. Delete the task after.
-  Order: 1. a whole shadow day with the engine files left to Python; 2. the main loop, by the topic below (`notes_table` and `open_keys` done 12-16); 3. whole shadow days
+  Order: 1. a whole shadow day with the engine files left to Python; 2. the main loop (`notes_table` and `open_keys`
+  done 12-16, the rehearsal day equal in 6,947 files); 3. whole shadow days
   with equal results (at least 130 GiB above the 48 floor free at the start); 4. the merge. **Merged only once the whole
   world day is in Rust (owner, 11-28)**. Keep `.scratch/r1/eu`; the worktree's `.scratch` holds junctions into main's
   (`r1`, `world-places`): unlink them, never delete through them. What is left of the port:
-  [design/topics/the-world-loop-in-rust-what-it-must-keep.md](design/topics/the-world-loop-in-rust-what-it-must-keep.md) §8.
+  [design/topics/the-world-loop-in-rust-what-it-must-keep.md](design/topics/the-world-loop-in-rust-what-it-must-keep.md) §8, §9.
   [journal/2026-12-16-the-rust-port-measured.md](journal/2026-12-16-the-rust-port-measured.md)
 - **The 613,000 small engine files removed: built and proven; goes live 12-17 in the evening (owner, 12-16 about 22:25).** Branch `engine-inline-boxes`,
   worktree `.claude/worktrees/engine-inline-boxes`: equal rows in all 127 groups of 12-16; about 7 minutes a day. After
@@ -67,8 +73,8 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   in the worktree), `installDist` in main's `engine/`, stop if any fails; first day 12-18; way back `SCOQ_INLINE_BOXES=0`.
   [journal/2026-12-16-the-rust-port-measured.md](journal/2026-12-16-the-rust-port-measured.md)
 - **Worktrees (as of 11-30):** `.claude/worktrees/agent-a9b152efd4c2e1246` (P3's; its rehearsal data deleted 12-03), `.claude/worktrees/agent-ac85a897205a71a0d` (`gate-beyond-europe`, merges after 12-01),
-  `../sc-open-quests-place-ids` (branch `place-ids`, merged), `../sc-open-quests-rust-day` (`rust-world-day`). Leave
-  all four.
+  `../sc-open-quests-place-ids` (branch `place-ids`, merged), `../sc-open-quests-rust-day` (`rust-world-day`),
+  `../sc-open-quests-rust-loop` (`rust-world-loop`, 12-16). Leave all five.
 
 - **The backfill's parts are being built (as of 12-16 22:45; owner, 22:31: "work autonomously to do all those").** Three
   agents of the session "World monthly backfill plan", each on its own branch, none merged: `sc-v65.1` (the repin; stays
