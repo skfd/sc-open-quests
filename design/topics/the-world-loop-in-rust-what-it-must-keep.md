@@ -234,3 +234,24 @@ same result). The Rust loop copies these as rules now (L1-L7), not as hazards.
 6. Shadow days on a planet copy under a HOLD; then the merge, between days. **Decided (owner, 11-30): measure
    first** what a planet copy needs (read-only big files hard-linked, as `replayday.py` does) and bring the number
    before anything is copied.
+
+### 9. How the parts meet (12-16, from the Python at `rust-world-day` 656dd540b; built on `rust-world-loop`)
+
+Built from the inside out, each part proven before the next: the engines with their room and markers (`tilestore/src/day/`,
+**done 12-16**: L10's checks before and during an engine's wait, L18's marker rules, L20-L23, each with its tests), `finish`,
+`prepare`, then the state machine (L1-L19, L30), QoS last.
+
+- **Steps stay child processes first.** `finish` and `prepare` call the proven steps as the Python does: the run's own copy of
+  the binary with the step's JOB.json. So a wrong result can only come from the glue, a step's panic is an exit code, and its
+  memory goes back when it ends. This departs from §8's "in-process": a step moves in-process later, one at a time, where a
+  measured day says the reading twice costs more than it is worth.
+- **What `prepare` hands `finish` across the update (L13): `DD/prepared.json`**, written last and whole, instead of `day.pkl`:
+  the scalars (the paths, `today`, `prev`, the generation before, the heap, the seconds and counts so far) and the size of each
+  file they go with. The rest is on disk already: the diff (kept, read again: the Python pickled its dicts), `work/ways-old`,
+  `work/context`; the old rows become `work/old-rows.npy`. Read back and compared before the update (L12). A `DD` with
+  `day.pkl` is the Python loop's: the Rust loop stops on it, and the other way round.
+- **How a step ends:** a value, a failure (its reason is STOPPED's text) or a pause (no STOPPED). A panic is caught at the
+  step and is a failure. `MemoryBusy` comes with the gate.
+- **The log:** one writer, the loop's, with today's line shape; a step's own text goes to the run's `.out` as now.
+- **H6:** the JVM writes its crash file into the engine's own output folder (`-XX:ErrorFile`), so the working folder stays the
+  repo root and the equal-output proof H6 asked for is not needed. Ending a dead run's engines (L3) is still to do.

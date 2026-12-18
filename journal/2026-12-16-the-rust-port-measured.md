@@ -220,3 +220,45 @@ every group counted by the live engine over files and by the new one without, on
 
 Install (the owner's word first): merge to main and `installDist`, between days. The port's `engfiles.rs` then follows the
 same form.
+
+**12-16, 22:15-23:00, the port goes on.** The rehearsal day both ways with the notes step: 6,947 files equal, none differ (its
+`dayctx before` falls back to Python as it always has there: the rehearsal's store is at D already). An engine lists its place
+sets as its threads meet them, so two right planet days number a day's new sets differently: `shadowday.py` now also compares
+every file's rows, the sets, the parts and the counts by part id, in any order (a renumbered, shuffled world is equal; a changed
+flag, place, repeat or count is seen; 248 s on the planet). Full rehearsal of the 12-17 shadow started 22:51 on 5208
+(`shadow-out/2026-12-17-dry`). The main loop is begun in its own worktree, `sc-open-quests-rust-loop` (branch `rust-world-loop`), so that the
+12-17 shadow's code stays as rehearsed: engine room, markers, launcher; 39 Rust tests pass.
+
+**12-17 14:20: no second shadow day.** The PC crashed on 12-16 at 23:03 (bugcheck 0x119, Windows' video scheduler; the earlier
+unclean stops 10-25 and 11-27 not looked into), twelve minutes into the rehearsal, in the store's update on the copy, which held
+about 4 GiB then. The copy stayed behind, so the 11:26 run refused to start ("a shadow before this one was not cleaned up"),
+deleted it and went on to watch the live day. Nothing of the live store or world has changed since the rehearsal began;
+store, world and the node file are at 12-16. Still not reached by any full-size run: the tail after tier 2's recount and the
+comparison of results. To mend before the next: `shadowday.py all` clears a copy left by a dead run, then starts.
+
+**12-17 evening: the live day, the small engine files installed, a shadow day set for 12-18.** The live 12-17 day ended
+17:14 (8,628 s; world finish 6,409, tier 2 reads 2,486, tier 2 engine 1,268), published 17:31, 0 mismatches. The watcher
+measured it whole (`shadow-out/2026-12-17/live-mem.json`, 9,650 samples over 10,005 s): peak of everything 47.0 GiB
+(16:30), of everything but the engines 38.4, the engines alone 44.0 (17:04), the tilestore 22.0, Python 16.5; mean 22.2.
+CPU seconds: engines 68,951, tilestore 8,060, the loop 4,636, Python children 2,996. Read 793 GiB, written 204. The task
+`kk-SCOpenQuests-rustshadow` is deleted.
+
+Before the install (`inlineproof.py --old-form`, new): this checkout's engine on the old files against the live one, 13
+groups (the ten largest of 12-16 and three small): rows and snapshots equal in all; peak heap within 10% either way (f87
+7,188 against 6,924 MB, f4 5,292 against 5,681). Then the live engine on files against the new on the inline form, the six
+largest: equal, heap within 8% (f87 7,411 against 6,873). No engine failed for memory. Writing the files took 2,919 s in
+that run against 232 at 17:58, for no reason found (the disk was otherwise idle by the loop; nothing else of mine ran);
+the inline form 12.8 s. The note engine, live against new on the same files, plan files f12 and f52 (the most notes):
+equal.
+
+Merged to main (b1cf9c81a). Python suite 556 passed, 1 skipped; engine 121, none failed, 4 skipped for data. Given the
+data that is here: CountriesTest 10 of 10; CountryMetadataTest fails only because the oracle's SC 64.1 checkout has
+`core.autocrlf=true` (515 files, all equal ignoring CR); SnapshotReproduction finds no extract with a snapshot;
+TorontoRegression wants the 07-16 Ontario extract, gone. `installDist` in main 19:10; the engine before it kept in
+`.scratch/engine-back/before-inline-1217`. Owner, asked this evening (18:10 to 19:00) when the Rust shadow day should run: "Tomorrow 11:26
+(Recommended)". `shadowday.py` now deletes a copy left by a run that is gone (97625b9e3 on `rust-world-day`); the task is
+registered again for 12-18 11:26.
+
+Smoke of the installed engine, 12-17 (`inlineproof.py --only f10,f60`): rows and snapshots equal in both. f10's files side
+took 938 s against 41 inline and ended 22:53, three and a half hours after f60; not looked into (the engine room's wait is
+the likely part).

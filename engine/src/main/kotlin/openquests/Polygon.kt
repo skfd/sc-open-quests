@@ -57,6 +57,11 @@ class Polygon(
          *  most of the time of making it (a tier 2 phase's rectangles: 50 s summed, over 1 GB in the largest group). */
         fun bandsFor(segments: Int): Int = (segments / 4).coerceIn(1, 4096)
 
+        /** The rectangle's polygon: the four segments, in the order, that [fromOverpassJson] makes of a relation whose
+         *  one way is the ring south-west, south-east, north-east, north-west, south-west. */
+        fun ofBox(s: Double, w: Double, n: Double, e: Double): Polygon =
+            Polygon(doubleArrayOf(s, w, s, e, s, e, n, e, n, e, n, w, n, w, s, w))
+
         /** Reads relation [relationId] from an Overpass `out geom` JSON file: either a bare
          *  relation element (data/boundaries/<id>.json) or a whole response with `elements`
          *  (ontario-farmland's cache/boundaries.json). Fails if its member ways do not form closed

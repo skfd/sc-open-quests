@@ -47,38 +47,54 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   [journal/2026-11-26-the-city-runs-clean-up-after-the-world-dailies-run-well.md](journal/2026-11-26-the-city-runs-clean-up-after-the-world-dailies-run-well.md)
 - **Rust port of the world day: measured on 12-16's diff (as of 12-16 18:15); owner, 12-16 about 18:10: "Finish the port", and 21:19, after the backfill was settled as monthly: "after finish the port we will measure some more".**
   Branch `rust-world-day`, worktree `../sc-open-quests-rust-day`, main merged in 12-16; sixteen steps behind
-  `SCOQ_RUST_*=0`, the main loop not started. The shadow ended itself for disk before its results, so equal results are
+  `SCOQ_RUST_*=0`. **The main loop is begun (12-16 23:00)** in its own worktree `../sc-open-quests-rust-loop` (branch
+  `rust-world-loop`, `tilestore/src/day/`): engine room, markers, launcher done; next `finish`, then `prepare`, the state
+  machine, QoS (topic §9). The shadow ended itself for disk before its results, so equal results are
   not proven on the planet. Prepare to the end of tier 2's recount: **Rust 7,687 s, Python 7,199**; the engine files
   alone 2,222 against 232 (tested alone 37 s against 18, not by `engfiles`' own code; the rest not explained); the rest 5,465 against 6,967. Peak memory outside the engines 20.6 GiB
   against 29.0.
-  **Second shadow day 12-17 11:26 (owner, 12-16 18:50; task `kk-SCOpenQuests-rustshadow`)**: needs 165 GiB free to start,
-  uses about 111, ends by 14:15, then watches the live day; results in the worktree's `.scratch/shadow-out/2026-12-17/`
-  (`report.json` about 17:45). If `.scratch/rust-shadow` is there after 14:20, delete it (hard links); a HOLD naming
-  shadowday.py means live files changed: look first. Delete the task after.
-  Order: 1. a whole shadow day with the engine files left to Python; 2. the main loop, by the topic below (`notes_table` and `open_keys` done 12-16); 3. whole shadow days
+  **A shadow day 12-18 11:26 (owner, 12-17 evening; task `kk-SCOpenQuests-rustshadow`, delete it after; as of 12-17 19:15).**
+  None ran 12-17: the PC crashed 12-16 23:03 (bugcheck 0x119, video) in its rehearsal, and the copy left behind stopped it;
+  `shadowday.py` now deletes such a copy first (97625b9e3). The live 12-17 day measured whole: peak 47.0 GiB in all,
+  38.4 outside the engines (`shadow-out/2026-12-17/live-mem.json`). 12-18 is also the new engine's first day: the
+  shadow's Python writes the old files (its branch has not merged main), the new engine reads both (proven 12-17).
+  Order: 1. a whole shadow day with the engine files left to Python; 2. the main loop (`notes_table` and `open_keys`
+  done 12-16, the rehearsal day equal in 6,947 files); 3. whole shadow days
   with equal results (at least 130 GiB above the 48 floor free at the start); 4. the merge. **Merged only once the whole
   world day is in Rust (owner, 11-28)**. Keep `.scratch/r1/eu`; the worktree's `.scratch` holds junctions into main's
   (`r1`, `world-places`): unlink them, never delete through them. What is left of the port:
-  [design/topics/the-world-loop-in-rust-what-it-must-keep.md](design/topics/the-world-loop-in-rust-what-it-must-keep.md) §8.
+  [design/topics/the-world-loop-in-rust-what-it-must-keep.md](design/topics/the-world-loop-in-rust-what-it-must-keep.md) §8, §9.
   [journal/2026-12-16-the-rust-port-measured.md](journal/2026-12-16-the-rust-port-measured.md)
-- **The 613,000 small engine files removed: built and proven; goes live 12-17 in the evening (owner, 12-16 about 22:25).** Branch `engine-inline-boxes`,
-  worktree `.claude/worktrees/engine-inline-boxes`: equal rows in all 127 groups of 12-16; about 7 minutes a day. After
-  12-17's day has published and the Rust comparison is done: merge to main, the engine's data-bound tests there (4 skipped
-  in the worktree), `installDist` in main's `engine/`, stop if any fails; first day 12-18; way back `SCOQ_INLINE_BOXES=0`.
+- **The 613,000 small engine files removed: installed 12-17 19:10, first day 12-18 (as of 12-17 19:15).** Merge
+  b1cf9c81a. Smoke of the installed engine (f10, f60, 12-17 22:54): equal. The new engine proven on old files and on the inline form against the live one (equal; heap within 10%);
+  Python 556 passed; engine 121, none failed, data-bound ones run where their data is (a CRLF checkout fails
+  CountryMetadata, not the engine). Check 12-18's day: `finish: tier 2 engine` and the files' writing (about 7 min
+  less expected), no engine failed for memory. Way back: `SCOQ_INLINE_BOXES=0`, or revert the merge and copy
+  `.scratch/engine-back/before-inline-1217` over `engine/build/install/sc-open-quests-engine`. `rust-world-day` merges
+  main after the shadow day; `engfiles.rs` then follows the inline form.
   [journal/2026-12-16-the-rust-port-measured.md](journal/2026-12-16-the-rust-port-measured.md)
 - **Worktrees (as of 11-30):** `.claude/worktrees/agent-a9b152efd4c2e1246` (P3's; its rehearsal data deleted 12-03), `.claude/worktrees/agent-ac85a897205a71a0d` (`gate-beyond-europe`, merges after 12-01),
-  `../sc-open-quests-place-ids` (branch `place-ids`, merged), `../sc-open-quests-rust-day` (`rust-world-day`). Leave
-  all four.
+  `../sc-open-quests-place-ids` (branch `place-ids`, merged), `../sc-open-quests-rust-day` (`rust-world-day`),
+  `../sc-open-quests-rust-loop` (`rust-world-loop`, 12-16). Leave all five.
 
-- **The backfill's parts are being built (as of 12-16 22:45; owner, 22:31: "work autonomously to do all those").** Three
+- **The backfill's parts are being built (as of 12-18 18:40: the 12-17 crash stopped the agents, resumed 18:35 with heavy work until 12-19 14:00; first written 12-16 22:45; owner, 22:31: "work autonomously to do all those").** Three
   agents of the session "World monthly backfill plan", each on its own branch, none merged: `sc-v65.1` (the repin; stays
   on its branch until the 01-01 gap, since a new quests file on main stops the loop), `world-months` (the driver, with
   the Berlin count from a trimmed file), `world-months-site` (the site's months). Heavy work only until 12-17 11:15, then
   again after the publish; 170 GiB free left for the shadow day. If restarted: read the branches' logs; the design is
   [design/topics/the-worlds-monthly-backfill.md](design/topics/the-worlds-monthly-backfill.md).
-- **Speed steps 3 to 5 (Next 10): step 3 due 12-17 after the publish, then one an evening (as of 12-16 22:45).** Their
-  branches are from 12-03: merge main in, rebuild, run each proof again before installing. Agree the evening with the
-  Rust session first (`engine-inline-boxes` wants the same slot).
+- **Speed step 3 installed 12-18 18:27, first day 12-19 (as of 12-18 18:30).** Merge 9be6aec1a, exe sha256 25a0a39e...
+  (proven 302 of 302 reads equal against the one before). HOLD 18:24-18:28. **Check on 12-19's day:** gate PASS, tier 2
+  reads' seconds against 12-18's (`finish: tier 2 reads` 2,548 s). Way back: `TILESTORE_READ_INDEX=load`,
+  `TILESTORE_READ_PAYLOADS=serial`, or copy `.scratch/speed/tilestore-before-read-order.exe` (def6ed85...) over
+  `tilestore/target/release/tilestore.exe` and `git revert -m 1 9be6aec1a`. Next: step 4 (`engine-guard`) 12-19 after the
+  publish, step 5 12-20 (its proof again against the 12-17 engine first).
+- **The v65.1 repin is done in two halves, for the 14-day package rule (as of 12-16 23:00).** Four packages it needs are too
+  new: kermit 2.2.1 (old enough 12-22), osmfeatures 9.0.0 (12-25), osm-opening-hours 0.5.0 and dev.nucleusframework
+  3.0.7 (12-28). Now, on `sc-v65.1`: everything that does not need them. **12-29 in the morning, before 14:45:** the real
+  versions, the registry dump, tests and oracle, by the list on the branch. So the switch on 01-01 has three days to
+  spare; if the second half fails, the switch goes on 64.1 and the repin waits for 02-01, and the backfill with it or on
+  64.1 (owner's choice then). The reminder lives only in the session "World monthly backfill plan".
 
 ## Waiting on the owner
 
