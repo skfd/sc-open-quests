@@ -58,6 +58,9 @@ DLAT = CELL / M_LAT
 MAX_COS_LAT = 85.0  # a cell's width is taken at 85 degrees at most, as the rings are (world_cells.padded)
 I_OFF = 1 << 20  # row offset so codes stay positive: |i| <= 90 * M_LAT / CELL < 2**18
 MAX_STEPS = 100_000
+# tier 2's rectangles and their parts within cities.json; SCOQ_INLINE_BOXES=0: a boundary and a parts file for each, as
+# before 12-16 (613,446 files on 12-16: 232 s to write, 1,644 s summed over the engines to open and parse)
+INLINE_BOXES = os.environ.get("SCOQ_INLINE_BOXES", "1") != "0"
 CAP_KM2 = 5000.0  # a safety net only: no container the rule boxes comes near it (logged when hit)
 INVALID = 2147483647
 
@@ -894,12 +897,16 @@ class PartBoxes:
 
 
 def write_engine_files(rects: dict[int, np.ndarray], cells: list[dict], world: Path, work: Path, base: Path,
-                       boxes: PartBoxes, pool: int | None = None) -> tuple[Path, Path, dict]:
-    """work/cities.json (every rectangle a city), work/cells/<id>.json (its boundary), work/parts/<id>.json (the
-    cell's parts whose bbox meets it; a part with no known bbox is kept). Returns (cities file, parts dir, stats).
+                       boxes: PartBoxes, pool: int | None = None, inline: bool | None = None) -> tuple[Path, Path, dict]:
+    """work/cities.json: every rectangle a city, its "box" its outline, its parts the cell's whose bbox meets it (a part
+    with no known bbox is kept), named by "partsFrom" (the cell's registry in the world's folder) and "partsAt" (places
+    in it): no file of its own (the engine's Cities.kt). Returns (cities file, parts dir, stats). `inline` False
+    (INLINE_BOXES when None) writes what an engine from before 12-16 needs, the same rectangles and parts as files:
+    work/cells/<id>.json (the boundary), work/parts/<id>.json (the parts).
     Every file's text is made here, in the rectangles' order; the boundary and parts files are written `pool` at a
     time (file_pool.SmallFiles; FP.FILE_POOL when None; 1: one after another, as they were), all of them before
     cities.json and before this returns."""
+    inline = INLINE_BOXES if inline is None else inline
     cdir, pdir = work / "cells", work / "parts"
     for d in (cdir, pdir):
         d.mkdir(parents=True, exist_ok=True)
@@ -916,8 +923,23 @@ def write_engine_files(rects: dict[int, np.ndarray], cells: list[dict], world: P
             pb = boxes.of([e["id"] for e in entries]) if entries else np.zeros((0, 4))
             unknown = ~np.isfinite(pb).all(axis=1)
             st["part entries without a bbox (kept)"] += int(unknown.sum())
+            pref = Path(os.path.relpath(pf, base)).as_posix() if inline and entries else None
             for j, (s, w, n, e) in enumerate(rs.tolist()):
                 cid = f"{cell['id']}-{j}"
+                if inline:
+                    city = {"id": cid, "name": cid, "relation": rid, "adminLevel": 2, "countryCodes": None,
+                            "timeZone": cell["timeZone"], "population": 1, "landAreaKm2": 1.0, "region": "tier2",
+                            "box": [s, w, n, e]}
+                    if entries:
+                        at = np.flatnonzero(unknown | ((pb[:, 0] <= e) & (pb[:, 2] >= w) & (pb[:, 1] <= n)
+                                                       & (pb[:, 3] >= s))).tolist()
+                        if at:
+                            city["partsFrom"], city["partsAt"] = pref, at
+                            st["rectangles with parts"] += 1
+                            st["part entries"] += len(at)
+                    eng.append(city)
+                    rid += 1
+                    continue
                 ring = [{"lat": s, "lon": w}, {"lat": s, "lon": e}, {"lat": n, "lon": e}, {"lat": n, "lon": w}, {"lat": s, "lon": w}]
                 bpath = cdir / f"{cid}.json"
                 out.put(bpath, json.dumps({"type": "relation", "id": rid, "bounds": {"minlat": s, "minlon": w, "maxlat": n, "maxlon": e},
