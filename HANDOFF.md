@@ -77,7 +77,7 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   `../sc-open-quests-place-ids` (branch `place-ids`, merged), `../sc-open-quests-rust-day` (`rust-world-day`),
   `../sc-open-quests-rust-loop` (`rust-world-loop`, 12-16). Leave all five.
 
-- **The backfill's parts are being built (as of 12-16 22:45; owner, 22:31: "work autonomously to do all those").** Three
+- **The backfill's parts are being built (as of 12-18 18:40: the 12-17 crash stopped the agents, resumed 18:35 with heavy work until 12-19 14:00; first written 12-16 22:45; owner, 22:31: "work autonomously to do all those").** Three
   agents of the session "World monthly backfill plan", each on its own branch, none merged: `sc-v65.1` (the repin; stays
   on its branch until the 01-01 gap, since a new quests file on main stops the loop), `world-months` (the driver, with
   the Berlin count from a trimmed file), `world-months-site` (the site's months). Heavy work only until 12-17 11:15, then
