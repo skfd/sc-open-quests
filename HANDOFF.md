@@ -66,7 +66,7 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   [design/topics/the-world-loop-in-rust-what-it-must-keep.md](design/topics/the-world-loop-in-rust-what-it-must-keep.md) §8, §9.
   [journal/2026-12-16-the-rust-port-measured.md](journal/2026-12-16-the-rust-port-measured.md)
 - **The 613,000 small engine files removed: installed 12-17 19:10, first day 12-18 (as of 12-17 19:15).** Merge
-  b1cf9c81a. **Smoke of the installed engine (f10, f60) still running 19:15; rerun `inlineproof.py --only f10,f60` if restarted.** The new engine proven on old files and on the inline form against the live one (equal; heap within 10%);
+  b1cf9c81a. Smoke of the installed engine (f10, f60, 12-17 22:54): equal. The new engine proven on old files and on the inline form against the live one (equal; heap within 10%);
   Python 556 passed; engine 121, none failed, data-bound ones run where their data is (a CRLF checkout fails
   CountryMetadata, not the engine). Check 12-18's day: `finish: tier 2 engine` and the files' writing (about 7 min
   less expected), no engine failed for memory. Way back: `SCOQ_INLINE_BOXES=0`, or revert the merge and copy

@@ -258,3 +258,7 @@ TorontoRegression wants the 07-16 Ontario extract, gone. `installDist` in main 1
 `.scratch/engine-back/before-inline-1217`. Owner, asked this evening (18:10 to 19:00) when the Rust shadow day should run: "Tomorrow 11:26
 (Recommended)". `shadowday.py` now deletes a copy left by a run that is gone (97625b9e3 on `rust-world-day`); the task is
 registered again for 12-18 11:26.
+
+Smoke of the installed engine, 12-17 (`inlineproof.py --only f10,f60`): rows and snapshots equal in both. f10's files side
+took 938 s against 41 inline and ended 22:53, three and a half hours after f60; not looked into (the engine room's wait is
+the likely part).
