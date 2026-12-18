@@ -35,6 +35,9 @@ works on a root (`driver.pid`).
    reads as a whole file. Only osm-extracts downloads, so who fetches is the owner's question (HANDOFF, "Waiting").
 3. `cut`: first the check cities' own clips out of the trimmed file, then the plan's 128 files with history,
    `complete_ways`, regions first, as `world_cells.cut`. After it nothing reads the trimmed file; `--drop-trim` deletes it.
+   Its memory (Berlin, 12-18): osmium's peak about 7.6 GB plus 3.6 GB per history output, so 8 outputs a pass are
+   about 36 GB of docker's 43; watch the first pass (`WORLD_CELLS_MAX_OUTPUTS`). Disk at the end of stage 1: trimmed
+   file and regions, about 250 GB.
 4. `run`: for each month in order, for each file, slice at T and count, then `sum` and `check`. A thread slices at most two
    files ahead of the engines; `world_cells.schedule` (the loop of `world_cells.count`) starts engines as the commit
    charge allows. A file counted is marked and its slice deleted. A month that passes loses its work folder (its
