@@ -104,6 +104,14 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   outputs; `WORLD_CELLS_MAX_OUTPUTS=6` if tight), then about 125 GB; 118 months in 9-18 days of gap.
   `journal/2026-12-17-the-month-driver.md` on the branch.
 
+- **The site's months are built, nothing live (as of 12-18 19:20).** Branch `world-months-site` (3faef88e1, main merged
+  in, worktree `../sc-open-quests-months-site`; 22 tests of its own, whole suite 575 passed, browser checks 29 + 62 ok):
+  `tools/world_publish_months.py` (build, verify, upload only with `--cap`, check, hide), `months/<id[:2]>/<id>.json`,
+  a `months` block in latest.json only once a round is up, `config/world-versions.json` (which SC version counted which
+  days; the repin adds 65.1 from 2027-01-01). A round is about 970k writes, about $4.50. Merge only on the owner's word
+  or in a gap: it changes `docs/app.js`, which deploys by itself. Seen on its screenshots, already on the live site: the
+  chart's y axis cuts the first digit of 8-digit labels ("25,000,000" reads "5,000,000"), the hero tile cuts 8 digits.
+
 ## Waiting on the owner
 
 - **Who downloads the planet history in January? (as of 12-16 22:45)** Piped through the trim it never lies on the disk
