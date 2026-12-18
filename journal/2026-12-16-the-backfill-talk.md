@@ -58,3 +58,12 @@ Proposals until the owner answers; nothing was deleted or started.
   junction in or into them, no process using them, no live world file naming them. Kept beyond the question:
   `planet/world-places/plan.json` (0.4 MB), which `tests/test_world_tier2.py` reads. 38.6 GB freed, 262.6 GiB free after.
   Emulators and Docker untouched. The one-shot task `kk-SCOpenQuests-backfilltalk` is deleted too.
+
+## Speed step 3 proven again (22:44)
+
+`speed-read-order` with main merged in (768bcdc9b), built, 16 unit tests pass, exe sha256 25a0a39e.... Against the
+installed tilestore (def6ed85...), both with `--blobs zlib1` as the day passes it: the 16 rehearsal groups (88 checks) and
+14 planet files with 250 random boxes each on 12-16's store (214 checks, every flag combination): **all equal by sha256**.
+The 12-03 proof's planet groups had been deleted with `rectgroups`, hence new boxes. Warm, mean seconds a read over the
+14 planet files: 1.14 installed, 0.32 new, nearly all of it the mapped index. Small boxes and a warm cache: what a day
+saves needs a day on it.
