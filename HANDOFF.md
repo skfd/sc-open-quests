@@ -83,13 +83,12 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   the Berlin count from a trimmed file), `world-months-site` (the site's months). Heavy work only until 12-17 11:15, then
   again after the publish; 170 GiB free left for the shadow day. If restarted: read the branches' logs; the design is
   [design/topics/the-worlds-monthly-backfill.md](design/topics/the-worlds-monthly-backfill.md).
-- **Speed steps 3 to 5 (Next 10), one an evening after the publish (as of 12-16 22:50):** 12-17 was
-  `engine-inline-boxes` (installed 19:10); then step 3 on 12-18, step 4 on 12-19, step 5 on 12-20. Their branches are from 12-03: merge main
-  in, rebuild, run each proof again first. Step 3: merged and built (768bcdc9b, worktree `../sc-open-quests-speed`, 16
-  tests pass), proven again 12-16 22:44 against the installed binary: 302 of 302 reads equal, 30 groups; ready to install
-  (`.scratch/speed/read-order-1216/tilestore-order.exe`, sha256 25a0a39e...). Step 5's proof is void once `engine-inline-boxes` is in: run it against that engine. The reminder
-  for 12-18 18:23 lives only in the session "World monthly backfill plan"; if that is gone, the next session installs.
-
+- **Speed step 3 installed 12-18 18:27, first day 12-19 (as of 12-18 18:30).** Merge 9be6aec1a, exe sha256 25a0a39e...
+  (proven 302 of 302 reads equal against the one before). HOLD 18:24-18:28. **Check on 12-19's day:** gate PASS, tier 2
+  reads' seconds against 12-18's (`finish: tier 2 reads` 2,548 s). Way back: `TILESTORE_READ_INDEX=load`,
+  `TILESTORE_READ_PAYLOADS=serial`, or copy `.scratch/speed/tilestore-before-read-order.exe` (def6ed85...) over
+  `tilestore/target/release/tilestore.exe` and `git revert -m 1 9be6aec1a`. Next: step 4 (`engine-guard`) 12-19 after the
+  publish, step 5 12-20 (its proof again against the 12-17 engine first).
 - **The v65.1 repin is done in two halves, for the 14-day package rule (as of 12-16 23:00).** Four packages it needs are too
   new: kermit 2.2.1 (old enough 12-22), osmfeatures 9.0.0 (12-25), osm-opening-hours 0.5.0 and dev.nucleusframework
   3.0.7 (12-28). Now, on `sc-v65.1`: everything that does not need them. **12-29 in the morning, before 14:45:** the real
