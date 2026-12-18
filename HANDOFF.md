@@ -96,6 +96,14 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   spare; if the second half fails, the switch goes on 64.1 and the repin waits for 02-01, and the backfill with it or on
   64.1 (owner's choice then). The reminder lives only in the session "World monthly backfill plan".
 
+- **The month driver is built and proven on Berlin (as of 12-18 19:00).** Branch `world-months` (91ceae42e, main merged
+  in, worktree `../sc-open-quests-months`, 28 tests, whole suite 582 passed): trim, cut, run, sum, check; at 2017-01,
+  2020-01, 2026-09 no number differs from the old order, the check passes. Not merged: it changes `world_cells.py` and
+  `place_counts.py`, which the loop and the switch use, so it takes an evening of its own, after step 5 and before 01-01.
+  Planet estimate: trim 1-2 h, cut 2.5-10 h with **about 250 GB at the end of stage 1** (osmium about 36 GB at 8
+  outputs; `WORLD_CELLS_MAX_OUTPUTS=6` if tight), then about 125 GB; 118 months in 9-18 days of gap.
+  `journal/2026-12-17-the-month-driver.md` on the branch.
+
 ## Waiting on the owner
 
 - **Who downloads the planet history in January? (as of 12-16 22:45)** Piped through the trim it never lies on the disk
