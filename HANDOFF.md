@@ -70,7 +70,8 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   Python 556 passed; engine 121, none failed, data-bound ones run where their data is (a CRLF checkout fails
   CountryMetadata, not the engine). Check 12-18's day: `finish: tier 2 engine` and the files' writing (about 7 min
   less expected), no engine failed for memory. Way back: `SCOQ_INLINE_BOXES=0`, or revert the merge and copy
-  `.scratch/engine-back/before-inline-1217` over `engine/build/install/sc-open-quests-engine`. `rust-world-day` merges
+  `.scratch/engine-back/before-inline-1217` over `engine/build/install/sc-open-quests-engine`
+  (then `engine_guard.py neutral`, since 12-19 the guard refuses the old engine, `20803c52f7cb`, without it). `rust-world-day` merges
   main after the shadow day; `engfiles.rs` then follows the inline form.
   [journal/2026-12-16-the-rust-port-measured.md](journal/2026-12-16-the-rust-port-measured.md)
 - **Worktrees (as of 11-30):** `.claude/worktrees/agent-a9b152efd4c2e1246` (P3's; its rehearsal data deleted 12-03), `.claude/worktrees/agent-ac85a897205a71a0d` (`gate-beyond-europe`, merges after 12-01),
@@ -83,12 +84,19 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   the Berlin count from a trimmed file), `world-months-site` (the site's months). Heavy work only until 12-17 11:15, then
   again after the publish; 170 GiB free left for the shadow day. If restarted: read the branches' logs; the design is
   [design/topics/the-worlds-monthly-backfill.md](design/topics/the-worlds-monthly-backfill.md).
-- **Speed step 3 installed 12-18 18:27, first day 12-19 (as of 12-18 18:30).** Merge 9be6aec1a, exe sha256 25a0a39e...
-  (proven 302 of 302 reads equal against the one before). HOLD 18:24-18:28. **Check on 12-19's day:** gate PASS, tier 2
-  reads' seconds against 12-18's (`finish: tier 2 reads` 2,548 s). Way back: `TILESTORE_READ_INDEX=load`,
-  `TILESTORE_READ_PAYLOADS=serial`, or copy `.scratch/speed/tilestore-before-read-order.exe` (def6ed85...) over
-  `tilestore/target/release/tilestore.exe` and `git revert -m 1 9be6aec1a`. Next: step 4 (`engine-guard`) 12-19 after the
-  publish, step 5 12-20 (its proof again against the 12-17 engine first).
+- **Speed step 4, the engine guard, installed 12-19 18:25; first day 12-20 (as of 12-19 18:30).** Merge c931bfa7b, no
+  engine rebuild; `adopt` recorded the installed engine (`aa231f22fb49`), `status` says `same`. That engine is the seed's
+  plus the inline boxes of 12-17 (proven equal), and the record says so. **Check on 12-20's day:** the line `engine guard:
+  the installed engine aa231f22fb49 is the one ... was seeded with`, gate PASS. Way back: `ENGINE-GUARD-OFF` in
+  `.scratch/planet-cut/` (its text the reason), or `git revert -m 1 c931bfa7b`. From now on every installed engine change,
+  a way back too, needs its `engine_guard.py neutral` line in the same HOLD (OPERATING.md section 5).
+  **Next: step 5 (`speed-t2-paired`) 12-20 after the publish**, its proof run again against the 12-17 engine first; a
+  reminder is set in the session "World monthly backfill plan" only, so if that session is gone, do it by Next 10.
+- **Speed step 3 installed 12-18 18:27, checked on 12-19's day: passed (as of 12-19 18:30).** Gate PASS +18, published
+  17:05, day 7,035 s; tier 2 reads 942 s against 12-18's 2,548, tier 2 engine 1,794 against 695 (reads and
+  engines overlap: together 2,736 against 3,243). Way back: `TILESTORE_READ_INDEX=load`, `TILESTORE_READ_PAYLOADS=serial`, or
+  copy `.scratch/speed/tilestore-before-read-order.exe` over `tilestore/target/release/tilestore.exe` and
+  `git revert -m 1 9be6aec1a`.
 - **The v65.1 repin: first half done on `sc-v65.1`, not merged (as of 12-18 20:40).** 16 commits, main merged in; engine
   tests 119 + 2 skipped, pytest 554, oracle equal in Guelph, Bremerhaven, Matsuyama (all 194 counted quests). 195 quests
   (+AddCyclewayDirection, +AddBikeParkingCharge; AddBicycleRepairStationServices now custom); Bremerhaven +0.17%. The
@@ -125,8 +133,8 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 - **StreetComplete v65.1 is out (12-16; issue 6):** the repin rides the 01-01 switch, so it has to be built before then
   ([REPIN.md](REPIN.md), about half a day) (as of 12-16 18:50).
 
-- **The engine guard refuses with a log line and no STOPPED (as of 12-03).** The topic had said "STOPPED, like a
-  new quests file"; the builder's brief said otherwise. Say if STOPPED is wanted, before the queue's step 4.
+- **The engine guard refuses with a log line and no STOPPED (as of 12-19; installed that way).** The topic had said
+  "STOPPED, like a new quests file"; the builder's brief said otherwise. Say if STOPPED is wanted.
 - **Read the new docs (as of 12-01 15:45).** [OPERATING.md](OPERATING.md), [CONTRIBUTING.md](CONTRIBUTING.md) and
   `contributing/`; look at the Mermaid diagrams on GitHub (not render-checked). Eight code findings, not changed, are
   at the end of [journal/2026-12-01-documentation-as-a-project.md](journal/2026-12-01-documentation-as-a-project.md)
@@ -187,9 +195,8 @@ every quest, never an easier subset (DESIGN.md, "Don't").
    down to cities as one PMTiles file on sc-data, MapLibre, a tap gives the chain of places. Its sentence was reworded
    on 12-01 (owner): "the 147 cities with … history back to 2017; other places are counted daily". Design:
    [design/topics/the-map-tab-a-navigation-tool.md](design/topics/the-map-tab-a-navigation-tool.md)
-9. **The engine guard: built on branch `engine-guard`, 7f44c07cb (as of 12-03 08:20; owner, 12-01: "Ride the
-   monthly reseed").** The loop takes no day on an engine other than the seed's unless it is declared
-   count-neutral. Install: Next 10, step 4; commands and the way back: the branch's OPERATING.md.
+9. **The engine guard: installed 12-19 (Now).** The loop takes no day on an engine other than the seed's unless it is
+   declared count-neutral; the 01-01 cutover records the new world's engine by itself.
    [design/topics/engine-fixes-ride-the-monthly-reseed.md](design/topics/engine-fixes-ride-the-monthly-reseed.md)
 10. **The speed plan: built on branches, installed one a day (as of 12-03 10:45; owner, 02:00: "ok go ahead with
     build"; 03:05: a session may install on its own).** On main: `tools/stream/day_model.py` only. The four
@@ -209,10 +216,7 @@ every quest, never an easier subset (DESIGN.md, "Don't").
     (148 s new, 143 old, summed), the day's disk low point (zlib1 files are about 7% larger until each engine runs).
     Step (3) is scheduled for 12-06 18:45 in that session.
     **Step 2 checked on 12-07's day: passed** (all reads zlib1; secondsWrite 62 / 50 s against zlib6's 148 / 143).
-    **Steps 3 to 6 not installed (as of 12-16 18:35);** nobody has scheduled them, and the trial no longer holds step 6.
-    (3) `speed-read-order` (98146916d: payloads in pack order, the index mapped; way back
-    `TILESTORE_READ_INDEX=load`, `TILESTORE_READ_PAYLOADS=serial`).
-    (4) `engine-guard`: merge, no engine rebuild, `adopt`, `status` says `same`.
+    **Steps 3 (12-18) and 4 (12-19) are installed (Now).** Left: 5 and 6.
     (5) the engine of `speed-t2-paired` (9e495b869, `jobs --file`): `installDist`, declared count-neutral
     through the guard in the same HOLD, the switch off. Proven 12-03: the merged tree's engine (id
     `c14b37841200`) gives the installed engine's rows, 11 of 11 (`.scratch/speed/merged-engine/`); if `engine/`

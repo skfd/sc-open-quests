@@ -67,3 +67,19 @@ installed tilestore (def6ed85...), both with `--blobs zlib1` as the day passes i
 The 12-03 proof's planet groups had been deleted with `rectgroups`, hence new boxes. Warm, mean seconds a read over the
 14 planet files: 1.14 installed, 0.32 new, nearly all of it the mapped index. Small boxes and a warm cache: what a day
 saves needs a day on it.
+
+## 12-19, 18:23 to 18:30: speed step 3 checked, step 4 (the engine guard) installed
+
+12-19's day: gate PASS (+18; 20 of 32 cities equal, worst 0.00177%), 7,035 s, published 17:05, 0 mismatches. Step 3's
+measure, `finish: tier 2 reads`: 942 s, 12-18 2,548 s. `finish: tier 2 engine` went the other way, 1,794 s against 695:
+the loop books the wait to whichever it waits for, so the pair is the fair figure: 2,736 s against 3,243.
+
+Step 4: main merged into `engine-guard` (debfca471; one conflict, rules L30/L31 in the Rust loop's topic, both kept);
+147 tests of the touched files passed on the branch and again on main. A first try at 18:24 merged nothing (`git merge -F -`
+does not read stdin) and lifted its HOLD; the second, HOLD 18:25:11 to 18:25:32, merged as c931bfa7b. No engine rebuild.
+
+`adopt` is meant for the engine the world was seeded with. The installed one is not literally that: since the seed
+(12-01) `engine-inline-boxes` went in on 12-17, proven equal in counts. The record's `why` says this; `status` says `same`
+(`aa231f22fb49`). The engine before it is `20803c52f7cb`: going back to it now needs a `neutral` line. `world.json` is otherwise
+unchanged; its copy from before is `.scratch/speed/guard-1219/world-before-adopt.json`. The guard refuses with a log line and no
+STOPPED, as built; the question to the owner stays open.
