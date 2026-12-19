@@ -11,3 +11,6 @@
   with "none present" probably below v64.1's level, with "any missing" back to about that level. Not measured (the
   owner wanted the gist, not the effects).
 - The owner chose a comment on PR 7412 over an issue. At 23:30 it was a pending review, visible only to the owner.
+- Submitted by the owner at 23:38: https://github.com/streetcomplete/StreetComplete/pull/7412#discussion_r4986155265
+  It asks about the prefix only, not about "any missing" against "none present". If nobody answers in a week or so, the
+  fallback is an issue with the same content.
