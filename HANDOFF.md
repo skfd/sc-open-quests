@@ -53,13 +53,12 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   not proven on the planet. Prepare to the end of tier 2's recount: **Rust 7,687 s, Python 7,199**; the engine files
   alone 2,222 against 232 (tested alone 37 s against 18, not by `engfiles`' own code; the rest not explained); the rest 5,465 against 6,967. Peak memory outside the engines 20.6 GiB
   against 29.0.
-  **A shadow day 12-18 11:26 (owner, 12-17 evening; task `kk-SCOpenQuests-rustshadow`, delete it after; as of 12-17 19:15).**
-  None ran 12-17: the PC crashed 12-16 23:03 (bugcheck 0x119, video) in its rehearsal, and the copy left behind stopped it;
-  `shadowday.py` now deletes such a copy first (97625b9e3). The live 12-17 day measured whole: peak 47.0 GiB in all,
-  38.4 outside the engines (`shadow-out/2026-12-17/live-mem.json`). 12-18 is also the new engine's first day: the
-  shadow's Python writes the old files (its branch has not merged main), the new engine reads both (proven 12-17).
+  **The first whole shadow day ran 12-18 with equal results (as of 12-19 16:45):** 404 compared, none differ but three in how
+  the places are numbered only. Rust 6,823 s, Python 6,780: no faster yet; memory outside the engines 20.5 GiB against
+  29.0. Rust loses in the engine files (207 s against 19: merge main, then `engfiles.rs` follows the inline form), member
+  ways (338 / 131) and tier 1's rewrite (310 / 147). The task is deleted; a new date needs the owner's word.
   When `rust-world-day` merges a main that has the v65.1 repin: `cover.rs` `container_kind` follows 2d21dd314 (topic §8, end).
-  Order: 1. a whole shadow day with the engine files left to Python; 2. the main loop (`notes_table` and `open_keys`
+  Order: 1. a whole shadow day (done 12-18); 2. the main loop (`notes_table` and `open_keys`
   done 12-16, the rehearsal day equal in 6,947 files); 3. whole shadow days
   with equal results (at least 130 GiB above the 48 floor free at the start); 4. the merge. **Merged only once the whole
   world day is in Rust (owner, 11-28)**. Keep `.scratch/r1/eu`; the worktree's `.scratch` holds junctions into main's
@@ -78,7 +77,7 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   `../sc-open-quests-place-ids` (branch `place-ids`, merged), `../sc-open-quests-rust-day` (`rust-world-day`),
   `../sc-open-quests-rust-loop` (`rust-world-loop`, 12-16). Leave all five.
 
-- **The backfill's parts are being built (as of 12-18 18:40: the 12-17 crash stopped the agents, resumed 18:35 with heavy work until 12-19 14:00; first written 12-16 22:45; owner, 22:31: "work autonomously to do all those").** Three
+- **The backfill's parts are being built (as of 12-18 18:40: the PC's failed hibernation on 12-17 stopped the agents, resumed 18:35 with heavy work until 12-19 14:00; first written 12-16 22:45; owner, 22:31: "work autonomously to do all those").** Three
   agents of the session "World monthly backfill plan", each on its own branch, none merged: `sc-v65.1` (the repin; stays
   on its branch until the 01-01 gap, since a new quests file on main stops the loop), `world-months` (the driver, with
   the Berlin count from a trimmed file), `world-months-site` (the site's months). Heavy work only until 12-17 11:15, then
@@ -224,6 +223,10 @@ every quest, never an easier subset (DESIGN.md, "Don't").
     [design/topics/speed-after-release-1-the-build-plan.md](design/topics/speed-after-release-1-the-build-plan.md)
 
 ## Parked
+
+- **The PC's unclean stops (owner, 12-19): taken as fixed by the display driver of 12-18 (32.0.32031.5009).** If it crashes
+  again: read the dumps from an administrator PowerShell.
+  [journal/2026-12-19-why-the-pc-stopped.md](journal/2026-12-19-why-the-pc-stopped.md)
 
 One line each in [BACKLOG.md](BACKLOG.md): the world's monthly backfill (release 2) and doing it on several machines,
 retiring the Python tile store, a native Windows osmium, the StreetComplete checks' follow-ups, other validators' backlogs, the blog, ended-place pages and
