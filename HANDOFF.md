@@ -99,8 +99,9 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   HOLD before the merge (the branch says v65.1, so a merged main would take a day on the v64.1 world), drop main's
   uncommitted `docs/data/sc-releases.json`, merge, the `world-versions.json` line if the site's months are merged,
   installDist and tests, `cutover` (its "cities differing" is the repin), the driver's `init` after, close issue 6.
-  Possibly an upstream bug for the owner to report: `hasAnySupportedBicycleServices()` reads bare `pump`/`tools`/...
-  keys, so every repair station is asked.
+  Upstream bug confirmed (12-18 23:30; SC PR 7412): `hasAnySupportedBicycleServices()` reads bare `pump`/`tools`/...
+  keys, so every repair station is asked. The owner's comment on that PR is still an unsubmitted review draft. We keep
+  counting as the app does. [journal/2026-12-18-repair-station-bug-upstream.md](journal/2026-12-18-repair-station-bug-upstream.md)
 - **The month driver is built and proven on Berlin (as of 12-18 19:00).** Branch `world-months` (91ceae42e, main merged
   in, worktree `../sc-open-quests-months`, 28 tests, whole suite 582 passed): trim, cut, run, sum, check; at 2017-01,
   2020-01, 2026-09 no number differs from the old order, the check passes. Not merged: it changes `world_cells.py` and
