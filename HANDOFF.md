@@ -49,8 +49,8 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   Branch `rust-world-day`, worktree `../sc-open-quests-rust-day`, main merged in 12-16; sixteen steps behind
   `SCOQ_RUST_*=0`. **The main loop is begun (12-16 23:00)** in its own worktree `../sc-open-quests-rust-loop` (branch
   `rust-world-loop`, `tilestore/src/day/`): engine room, markers, launcher done; next `finish`, then `prepare`, the state
-  machine, QoS (topic §9). The shadow ended itself for disk before its results, so equal results are
-  not proven on the planet. Prepare to the end of tier 2's recount: **Rust 7,687 s, Python 7,199**; the engine files
+  machine, QoS (topic §9). 12-16's shadow ended itself for disk before its results (12-18's
+  did not, below). On 12-16, prepare to the end of tier 2's recount: **Rust 7,687 s, Python 7,199**; the engine files
   alone 2,222 against 232 (tested alone 37 s against 18, not by `engfiles`' own code; the rest not explained); the rest 5,465 against 6,967. Peak memory outside the engines 20.6 GiB
   against 29.0.
   **The first whole shadow day ran 12-18 with equal results (as of 12-19 16:45):** 404 compared, none differ but three in how
