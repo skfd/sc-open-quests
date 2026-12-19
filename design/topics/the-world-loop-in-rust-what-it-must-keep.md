@@ -161,6 +161,19 @@ CUT `.scratch/planet-cut/`, DD `.scratch/planet-day/world-days/<D>/`, W the worl
   `WORLD_T2_KEEP_PBF`, `SCOQ_DAY_CACHE`, `SCOQ_ROOM_SIZED`, `SCOQ_HEAP_WAIT_MINUTES`, `SCOQ_QOS`, every `SCOQ_RUST_*`.
   Exit codes: 1 on a stop or L1's refusal; 0 when held, paused, short of memory for the gate (`MemoryBusy`), short
   of disk, with no diff or notes yet, or beside a live RUNNING.
+- L31. **The engine guard (added 2026-12-03, branch `engine-guard`):** at the start of each `one_day`, after PAUSE
+  and HOLD and before `store.json` is read, so before the resume branches too: when W`/world.json` has an `engine`
+  record and neither `SCOQ_ENGINE_GUARD=0` nor CUT/`ENGINE-GUARD-OFF` turns the guard off, the installed engine's
+  identity (`tools/stream/engine_guard.py` `identify`: the source hash packed into the engine's jar, the other jars'
+  entries, the start scripts with LF line ends) must be the record's `id` or be joined to it by the lines of
+  `data/engine-neutral.json` (either direction, through other engines). Else one log line beginning `no day taken
+  or resumed:`, never the text `STOPPED:` (L8), no marker, nothing written, exit 0, the run's publish as usual.
+  An install or a declarations file that cannot be read refuses the same way. A world with no record is not
+  checked. Once a run, after `qos.start`, a line `engine guard: ...` says what was found (the seed's engine, a
+  declared one, no record, off); it never stops a run. The loop never writes the record: the seed
+  (`overture_switch.py` steps `engine`, `engine-record`) and `engine_guard.py adopt` do, by replacing `world.json`
+  whole; a day's own write of `world.json` keeps the key. Pinned: test_engine_guard (`Loop`, `Verdict`, `Record`,
+  `Seed`).
 
 ### 7. Not copied: hazards the Rust loop would fix (proposed, owner's call; each with a test that fails on the Python first)
 

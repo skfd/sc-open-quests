@@ -271,6 +271,31 @@ run tries again. Read the `.out` traceback. One known trap: the loop reads `logs
 log) with no existence check, so **deleting that file makes every run die before RUNNING**, unless `--no-wait`. Keep
 it until the city run's clean-up.
 
+### The engine is not the world's (the engine guard)
+
+- **You see:** `no day taken or resumed: the installed engine <id> ... is not the one world-... was seeded with (<id>,
+  ...) and no line in data/engine-neutral.json declares it count-neutral with it. No STOPPED, done for now`. No
+  marker is written and nothing is half done; the run ends with 0 days and publishes as usual. Every later run says
+  the same until the cause is gone.
+- **Why:** each day recounts only what the diff touched, so an engine that counts differently would turn the world
+  into a blend of two logics ([design/topics/engine-fixes-ride-the-monthly-reseed.md](design/topics/engine-fixes-ride-the-monthly-reseed.md)).
+  The seed wrote its engine into `<world>/world.json` (`engine`); the loop compares the installed one with it before
+  every day, also before resuming one.
+- **Look:** `python tools/stream/engine_guard.py status` (the world's record, the installed engine, the verdict; exit
+  1 when a day would be refused).
+- **Do:** one of three. The install was a mistake: copy the saved install back (section 5). The change was proven to
+  move no count: declare it (`engine_guard.py neutral --by ... --why ... --proof ...`, section 5), commit
+  `data/engine-neutral.json`, and the next run takes the day. The change moves a count: put the old install back and
+  keep the change for the reseed on the 1st.
+- **The guard itself is wrong** (it refuses an engine nobody changed): write `ENGINE-GUARD-OFF` beside the store
+  (`.scratch/planet-cut/`), its text who and why. The loop then says `engine guard: off (...)` at each run's start
+  and checks nothing. Delete the file when the cause is found. `SCOQ_ENGINE_GUARD=0` does the same for a run
+  started by hand.
+- `engine guard: <world> has no engine record (seeded before the guard): not checked` at a run's start: the world
+  was seeded before 2026-12; `engine_guard.py adopt` (section 5) arms it.
+- `no day taken or resumed: engine guard: no engine installed in ...`: `engine\gradlew.bat installDist` was
+  interrupted or the install folder is gone; install it and the next run goes on.
+
 ### A new StreetComplete release
 
 `STOPPED: the newest quests file is ..., the world's is v64.1.json: a new StreetComplete release means a reseed`. A repin
@@ -319,6 +344,32 @@ HOLD. Reasons:
 5. Check the next gate and `day_metrics.py report`. **One change per day**, so a failed gate has one suspect.
 
 Undo: copy the saved install or exe back and revert the merge.
+
+**An engine change has two paths, and the engine guard holds the loop to them**
+([design/topics/engine-fixes-ride-the-monthly-reseed.md](design/topics/engine-fixes-ride-the-monthly-reseed.md)):
+
+- **It moves no count** (a speed-up, a refactoring, a licence file): prove it equal on real data first (the engine's
+  `--dump-state` rows, `replayday.py` on `.scratch/r1/eu`), then install it between days as above, and in the same
+  HOLD declare it, or the next run takes no day:
+  `python tools/stream/engine_guard.py neutral --by <who> --why "<what changed>" --proof "<data, tool, result>"`
+  (from the world's seed engine to the installed one), then commit `data/engine-neutral.json`. The identity comes
+  from the sources, so the proven build in a worktree and main's rebuild of the same sources have the same one:
+  `engine_guard.py id --install <worktree>/engine/build/install/sc-open-quests-engine` prints it, and
+  `neutral --to <that id>` can be committed on the branch before the merge. If main's rebuild then comes out as
+  another engine (the merge brought more than was proven), the guard refuses it. `engine_guard.py status` before
+  deleting the HOLD must say `same` or `neutral`.
+- **It moves a count** (a corrected port, a fixed geometry rule): it waits for the reseed on the 1st. Merge it and
+  run `installDist` in the gap before `overture_switch.py cutover`; the cutover keeps the engine's identity before
+  its first count and writes it into the new world's `world.json` after the seed (and fails if the engine was
+  replaced in between). Nothing is declared.
+- Any change under `engine/src/main` or to the engine's build files gives a new identity, a comment too: the guard
+  cannot know what a change does, so every installed change is declared or rides the reseed. A rebuild of unchanged
+  sources, a copy of the install, and the scripts' line ends do not change it. The JDK is not part of it.
+- **A world seeded before the guard** has no record and is not checked. Arm it once, between days, while the
+  installed engine is still the one it was seeded with (check: `git log <the adopt's commit>..HEAD -- engine/src
+  engine/build.gradle.kts` and the install's file times against the seed's date):
+  `python tools/stream/engine_guard.py adopt --by <who> --why "<why this is the seed's engine>"`.
+  It refuses a world that has a record: there is no command that blesses a changed engine.
 
 **The 11-26 speed-ups, each undone by itself:** the `points` fix by copying
 `.scratch/perf-review/tilestore-before-points-fix.exe` over the exe; the memory rule with `SCOQ_ROOM_SIZED=0`; the
@@ -377,6 +428,7 @@ From the repo root.
 | `python run.py check-release` | refreshes `docs/data/sc-releases.json`; opens the repin issue once | no |
 | `python tools/world_publish.py daily \| upload [--print] [--full] [--delete-kept] [--max-delete N] \| verify \| check \| cors` | the place files on sc-data | R2 only |
 | `python tools/cloud_publish.py [--dry-run] [--check]` | `rclone sync docs/` to R2, then `wrangler deploy` | deploys |
+| `python tools/stream/engine_guard.py status` | the world's seed engine, the installed one, the verdict; exit 1 when a day would be refused. Also `id`, `neutral`, `adopt` (section 5) | no, but `neutral` and `adopt` only between days |
 | `python tools/stream/world_gate.py <W> <D> [--clip ...] [--out DIR]` | a gate by hand (four engines; only in a gap); exit 0 PASS, 1 FAIL | no |
 | `python tools/stream/day_metrics.py report` | step and engine times against earlier days | no |
 | `python tools/facts.py world [--force]`, `facts.py verify --sample N` | the facts for gated days | no |
@@ -392,6 +444,8 @@ Legacy commands (`download`, `count`, `backfill`, `update`; `planet` was removed
 | Switch | Effect |
 |---|---|
 | `HOLD`, `PAUSE`, `STOPPED` in CUT | section 3 |
+| `ENGINE-GUARD-OFF` in CUT (its text the reason), `SCOQ_ENGINE_GUARD=0` | the engine guard checks nothing (section 4, "The engine is not the world's") |
+| `data/engine-neutral.json` (committed) | engine changes declared count-neutral; written by `engine_guard.py neutral` (section 5) |
 | `data/qos.txt` (gitignored) | power throttling for the day's processes: `<YYYY-MM-DD> <mode>` for a run started that day, else a bare `<mode>`; `high`, `default` (also no file) or `off`. `SCOQ_QOS` overrides it |
 | `WORLD_T2_WORKERS` | tier 2 engines at once; the loop sets 4 unless the environment already has it; 2 on a starved day |
 | `WORLD_FILE_POOL` | file-step workers, 4; 1 is the old loop |
