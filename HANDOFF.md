@@ -89,13 +89,17 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   `TILESTORE_READ_PAYLOADS=serial`, or copy `.scratch/speed/tilestore-before-read-order.exe` (def6ed85...) over
   `tilestore/target/release/tilestore.exe` and `git revert -m 1 9be6aec1a`. Next: step 4 (`engine-guard`) 12-19 after the
   publish, step 5 12-20 (its proof again against the 12-17 engine first).
-- **The v65.1 repin is done in two halves, for the 14-day package rule (as of 12-16 23:00).** Four packages it needs are too
-  new: kermit 2.2.1 (old enough 12-22), osmfeatures 9.0.0 (12-25), osm-opening-hours 0.5.0 and dev.nucleusframework
-  3.0.7 (12-28). Now, on `sc-v65.1`: everything that does not need them. **12-29 in the morning, before 14:45:** the real
-  versions, the registry dump, tests and oracle, by the list on the branch. So the switch on 01-01 has three days to
-  spare; if the second half fails, the switch goes on 64.1 and the repin waits for 02-01, and the backfill with it or on
-  64.1 (owner's choice then). The reminder lives only in the session "World monthly backfill plan".
-
+- **The v65.1 repin: first half done on `sc-v65.1`, not merged (as of 12-18 20:40).** 16 commits, main merged in; engine
+  tests 119 + 2 skipped, pytest 554, oracle equal in Guelph, Bremerhaven, Matsuyama (all 194 counted quests). 195 quests
+  (+AddCyclewayDirection, +AddBikeParkingCharge; AddBicycleRepairStationServices now custom); Bremerhaven +0.17%. The
+  registry and engine are **provisional** (older osmfeatures, osm-opening-hours, with a marked shim): **12-29 morning**
+  the real versions by `REPIN-V65.1-SECOND-HALF.md` in the worktree. Also on the branch: tier 2's recount rule follows
+  v65's wider building filter (bdf32ab6d; the Rust port's `cover.rs` needs the same, told 12-18). **01-01, in order:**
+  HOLD before the merge (the branch says v65.1, so a merged main would take a day on the v64.1 world), drop main's
+  uncommitted `docs/data/sc-releases.json`, merge, the `world-versions.json` line if the site's months are merged,
+  installDist and tests, `cutover` (its "cities differing" is the repin), the driver's `init` after, close issue 6.
+  Possibly an upstream bug for the owner to report: `hasAnySupportedBicycleServices()` reads bare `pump`/`tools`/...
+  keys, so every repair station is asked.
 - **The month driver is built and proven on Berlin (as of 12-18 19:00).** Branch `world-months` (91ceae42e, main merged
   in, worktree `../sc-open-quests-months`, 28 tests, whole suite 582 passed): trim, cut, run, sum, check; at 2017-01,
   2020-01, 2026-09 no number differs from the old order, the check passes. Not merged: it changes `world_cells.py` and
