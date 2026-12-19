@@ -3,6 +3,16 @@
 Parked ideas and later work, one short entry each; the detail is in the linked journal entry. When one is picked up,
 it moves to HANDOFF.md's Next and leaves here.
 
+- **Preset links in the phone widgets** (12-11): `widget-quests.json`'s `ordinals` (branch `sc-preset-link`) decode a
+  StreetComplete preset link; the widgets could take one as their quest selection. A row in the widget repo's
+  `features.json` for every product. [journal/2026-12-11-streetcomplete-preset-links.md](journal/2026-12-11-streetcomplete-preset-links.md)
+- **Normalizing the compare view per km² or per resident** (owner, 12-05: "never by road length, but maybe by km2 or
+  population, will explore this later"). Road km was dropped on 11-24; land area and population are in the city config.
+  [journal/2026-12-05-architecture-history.md](journal/2026-12-05-architecture-history.md)
+- **When the Rust world day merges** (owner, 12-05: "Decide later"). It stays all-or-nothing (11-28) until then; until
+  it lands, fixes to the Python loop must be carried into the port.
+  [journal/2026-12-05-architecture-history.md](journal/2026-12-05-architecture-history.md)
+
 - **The world's monthly backfill (release 2):** monthly points for the world from 2017-01, as the cities have
   (owner, 11-16). [journal/2026-11-16-release-goals.md](journal/2026-11-16-release-goals.md)
   **History cut rehearsed on Berlin (11-27):** cut-then-slice equals slice-then-cut, every number, at 2017-01, 2020-01,
@@ -15,6 +25,11 @@ it moves to HANDOFF.md's Next and leaves here.
   **Ideas for its speed (12-03, nothing built):** months coarse to fine (ten Januaries first, then halving the gaps),
   one sweep of a file's history for all its slices, jobs by file so one engine loads a file's polygons once.
   [design/topics/speed-after-release-1-the-build-plan.md](design/topics/speed-after-release-1-the-build-plan.md), stage 6
+  **Decided (owner, 12-16):** monthly first, weekly perhaps later; the latest StreetComplete version when it starts; one cut
+  of a trimmed history file (2017 on, no user metadata; 71% on Berlin) in January after the 01-01 switch, in place of
+  the 4 passes of 12-10; on C:, the project's leftovers deleted 12-16.
+  [journal/2026-12-16-the-backfill-talk.md](journal/2026-12-16-the-backfill-talk.md)
+  [journal/2026-12-10-when-the-monthly-backfill-can-start.md](journal/2026-12-10-when-the-monthly-backfill-can-start.md)
 - **That backfill on several machines** (owner, 11-24: "parking this idea for now, will return when less busy"): months and
   plan files share no state, about 15,100 independent jobs.
   [journal/2026-11-24-parked-the-worlds-monthly-backfill-on-several-machines.md](journal/2026-11-24-parked-the-worlds-monthly-backfill-on-several-machines.md)

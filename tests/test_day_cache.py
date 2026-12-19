@@ -141,6 +141,78 @@ class Tier2Groups(Base):
         self.assertEqual(self.runs, ["f2/new"])   # the key outside a day's work: parent/name
         self.assertEqual((st["kept"], st["groups"], st["pbf MB"]), (1, 2, 2.5))
 
+    def test_a_group_whose_read_found_no_tiles_runs_no_engine(self):
+        """12-07, f71 old: a read with no tile and no element gives the group no rows and no engine (the engine
+        refuses a file with no data); a read with any element, or without its .json, still runs"""
+        cities = self.d / "t2" / "cities.json"
+        cities.parent.mkdir(parents=True)
+        cities.write_text(json.dumps({"cities": [{"id": f"f{i}c1-0", "box": [0, 0, 0.1, 0.1]} for i in (1, 2, 3)]}))
+        out = self.d / "t2" / "groups"
+        stats = {"f1": {"tiles": 0, "nodes": 0, "ways": 0, "relations": 0},
+                 "f2": {"tiles": 3, "nodes": 5, "ways": 1, "relations": 0}}
+
+        def read(*args, **kw):
+            pbf = Path(args[args.index("--out") + 1])
+            pbf.write_bytes(b"x" * 100)
+            g = pbf.parent.name
+            if g in stats:
+                Path(str(pbf) + ".json").write_text(json.dumps(stats[g]))
+
+        self.day.store = self.d / "store"
+        dumped = []
+
+        def rows(d, *a, **kw):
+            dumped.append(Path(d).parent.parent.name)
+            return WD.np.zeros(0, WD.P.WREC)
+
+        with mock.patch.object(WD, "tilestore", side_effect=read), mock.patch.object(WD, "dump_rows", side_effect=rows):
+            got, st = WD.rect_rows(self.day, cities, self.d / "parts", 7, CLOCK, CLOCK, "old", out, None, [], "",
+                                   workers=1)
+        self.assertEqual(sorted(self.runs), ["f2/old", "f3/old"])
+        self.assertEqual(sorted(dumped), ["f2", "f3"])
+        self.assertEqual((st["groups"], st.get("empty")), (3, 1))
+        self.assertEqual(len(got), 0)
+        self.assertFalse(WD.read_was_empty(out / "f3" / "old.osm.pbf"))
+
+    def test_the_reads_blob_mode_defaults_to_zlib1(self):
+        """SCOQ_READ_BLOBS: unset or empty passes --blobs zlib1 (the default since 2026-12-05); zlib6 leaves the
+        read's arguments as a binary from before the flag knows them; raw passes --blobs; another value stops before
+        any read"""
+        cities = self.d / "t2" / "cities.json"
+        cities.parent.mkdir(parents=True)
+        cities.write_text(json.dumps({"cities": [{"id": "f1c1-0", "box": [0, 0, 0.1, 0.1]}]}))
+        self.day.store = self.d / "store"
+        calls = []
+
+        def read(*args, **kw):
+            calls.append([str(a) for a in args])
+            Path(args[args.index("--out") + 1]).write_bytes(b"x")
+
+        def run(value, n):
+            env = {} if value is None else {"SCOQ_READ_BLOBS": value}
+            with mock.patch.dict(os.environ, env), mock.patch.object(WD, "tilestore", side_effect=read), \
+                    mock.patch.object(WD, "dump_rows", return_value=WD.np.zeros(0, WD.P.WREC)):
+                if value is None:
+                    os.environ.pop("SCOQ_READ_BLOBS", None)
+                WD.rect_rows(self.day, cities, self.d / "parts", 7, CLOCK, CLOCK, "new", self.d / "t2" / f"g{n}",
+                             None, [], "", workers=1)
+
+        for n, (value, want) in enumerate(((None, "zlib1"), ("", "zlib1"), ("zlib6", None), ("zlib1", "zlib1"),
+                                           ("raw", "raw"))):
+            calls.clear()
+            run(value, n)
+            self.assertEqual(len(calls), 1)
+            self.assertEqual(calls[0][0], "read")
+            if want is None:
+                self.assertNotIn("--blobs", calls[0])
+            else:
+                self.assertEqual(calls[0][calls[0].index("--blobs") + 1], want)
+        calls.clear()
+        with self.assertRaises(SystemExit) as e:
+            run("zlib9", 9)
+        self.assertIn("SCOQ_READ_BLOBS='zlib9'", str(e.exception))
+        self.assertEqual(calls, [])
+
 
 class RoomWait(unittest.TestCase):
     def test_pause_ends_an_engines_wait_for_room(self):

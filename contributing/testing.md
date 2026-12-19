@@ -55,7 +55,7 @@ What they cover, by the module under test:
 
 | Area | Files |
 |---|---|
-| The world loop (`tools/stream/planet_store_day.py`) | `test_loop_rules.py` (39 tests: the loop's rules L1-L30 from [the design topic](../design/topics/the-world-loop-in-rust-what-it-must-keep.md); the Rust loop must pass them too), `test_loop_hazards.py`, `test_loop_safety.py`, `test_day_cache.py` (resuming a stopped day), `test_day_metrics.py`, `test_planet_world_day.py` |
+| The world loop (`tools/stream/planet_store_day.py`) | `test_loop_rules.py` (38 tests: the loop's rules L1-L30 from [the design topic](../design/topics/the-world-loop-in-rust-what-it-must-keep.md); the Rust loop must pass them too), `test_loop_hazards.py`, `test_loop_safety.py`, `test_day_cache.py` (resuming a stopped day), `test_day_metrics.py`, `test_planet_world_day.py` |
 | Engines and memory | `test_engine_room.py`, `test_engine_room_sized.py`, `test_heap.py` (`run.py`'s engine heap), `test_qos.py`, `test_file_pool.py` |
 | The world's state and counts | `test_world_day.py`, `test_world_state.py`, `test_world_tier2.py`, `test_stream_delta.py`, `test_notes_day.py`, `test_place_counts.py`, `test_parts_cache.py`, `test_world_cells.py`, `test_world_cities.py` |
 | The tile store, Python side | `test_tiles.py`, `test_tilestore_update.py` (also the Rust store against the Python one) |

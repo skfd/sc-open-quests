@@ -34,6 +34,13 @@
 //!       pack 0's whole 64 KiB units no live tile touches given back in place (sparse file, zeroed ranges), every
 //!       live tile hashed before and after; generation 0's pair indexes removed (punch.rs)
 //!   tilestore read --store S [--gen -1] --cities C.json [--base DIR] [--ring 300] --out Y.osm.pbf [--stamp T]
+//!       [--blobs zlib6|zlib1|raw] [--index map|load] [--payloads ordered|serial] [--depth 8]
+//!       the tiles under the cities' boxes and their ring joined into one PBF (read.rs); --blobs: how its blobs hold
+//!       their payload, zlib level 6 (the default, today's bytes), level 1 or not deflated (the engine reads all
+//!       three); --index: the index files mapped for the lookups only (the default) or read whole; --payloads: read
+//!       in the order they lie in the packs, near ones in one call, over --depth threads (the default), or one after
+//!       another in key order; with no flag TILESTORE_READ_INDEX and TILESTORE_READ_PAYLOADS say which. The PBF is
+//!       the same bytes either way. Y.osm.pbf.json gets the counts, the seconds by step and the modes
 //!   tilestore ways --store S [--gen -1] --ids W.npy [--rels R.npy] --out DIR
 //!       each asked way's node refs and their places in generation G (ways.rs): through wtiles-G and a tile that holds
 //!       the way whole; a way in no tile from the relation store blobs of the relations in R.npy. W.npy and R.npy are
@@ -94,6 +101,11 @@ fn arg(args: &[String], name: &str) -> Option<String> {
     args.iter().position(|a| a == name).and_then(|i| args.get(i + 1).cloned())
 }
 
+/// an environment variable's word, if it is set to one
+fn env_word(name: &str) -> Option<String> {
+    std::env::var(name).ok().map(|s| s.trim().to_string()).filter(|s| !s.is_empty())
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     let cmd = args.get(1).map(String::as_str);
@@ -128,6 +140,14 @@ fn main() {
             ring: arg(&args, "--ring").map(|s| s.parse().unwrap()).unwrap_or(300.0),
             out: PathBuf::from(arg(&args, "--out").expect("--out")),
             stamp: arg(&args, "--stamp"),
+            blobs: arg(&args, "--blobs").map(|s| pbf::Blobs::parse(&s)).unwrap_or(pbf::Blobs::Zlib6),
+            // the flag, else the environment (a way back that leaves the launcher alone), else the new way
+            index: arg(&args, "--index").or_else(|| env_word("TILESTORE_READ_INDEX")).map(|s| read::IndexMode::parse(&s)).unwrap_or(read::IndexMode::Map),
+            payloads: arg(&args, "--payloads")
+                .or_else(|| env_word("TILESTORE_READ_PAYLOADS"))
+                .map(|s| read::PayloadMode::parse(&s))
+                .unwrap_or(read::PayloadMode::Ordered),
+            depth: arg(&args, "--depth").map(|s| s.parse().expect("--depth is a number of threads")).unwrap_or(8),
         }),
         Some("ways") => ways::ways(&ways::Args {
             store: PathBuf::from(arg(&args, "--store").expect("--store")),
@@ -221,7 +241,7 @@ fn main() {
         ),
         _ => {
             eprintln!(
-                "usage: tilestore cut --pbf X.osm.pbf --out S --day D [--z 14]\n       tilestore scut --pbf X.osm.pbf --out S --day D [--z 14] [--bucket-z 8] [--keep-spill] [--at T]\n       tilestore at --pbf X.osh.pbf --at 2026-10-01T00:00:00Z [--out Y.osm.pbf] [--stamp T]\n       tilestore read --store S [--gen -1] --cities C.json [--base DIR] [--ring 300] --out Y.osm.pbf [--stamp 2026-11-12T00:00:00Z]"
+                "usage: tilestore cut --pbf X.osm.pbf --out S --day D [--z 14]\n       tilestore scut --pbf X.osm.pbf --out S --day D [--z 14] [--bucket-z 8] [--keep-spill] [--at T]\n       tilestore at --pbf X.osh.pbf --at 2026-10-01T00:00:00Z [--out Y.osm.pbf] [--stamp T]\n       tilestore read --store S [--gen -1] --cities C.json [--base DIR] [--ring 300] --out Y.osm.pbf [--stamp 2026-11-12T00:00:00Z] [--blobs zlib6|zlib1|raw] [--index map|load] [--payloads ordered|serial] [--depth 8]"
             );
             std::process::exit(2);
         }

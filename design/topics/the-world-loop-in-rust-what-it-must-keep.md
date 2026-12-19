@@ -27,9 +27,10 @@ CUT `.scratch/planet-cut/`, DD `.scratch/planet-day/world-days/<D>/`, W the worl
 
 - L1. STOPPED exists: log `refusing: CUT/STOPPED says <text>`, exit 1, nothing else. Pinned: test_loop_rules `RunStartAndEnd`.
 - L2. Wait for the daily run (up to 3 h, `logs/scheduler.log`), the inputs (up to 1 h, `data/inputs.lock` with a live
-  pid), the monthly planet job (up to 8 h, then "no days this run", return with no publish). STOPPED is checked
-  again after the waits (H1, since 11-30): a stop written during them refuses as L1. Pinned: test_loop_rules
-  `RunStartAndEnd`, test_loop_hazards `Start`.
+  pid). STOPPED is checked again after the waits (H1, since 11-30): a stop written during them refuses as L1.
+  Pinned: test_loop_rules `RunStartAndEnd`, test_loop_hazards `Start`. Removed 12-03 with the planet job (owner:
+  not needed): the wait for the monthly planet job (up to 8 h, then "no days this run", no publish); the Rust loop
+  does not copy it.
 - L3. RUNNING is made exclusively (`open(..., "x")`, `claim_running`) as `"<iso> <pid>\n"`, before anything else
   of the run (H2, since 11-30; it used to be checked, then written after the binary's copy). If it exists: pid alive
   or unreadable: log `another run holds ...: not starting`, return (exit 0, no publish). Pid gone: log `taking
@@ -159,7 +160,7 @@ CUT `.scratch/planet-cut/`, DD `.scratch/planet-day/world-days/<D>/`, W the worl
   `logs/planet-store-<stamp>-<pid>.out`); `WORLD_T2_WORKERS=4` (set by PSD before import), `WORLD_FILE_POOL`,
   `WORLD_T2_KEEP_PBF`, `SCOQ_DAY_CACHE`, `SCOQ_ROOM_SIZED`, `SCOQ_HEAP_WAIT_MINUTES`, `SCOQ_QOS`, every `SCOQ_RUST_*`.
   Exit codes: 1 on a stop or L1's refusal; 0 when held, paused, short of memory for the gate (`MemoryBusy`), short
-  of disk, with no diff or notes yet, beside a live RUNNING, or after the monthly job's 8 h.
+  of disk, with no diff or notes yet, or beside a live RUNNING.
 - L31. **The engine guard (added 2026-12-03, branch `engine-guard`):** at the start of each `one_day`, after PAUSE
   and HOLD and before `store.json` is read, so before the resume branches too: when W`/world.json` has an `engine`
   record and neither `SCOQ_ENGINE_GUARD=0` nor CUT/`ENGINE-GUARD-OFF` turns the guard off, the installed engine's
@@ -176,7 +177,7 @@ CUT `.scratch/planet-cut/`, DD `.scratch/planet-day/world-days/<D>/`, W the worl
 
 ### 7. Not copied: hazards the Rust loop would fix (proposed, owner's call; each with a test that fails on the Python first)
 
-- H1. STOPPED is checked before L2's waits (up to 12 h) and RUNNING after them; check STOPPED again after the waits.
+- H1. STOPPED is checked before L2's waits (up to 12 h then; 4 h since 12-03) and RUNNING after them; check STOPPED again after the waits.
 - H2. RUNNING is checked, then written: two runs starting together both pass. Create it exclusively.
 - H3. `world.json` and `work/day.json` are written in place (WD 1136); write and replace, as `done.json` is.
 - H4. `planet store run ended: 0 days` after a stop (n is never set on SystemExit); count the days done.
@@ -246,3 +247,31 @@ same result). The Rust loop copies these as rules now (L1-L7), not as hazards.
 6. Shadow days on a planet copy under a HOLD; then the merge, between days. **Decided (owner, 11-30): measure
    first** what a planet copy needs (read-only big files hard-linked, as `replayday.py` does) and bring the number
    before anything is copied.
+
+**A rule that moves with the v65.1 repin (as of 12-18; from the session "World monthly backfill plan").** SC v65's
+AddLevel and AddLevelThing ask in more buildings, so tier 2's recount marks more containers: `container_kind` in
+`tools/stream/world_tier2.py`, commit 2d21dd314 on `sc-v65.1` (with its test); live only with the 01-01 reseed. The Rust
+twin is `container_kind` in `tilestore/src/cover.rs` (the "mall or station" clause, about line 103). Change it in the
+first merge of main into `rust-world-day` that brings 2d21dd314, not before: until then the live day and every shadow
+day count by v64.1's rule. Port the test with it.
+
+### 9. How the parts meet (12-16, from the Python at `rust-world-day` 656dd540b; built on `rust-world-loop`)
+
+Built from the inside out, each part proven before the next: the engines with their room and markers (`tilestore/src/day/`,
+**done 12-16**: L10's checks before and during an engine's wait, L18's marker rules, L20-L23, each with its tests), `finish`,
+`prepare`, then the state machine (L1-L19, L30), QoS last.
+
+- **Steps stay child processes first.** `finish` and `prepare` call the proven steps as the Python does: the run's own copy of
+  the binary with the step's JOB.json. So a wrong result can only come from the glue, a step's panic is an exit code, and its
+  memory goes back when it ends. This departs from §8's "in-process": a step moves in-process later, one at a time, where a
+  measured day says the reading twice costs more than it is worth.
+- **What `prepare` hands `finish` across the update (L13): `DD/prepared.json`**, written last and whole, instead of `day.pkl`:
+  the scalars (the paths, `today`, `prev`, the generation before, the heap, the seconds and counts so far) and the size of each
+  file they go with. The rest is on disk already: the diff (kept, read again: the Python pickled its dicts), `work/ways-old`,
+  `work/context`; the old rows become `work/old-rows.npy`. Read back and compared before the update (L12). A `DD` with
+  `day.pkl` is the Python loop's: the Rust loop stops on it, and the other way round.
+- **How a step ends:** a value, a failure (its reason is STOPPED's text) or a pause (no STOPPED). A panic is caught at the
+  step and is a failure. `MemoryBusy` comes with the gate.
+- **The log:** one writer, the loop's, with today's line shape; a step's own text goes to the run's `.out` as now.
+- **H6:** the JVM writes its crash file into the engine's own output folder (`-XX:ErrorFile`), so the working folder stays the
+  repo root and the equal-output proof H6 asked for is not needed. Ending a dead run's engines (L3) is still to do.

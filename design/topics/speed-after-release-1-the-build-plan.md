@@ -39,7 +39,22 @@ starts, an index loaded 256 times, blobs compressed to be inflated a minute late
 - **2b and 2c stand as the engine's lever:** the start-up they share is the engines' own (2,488 engine-seconds).
 - **The power-throttling trial cannot tell on two days an arm**, but the serial steps ran at about half the time
   under `high`: alternate the mode by day for ten days (proposed to the owner).
-- The numbers: the journal entry of 12-03, its last three sections.
+- The numbers: the journal entry of 12-03.
+
+**As of 12-03 08:40:**
+
+- **2e is measured on real input and dropped:** tier 1's CPU falls 35-58% but its wall does not improve, and the
+  note engines get slower (10.8 -> 17.4 s on a real clip).
+- **zlib1 gives the zlib6 file's rows** (three rehearsal groups, the engine's dump, side file and `quests.json`
+  identical). The engine gains nothing from the cheaper inflate, so raw blobs have nothing to offer either.
+- **1c and 1b are built and proven on branch `speed-read-order`** (byte-identical on 49 groups; 0.45-0.49 s a read
+  warm, about 0.8 s cold; 1b as a mapped index, no batch read).
+- **The engine guard is built on branch `engine-guard`**; it goes in before any engine change.
+- **2b is built and proven on the rehearsal day (branch `speed-t2-paired`, 10:37):** rows byte-equal over the
+  tier 2 step, a PAUSE and a resume included; the engines' seconds and CPU a third lower. On the planet the reads
+  set tier 2's pace, so its wall waits for stage 1; the freed CPU is room for stage 3. The switch goes on not
+  before 12-14 (the power-throttling trial). 2c can now ride the job list.
+- The install queue: HANDOFF, Next 10.
 
 ### Stage 0: measure (read-only but for timers; first, in gaps)
 
@@ -134,8 +149,8 @@ Months coarse to fine, each exact; one sweep of a file's history for all its sli
 
 As of 12-03 03:00 (0a, 0d, 0e, 0f done; 2a dropped): the `speed-read-blobs` binary with its switch unset → the
 switch to zlib1 → 1c and 1b (one binary; 1b as the index mapped, which leaves the launcher alone) → the engine
-guard → 2b → 2c → 2e not before 12-14 (the power-throttling trial runs 12-04 to 12-13 and its measure is engine
-CPU) → 5 in any gap → 3 and 4 with the Rust loop. One install a day, in the evening gap, by OPERATING.md section 5;
+guard → 2b → 2c (2e dropped 12-03; 2b and 2c change the engines' CPU, so the power-throttling trial of 12-04 to
+12-13 is compared within the days before and after each) → 5 in any gap → 3 and 4 with the Rust loop. One install a day, in the evening gap, by OPERATING.md section 5;
 each install's date goes into the journal so a comparison across days can split on it.
 
 ### Open, for the owner

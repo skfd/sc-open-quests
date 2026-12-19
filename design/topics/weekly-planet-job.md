@@ -1,5 +1,12 @@
 ## Weekly planet job (2026-10-24)
 
+**Archived 2026-12-03 (owner: the planet job is not needed).** The world dailies replaced the city run, and a
+planet history file can still be fetched on demand (`osm-extracts fetch planet-history`, `osm-extracts recut`;
+`tools/backfill_history.py` for the months). Removed that day: `run.py planet`, `backfill_history.weekly()`, the task `kk-SCOpenQuests-planet` with
+`schedule-planet-*.ps1`, and the world loop's wait of up to 8 h for it. The `"cadence": "weekly"` key is still read
+(`download`, `count`, `backfill`, `merge`) but nothing counts such a region; it goes with the city run's code. What follows is history, kept as written.
+[journal/2026-12-03-the-planet-job-archived.md](../../journal/2026-12-03-the-planet-job-archived.md)
+
 The sc-open-quests side of the owner's choice above: places counted on request get monthly history since
 2017 and then weekly counts, all from the planet history file that `osm-extracts fetch planet-history`
 keeps current with replication diffs. Canada and Germany stay daily from Geofabrik. No place is weekly yet:

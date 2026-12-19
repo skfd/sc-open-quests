@@ -22,10 +22,10 @@ data they are made from (the site's `terms/` page). All JSON is UTF-8. Dates are
   the extract in the footer; `poly` is the region's `.poly` (Geofabrik's, or for a clip's regions their
   cities' padded boxes, from `tools/clip_polygon.py`), used to clip notes and the planet history.
   `cadence` is `"daily"` (default) or `"weekly"`. A daily region is counted from its extract by
-  `run.py update`; a weekly one has no extract (`extract` and `url` are ignored) and is counted by
-  `run.py planet` from the planet history file: a slice at the file's replication timestamp each week, plus
-  the 1st of every month since 2017-01 not yet counted. Its snapshots' `source.url` is null and
-  `source.file` is `<id>-history-<YYMMDD>.osh.pbf@<time>`. Today every region is daily.
+  `run.py update`; a weekly one has no extract (`extract` and `url` are ignored) and nothing counts it:
+  `run.py planet`, which did from the planet history file, was removed on 2026-12-03 with the planet job. A
+  snapshot counted from a history slice (`tools/backfill_history.py months`) has `source.url` null and
+  `source.file` `<id>-history-<YYMMDD>.osh.pbf@<time>`. Every region is daily.
 - `config/cities.json`: `{ "cities": [ { id, name, relation, adminLevel, countryCodes: ["CA","CA-ON"],
   timeZone, population, landAreaKm2, boundary, region[, group][, aka][, populationSource] } ] }`. `group`
   (optional) names the city's country in the city picker when its region spans several. `name` is the English
@@ -152,7 +152,7 @@ without `area=yes`, whose position is in the city; great-circle length on a 6371
 
 ```jsonc
 { "scVersion": "63.4", "scCommit": "244c6873…", "quests": [ {   // registry order, one quest per line
-    "name": "AddBenchBackrest", "order": 12, "kind": "filter|custom|note",
+    "name": "AddBenchBackrest", "order": 12, "ordinal": 10, "kind": "filter|custom|note",
     "support": "supported|approximated|unsupported",
     "defaultDisabled": false, "usesAge": false,
     "enabledInCountries": { "type": "AllCountries" },  // or {"type":"AllCountriesExcept"|"NoCountriesExcept",
@@ -176,6 +176,30 @@ city's `countryCodes`, else `counted`.
 
 The site's totals count the quests the reader ticks; by default those are the ones without `defaultDisabled`.
 The per-quest numbers are always there.
+
+`order` is SC's display order. `ordinal` is the quest's fixed number in SC's `QuestTypesRegistry.kt`, with gaps (64.1:
+193 quests, 0 to 202), which StreetComplete's preset links count in (below); it comes from `data/quests/v<scVersion>.json`
+and is absent when there is no dump for exactly that version or the dump does not name the quest, never another
+version's.
+
+**StreetComplete preset links.** The app shares a quest preset as `https://streetcomplete.app/s?n=<name>&q=<base 36>&...`
+(also `http://streetcomplete.app/s?` and `streetcomplete://s?`, matched ignoring case; parameters split on `&`, then
+`=`, and a part without exactly one `=` makes the link invalid; `n` is URL-encoded with `+` for a space). `q` is a
+non-negative integer in base 36 whose bit i (bit 0 the least significant) says the quest of ordinal i is in the preset;
+`qo`, `os`, `o` and `od` (quest order, overlays) are ignored here. Source: SC's `data/urlconfig/UrlConfig.kt` and
+`Ordinals.kt`. The site decodes and encodes them in `docs/preset.js`.
+
+`docs/data/widget-quests.json` is the iPhone widget's share of `quests.json`, written beside it (about 14 KB instead of
+740; a Scriptable widget run is ended by iOS while it reads the whole list). Readers check `schema` is 1 and ignore keys
+they don't know, so a new key keeps `schema: 1`:
+
+```jsonc
+{ "schema": 1, "scVersion": "64.1",
+  "names": ["OsmNoteQuestType", "AddBusStopShelter", …],  // quests.json's names, in its order; the rest index into these
+  "ordinals": [0, 1, …],                                  // parallel to names: the quest's ordinal, null where unknown
+  "on": [0, 1, …],                                        // the quests without defaultDisabled
+  "notCounted": { "toronto": [5, 17, …] } }               // per city, the quests whose status there is not "counted"
+```
 
 ## Tile grids for heatmaps
 

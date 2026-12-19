@@ -416,3 +416,372 @@ Put to the owner at 03:03, in the session's message: (1) "May a session install 
 - **The gap until 13:30 is used for building** (the next one for engine runs is 12-04's morning): four agents, see
   HANDOFF Next 10. Limits given to each: 3 GiB of disk, stop by 13:00 with no child process left, no install, no
   write under main's `.scratch` but `.scratch/speed/`, nothing under `docs/`.
+
+### The four builds cut by the usage limit, resumed (12-03 08:10)
+
+All four agents stopped before 05:50 on the account's 5-hour usage limit ("resets 5:50am"), mid-work: the read's
+order had one commit (28d9cde88 on `speed-read-order`), the engine guard and the paired tier 2 only uncommitted
+edits in their worktrees, the proofs nothing on disk but two empty folders. No build process was left running
+(checked 08:06; 138.9 GiB free). Owner, 08:05: "continue". All four resumed at 08:10 with the same limits, told to
+commit and to write results as each piece works, the proofs that gate the zlib1 install first. If the limit cuts
+them again before 13:00, the 13:45 check ends their leftover processes; the reminders fall in a later usage
+window.
+
+### The read's payloads in order and its index mapped: built and proven (branch `speed-read-order`, 98146916d; 12-03 08:20)
+
+Cut from `speed-read-blobs` (8b26a4280); Rust only, the launcher untouched; not merged, not installed.
+
+- **1c, `read --payloads ordered|serial [--depth 8]`:** rows sorted by pack and offset, payloads within 64 KiB of
+  each other read in one call (at most 8 MiB), over `depth` threads with their own handles; tiles and the relation
+  store.
+- **1b, `read --index map|load`:** the tile index and the relation index mapped only while their rows are looked
+  up, let go before any payload is read. No pack is mapped.
+- **The new behaviour is the binary's default.** Way back without touching the launcher:
+  `TILESTORE_READ_INDEX=load`, `TILESTORE_READ_PAYLOADS=serial` (a flag wins over the environment), or the saved
+  binary.
+- **Proof:** sha256 against the `speed-read-blobs` binary, 255 checks on 49 groups (16 rehearsal, the nine planet
+  groups of the earlier proof, 24 more planet groups), every flag combination on the first 25: none differ.
+  `cargo test` 16 (6 new).
+- **Warm, per read on the nine planet groups:** index 0.38 -> 0.00 s, payloads 0.12 -> 0.05, wall 2.07 -> 1.58:
+  0.45-0.49 s a read, 113-126 s over a day's 256 reads, almost all of it the index.
+- **Cold** (24 planet groups last read by the 12-01 day, nothing flushed, 12 read first by each binary, so per
+  GiB): payloads 9.55 -> 1.89 s per GiB, the relation store 6.95 -> 1.06; wall 2.38 -> 1.55 s a read. About 250 s a
+  day if every read were that cold. **Not claimed:** the 12-01 day's reads averaged 4.6 s of `secondsTiles`, far
+  above anything measured here (four reads at once, beside the engines); what a day saves needs a day on it.
+- **Index files and a mapped view:** only Rust replaces them (`compact` renames a new index over the newest and
+  removes older ones, `update` creates the new generation's), and the loop runs those one after another with the
+  reads, never beside them. On this machine a rename over and a remove of a mapped index both succeed and the view
+  keeps its rows; create-in-place fails (error 1224). The view lives for the lookups only, less than the old load.
+- **Not done:** the batch read (the 0.3-0.5 s process start a read stays), `day_metrics.store_reads` reporting the
+  new fields, four reads at once, `--depth` beyond 1, 8, 24. `ways` and `context` still load the index: they hold
+  it across payload reads.
+- Proof files: `.scratch/speed/read-order/` (`tilestore-order.exe`, `prove.py`, `table.py`, results). The worktree
+  is removed; the branch stays.
+
+### The engine guard: built (branch `engine-guard`, 7f44c07cb; 12-03 08:20)
+
+Four commits on main's 10b0d2755; not merged, not installed, the live world untouched. Its own account is on the
+branch (the reseed topic, OPERATING.md, `contributing/recipes.md`, rule L31 in the Rust-loop topic).
+
+- **The identity:** a sha256 over (a) a hash of the engine's sources that the build now packs into the engine's
+  jar (`openquests/engine-source-id.txt`: every file of `engine/src/main` and the build files), (b) every
+  dependency jar's entries, (c) the start scripts with LF ends (they hold the JVM's time zone and locale). Class
+  files could not be used: two builds of the same sources differ in one class (`ArrayMapData`, two bridge methods
+  in the other order). Proven: a clean build twice, a rebuild after a line added and taken away, and a build
+  unpacked elsewhere agree (`5de73a1e73bc`); one comment line added differs. An engine built before this (main's
+  11-26 install, `20803c52f7cb`) is known by its jars' entries: stable under a copy, new after any rebuild. The
+  JDK is not part of it.
+- **The refusal:** at the top of `one_day`, after PAUSE and HOLD, before the store is read, so a resume is held
+  too: "no day taken or resumed: the installed engine ... is not the one <world> was seeded with ... and no line
+  in data/engine-neutral.json declares it count-neutral with it. No STOPPED, done for now ...". Nothing written;
+  the run ends with 0 days and publishes. **No STOPPED was my brief's choice; the topic had said "STOPPED, like a
+  new quests file"** (the builder wrote the reason into the topic on the branch).
+- **Commands:** `python tools/stream/engine_guard.py neutral --by --why --proof [--from] [--to]` (appends to
+  `data/engine-neutral.json`, committed; symmetric and transitive), `adopt --by --why` (records the installed
+  engine for a world with no record; refuses a world that has one, and while RUNNING exists), `status` (exit 1 when
+  a day would be refused), `id`. Way back: a file `ENGINE-GUARD-OFF` beside the store, or `SCOQ_ENGINE_GUARD=0`.
+- **Install, one change of a day under a HOLD:** merge; the six touched test files (133 passed on the branch: 32
+  new); do not rebuild the engine; `status` shows `20803c52f7cb`, kind `built`; `adopt`; `status` says `same`;
+  HOLD deleted. The merge alone cannot stop the loop: a world with no record is "not checked".
+- **What follows from it:** main's engine sources are already ahead of its install (a licence resource of 12-01,
+  and now the build task), so the first `installDist` on main gives a new identity and must be declared in the
+  same HOLD, or the next run takes no day. The paired tier 2 branch brings its own declaration.
+- **Open:** the engine's identity is not in `day.json`; whether branch `rust-world-day` reads `world.json`
+  strictly (a new `engine` key) is unchecked; `tools/state_checkpoint.py` restoring a checkpoint from before
+  `adopt` drops the record (the guard then says "not checked"); no two builds' counts were compared.
+- Proof scripts and build logs: `.scratch/speed/engine-guard/`. The worktree is removed; the branch stays.
+
+### zlib1 gives the zlib6 file's rows; the compiler flag is dropped (12-03 08:35)
+
+No code, no commits; files in `.scratch/speed/zlib1-engine/` and `.scratch/speed/tiered1/`.
+
+- **zlib1 against zlib6, three groups of the rehearsal day** (f13 66,884 rows, f12 284,853, f15 729,125), each
+  read twice by the `speed-read-blobs` binary, the engine run three times a file as `rect_rows` launches it: **the
+  dump's records with their place sets, its side file and `quests.json` identical in all six runs of each group.**
+  What differs is the snapshot's `source/file` and `source/sha256` (the PBF's own name and hash) and `runSeconds`.
+  Files 7.3-8.5% larger here; the read's write 0.10 -> 0.06, 0.26 -> 0.12, 0.77 -> 0.21 s. **The engine gains
+  nothing from the cheaper inflate** (its "read N blobs" line is 0.1-0.3 s either way; wall and CPU inside the
+  runs' spread): zlib1's whole gain is the read's write. This is the proof the zlib1 install waited for.
+- **`-XX:TieredStopAtLevel=1` (2e): dropped.** Five interleaved pairs an input, then four engines at once.
+  Tier 1: CPU falls 35-58% (four at once: 108.2 -> 46.0 s summed) but the wall does not improve (alone +0.3 to
+  +5.1 s, 0 of 5 faster on the two larger plan files; four at once 11.99 -> 12.16 s). Note engines on a real
+  clip (466k notes): wall 10.82 -> 17.36 s, CPU not saved. The earlier "two thirds less CPU on a note run" was a
+  small clip. Outputs equal in both arms. Tier 1 runs when the cores are 15-28% busy, so CPU saved there buys no
+  wall. Not measured: a planet-size tier 1 input, where slower steady-state code would likely cost more.
+- **Found on the way:** the rehearsal world has no parts cache (its recorded engines spent 48-71 s parsing
+  outlines; one was built in scratch for these runs, 2.6 GB, and deleted); a snapshot's `engineCommit` is main's
+  git HEAD, so byte-comparing snapshots across a commit on main differs for that alone; generation 0 of the
+  rehearsal store is not readable, so only the new side was read.
+
+### Both sides of a tier 2 group in one launch: built and proven on the rehearsal day (branch `speed-t2-paired`, 9e495b869; 12-03 10:37)
+
+Cut from `speed-read-blobs` (8b26a4280); three commits; not merged, not installed.
+
+- **Engine:** `jobs --file <tsv>` runs one `count` per line in one JVM, keeping the registry, cities, parts and
+  the engine's indexes between jobs; the first job's map data is dropped before the second is read. A lone `count`
+  is unchanged.
+- **Launcher:** `rect_rows_paired` reads a group's D-1 and D map data and starts one launch, D-1 first. Kept per
+  side: the dump, `engine.log`, `given.json`, `cpu.json`, the `done.json` marker, the keys `t2/groups/<f>/old` and
+  `/new` with each job's own seconds, CPU and peak heap. One room slot at the larger of the two heaps; PAUSE
+  checked before each group's reads and each launch; a group with one side kept runs the other as a lone engine;
+  ingest order unchanged.
+- **The switch `SCOQ_T2_PAIRED`: off unless asked.** On with an engine that has no `jobs` would stop a day.
+- **Tests:** Python's touched suites 160 passed (16 new); the engine's 122, 0 failures, 4 skipped (3 new).
+- **Proof.** Engine, the clock differing (16 groups, 13.4 M records): lone counts and pairs in both orders equal
+  the old engine's, 144 of 144. Engine, the map data differing (a second side made by changing D's data under the
+  same ids, since the rehearsal store holds one generation): 64 of 64. Launcher, the real tier 2 step (3,453
+  rectangles; 4,448,389 rows at D-1, 4,448,106 at D): 218 of 218, rows and `place-sets.json` byte for byte, in four
+  paired runs, three two-phase controls, and a paired run stopped by PAUSE, robbed of one group's D side and
+  another's D-1 side, and resumed. Launcher on the changed data: 218 of 218 by content.
+- **Timings on the rehearsal day** (three rounds, order alternating): tier 2's wall 256-267 -> 185-196 s; the
+  engines' seconds 764-783 -> 522-555; their CPU 4,660-4,727 -> 3,110-3,336 s; start-up 86-121 -> 51-62 s. The peak
+  heap of the second job against its own lone launch: 0.73-1.18, median 1.00.
+- **On the planet the wall saving does not carry over as it stands:** the reads set tier 2's pace (11-30: 2,950 s
+  of 3,300). What carries over is the engines' seconds and CPU (9,228 s and 47,201 CPU-s that day), and with it
+  room for other steps beside tier 2.
+- **Disk:** at most six groups' files at once, two each (537 MB in 12 files on Europe against 567-608 in 14-15
+  today; the planet about 0.8 GB, 2 GB if the six largest fall together). The two phases have no such bound.
+- **The rule for the Rust loop's list:** tier 2's two phases become one: per group in group order, D-1 then D read
+  serially at most 2 groups ahead of the engines; one launch `jobs --file <g>/pair.jobs.tsv`; each side marked from
+  the engine's own `job.json`; both PBFs dropped after the launch; ingest unchanged.
+- **Found, not caused by it:** a place set new to the world gets its number in the order the engine's threads met
+  it, so `place-sets.json`'s numbering varies between runs today.
+- **Not done:** a whole-day replay with the switch off and on (`replayday.py` is only on `rust-world-day` and
+  stubs tier 2); any run at planet size; the rerun at the day's heap after a memory failure and a launch failing in
+  its second job are unit-tested only.
+- Files: `.scratch/speed/t2-paired/` (README, `results.json`, logs). The worktree is removed; the branch stays.
+
+### The install queue (12-03 10:45)
+
+Written into HANDOFF's Next 10: (1) 12-04 `speed-read-blobs`; (2) zlib1; (3) `speed-read-order`; (4) the engine
+guard with `adopt`; (5) the paired branch's engine, declared count-neutral through the guard, the switch off;
+(6) the switch on, not before 12-14. **The last is my choice:** the paired launch cuts the engines' CPU by about a
+third, and engine CPU is what the power-throttling trial of 12-04 to 12-13 compares; (1) to (5) do not move it.
+All four worktrees of this round are removed; 141.9 GiB free at 10:37; no build process left.
+
+### The queue's merges rehearsed; the combined tree's Python suite passes (12-03 10:45)
+
+In a throwaway worktree (`.claude/worktrees/merge-check`, detached at main's 7e9bb2f62): `speed-read-blobs`,
+`speed-read-order`, `engine-guard`, `speed-t2-paired` merged in that order, each clean (OPERATING.md merges by
+itself). On the result (63a76defb): `python -m pytest -q` collected 611 (main: 560), **608 passed, 3 skipped**,
+57 s. Not run there: `cargo test`, the engine's suite (each builder ran its own).
+
+Found by the review: the paired launch's engine proof (144 of 144) compared the new engine with a build of
+8b26a4280's sources, not with main's installed engine of 11-26, the one the live world was seeded with, and it ran
+tier 2 inputs only. So the queue's step 5 gets a precondition: the engine built from the merged tree compared with
+the installed one on tier 1, a note run and tier 2 groups (started 10:45, the proofs' agent resumed for it).
+The 12-04 18:45 reminder was rewritten: the zlib1 proof exists, the compiler flag is gone from it, and each
+evening's turn schedules the queue's next step.
+
+### The merged tree's engine gives the installed engine's rows (12-03 10:55)
+
+Built from the combined tree (63a76defb) with the JBR 21 in 43 s: identity
+`c14b378412000cc34d1b5b51587ad338917423b54c9d7a4fde69ee0d3d376de3`, kind source. Main's installed engine:
+`20803c52f7cb7c3ee84da69431ecf77664f5247f818199f53870e362e46b15ed`, kind built, as expected. Old through main's
+launchers, new through the merged tree's, the same PBFs, cities, parts, quests file and parts cache.
+
+- **Equal, 11 of 11:** lone tier 2 counts f13 (66,884 rows), f12 (284,853), f15 (729,125); tier 1 f13 (98), f0
+  (1,662), f6 (4,125), and f13 without the parts cache; the note runs f0 and f13 with what the day reads from the
+  snapshot; a `jobs --file` launch of two jobs on f12 (11-10 with zlib6 blobs: 284,853; 11-09 with zlib1 blobs:
+  284,868) against the old engine's two lone counts. Equal covers the dump's records with their place sets by
+  content, the side file, `quests.json` and the snapshot but for `runSeconds`.
+- The dumps' bytes are not always equal (record order, place-set numbering): the old engine against itself differs
+  the same way.
+- **Not covered:** a true D-1 read (generation 0 of the rehearsal store is unreadable; the second job is the same
+  generation at another `--today`), planet-size inputs, a failing job, the launch through `engine_pair` with its
+  room and markers (the builder's launcher proof covers that against its own base), repeats.
+- This is what the queue's step 5 declares count-neutral through the guard: that id, if `engine/` has not changed
+  by then. Files: `.scratch/speed/merged-engine/`. The throwaway worktree is removed; 142.1 GiB free at 10:48; no
+  build process left.
+
+### The 13:45 disk check (12-03)
+
+138.7 GiB free (142.1 at 10:48; what took 3.4 GiB in three hours was not looked for), over the 118 the check
+asks for, so nothing was deleted and the standing yes was not used. No build agent is running; no cargo, rustc,
+java, gradle or du process is left; this session's build worktrees are all removed (the two older ones and the two
+sibling checkouts stay). No RUNNING, STOPPED, HOLD or PAUSE; the log's last lines are 12-02's refusal and its
+publish. The 14:45 run should take 12-02's and 12-03's days.
+
+### The 18:30 check: the first day on the new world is STOPPED at `loc check`; nothing deleted (12-03 18:30-19:00)
+
+- **The run:** started 14:45:02, qos `default`; day 2026-12-02 on generation 30 with diff 5194. `world finish`
+  5,577 s (tier 2 reads 1,870, tier 2 engines 1,298, tier 1 538); tier 2: 126 groups, 9,848 MB of map data at D-1
+  and 9,882 at D, 261,044 rectangles. Gate at 16:53:31: **PASS, 21 of 32 cities equal, clip 19,362,479, world
+  19,362,490 (+11), worst city 0.00177%.** `loc advance 5194` exit 0 in 37 s. Then
+  `loc check ... against europe-2026-12-02.osm.pbf: 128329391 nodes, 30 differ (0 of them absent from the file)`,
+  exit 1 in 179 s, and `STOPPED: loc check against europe-2026-12-02.osm.pbf failed (exit 1)` at 16:57:07; the run
+  ended with 0 days; the publish ran (exit 0, 171 s) without the day.
+- **Why they differ.** The ten nodes the log lists (n1645093924, n1645093938, n1645093947, n1645093948,
+  n1645093970, n3073993301, n3074006647, n3074006679, n3074006681, n3074006684; all near 52.557 N, 9.88 W) were
+  looked up on openstreetmap.org: each was moved in changeset 192742120 at **2026-12-02T09:03:53Z** (796 nodes,
+  129 of them modified), and for 10 of 10 the clip holds that changeset's position while the node file holds the
+  version before it (e.g. n1645093924: file = v2 of 2026-09-15, clip = v3). The clip's meta says how they got
+  there: `replication_timestamp 2026-12-02T00:00:00Z`, made 16:18:54Z, `fill_nodes: 321` (`nodes_in_ways_missing`
+  324 before the fill, 6 after): osm-extracts fetches the way nodes its cut lacks from the API, which gives their
+  current version, not the one at the clip's instant. 12-01's clip had 858 such nodes and none differed. **So the
+  node file is right at 00:00Z and the oracle is nine hours late in 30 nodes.** The other 20 were not listed by
+  the tool (it prints ten); they are taken to be the same changeset's, not checked one by one.
+- **What a resume would do:** `store_tail` runs `loc check` again on the same clip and stops again; after it come
+  the clip's `cut`, `subcmp` and `why`, which may meet the same nodes. There is no switch for it (the gate has
+  `"ok": true`; this check has none).
+- **12-03's clip** is made from 12-02's by diff 5195, which holds that changeset, so these 30 are right in it; its
+  own fill (at 16:18Z on 12-03) can have the same fault in other nodes.
+- **The condition for deleting the old world's rows did not hold** (STOPPED; the day not done, not published), so
+  nothing was deleted, as the owner's approval was worded.
+- **Disk:** 31.7 GiB free at 18:30 against 138.7 at 13:45. The open day holds D-1's rows (`before`, about 52 GB)
+  and its work until the store's checks pass; Docker's `docker_data.vhdx` is 57.9 GiB (49.4 at 02:56), written at
+  18:31 (another project's import, not touched). Not measured further.
+- Another session removed the planet job from main today (3c0c04d76) and saw the STOPPED at about 18:25 ("left as
+  found"); HANDOFF was 16,209 bytes when this turn began.
+- Files: `.scratch/speed/loc-1202-examples.json`, `.scratch/speed/cs-192742120.osc`.
+
+Moved out of HANDOFF.md at 19:00 (verbatim), its first Now item as it stood:
+
+> - **No day has run since 12-01; the disk has room (as of 12-03 13:45): 138.7 GiB free, a day needs 115**
+>   (nothing freed at the 13:45 check, no build process left; 30 GiB came and went overnight, unexplained). 12-03's 14:45 run takes every day due (12-02's, 12-03's), so it ends about 20:15
+>   with about 115 free. **So `world-1101/files/*/world.bin` (52.7 GiB; owner: "Yes, tonight") must go before 12-04
+>   14:45,** once the first day on the new world has passed its gate and is published (the list in the next item)
+>   and the loop is idle; `world-1101/days/` stays (12-01's records are only there). Reminders in this session:
+>   13:45 the disk; 18:30, 20:30, 22:30 and 12-04 09:00 that check and deletion. Not run: by hand. **If a day
+>   would be refused for disk** (under 115 at a check before a run), `rectgroups` + `storecheck` (12.4 GiB), then
+>   P3's rehearsal data (23.1), may go, the smallest set that clears it (owner, 12-03 03:05: "do all of them yeah").
+>   [journal/2026-12-03-computer-science-and-statistics-for-speed.md](journal/2026-12-03-computer-science-and-statistics-for-speed.md)
+
+### The clip repaired, the day resumed (12-03 18:35-18:50; the entry above says 19:00 where the clock said 18:35)
+
+- **Asked by wizard, answered about 18:38.** "How should I get the day past it?": **"Repair the clip
+  (Recommended)"** (of: repair the clip; pass this day's check; leave it stopped). "What should I do about [the
+  fill in osm-extracts]?": **"Fix it there now"** (of: write it up for that project; fix it there now; nothing).
+- **Every node of the 12-02 clip newer than its instant:** `osmium cat -t node -f opl` through a grep for
+  timestamps from 2026-12-02 on, in the `name-ru-repair-osmium` image: **30 nodes, the same number the check
+  counts.** The same scan of 12-03's clip (timestamps from 12-03 on): 0.
+- **Their versions at 2026-12-02T00:00:00Z** from the API's node history (`.scratch/speed/clip-repair/
+  at_instant.py`): all 30 had a visible one (e.g. n1645093924 v2 of 2026-09-15 for the clip's v3).
+- **The repair:** `osmium removeid` of the 30, then `osmium merge` with the 30 older versions, the three
+  replication headers and `sorting=Type_then_ID` as osm-extracts' own fill writes them. `check-refs -r`: 128,329,391
+  nodes, 21,457,704 ways, 527,647 relations, missing 6 / 114,491 / 1,341,679 / 52,562, each equal to the meta's.
+  **`tilestore loc check` against it: 128,329,391 nodes, 0 differ.** Put in place as
+  `~/Code/.osm-data/europe/europe-2026-12-02.osm.pbf` (1,762,981,243 bytes, sha256 c77cb870...05f11e); its meta
+  has the new bytes and sha256 and a `repaired` block (when, on whose word, why, the old bytes and sha256). The
+  file as it was and its meta: `.scratch/anomalies/europe-2026-12-02.before-repair.*`; delete once the day is done.
+- **Disk, before the resume could run:** 20.9 GiB free at 18:47 (31.7 at 18:30; another project's osmium container
+  and Docker were writing; Docker's file 59.5 GiB). The resume's next step, the clip's `cut`, stops under
+  tilestore's 40 GiB floor, so the day would have stopped again. **The standing yes was used** (owner, 03:05, to "If
+  a run refuses a day for disk again, may P3's rehearsal data or rectgroups + storecheck go?"; a resume that would
+  stop for disk is my reading of the same case): the data folders of `.scratch/rectgroups` and
+  `.scratch/storecheck` (their 13 small files kept): 21.75 -> 34.04 GiB; then `p3` and `r1` under
+  `.claude/worktrees/agent-a9b152efd4c2e1246/.scratch` (no junctions in any of the three; the worktree and its
+  branch stay; main's `.scratch/r1/eu` is whole): 56.59 GiB. Both were needed: either alone left under 45.
+- **Resumed 18:49:12:** STOPPED copied to `.scratch/anomalies/STOPPED-2026-12-03.txt` and deleted, the task
+  started. "== day 2026-12-02: the store's checks and compaction, resumed"; `loc check`: 0 differ, exit 0 in 12 s.
+  A watcher in the session waits for the run's publish line or a STOPPED.
+
+### The cause fixed in osm-extracts (12-03 about 19:00; owner: "Fix it there now")
+
+`~/Code/osm-extracts`, commit ffc5a61, `osm_extracts.py` only: `_fill_missing` now passes the API's nodes through
+`_as_of(nodes, the clip's instant)`: a node whose current version is newer than the instant is replaced by the
+last version of its history up to then (one request for each such node), or dropped when it did not exist yet;
+the clip's meta gains `fill_nodes_from_history`. Checked against the live API: the 30 nodes of 12-02 come back as
+the very versions the repair used; with the instant a day later all 30 are kept without a lookup; with an instant
+before they existed, none is kept. That repo has no test suite; nothing else was run there. Live from the next
+clip (12-04's, made about 11:18). 12-03's clip, made before the fix, has no node newer than its instant (scanned).
+Not pushed.
+
+### Both days done and published; the old world's rows deleted (12-04 00:40)
+
+- **The resumed run (started 18:49:12):** 12-02's store checks: `cut` 47 s, `subcmp` interior 14,005, same 13,968,
+  differ 32, only planet 5, only clip 0; `why` 37 of 37 explained; `compact` 56 s; "== day 2026-12-02 done:
+  generation 31" at 18:56:21. Then 12-03's day straight on (diff 5195): gate at 21:22:39 **PASS, 21 of 32 equal,
+  clip 19,365,739, world 19,365,750 (+11), worst city 0.00177%**; its clip's `cut`/`subcmp`/`why` as clean;
+  `compact` 845 s; "== day 2026-12-03 done: generation 32" at 21:42:11; "planet store run ended: 1 days" (the
+  resumed day is not counted in that line). Publish exit 0 in 1,412 s at 22:06:23: verify 0 mismatches over 2,000
+  places, 147 cities, 2,000 children views and 33 days; **74,119 files uploaded** for the two days (under DAY_CAP
+  200k); bucket moved from 2026-12-01 to 2026-12-03; the check of `latest.json` and 40 files: 0 mismatches;
+  "site: docs/ and config/ are as deployed; nothing to do"; pushed.
+- `world-2026-11-18.0/days/2026-12-02/` and `2026-12-03/` hold `gate.json` (`ok: true`, 21 equal each), `day.json`,
+  `engines.json`, `cores.csv`, `qos.json` (12-02 has no `steps.json`: it was resumed).
+- **The watcher was cut by the 2 h limit** at about 20:50, before the run ended, so the old rows waited for this
+  turn (the 22:30 reminder, delivered after midnight).
+- **Deleted, by the owner's "Yes, tonight":** exactly `.scratch/planet/world-1101/files/*/world.bin`, 128 files,
+  52.7 GiB, each with one link. Free 160.82 -> 213.47 GiB. Kept: everything else in world-1101 (`days/` with 12-01's
+  `steps.json`, `engines.json`, `day.json`, `cores.csv`), `world-places/files`, `geo/`. Also deleted: this
+  session's own copy of the unrepaired 12-02 clip in `.scratch/anomalies/` (1.6 GiB; its meta stays).
+- **The 11:15 `site` run deployed the new `docs/places`:** pending until 12-04 after 11:15, not failed.
+- No RUNNING, STOPPED, HOLD or PAUSE at 00:40.
+
+Moved out of HANDOFF.md at 00:45 (verbatim), the two items this replaces:
+
+> - **12-02's day (the first on the new world) is running again since 12-03 18:49, resumed at the store's
+>   checks (as of 12-03 18:55).** It passed its gate (+11) at 16:53 and STOPPED at 16:57 on `loc check`, 30 nodes:
+>   the Europe clip of 12-02 held 30 API-filled nodes nine hours newer than its instant. **Repaired on the owner's
+>   word** (the 30 set to their versions at 12-02T00:00Z; the check then 0 differ; the old file and meta in
+>   `.scratch/anomalies/`, delete once the day is done), STOPPED deleted (copy in `.scratch/anomalies/`).
+>   **To do when this run has published:** check gate PASS, the publish line, no STOPPED; then delete
+>   `world-1101/files/*/world.bin` (52.7 GiB; owner: "Yes, tonight"; `world-1101/days/` stays) and start the task
+>   again for 12-03's day (it needs 115 GiB free and will have been refused). The building session watches the
+>   run and does this; else by hand. **Disk:** 56.6 GiB free at 18:49 after `rectgroups`, `storecheck` and P3's
+>   rehearsal data went (35.5 GiB, the standing yes: the resume's `cut` stops under 40); another project's osmium
+>   runs and Docker are taking disk tonight. No install while a day is stopped or running (Next 10).
+>   [journal/2026-12-03-computer-science-and-statistics-for-speed.md](journal/2026-12-03-computer-science-and-statistics-for-speed.md)
+> - **Switched to Overture 11-18.0 (as of 12-01 23:37): the live world is `.scratch/planet/world-2026-11-18.0`,
+>   seeded at 12-01; the HOLD lifted (owner, 22:50: "Adopt and lift it").** Cutover 18:29-23:32, its gate PASS +11,
+>   adopt 23:34, committed 770c69ce2 (numbers in the journal). **The first day taken on it (12-02's, not yet run) is
+>   the point of no return. Way back until then:** write a HOLD, then the rollback in adopt's last line of
+>   `logs/switch.log`. **Check after that day:** gate PASS, publish line, the day's file count under DAY_CAP 200k
+>   (about 76k expected), the 11:15 `site` run deployed the new `docs/places`. **Then** (owner, 11-26) the old world's
+>   `world.bin` files go, with `.scratch/planet/world-places/files/` and `geo/`. Note: `detach.py` needs the
+>   interpreter's absolute Windows path.
+>   [journal/2026-11-26-the-12-01-switch-to-overture-11-18-0-mapped-not-built.md](journal/2026-11-26-the-12-01-switch-to-overture-11-18-0-mapped-not-built.md)
+> - **World dailies (as of 12-03): every day from 11-27 to 12-01 published (12-01 is generation 30, the last on
+>   world-1101); none since, see above.** Task `kk-SCOpenQuests-planetstore` (schedule, logs, healthy lines:
+>   [OPERATING.md](OPERATING.md)). **Keep `.scratch/planet/world-places/files/` and `geo/` until a day has run on the
+>   new world** (world-1101, the rollback, points into them; 11-27 stopped on a deleted cell folder). A stopped day
+>   resumes at its markers; PAUSE stops a running day at its next step, a HOLD takes no day
+>   ([design/topics/the-world-day-resumable.md](design/topics/the-world-day-resumable.md)).
+>   **The loop's hazard fixes are live from 12-01 14:45** (merged 11-30 17:10; rules in
+>   [design/topics/the-world-loop-in-rust-what-it-must-keep.md](design/topics/the-world-loop-in-rust-what-it-must-keep.md)
+>   L1-L7); 12-01's run under them was checked. [journal/2026-11-30-loop-hazards.md](journal/2026-11-30-loop-hazards.md)
+
+### The switch's last two items (12-04 01:20-01:30; owner, 01:15: "do the two still todo items")
+
+- **The new `docs/places` is live.** `data/site-deployed.json` records the last deploy at 2026-12-02T16:54:30Z with
+  docs tree f3db69ac8a26 and config tree 2853b73a88dc, the very trees of HEAD, so it holds the switch's commit
+  770c69ce2 (12-01 23:34, 903 files under `docs/places`); every site run since says "as deployed". Two of the files
+  that commit changed (`places/za/d70e7bc4179d.json`, `places/zw/7c430753014e.json`), fetched from
+  street-complete-statistics.comentality.com: sha256 equal to the repo's. (`logs/site.log` has no line at the deploy's
+  time: it was not checked which task wrote it.)
+- **`.scratch/planet/world-places/files/` and `.scratch/planet/world-places/geo/` deleted** (owner's word of 11-26,
+  asked again tonight). Their size was small: `files/` had been deleted 11-26 but for the 2,244 `cells` restored for
+  world-1101; together 2,391 small files. Checked first: none of 517 JSON files of the live world (`world.json`,
+  `plan.json`, `places.json`, `notes-clips.json`, `parts.cache.json`, `files/*/*.json`) names `planet/world-places`;
+  the live world has its own `files/F/cells` and `geo/` (147); no junction in the folder; no day running. The rest
+  of `world-places` (its `report.json`, `places.json`, `parts.cache`, ...) stays: `tools/world_publish.py` names its
+  `report.json` in a docstring, and the old scripts `tools/stream/world-days.sh` and `world-europe.sh` set it as W.
+
+### The 09:00 check before 12-04's run (12-04 09:00)
+
+The old world's rows were already gone (0 `world.bin` under `world-1101/files/`, deleted 00:42). 215.6 GiB free,
+over the 118 the check asks for: nothing deleted, the standing yes not used. No RUNNING, STOPPED, HOLD or PAUSE;
+the log's last line is 12-03 22:06's publish. The new `docs/places` was found live at 01:25 already (the entry
+above), so the evening's site check has nothing left to do. The 14:45 run should take 12-04's day under qos
+`high`, the first day of the power-throttling trial's second round.
+
+### The first install: `speed-read-blobs` (12-04 18:45-18:50; owner, 12-03 03:05: a session may install)
+
+- **Preconditions:** the loop idle (12-04's run: gate at 16:44:06 **PASS, 21 of 32 equal, clip 19,368,176, world
+  19,368,187 (+11)**; "== day 2026-12-04 done: generation 33" 16:51:31; publish exit 0 in 1,050 s at 17:09:13; no
+  RUNNING, STOPPED or HOLD); `gate.json` `ok: true` for 12-02, 12-03, 12-04, each published; nothing else installed
+  on 12-04. 190.6 GiB free.
+- **Steps:** HANDOFF line for the HOLD committed (7be987123); HOLD written 18:46:12 (copy in
+  `.scratch/anomalies/HOLD-2026-12-04.txt`); `tilestore/target/release/tilestore.exe` (sha256 a3c49f7ee70f...)
+  saved as `.scratch/speed/tilestore-before-read-blobs.exe`; `git merge --no-ff speed-read-blobs` -> 7ccba69a7 (only
+  OPERATING.md auto-merged); `cargo build --release` 25.8 s, new exe sha256 def6ed85cb18...; `cargo test --release`
+  10 passed; pytest on the touched files and the loop's (`test_day_cache`, `test_day_metrics`, `test_world_day`,
+  `test_loop_rules`, `test_loop_hazards`): 94 passed. **Proof:** groups f13 and f12 of `.scratch/r1/eu` (day 11-10)
+  read by both exes with the same arguments: the PBFs equal by sha256 (5911173783... and 1ddaf9943e...). The new
+  stats appear (f12: blobs zlib6, relBlobs 9,565, secondsIndex 0.0, secondsPayloads 0.03, secondsRelPayloads 0.02,
+  secondsDecode 0.15, secondsWrite 0.25). HOLD deleted 18:47. The task was not started by hand: no diff was due;
+  12-05's 14:45 run takes the new binary (the loop copies it at its start).
+- **The site:** today's publish said "docs/ and config/ are as deployed"; the last deploy's docs tree equals HEAD's
+  (f3db69ac8a26), so the new `docs/places` stays live.
+- **Next:** step 2 (zlib1 as the default) at 12-05 18:45, if 12-05's day on this binary passes its gate.
