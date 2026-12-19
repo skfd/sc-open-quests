@@ -235,6 +235,13 @@ same result). The Rust loop copies these as rules now (L1-L7), not as hazards.
    first** what a planet copy needs (read-only big files hard-linked, as `replayday.py` does) and bring the number
    before anything is copied.
 
+**A rule that moves with the v65.1 repin (as of 12-18; from the session "World monthly backfill plan").** SC v65's
+AddLevel and AddLevelThing ask in more buildings, so tier 2's recount marks more containers: `container_kind` in
+`tools/stream/world_tier2.py`, commit 2d21dd314 on `sc-v65.1` (with its test); live only with the 01-01 reseed. The Rust
+twin is `container_kind` in `tilestore/src/cover.rs` (the "mall or station" clause, about line 103). Change it in the
+first merge of main into `rust-world-day` that brings 2d21dd314, not before: until then the live day and every shadow
+day count by v64.1's rule. Port the test with it.
+
 ### 9. How the parts meet (12-16, from the Python at `rust-world-day` 656dd540b; built on `rust-world-loop`)
 
 Built from the inside out, each part proven before the next: the engines with their room and markers (`tilestore/src/day/`,

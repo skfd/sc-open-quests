@@ -58,6 +58,7 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   `shadowday.py` now deletes such a copy first (97625b9e3). The live 12-17 day measured whole: peak 47.0 GiB in all,
   38.4 outside the engines (`shadow-out/2026-12-17/live-mem.json`). 12-18 is also the new engine's first day: the
   shadow's Python writes the old files (its branch has not merged main), the new engine reads both (proven 12-17).
+  When `rust-world-day` merges a main that has the v65.1 repin: `cover.rs` `container_kind` follows 2d21dd314 (topic §8, end).
   Order: 1. a whole shadow day with the engine files left to Python; 2. the main loop (`notes_table` and `open_keys`
   done 12-16, the rehearsal day equal in 6,947 files); 3. whole shadow days
   with equal results (at least 130 GiB above the 48 floor free at the start); 4. the merge. **Merged only once the whole
