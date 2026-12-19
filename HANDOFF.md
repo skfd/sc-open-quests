@@ -95,7 +95,7 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   (+AddCyclewayDirection, +AddBikeParkingCharge; AddBicycleRepairStationServices now custom); Bremerhaven +0.17%. The
   registry and engine are **provisional** (older osmfeatures, osm-opening-hours, with a marked shim): **12-29 morning**
   the real versions by `REPIN-V65.1-SECOND-HALF.md` in the worktree. Also on the branch: tier 2's recount rule follows
-  v65's wider building filter (bdf32ab6d; the Rust port's `cover.rs` needs the same, told 12-18). **01-01, in order:**
+  v65's wider building filter (2d21dd314; the Rust port's `cover.rs` needs the same, told 12-18). **01-01, in order:**
   HOLD before the merge (the branch says v65.1, so a merged main would take a day on the v64.1 world), drop main's
   uncommitted `docs/data/sc-releases.json`, merge, the `world-versions.json` line if the site's months are merged,
   installDist and tests, `cutover` (its "cities differing" is the repin), the driver's `init` after, close issue 6.
