@@ -416,15 +416,16 @@ T2_KEEP_PBF = os.environ.get("WORLD_T2_KEEP_PBF") == "1"
 
 
 def read_blobs(env=None) -> list[str]:
-    """`tilestore read`'s --blobs for tier 2's map data, from SCOQ_READ_BLOBS: zlib1 or raw (cheaper to write, larger
-    on disk until the group's engine has run; the engine reads both). Unset or zlib6 passes nothing, so a binary from
-    before the flag still works; anything else stops the run with the reason"""
-    v = ((os.environ if env is None else env).get("SCOQ_READ_BLOBS") or "").strip()
-    if v in ("", "zlib6"):
+    """`tilestore read`'s --blobs for tier 2's map data, from SCOQ_READ_BLOBS. Unset means zlib1 (since 2026-12-05:
+    cheaper to write, larger on disk until the group's engine has run; the engine reads it to the same rows); raw
+    writes blobs not deflated; zlib6 passes nothing, the old behaviour, which a binary from before the flag also
+    gives; anything else stops the run with the reason"""
+    v = ((os.environ if env is None else env).get("SCOQ_READ_BLOBS") or "").strip() or "zlib1"
+    if v == "zlib6":
         return []
     if v in ("zlib1", "raw"):
         return ["--blobs", v]
-    raise SystemExit(f"SCOQ_READ_BLOBS={v!r}: it is zlib6 (the default), zlib1 or raw")
+    raise SystemExit(f"SCOQ_READ_BLOBS={v!r}: it is zlib1 (the default), zlib6 (the old default) or raw")
 
 
 read_blobs()  # at import: a wrong value stops the loop before a day is taken, not at tier 2 after the store's update
@@ -467,11 +468,24 @@ def rect_rows(day: Day, cities: Path, parts: Path, gen: int, clock: str, stamp: 
             st["read s"] += time.time() - t
             mb = pbf.stat().st_size / 1e6
             st["pbf MB"] += mb
+            if read_was_empty(pbf):
+                # no tile under the group's boxes and their ring at this generation: no element, so no quest there,
+                # and the engine refuses a file with no data (12-07, f71 old: one box in the Yukon mapped on 12-06)
+                st["empty"] = st.get("empty", 0) + 1
+                if day.log:
+                    day.log(f"tier 2 {which}: group {gid} read no tiles at generation {gen}; no engine, no rows")
+                if not T2_KEEP_PBF:
+                    pbf.unlink()
+                f = Future()
+                f.set_result((None, 0.0))
+                futs.append((gid, mb, f))
+                continue
             futs.append((gid, mb, ex.submit(_engine_timed, day, pbf, cf.parent / which, clock, cf, parts, opts, mb)))
         dumps = []
         for i, (gid, mb, f) in enumerate(futs, 1):  # a line per group: tier 2 was hours without one
             d, s = f.result()
-            dumps.append(d)
+            if d is not None:
+                dumps.append(d)
             if day.log and s:
                 day.log(f"tier 2 {which}: group {gid} ({mb:,.0f} MB) engine {s:.0f} s; {i} of {len(futs)} done")
     if day.log:
@@ -481,6 +495,17 @@ def rect_rows(day: Day, cities: Path, parts: Path, gen: int, clock: str, stamp: 
     rows = [dump_rows(d, sets, names, rects=True) for d in dumps]
     st = {k: round(v, 1) if isinstance(v, float) else v for k, v in st.items()}
     return (np.unique(np.concatenate(rows)) if rows else np.zeros(0, P.WREC)), st
+
+
+def read_was_empty(pbf: Path) -> bool:
+    """`tilestore read` found no tile and wrote no element (its <pbf>.json says so); a read without that file, or
+    with any element, is not empty"""
+    try:
+        r = json.loads(Path(str(pbf) + ".json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    return (isinstance(r, dict) and r.get("tiles") == 0
+            and all(r.get(k) == 0 for k in ("nodes", "ways", "relations")))
 
 
 def _engine_timed(*args) -> tuple[Path, float]:

@@ -30,16 +30,17 @@ Scheduler on 12-01.
 | `kk-SCOpenQuests-planetstore` | 14:45 | the loop, no arguments: every day the store lacks, gated, then `run.py site` | the log, then `logs/site.log` | 12 h |
 | `kk-SCOpenQuests-spend` | hourly | `tools/spend_breaker.py` | `logs/spend.log` | 10 min |
 
-Off or gone: `kk-SCOpenQuests-planet` (the monthly planet job) is **disabled**, but the loop still waits up to 8 h while it
-reads "Running". `kk-SCOpenQuests` (the city run) was deleted 11-26, and the one-off `kk-SCOpenQuests-d1window` is gone.
+Gone: `kk-SCOpenQuests-planet` (the monthly planet job) was unregistered on 12-03 with its code and the loop's wait
+for it (owner: not needed; [design/topics/the-planet-job-monthly-with-clips.md](design/topics/the-planet-job-monthly-with-clips.md)).
+`kk-SCOpenQuests` (the city run) was deleted 11-26, and the one-off `kk-SCOpenQuests-d1window` is gone.
 
 - Every task runs under `conhost.exe --headless`, so **Task Scheduler's "last result" is always 0**: read the logs, not
   the result. A command rewritten for the planetstore task must keep the `conhost.exe --headless` front.
 - Only the inputs task can be rebuilt from the repo (`schedule-inputs-add.ps1`, as Administrator). The planetstore,
   overture and spend tasks exist only in Task Scheduler: see each with `schtasks /query /tn <name> /v /fo list`;
   exported definitions are in `~/Code/.task-backups`.
-- `schedule-add.ps1`/`schedule-remove.ps1` belong to the retired city run and `schedule-planet-*.ps1` to the disabled
-  monthly planet job ([design/legacy-city-run.md](design/legacy-city-run.md)).
+- `schedule-add.ps1`/`schedule-remove.ps1` belong to the retired city run
+  ([design/legacy-city-run.md](design/legacy-city-run.md)).
 
 ## 2. A healthy day
 
@@ -96,7 +97,6 @@ log can be a no-op; the proof of a publish is `uploaded D` in site.log.
 - `day D: the world's notes end at ... and no newer notes dump is in the store yet; done for now`
 - `another run holds ...RUNNING (...): not starting`
 - `not now: ... No STOPPED written, ...; the next run resumes the day at its gate` (not enough memory for the gate)
-- the monthly planet job still "Running" after 8 h
 
 ## 3. Stopping, holding, resuming
 
@@ -118,7 +118,7 @@ PAUSE has been tested through mocks only, not through the real task.
 
 **To start a run by hand:** `schtasks /Run /TN kk-SCOpenQuests-planetstore` (same command, same 12 h limit). Or from the
 repo root, detached: `python tools/stream/planet_store_day.py [--max-days N] [--no-wait] [--console]`; `--no-wait`
-skips the start-up waits (inputs lock 1 h, the monthly job 8 h, the dead city run 3 h). A start beside a live run
+skips the start-up waits (inputs lock 1 h, the dead city run 3 h). A start beside a live run
 refuses by itself.
 
 **To resume after a stop:**
@@ -271,6 +271,31 @@ run tries again. Read the `.out` traceback. One known trap: the loop reads `logs
 log) with no existence check, so **deleting that file makes every run die before RUNNING**, unless `--no-wait`. Keep
 it until the city run's clean-up.
 
+### The engine is not the world's (the engine guard)
+
+- **You see:** `no day taken or resumed: the installed engine <id> ... is not the one world-... was seeded with (<id>,
+  ...) and no line in data/engine-neutral.json declares it count-neutral with it. No STOPPED, done for now`. No
+  marker is written and nothing is half done; the run ends with 0 days and publishes as usual. Every later run says
+  the same until the cause is gone.
+- **Why:** each day recounts only what the diff touched, so an engine that counts differently would turn the world
+  into a blend of two logics ([design/topics/engine-fixes-ride-the-monthly-reseed.md](design/topics/engine-fixes-ride-the-monthly-reseed.md)).
+  The seed wrote its engine into `<world>/world.json` (`engine`); the loop compares the installed one with it before
+  every day, also before resuming one.
+- **Look:** `python tools/stream/engine_guard.py status` (the world's record, the installed engine, the verdict; exit
+  1 when a day would be refused).
+- **Do:** one of three. The install was a mistake: copy the saved install back (section 5). The change was proven to
+  move no count: declare it (`engine_guard.py neutral --by ... --why ... --proof ...`, section 5), commit
+  `data/engine-neutral.json`, and the next run takes the day. The change moves a count: put the old install back and
+  keep the change for the reseed on the 1st.
+- **The guard itself is wrong** (it refuses an engine nobody changed): write `ENGINE-GUARD-OFF` beside the store
+  (`.scratch/planet-cut/`), its text who and why. The loop then says `engine guard: off (...)` at each run's start
+  and checks nothing. Delete the file when the cause is found. `SCOQ_ENGINE_GUARD=0` does the same for a run
+  started by hand.
+- `engine guard: <world> has no engine record (seeded before the guard): not checked` at a run's start: the world
+  was seeded before 2026-12; `engine_guard.py adopt` (section 5) arms it.
+- `no day taken or resumed: engine guard: no engine installed in ...`: `engine\gradlew.bat installDist` was
+  interrupted or the install folder is gone; install it and the next run goes on.
+
 ### A new StreetComplete release
 
 `STOPPED: the newest quests file is ..., the world's is v64.1.json: a new StreetComplete release means a reseed`. A repin
@@ -320,6 +345,32 @@ HOLD. Reasons:
 
 Undo: copy the saved install or exe back and revert the merge.
 
+**An engine change has two paths, and the engine guard holds the loop to them**
+([design/topics/engine-fixes-ride-the-monthly-reseed.md](design/topics/engine-fixes-ride-the-monthly-reseed.md)):
+
+- **It moves no count** (a speed-up, a refactoring, a licence file): prove it equal on real data first (the engine's
+  `--dump-state` rows, `replayday.py` on `.scratch/r1/eu`), then install it between days as above, and in the same
+  HOLD declare it, or the next run takes no day:
+  `python tools/stream/engine_guard.py neutral --by <who> --why "<what changed>" --proof "<data, tool, result>"`
+  (from the world's seed engine to the installed one), then commit `data/engine-neutral.json`. The identity comes
+  from the sources, so the proven build in a worktree and main's rebuild of the same sources have the same one:
+  `engine_guard.py id --install <worktree>/engine/build/install/sc-open-quests-engine` prints it, and
+  `neutral --to <that id>` can be committed on the branch before the merge. If main's rebuild then comes out as
+  another engine (the merge brought more than was proven), the guard refuses it. `engine_guard.py status` before
+  deleting the HOLD must say `same` or `neutral`.
+- **It moves a count** (a corrected port, a fixed geometry rule): it waits for the reseed on the 1st. Merge it and
+  run `installDist` in the gap before `overture_switch.py cutover`; the cutover keeps the engine's identity before
+  its first count and writes it into the new world's `world.json` after the seed (and fails if the engine was
+  replaced in between). Nothing is declared.
+- Any change under `engine/src/main` or to the engine's build files gives a new identity, a comment too: the guard
+  cannot know what a change does, so every installed change is declared or rides the reseed. A rebuild of unchanged
+  sources, a copy of the install, and the scripts' line ends do not change it. The JDK is not part of it.
+- **A world seeded before the guard** has no record and is not checked. Arm it once, between days, while the
+  installed engine is still the one it was seeded with (check: `git log <the adopt's commit>..HEAD -- engine/src
+  engine/build.gradle.kts` and the install's file times against the seed's date):
+  `python tools/stream/engine_guard.py adopt --by <who> --why "<why this is the seed's engine>"`.
+  It refuses a world that has a record: there is no command that blesses a changed engine.
+
 **The 11-26 speed-ups, each undone by itself:** the `points` fix by copying
 `.scratch/perf-review/tilestore-before-points-fix.exe` over the exe; the memory rule with `SCOQ_ROOM_SIZED=0`; the
 pools with `WORLD_FILE_POOL=1`; the engine's area index with `-Dopenquests.areaIndex=false` in the engines' options
@@ -359,7 +410,8 @@ pools with `WORLD_FILE_POOL=1`; the engine's area index with `-Dopenquests.areaI
   Its line saying `run.py update` publishes is out of date: `run.py site` does.
 - **Checks against StreetComplete:** `tools/oracle_check.py` and `tools/app_check.py`, by hand, not scheduled
   ([design/topics/checking-counts-against-streetcomplete.md](design/topics/checking-counts-against-streetcomplete.md)).
-- **The planet history file** (rare; its task is disabled): `osm-extracts fetch planet-history --download` (about 155 GB,
+- **The planet history file** (rare, on demand; nothing refreshes it since the planet job went on 12-03):
+  `osm-extracts fetch planet-history --download` (about 155 GB,
   resumable: run the same command again). A recut of the store from it takes about 1 h 45 min and peaks about 287 GiB of
   disk; there is no store between the delete and "scut done".
 
@@ -376,6 +428,7 @@ From the repo root.
 | `python run.py check-release` | refreshes `docs/data/sc-releases.json`; opens the repin issue once | no |
 | `python tools/world_publish.py daily \| upload [--print] [--full] [--delete-kept] [--max-delete N] \| verify \| check \| cors` | the place files on sc-data | R2 only |
 | `python tools/cloud_publish.py [--dry-run] [--check]` | `rclone sync docs/` to R2, then `wrangler deploy` | deploys |
+| `python tools/stream/engine_guard.py status` | the world's seed engine, the installed one, the verdict; exit 1 when a day would be refused. Also `id`, `neutral`, `adopt` (section 5) | no, but `neutral` and `adopt` only between days |
 | `python tools/stream/world_gate.py <W> <D> [--clip ...] [--out DIR]` | a gate by hand (four engines; only in a gap); exit 0 PASS, 1 FAIL | no |
 | `python tools/stream/day_metrics.py report` | step and engine times against earlier days | no |
 | `python tools/facts.py world [--force]`, `facts.py verify --sample N` | the facts for gated days | no |
@@ -383,7 +436,7 @@ From the repo root.
 | `python tools/detach.py <log> <cwd> <cmd...>` | starts a command fully detached: anything past a session's 2 h background limit | — |
 | `tools/overture_release.py ...`, `tools/overture_switch.py ...` | the Overture release and switch (section 6) | `adopt` prints what to commit |
 
-Legacy commands (`download`, `count`, `backfill`, `update`, `planet`) are in
+Legacy commands (`download`, `count`, `backfill`, `update`; `planet` was removed 12-03) are in
 [design/legacy-city-run.md](design/legacy-city-run.md).
 
 ## 8. Switches
@@ -391,13 +444,16 @@ Legacy commands (`download`, `count`, `backfill`, `update`, `planet`) are in
 | Switch | Effect |
 |---|---|
 | `HOLD`, `PAUSE`, `STOPPED` in CUT | section 3 |
+| `ENGINE-GUARD-OFF` in CUT (its text the reason), `SCOQ_ENGINE_GUARD=0` | the engine guard checks nothing (section 4, "The engine is not the world's") |
+| `data/engine-neutral.json` (committed) | engine changes declared count-neutral; written by `engine_guard.py neutral` (section 5) |
 | `data/qos.txt` (gitignored) | power throttling for the day's processes: `<YYYY-MM-DD> <mode>` for a run started that day, else a bare `<mode>`; `high`, `default` (also no file) or `off`. `SCOQ_QOS` overrides it |
 | `WORLD_T2_WORKERS` | tier 2 engines at once; the loop sets 4 unless the environment already has it; 2 on a starved day |
 | `WORLD_FILE_POOL` | file-step workers, 4; 1 is the old loop |
 | `SCOQ_DAY_CACHE=0` | ignore every reuse marker; redo the day's steps |
 | `SCOQ_ROOM_SIZED=0` | fixed engine heaps (the pre-11-26 rule) |
 | `SCOQ_HEAP_WAIT_MINUTES` | how long the engine room and the gate wait for memory, 60 |
-| `SCOQ_READ_BLOBS=zlib1\|raw` | tier 2's reads write their PBF with zlib level 1 blobs, or blobs not deflated (`tilestore read --blobs`; larger files until each group's engine has run); unset or `zlib6` is the default and passes nothing, so an older binary still works; any other value stops the run at its start |
+| `TILESTORE_READ_INDEX=load`, `TILESTORE_READ_PAYLOADS=serial` | read by the `tilestore` binary itself, not the loop: every `read` loads its indexes whole and reads its payloads one after another in key order, as before 12-03 (`--index`, `--payloads`); unset is mapped and ordered; the PBFs are the same bytes |
+| `SCOQ_READ_BLOBS=zlib6\|raw` | tier 2's reads write their PBF's blobs at zlib level 1 when unset (the default since 2026-12-05, `tilestore read --blobs zlib1`; larger files until each group's engine has run, the same rows); `zlib6` passes nothing (the old default, the same bytes as before the flag); `raw` writes blobs not deflated; any other value stops the run at its start |
 | `data/world.json` | which world is live; `adopt` flips it |
 | `data/inputs.lock`, `data/pipeline.lock` | pid locks of `inputs` and of `history`/deploy; a stale one is cleared by the next run |
 | `data/site-deployed.json` | the last deploy's trees; deleting it forces a deploy |
@@ -417,7 +473,7 @@ jbr otherwise), while the gate's engines (`run.engine_env`) and `overture_switch
 | W`files/`, `plan.json`, `places.json`, `world.json` | the live world | **never** |
 | W`days/<D>/gate.json` | what makes a day "gated" for publish, facts and backup | **never**; daily data is kept |
 | W`days/<D>/{day,engines,steps,qos}.json`, `cores.csv` | the day's record; heaps are sized from `engines.json` | never |
-| `.scratch/planet/world-places/files/*/cells`, `geo/` | world-1101's cell boundaries | not before 12-02's day passes its gate on world-2026-11-18.0 (world-1101 is the rollback until then) |
+| `.scratch/planet/world-1101/counts/`, `days/` | the old world's counted days; the rest of it was deleted 12-16 | no |
 | `.scratch/planet/diffs-keep/` | every daily diff, hard-linked so osm-extracts' prune can't take them | no |
 | `.scratch/world-publish/work/bucket.json` | what sc-data holds | no: losing it means a full re-upload |
 | `data/place-ids/registry.tsv.gz` | the only copy of the place ids | **never** |

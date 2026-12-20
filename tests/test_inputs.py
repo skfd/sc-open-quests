@@ -122,6 +122,44 @@ class SiteQuestsTest(unittest.TestCase):
             self.assertEqual(set(names) - off, counted)
         self.assertLess(len(json.dumps(w, separators=(",", ":"))), 25_000)
 
+    def test_every_quest_has_its_registry_ordinal(self):
+        """A repin that lands without its data/quests/v<SC>.json dump fails here, not on a reader's preset link."""
+        doc = site_quests.document(site_quests.base(), [])
+        dump = run.read_json(site_quests.REGISTRY / f"v{doc['scVersion']}.json")
+        want = {q["name"]: q["ordinal"] for q in dump["quests"]}
+        got = {q["name"]: q.get("ordinal") for q in doc["quests"]}
+        self.assertEqual(got, {n: want[n] for n in got})
+        self.assertEqual(len(set(got.values())), len(got))
+        self.assertEqual(max(got.values()), max(want.values()))
+        self.assertEqual(list(doc["quests"][0])[:3], ["name", "order", "ordinal"])
+
+    def test_no_dump_for_the_version_gives_no_ordinal_never_another_versions(self):
+        with tempfile.TemporaryDirectory() as d:
+            registry = Path(d)
+            run.write_json(registry / "v1.0.json", {"quests": [{"name": "AddX", "ordinal": 7}]})
+            q = {"name": "AddX", "order": 0, "support": "supported", "enabledInCountries": {"type": "AllCountries"}}
+            for version, want in [("1.0", 7), ("1.1", None), (None, None)]:
+                doc = site_quests.document({"scVersion": version, "quests": [q]}, [], registry)
+                self.assertEqual(doc["quests"][0].get("ordinal"), want, version)
+                self.assertEqual(site_quests.widget_document(doc)["ordinals"], [want])
+            unknown = site_quests.document({"scVersion": "1.0", "quests": [{**q, "name": "AddY"}]}, [], registry)
+            self.assertNotIn("ordinal", unknown["quests"][0])
+
+    def test_a_streetcomplete_preset_link_decodes_with_the_widgets_ordinals(self):
+        """The owner's preset "kosta" (SC 64.1): q is base 36, bit i the quest of ordinal i (UrlConfig.kt)."""
+        w = site_quests.widget_document(site_quests.document(site_quests.base(), []))
+        self.assertEqual(len(w["ordinals"]), len(w["names"]))
+        by_ordinal = {o: n for n, o in zip(w["names"], w["ordinals"]) if o is not None}
+        q = int("2fesdxoie01ygpr2porjr878j5eykkzc4mwz1kan", 36)
+        preset = {by_ordinal[i] for i in range(q.bit_length()) if q >> i & 1}
+        defaults = {w["names"][i] for i in w["on"]}
+        self.assertEqual(len(preset), 156)
+        self.assertEqual(preset - defaults, {"AddBikeRepairAvailability", "AddSecondHandBicycleAvailability",
+                                             "AddBuildingType", "AddBuildingLevels", "AddGritBinSeasonal"})
+        self.assertEqual(defaults - preset, {"AddPitchLit", "AddParkingAccess", "AddParkingFee", "AddParkingCharge",
+                                             "AddMotorcycleParkingFee", "AddRecyclingContainerMaterials",
+                                             "AddTrafficSignalsVibration", "AddPostboxCollectionTimes"})
+
     def test_a_newer_list_in_the_archive_is_used_and_a_same_version_one_is_not(self):
         with tempfile.TemporaryDirectory() as d, mock.patch.object(run, "log", lambda m: None):
             archive = Path(d)

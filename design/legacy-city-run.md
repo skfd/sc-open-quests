@@ -1,5 +1,9 @@
 # The legacy city run (retired 2026-11-26)
 
+**2026-12-03:** `run.py planet`, its task `kk-SCOpenQuests-planet` and `schedule-planet-*.ps1` are removed (owner: the
+planet job is not needed; [topics/the-planet-job-monthly-with-clips.md](topics/the-planet-job-monthly-with-clips.md)).
+The lines on them below are as they were moved here.
+
 The per-city run's operator text, moved here byte for byte from README.md on 2026-12-01 so the README and
 OPERATING.md describe only the world day. The run's code stays until its clean-up
 ([journal/2026-11-26-the-city-runs-clean-up-after-the-world-dailies-run-well.md](../journal/2026-11-26-the-city-runs-clean-up-after-the-world-dailies-run-well.md)).

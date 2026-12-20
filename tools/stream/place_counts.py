@@ -84,8 +84,53 @@ def add_up(parts_list: list[tuple[np.ndarray, np.ndarray]]) -> tuple[np.ndarray,
     return u, out
 
 
-def expand(codes: np.ndarray, sums: np.ndarray, sets: list[tuple[int, ...]], n_quests: int):
-    """(set, quest) sums to (part, quest) sums: each set's sums added to every part in it"""
+PIECE_ROWS = 8_000_000   # expanded rows summed at once; a piece is about 0.8 GB of sums and indexes
+
+
+def expand(codes: np.ndarray, sums: np.ndarray, sets: list[tuple[int, ...]], n_quests: int,
+           piece_rows: int = PIECE_ROWS):
+    """(set, quest) sums to (part, quest) sums: each set's sums added to every part in it. Done in pieces of whole
+    parts, about `piece_rows` expanded rows each: a piece's codes are its parts' alone, so the pieces' sums are put
+    end to end, never added again. The world's 12-06 day expanded to 139 M rows (9.3 GiB of sums at once) and stopped
+    three times for the commit charge; the arrays are those of `expand_whole`, the expansion in one go."""
+    if len(codes) and np.any(codes[1:] < codes[:-1]):
+        o = np.argsort(codes, kind="stable")
+        codes, sums = codes[o], sums[o]
+    lens = np.array([len(s) for s in sets], np.int64)
+    members = np.fromiter((p for s in sets for p in s), np.int64, int(lens.sum()))
+    set_of = np.repeat(np.arange(len(sets), dtype=np.int64), lens)          # each member slot's set
+    st, q = codes // n_quests, codes % n_quests
+    starts = np.searchsorted(st, np.arange(len(sets) + 1, dtype=np.int64))  # a set's rows (codes sorted)
+    nrows = np.diff(starts)
+    order = np.argsort(members, kind="stable")                               # member slots by part
+    mp, ms = members[order], set_of[order]
+    mw = nrows[ms]
+    keep = mw > 0
+    mp, ms, mw = mp[keep], ms[keep], mw[keep]
+    del members, set_of, order, keep
+    pieces = []
+    cum = np.cumsum(mw)
+    a = 0
+    while a < len(mp):
+        before = int(cum[a - 1]) if a else 0
+        b = max(int(np.searchsorted(cum, before + piece_rows, side="right")), a + 1)
+        b = int(np.searchsorted(mp, mp[b - 1], side="right"))                # never a part split between pieces
+        w = mw[a:b]
+        n = int(w.sum())
+        idx = np.repeat(starts[ms[a:b]], w) + (np.arange(n, dtype=np.int64) - np.repeat(np.cumsum(w) - w, w))
+        pcode = np.repeat(mp[a:b], w) * n_quests + q[idx]
+        pieces.append(add_up([(pcode, sums[idx])]))
+        del idx, pcode
+        a = b
+    if not pieces:
+        return add_up([])
+    if len(pieces) == 1:
+        return pieces[0]
+    return np.concatenate([c for c, _ in pieces]), np.concatenate([s for _, s in pieces])
+
+
+def expand_whole(codes: np.ndarray, sums: np.ndarray, sets: list[tuple[int, ...]], n_quests: int):
+    """the expansion in one go, as the world day did it until 2026-12-07: kept as the reference `expand` is held to"""
     lens = np.array([len(s) for s in sets], np.int64)
     offs = np.zeros(len(sets) + 1, np.int64)
     offs[1:] = np.cumsum(lens)

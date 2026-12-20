@@ -13,6 +13,8 @@
 // or paste it into a new script), add a Scriptable widget to the home screen, long-press it › Edit
 // Widget, pick this script and type a city as the Parameter: "Berlin", "Toronto/Parkdale" for a
 // neighbourhood, and "; Bus stop shelter" after either for one quest type. No parameter shows Toronto.
+// To count your own quests, add "; " and a StreetComplete preset link (in the app: quest selection ›
+// presets › Share): "Toronto; https://streetcomplete.app/s?n=…&q=…".
 // Small, medium and large work, and the lock screen's rectangular and inline slots. A refresh iOS ends
 // shows where it stopped on the next one; running the script in the app lists the widgets' last refreshes.
 // When something fails the widget says so, and tapping it opens a new GitHub issue filled in with what
@@ -32,7 +34,7 @@ const WORLD = "https://sc-data.comentality.com";
 const DEFAULT_CITY = "Toronto";
 const VERSION = "0.1.0";
 // The commit of this copy; tools/apps-page.js stamps it into the published one.
-const BUILD = "bf9b272";
+const BUILD = "b694475";
 
 // ---------------------------------------------------------------------------------------------------
 // Model: plain JavaScript, no Scriptable API, so Node can test it.
@@ -99,7 +101,43 @@ function parseWidgetQuests(json, cityId) {
   return {
     on: root.on.map((i) => root.names[i]),
     counted: off ? root.names.filter((_, i) => !offSet.has(i)) : [],
+    ordinals: parseOrdinals(root),
   };
+}
+
+/**
+ * StreetComplete's ordinal of each quest (QuestTypesRegistry.kt), as { ordinal: name }, from widget-quests.json's
+ * `ordinals` (parallel to `names`) or quests.json's `ordinal`; null when the file has none (before 2026-12).
+ */
+function parseOrdinals(json) {
+  const root = typeof json === "string" ? JSON.parse(json) : json;
+  const out = {};
+  if (Array.isArray(root.ordinals)) root.ordinals.forEach((o, i) => { if (o != null) out[o] = root.names[i]; });
+  else if (Array.isArray(root.quests)) for (const q of root.quests) if (q.ordinal != null) out[q.ordinal] = q.name;
+  return Object.keys(out).length ? out : null;
+}
+
+// A StreetComplete preset link, as the app shares one (quest selection › presets › Share): its `n` is the preset's
+// name, its `q` a base-36 number whose bit n is the quest with ordinal n (data/urlconfig/UrlConfig.kt, Ordinals.kt).
+const PRESET_LINK = /(?:https?:\/\/streetcomplete\.app\/s|streetcomplete:\/\/s)\?[^\s;|]*/i;
+
+/** The preset in [link] as { name, quests }, the quests by name ([ordinals] from parseOrdinals); null if it is none. */
+function parsePreset(link, ordinals) {
+  const found = PRESET_LINK.exec(String(link || ""));
+  if (!found || !ordinals) return null;
+  const params = {};
+  for (const kv of found[0].slice(found[0].indexOf("?") + 1).split("&")) {
+    const at = kv.indexOf("=");
+    if (at > 0) params[kv.slice(0, at).toLowerCase()] = kv.slice(at + 1);
+  }
+  if (!/^[0-9a-z]+$/i.test(params.q || "")) return null;
+  let n = 0n;
+  for (const ch of params.q.toLowerCase()) n = n * 36n + BigInt(parseInt(ch, 36));
+  const quests = new Set();
+  for (let i = 0; n > 0n; i++, n >>= 1n) if (n & 1n && ordinals[i]) quests.add(ordinals[i]);
+  let name = params.n || null;
+  if (name) try { name = decodeURIComponent(name.replace(/\+/g, " ")); } catch (e) { /* kept as it came */ }
+  return { name, quests };
 }
 
 /** The names of the quests on by default, from the site's data/quests.json. */
@@ -166,6 +204,399 @@ function summarize(h, defaultOn, quest = null, windowDays = WINDOW_DAYS) {
     windowDays,
     points,
   };
+}
+
+/**
+ * The sparkline's y-range: its points' own, never closer than 15 times the line's mean daily move over
+ * the graph (at least 20 quests): the line's own pace, so a quiet line is not drawn as a storm (owner, 12-11).
+ */
+function chartRange(s) {
+  let lo = Math.min(...s.points.map((p) => p.value));
+  let hi = Math.max(...s.points.map((p) => p.value));
+  let moved = 0, days = 0;
+  for (let i = 1; i < s.points.length; i++) {
+    if (s.points[i].day - s.points[i - 1].day !== 1) continue;
+    moved += Math.abs(s.points[i].value - s.points[i - 1].value);
+    days++;
+  }
+  const floor = Math.max(JUMP.zoomMin, JUMP.zoomPace * (days ? moved / days : 0));
+  if (hi - lo < floor) { const mid = (hi + lo) / 2; lo = mid - floor / 2; hi = mid + floor / 2; }
+  return { lo, hi };
+}
+
+// Slope pins (README, "A preset's pins and graph"; owner, 12-11). On the graph's own total, day to day:
+// - a steep day moves at least JUMP.steep times the usual move (the median daily move of the 21 days
+//   before it, 7 of them at least) and at least 20;
+// - a slope is steep days in a row, the same way, whose biggest mover is the same quest; it may bridge one
+//   quiet day between two of them. A slope of more than 7 days is left to the footer's movers;
+// - a slope is a pin when it moves at least JUMP.K times the usual, at least 55% of it comes from one or
+//   two quests moving the same way, they moved at least 80 together, and the slope as a whole is at least
+//   20% of the graph's height;
+// - one pin per quest: the biggest slope names it.
+const JUMP = { steep: 1.5, K: 3, baseDays: 21, minBaseDays: 7, floor: 20, bridge: 1, maxDays: 7, share: 0.55,
+  maxQuests: 2, minChange: 80, minHeight: 0.2, zoomMin: 20, zoomPace: 15 };
+
+/**
+ * The graph's slopes, biggest first (ties: earlier first): { from, to, quests, change, height }, [from] and
+ * [to] days as in [s].points, [change] the quests' own, [height] the slope's share of the graph's height.
+ * Only for a city's or neighbourhood's headline: a graph of one quest type has nothing to explain.
+ */
+function jumps(h, defaultOn, s) {
+  if (s.quest != null || s.points.length < 2) return [];
+  const a = h.dates.indexOf(s.since);
+  const b = h.dates.length - 1;
+  const first = epochDay(h.dates[b]) - s.windowDays;
+  // The graph's quests (summarize's like for like), and their total on each day they all have, before the
+  // window too, for the days the baseline needs.
+  const names = Object.keys(h.quests).filter((n) => defaultOn.has(n) &&
+    h.quests[n].open[a] != null && h.quests[n].open[b] != null).sort();
+  const day = h.dates.map(epochDay);
+  const complete = (i) => names.every((n) => h.quests[n].open[i] != null);
+  const total = (i) => names.reduce((t, n) => t + h.quests[n].open[i], 0);
+  const qd = (n, i) => h.quests[n].open[i] - h.quests[n].open[i - 1];
+  const steps = []; // { i, end, change } for each pair of following days both complete
+  for (let i = 1; i <= b; i++) {
+    if (day[i] - day[i - 1] === 1 && complete(i) && complete(i - 1)) steps.push({ i, end: day[i], change: total(i) - total(i - 1) });
+  }
+  const byEnd = new Map(steps.map((st) => [st.end, st]));
+  const steep = (st) => {
+    if (st.i - 1 < a) return null; // the step starts inside the graph
+    const base = steps.filter((x) => x.end < st.end && x.end >= st.end - JUMP.baseDays).map((x) => Math.abs(x.change))
+      .sort((x, y) => x - y);
+    if (base.length < JUMP.minBaseDays) return null;
+    const usual = base[base.length >> 1];
+    if (Math.abs(st.change) < Math.max(JUMP.floor, JUMP.steep * Math.max(usual, 1))) return null;
+    const lead = names.map((n) => ({ n, d: qd(n, st.i) })).filter((x) => x.d * st.change > 0)
+      .sort((x, y) => Math.abs(y.d) - Math.abs(x.d) || (x.n < y.n ? -1 : 1))[0];
+    return lead ? { usual, lead: lead.n } : null;
+  };
+  // Slopes: { steps, lead, usual } with steps the run's own, bridged quiet days included.
+  const runs = [];
+  let run = null;
+  for (const st of steps) {
+    const s1 = steep(st);
+    if (run && s1 && s1.lead === run.lead && st.change * run.steps[0].change > 0) {
+      const gap = st.end - run.steps[run.steps.length - 1].end - 1;
+      const between = [];
+      for (let d = 1; d <= gap; d++) between.push(byEnd.get(run.steps[run.steps.length - 1].end + d));
+      if (gap <= JUMP.bridge && between.every(Boolean)) { run.steps.push(...between, st); continue; }
+    }
+    if (run && !s1 && st.end - run.steps[run.steps.length - 1].end <= JUMP.bridge) continue; // perhaps bridged
+    if (run) runs.push(run);
+    run = s1 ? { steps: [st], lead: s1.lead, usual: s1.usual } : null;
+  }
+  if (run) runs.push(run);
+  const { lo, hi } = chartRange(s);
+  const found = [];
+  for (const r of runs) {
+    if (r.steps.length > JUMP.maxDays) continue;
+    const move = r.steps.reduce((t, x) => t + x.change, 0);
+    if (Math.abs(move) < JUMP.K * Math.max(r.usual, 1)) continue;
+    const sums = names.map((n) => ({ n, d: r.steps.reduce((t, x) => t + qd(n, x.i), 0) }))
+      .filter((x) => x.d * move > 0)
+      .sort((x, y) => Math.abs(y.d) - Math.abs(x.d) || (x.n < y.n ? -1 : 1));
+    let take = null;
+    for (let k = 1; k <= Math.min(JUMP.maxQuests, sums.length) && !take; k++) {
+      const sum = sums.slice(0, k).reduce((t, x) => t + x.d, 0);
+      if (Math.abs(sum) >= JUMP.share * Math.abs(move)) take = { quests: sums.slice(0, k).map((x) => x.n).sort(), change: sum };
+    }
+    if (!take || Math.abs(take.change) < JUMP.minChange) continue;
+    const height = Math.abs(move) / (hi - lo);
+    if (height < JUMP.minHeight) continue;
+    const from = r.steps[0].end - 1 - first;
+    found.push({ from, to: r.steps[r.steps.length - 1].end - first, quests: take.quests, change: take.change, height });
+  }
+  found.sort((x, y) => Math.abs(y.change) - Math.abs(x.change) || x.from - y.from);
+  const named = new Set();
+  return found.filter((j) => {
+    if (j.quests.some((n) => named.has(n))) return false;
+    j.quests.forEach((n) => named.add(n));
+    return true;
+  });
+}
+
+const PLACE = { clear: 3, near: 6, before: 2, column: 200, side: 400, floor: 8, row: 600, beside: 60, reach: 90, leader: 1000, cell: 4, keep: 200 };
+
+/**
+ * Where up to [max] of [pins] go on a graph [g] = { width, height, pad, pillHeight }, drawn as the sparkline
+ * draws ([range] from chartRange, x by day, y by value). Label placement in the slider model (van Kreveld,
+ * Strijk and Wolff, 1999): each pill slides along its own slope, touching it, with no leader line; and since a
+ * graph has at most three pills, every combination is tried rather than first-fit (journal, 2026-12-12).
+ * - A spot: whole units, at least PLACE.clear from the line and its dots, inside the graph, and no nearer
+ *   another placed pin's slope than its own. It touches the slope (within PLACE.near of its segments), or else
+ *   stands in line with the step's end on the usual side, straight under a drop's bottom or over a rise's
+ *   summit, as far as it needs (owner, 12-12: "down can fit below graph"), for PLACE.column more.
+ * - Its cost: the distance to the step's end, a rise's summit or a drop's bottom (owner: "a rising pill should
+ *   try to be at the top and falling try to be at the bottom"); plus PLACE.before for a pill centred before
+ *   that end ("up can be just right of the summit"); plus PLACE.side for a touching spot on the other side
+ *   from the usual one (above the line for a rise, under it for a drop).
+ * - The set: the biggest pin placed beats any number of smaller ones, then the least cost; pills never overlap.
+ * - The usual side is above the line for a rise and under it for a drop, unless the drop ends so low that a pill
+ *   under its end would be nearer the graph's bottom than PLACE.floor: then above, right of the slope (owner, 12-16).
+ * - Neighbouring pills at almost one height are put at one height (owner, 12-16).
+ * - The order (owner, 12-15): pills stand left to right as their slopes do, side by side on the same side of the
+ *   line. Where slopes are too close for each pill to be nearest its own, the order alone tells them apart: the
+ *   pills stand on the line in a row, each within PLACE.beside of its slope, for PLACE.row more.
+ * - The exception (owner, 12-12: no dropping): a pin with none of those sits on the line within PLACE.reach
+ *   of its slope, as before, with a leader to its step's middle; each leader costs PLACE.leader.
+ * Returns [{ pin, x, y, w, h, mx, my, leader }]: the pill's rect, the middle of its step and whether it needs a
+ * leader, in the graph's units, biggest pin first.
+ */
+function placePins(pins, s, range, g, widthOf, max = 3) {
+  const x = (d) => g.pad + (g.width - 2 * g.pad) * d / s.windowDays;
+  const y = (v) => g.pad + (g.height - 2 * g.pad) * (1 - (v - range.lo) / (range.hi - range.lo));
+  const pts = s.points;
+  // The line as drawn: its segments (a gap over 2 days stays open) and each dot as a segment of no length.
+  const line = [];
+  for (let i = 0; i < pts.length; i++) {
+    line.push([x(pts[i].day), y(pts[i].value), x(pts[i].day), y(pts[i].value)]);
+    if (i > 0 && pts[i].day - pts[i - 1].day <= 2) line.push([x(pts[i - 1].day), y(pts[i - 1].value), x(pts[i].day), y(pts[i].value)]);
+  }
+  const lineAt = (px) => {
+    for (let i = 1; i < pts.length; i++) {
+      const x0 = x(pts[i - 1].day), x1 = x(pts[i].day);
+      if (px >= x0 && px <= x1) return y(pts[i - 1].value) + (y(pts[i].value) - y(pts[i - 1].value)) * (px - x0) / (x1 - x0 || 1);
+    }
+    return null;
+  };
+  const at = (d) => pts.find((p) => p.day === d);
+  const slopes = []; // each pin that can be drawn: its slope's segments and middle
+  for (const pin of pins) {
+    const segs = [];
+    for (let d = pin.from; d < pin.to; d++) {
+      const a = at(d), b = at(d + 1);
+      if (a && b) segs.push([x(a.day), y(a.value), x(b.day), y(b.value)]);
+    }
+    const a = at(pin.from), b = at(pin.to);
+    if (!a || !b || segs.length === 0) continue;
+    slopes.push({ pin, segs, w: widthOf(pin), mx: (x(a.day) + x(b.day)) / 2, my: (y(a.value) + y(b.value)) / 2, ex: x(b.day), ey: y(b.value) });
+  }
+  const near = (r, segs, limit = null) => segs.reduce((m, sg) => Math.min(m, rectSegment(r, sg, limit)), Infinity);
+  const h = g.pillHeight;
+  const crossing = (px, w) => line.filter((sg) => Math.max(sg[0], sg[2]) >= px - PLACE.clear && Math.min(sg[0], sg[2]) <= px + w + PLACE.clear);
+  const over = (sl, r) => {
+    const cy = lineAt(r.x + r.w / 2);
+    return r.y + r.h / 2 < (cy == null ? sl.my : cy);
+  };
+  // A rise's pill goes above the line, a drop's under it; but a drop that ends low, with no room for a pill
+  // under its end and PLACE.floor to spare, has it above too, right of the slope (owner, 12-16).
+  const high = (sl) => sl.pin.change > 0 || sl.ey + PLACE.clear + h > g.height - PLACE.floor;
+  const usual = (sl, r) => over(sl, r) === high(sl);
+  // kind: "touch", "column", "row" or "leader".
+  const spot = (sl, r, kind) => {
+    const cost = rectPoint(r, sl.ex, sl.ey) + (r.x + r.w / 2 < sl.ex ? PLACE.before : 0) + (kind === "touch" && !usual(sl, r) ? PLACE.side : 0) +
+      (kind === "column" ? PLACE.column : 0) + (kind === "row" ? PLACE.row : 0) + (kind === "leader" ? PLACE.leader : 0);
+    // Its distance to each slope, for telling them apart. A touching pill's own is within PLACE.near, so past it
+    // any value past it will do; a pill with a leader is told by its leader.
+    const d = kind === "leader" ? [] : slopes.map((o) => near(r, o.segs, kind === "touch" ? PLACE.near : null));
+    // Tried in tiers, each only when the one before leaves a pin out: touching on the usual side, in line with
+    // the step's end, touching on the other side, beside the slope in the slopes' order, with a leader.
+    const tier = kind === "touch" ? (usual(sl, r) ? 0 : 2) : kind === "column" ? 1 : kind === "row" ? 3 : 4;
+    return { ...r, cost, leader: kind === "leader", over: over(sl, r), d, tier };
+  };
+  const bySpot = (p, q) => p.cost - q.cost || p.x - q.x || p.y - q.y;
+  for (const sl of slopes) {
+    const w = sl.w;
+    sl.spots = [];
+    const left = Math.min(...sl.segs.map((sg) => Math.min(sg[0], sg[2]))), right = Math.max(...sl.segs.map((sg) => Math.max(sg[0], sg[2])));
+    for (let px = Math.max(0, Math.ceil(left - w - PLACE.near)); px + w <= g.width && px <= right + PLACE.near; px++) {
+      const by = crossing(px, w);
+      let top = Infinity, bottom = -Infinity; // only rows that can come within PLACE.near of the slope here
+      for (const sg of sl.segs) {
+        if (Math.max(sg[0], sg[2]) < px - PLACE.near || Math.min(sg[0], sg[2]) > px + w + PLACE.near) continue;
+        top = Math.min(top, sg[1], sg[3]);
+        bottom = Math.max(bottom, sg[1], sg[3]);
+      }
+      for (let py = Math.max(0, Math.ceil(top - PLACE.near - h)); py + h <= g.height && py <= bottom + PLACE.near; py++) {
+        const r = { x: px, y: py, w, h };
+        if (near(r, sl.segs, PLACE.near) > PLACE.near) continue;
+        if (by.some((sg) => rectSegment(r, sg, PLACE.clear) < PLACE.clear)) continue;
+        sl.spots.push(spot(sl, r, "touch"));
+      }
+    }
+    sl.spots.sort(bySpot);
+  }
+  // In line with the step's end: the pill's span holds its x, on the usual side, not touching (those are above).
+  const withColumns = () => {
+    for (const sl of slopes) {
+      const w = sl.w, extra = [];
+      for (let px = Math.max(0, Math.ceil(sl.ex - w)); px <= sl.ex && px + w <= g.width; px++) {
+        const by = crossing(px, w);
+        for (let py = 0; py + h <= g.height; py++) {
+          const r = { x: px, y: py, w, h };
+          if (high(sl) ? py + h > sl.ey : py < sl.ey) continue;
+          if (!usual(sl, r) || near(r, sl.segs, PLACE.near) <= PLACE.near) continue;
+          if (by.some((sg) => rectSegment(r, sg, PLACE.clear) < PLACE.clear)) continue;
+          extra.push(spot(sl, r, "column"));
+        }
+      }
+      sl.spots = sl.spots.concat(extra).sort(bySpot);
+    }
+  };
+  // On the line, above or under it: within PLACE.beside of the slope ("row"), or within PLACE.reach of its
+  // middle for a leader.
+  const alongLine = (kind) => {
+    for (const sl of slopes) {
+      const w = sl.w, extra = [];
+      for (let px = Math.max(0, Math.ceil(sl.mx - PLACE.reach - w)); px + w <= g.width && px <= sl.mx + PLACE.reach; px++) {
+        const by = crossing(px, w);
+        const ys = [];
+        for (let q = px - PLACE.clear; q <= px + w + PLACE.clear; q++) { const ly = lineAt(q); if (ly != null) ys.push(ly); }
+        if (ys.length === 0) continue;
+        for (const py of [Math.floor(Math.min(...ys) - PLACE.clear - h), Math.ceil(Math.max(...ys) + PLACE.clear)]) {
+          if (py < 0 || py + h > g.height) continue;
+          const r = { x: px, y: py, w, h };
+          const away = near(r, sl.segs);
+          if (away <= PLACE.near || (kind === "row" && away > PLACE.beside)) continue; // touching: a spot already
+          if (by.some((sg) => rectSegment(r, sg, PLACE.clear) < PLACE.clear)) continue;
+          extra.push(spot(sl, r, kind));
+        }
+      }
+      sl.spots = sl.spots.concat(extra).sort(bySpot);
+    }
+  };
+  const clash = (p, q) => p.x < q.x + q.w + 3 && q.x < p.x + p.w + 3 && p.y < q.y + q.h + 2 && q.y < p.y + p.h + 2;
+  const leaderOf = (p, sl) => [p.x + p.w / 2 < sl.mx ? p.x + p.w - 3 : p.x + 3, p.y + p.h / 2 < sl.my ? p.y + p.h - 1 : p.y + 1, sl.mx, sl.my];
+  // Pills stand left to right as their slopes do (owner, 12-15): side by side on the same side of the line, by
+  // their middles when one is above it and one under.
+  const inOrder = (i, p, j, q) => {
+    const [a, b] = slopes[i].mx < slopes[j].mx ? [p, q] : [q, p];
+    return a.over === b.over ? a.x + a.w <= b.x : a.x + a.w / 2 < b.x + b.w / 2;
+  };
+  // Two pills fit together when they do not overlap, they stand in their slopes' order, neither is nearer the
+  // other's slope than its own (until tier 3, where the order alone tells them apart), no leader crosses the
+  // other pill, and two leaders do not cross.
+  const fits = (i, p, j, q, tier) => !clash(p, q) && inOrder(i, p, j, q) &&
+    (tier >= 3 || (p.d[i] <= p.d[j] && q.d[j] <= q.d[i])) &&
+    (!p.leader || rectSegment(q, leaderOf(p, slopes[i]), 0) > 0) && (!q.leader || rectSegment(p, leaderOf(q, slopes[j]), 0) > 0) &&
+    (!p.leader || !q.leader || !segmentsCross(...leaderOf(p, slopes[i]), ...leaderOf(q, slopes[j])));
+  // The sets of pins to try, best first: the biggest pin placed beats any number of smaller ones.
+  const n = slopes.length;
+  const sets = [];
+  for (let m = (1 << n) - 1; m > 0; m--) {
+    const set = [];
+    for (let i = 0; i < n; i++) if (m & (1 << (n - 1 - i))) set.push(i);
+    if (set.length <= max) sets.push(set);
+  }
+  sets.sort((p, q) => {
+    for (let i = 0; i < n; i++) { const a = p.includes(i), b = q.includes(i); if (a !== b) return a ? -1 : 1; }
+    return 0;
+  });
+  // A pin's spots for a tier, cheapest first: one to a PLACE.cell square (its neighbours differ by a unit or
+  // two) and at most PLACE.keep, so that proving a set has no room stays quick.
+  const shortlist = (sl, tier) => {
+    const cells = new Set(), out = [];
+    for (const sp of sl.spots) {
+      if (sp.tier > tier) continue;
+      const key = Math.floor(sp.x / PLACE.cell) * 100000 + Math.floor(sp.y / PLACE.cell);
+      if (cells.has(key)) continue;
+      cells.add(key);
+      out.push(sp);
+      if (out.length === PLACE.keep) break;
+    }
+    return out;
+  };
+  const search = (tier) => {
+    const spots = slopes.map((sl) => shortlist(sl, tier));
+    for (const set of sets) {
+      if (!set.every((i) => spots[i].length > 0)) continue;
+      let best = null, bestCost = Infinity;
+      const chosen = [];
+      // Depth-first over the set's pins in order, each over its spots cheapest first, keeping for the pins
+      // still to come only the spots that fit with those chosen.
+      const go = (k, cost, lists) => {
+        if (k === set.length) { if (cost < bestCost) { bestCost = cost; best = chosen.slice(); } return; }
+        let rest = 0;
+        for (let j = k + 1; j < set.length; j++) rest += lists[j][0].cost;
+        for (const sp of lists[k]) {
+          if (cost + sp.cost + rest >= bestCost) break; // cheapest first: none after does better
+          const next = lists.slice();
+          let ok = true;
+          for (let j = k + 1; j < set.length && ok; j++) {
+            next[j] = lists[j].filter((q) => fits(set[k], sp, set[j], q, tier));
+            ok = next[j].length > 0;
+          }
+          if (!ok) continue;
+          chosen.push({ sl: slopes[set[k]], sp });
+          go(k + 1, cost + sp.cost, next);
+          chosen.pop();
+        }
+      };
+      go(0, 0, set.map((i) => spots[i]));
+      if (best) return best;
+    }
+    return [];
+  };
+  let best = [];
+  for (let tier = 0; tier <= 4 && best.length < Math.min(n, max); tier++) {
+    if (tier === 1) withColumns();
+    if (tier === 3) alongLine("row");
+    if (tier === 4) alongLine("leader");
+    best = search(tier);
+  }
+  // The shortlists may have missed a pin's room: any pin still out takes its cheapest spot of all that fits
+  // beside those placed, so a pin is left out only when none does (owner, 12-12: no dropping).
+  for (let i = 0; i < n && best.length < max; i++) {
+    if (best.some((b) => b.sl === slopes[i])) continue;
+    const sp = slopes[i].spots.find((q) => best.every((b) => fits(slopes.indexOf(b.sl), b.sp, i, q, 4)));
+    if (sp) best.push({ sl: slopes[i], sp });
+  }
+  // Neighbours on the same side of the line, at most half a pill apart in height, stand at one height (owner,
+  // 12-16): the one farther from the line's, else the other's, where both stay clear.
+  const byX = best.slice().sort((p, q) => p.sp.x - q.sp.x);
+  for (let i = 1; i < byX.length; i++) {
+    const a = byX[i - 1], b = byX[i];
+    if (a.sp.over !== b.sp.over || a.sp.y === b.sp.y || Math.abs(a.sp.y - b.sp.y) > h / 2 || b.sp.x - a.sp.x - a.sp.w > PLACE.beside) continue;
+    const ys = [a.sp.y, b.sp.y].sort((p, q) => a.sp.over ? p - q : q - p);
+    for (const py of ys) {
+      const ok = [a, b].every(({ sp }) => crossing(sp.x, sp.w).every((sg) => rectSegment({ ...sp, y: py }, sg, PLACE.clear) >= PLACE.clear) &&
+        byX.every((o) => o === a || o === b || !clash({ ...sp, y: py }, o.sp)));
+      if (ok) { a.sp = { ...a.sp, y: py }; b.sp = { ...b.sp, y: py }; break; }
+    }
+  }
+  best.sort((p, q) => slopes.indexOf(p.sl) - slopes.indexOf(q.sl));
+  return best.map(({ sl, sp }) => ({ pin: sl.pin, x: sp.x, y: sp.y, w: sp.w, h: sp.h, mx: sl.mx, my: sl.my, leader: sp.leader }));
+}
+
+/** The distance from rect [r] to the point ([px], [py]): 0 inside. */
+function rectPoint(r, px, py) {
+  const dx = Math.max(r.x - px, 0, px - (r.x + r.w)), dy = Math.max(r.y - py, 0, py - (r.y + r.h));
+  return Math.sqrt(dx * dx + dy * dy);
+}
+
+/**
+ * The distance from rect [r] to the segment [[x0, y0, x1, y1]]: 0 if they meet. With [limit], a value at
+ * past it stands for any distance past it.
+ */
+function rectSegment(r, sg, limit = null) {
+  const x0 = sg[0], y0 = sg[1], x1 = sg[2], y1 = sg[3], rx = r.x + r.w, ry = r.y + r.h;
+  // The gap to the segment's bounding box is a lower bound: past it, nothing nearer to find.
+  const bx = Math.max(Math.min(x0, x1) - rx, 0, r.x - Math.max(x0, x1)), by = Math.max(Math.min(y0, y1) - ry, 0, r.y - Math.max(y0, y1));
+  if (limit != null && (bx > limit || by > limit)) return Math.max(bx, by);
+  if ((x0 >= r.x && x0 <= rx && y0 >= r.y && y0 <= ry) || (x1 >= r.x && x1 <= rx && y1 >= r.y && y1 <= ry)) return 0;
+  if (segmentsCross(x0, y0, x1, y1, r.x, r.y, rx, r.y) || segmentsCross(x0, y0, x1, y1, rx, r.y, rx, ry) ||
+    segmentsCross(x0, y0, x1, y1, r.x, ry, rx, ry) || segmentsCross(x0, y0, x1, y1, r.x, r.y, r.x, ry)) return 0;
+  return Math.min(rectPoint(r, x0, y0), rectPoint(r, x1, y1), pointSegment(r.x, r.y, x0, y0, x1, y1),
+    pointSegment(rx, r.y, x0, y0, x1, y1), pointSegment(r.x, ry, x0, y0, x1, y1), pointSegment(rx, ry, x0, y0, x1, y1));
+}
+
+function pointSegment(px, py, x0, y0, x1, y1) {
+  const dx = x1 - x0, dy = y1 - y0, len = dx * dx + dy * dy;
+  const t = len === 0 ? 0 : Math.max(0, Math.min(1, ((px - x0) * dx + (py - y0) * dy) / len));
+  const ex = x0 + t * dx - px, ey = y0 + t * dy - py;
+  return Math.sqrt(ex * ex + ey * ey);
+}
+
+function segmentsCross(ax, ay, bx, by, cx, cy, dx, dy) {
+  const o1 = Math.sign((bx - ax) * (cy - ay) - (by - ay) * (cx - ax)), o2 = Math.sign((bx - ax) * (dy - ay) - (by - ay) * (dx - ax));
+  const o3 = Math.sign((dx - cx) * (ay - cy) - (dy - cy) * (ax - cx)), o4 = Math.sign((dx - cx) * (by - cy) - (dy - cy) * (bx - cx));
+  return o1 !== o2 && o3 !== o4 && o1 * o2 <= 0 && o3 * o4 <= 0;
+}
+
+/** This week's movers less any group holding a quest a placed pin names: each shows once (owner, 12-11). */
+function unpinned(week, placed) {
+  const pinned = new Set(placed.flatMap((p) => p.pin.quests));
+  return { ...week, groups: week.groups.filter((g) => !g.some((m) => pinned.has(m.quest))) };
 }
 
 // "Moving this week": the newest date against 7 days before (6, else 8), quests on
@@ -257,6 +688,210 @@ function correlation(x, y) {
 function chevrons(group) {
   const c = Math.abs(group[0].change);
   return c < 100 ? 1 : c < 300 ? 2 : 3;
+}
+
+/**
+ * The footer's movers (owner, 12-11): one pill per chevron, way and count, holding every quest of the
+ * groups that have it (a group's other quests too), in the movers' order: [{ up, n, quests }].
+ */
+function moverPills(week) {
+  const pills = [];
+  for (const g of week.groups) {
+    const up = g[0].change > 0, n = chevrons(g);
+    const pill = pills.find((p) => p.up === up && p.n === n);
+    if (pill) pill.quests.push(...g.map((m) => m.quest));
+    else pills.push({ up, n, quests: g.map((m) => m.quest) });
+  }
+  return pills;
+}
+
+// A pill's widths in pt (dp): the gap before it, its chevrons, the first symbol and the pill's end, then
+// each further symbol; "+N" when anything is left out.
+const FOOT = { gap: 6, chevrons: 14, icon: 20, step: 21, end: 3, more: 22, room: 200 };
+
+/**
+ * As many of [pills]' quests as fit in [room], in order, then the count left out:
+ * { pills: [{ up, n, quests }], more }. Neither Scriptable nor Glance measures a layout, so by FOOT.
+ */
+function fitPills(pills, room) {
+  const total = pills.reduce((t, p) => t + p.quests.length, 0);
+  const shown = [];
+  let used = 0, count = 0;
+  for (const p of pills) {
+    const fit = [];
+    for (const q of p.quests) {
+      const w = fit.length ? FOOT.step : FOOT.gap + FOOT.chevrons + FOOT.icon + FOOT.end;
+      const left = total - count - fit.length - 1;
+      if (used + w + (left > 0 ? FOOT.more : 0) > room) break;
+      used += w;
+      fit.push(q);
+    }
+    if (fit.length) { shown.push({ up: p.up, n: p.n, quests: fit }); count += fit.length; }
+    if (fit.length < p.quests.length) break;
+  }
+  return { pills: shown, more: total - count };
+}
+
+// The 4x3 / large section (owner, 12-12): no quest names. This week's movers as bubbles like the graph's pins
+// (chevrons, the lead quest's own number unsigned, the group's symbols), then "·" and the most open quests
+// (a short count and the symbol) filling the lines left; titled for what it shows. Widths in pt (dp), by
+// estimate: neither Scriptable nor Glance measures a layout.
+// room: the large widget is 321 pt wide on an SE, less 16 pt padding each side.
+// dot: the dot sits centred in an empty 16 pt box between the kinds, no gaps (owner, 12-12: half the 32 it
+// had); counted as 10, the gap before it being in the previous bubble's. times: the "each" ×, drawn centred in
+// its own box (a glyph sits low beside digits). symbols: a Glance row holds 10 children: chevrons, number, ×. symbols: a Glance row
+// holds 10 children, the chevrons and the number two of them.
+const SECTION = { room: 288, lines: 3, gap: 6, pad: 4, chevrons: 12, textPad: 4, icon: 21, end: 3, dot: 10, more: 30,
+  top: 12, symbols: 7, perLine: 9, times: 12 };
+
+/** A label's width at 13 pt semibold, by character as pinTextWidth (12 pt) scaled: nothing measures text. */
+function labelWidth(t) {
+  let w = 0;
+  for (const ch of t) w += ch === "," || ch === "." ? 3.5 : 7.8;
+  return w;
+}
+
+/** 347193 -> "347k", 7349 -> "7.3k", 812 -> "812". */
+function shortCount(n) {
+  if (n >= 9950) return `${Math.round(n / 1000)}k`;
+  if (n >= 1000) {
+    const t = Math.round(n / 100);
+    return t % 10 === 0 ? `${t / 10}k` : `${Math.floor(t / 10)}.${t % 10}k`;
+  }
+  return String(n);
+}
+
+/** The quests on by default with the most open at the newest date, biggest first (ties by name), less [skip]. */
+function mostOpen(h, defaultOn, skip = new Set(), max = SECTION.top) {
+  const b = h.dates.length - 1;
+  return Object.keys(h.quests).filter((n) => defaultOn.has(n) && !skip.has(n) && h.quests[n].open[b] > 0).sort()
+    .map((n) => [n, h.quests[n].open[b]])
+    .sort((x, y) => y[1] - x[1])
+    .slice(0, max);
+}
+
+/**
+ * The section's bubbles: [{ kind: "mover", up, n, quests, label } ..., { kind: "top", quests: [q], label } ...].
+ * The number and chevrons are the lead's even when its symbol is missing; [has] keeps the symbols there are
+ * (SECTION.symbols at most), and a bubble with none left is dropped. With two symbols or more the number
+ * is followed by "×" ([each]), "each" (owner, 12-12): a graph pin's number, without one, is the jump's whole move.
+ */
+function sectionBubbles(week, top, has = () => true) {
+  return [
+    ...week.groups.map((g) => {
+      const quests = g.map((m) => m.quest).filter(has).slice(0, SECTION.symbols);
+      return { kind: "mover", up: g[0].change > 0, n: chevrons(g), quests, each: quests.length > 1,
+        label: formatCount(Math.abs(g[0].change), "en-US") };
+    }),
+    ...top.filter(([quest]) => has(quest)).map(([quest, open]) => ({ kind: "top", quests: [quest], label: shortCount(open) })),
+  ].filter((b) => b.quests.length > 0);
+}
+
+function bubbleWidth(b) {
+  return SECTION.pad + (b.kind === "mover" ? SECTION.chevrons : 0) + labelWidth(b.label) +
+    (b.each ? SECTION.times : SECTION.textPad) +
+    SECTION.icon * b.quests.length + SECTION.end;
+}
+
+/**
+ * [bubbles] in up to [max] lines of [width]: the movers first, "+N" for those that don't fit (then no
+ * most open); else "·" and the most open, as many as fit. { title, lines: [[bubble | { kind: "dot" }]], more }.
+ */
+function flowSection(bubbles, width, max = SECTION.lines) {
+  const lines = [[]];
+  let x = 0;
+  // perLine: a Glance row holds 10 children, "+N" one of them.
+  const place = (items, w) => {
+    const line = lines[lines.length - 1];
+    if (line.length > 0 && (x + w > width || line.length + items.length > SECTION.perLine)) {
+      if (lines.length === max) return false;
+      lines.push([]);
+      x = 0;
+    }
+    if (w > width) return false;
+    lines[lines.length - 1].push(...items);
+    x += w + SECTION.gap;
+    return true;
+  };
+  const movers = bubbles.filter((b) => b.kind === "mover");
+  const tops = bubbles.filter((b) => b.kind === "top");
+  let shownMovers = 0, shownTops = 0, more = 0;
+  for (let i = 0; i < movers.length; i++) {
+    let b = movers[i];
+    // "+N" needs room on the last line when more movers follow, also for the bubble that starts that line:
+    // alone there, it leaves out symbols to make it. A number is never cut (owner, 12-15).
+    const line = lines[lines.length - 1];
+    const wraps = line.length > 0 && (x + bubbleWidth(b) > width || line.length + 1 > SECTION.perLine);
+    const reserve = i < movers.length - 1 && lines.length + (wraps ? 1 : 0) === max ? SECTION.more : 0;
+    if (reserve && (wraps || line.length === 0)) {
+      while (b.quests.length > 1 && bubbleWidth(b) + reserve > width) b = { ...b, quests: b.quests.slice(0, -1) };
+      if (bubbleWidth(b) + reserve > width) { more = movers.length - i; break; }
+    }
+    if (!place([b], bubbleWidth(b) + reserve)) { more = movers.length - i; break; }
+    if (reserve) x -= SECTION.more;
+    shownMovers++;
+  }
+  if (more === 0) {
+    for (const t of tops) {
+      if (shownMovers > 0 && shownTops === 0) {
+        // The dot goes with the first of the most open; when that one wraps, it ends the movers' line
+        // instead (a line never starts with it), or the break alone parts the two.
+        if (x + SECTION.dot + bubbleWidth(t) <= width) {
+          place([{ kind: "dot" }, t], bubbleWidth(t) + SECTION.dot);
+          shownTops++;
+          continue;
+        }
+        if (x + SECTION.dot <= width && lines[lines.length - 1].length < SECTION.perLine) { lines[lines.length - 1].push({ kind: "dot" }); x += SECTION.dot; }
+      }
+      if (!place([t], bubbleWidth(t))) break;
+      shownTops++;
+    }
+  }
+  // A dot with nothing after it (the most open had no room) goes.
+  const end = lines[lines.length - 1];
+  if (end.length && end[end.length - 1].kind === "dot") end.pop();
+  const title = shownMovers && shownTops ? "This week · Most open" : shownMovers ? "This week" : "Most open";
+  const shown = lines.filter((l) => l.length > 0);
+  // "+N" follows the last line shown; where that line has no room for it, it is left out.
+  const used = (shown[shown.length - 1] || []).reduce((t, b) => t + (b.kind === "dot" ? SECTION.dot : bubbleWidth(b) + SECTION.gap), 0);
+  return { title, lines: shown, more: more && used - SECTION.gap + SECTION.more <= width ? more : 0 };
+}
+
+// The small square (owner, 12-12): padding, the biggest number on the smallest phone and on the others, the
+// height of a title line, the chip, a bubble line and the gap between two.
+const SMALL = { padX: 13, padY: 10, number: 28, numberWide: 36, title: 16, chip: 20, bubble: 22, gap: 4 };
+
+/** The small widget's side in points on a screen [width] wide, never more than Apple's table gives. */
+function smallSide(width) {
+  return width >= 428 ? 170 : width >= 414 ? 169 : width >= 390 ? 158 : 148;
+}
+
+/** The biggest size, up to [max], at which [t] fits [width]: a rounded bold digit is about 0.62 em wide. */
+function fitSize(t, width, max) {
+  let em = 0;
+  for (const ch of t) em += /\d/.test(ch) ? 0.62 : 0.3;
+  return Math.min(max, Math.floor(width / em));
+}
+
+/**
+ * How the small square of [side] points is shared out: the room across, the title's lines (two for one quest
+ * type, or a name that would have to shrink below 85 %), the number's size, the height left under the chip, and how
+ * many lines of bubbles go there, two at most.
+ */
+function smallLayout(side, name, number, oneQuest) {
+  const width = side - 2 * SMALL.padX;
+  const titleLines = oneQuest || name.length * 6.5 * 0.85 > width ? 2 : 1;
+  const size = fitSize(number, width, side > 148 ? SMALL.numberWide : SMALL.number);
+  const room = side - 2 * SMALL.padY - titleLines * SMALL.title - Math.ceil(size * 1.2) - SMALL.chip;
+  return { width, titleLines, size, room, lines: room >= 2 * (SMALL.bubble + SMALL.gap) ? 2 : 1 };
+}
+
+/** [bubbles], each with no more symbols than fit [width] beside its number: the first ones, at least one. */
+function trimSymbols(bubbles, width) {
+  return bubbles.map((b) => {
+    const spare = Math.floor((width - bubbleWidth({ ...b, quests: [] })) / SECTION.icon);
+    return { ...b, quests: b.quests.slice(0, Math.max(1, spare)) };
+  });
 }
 
 /** "AddBusStopShelter" -> "Bus stop shelter"; "OsmNoteQuestType" -> "Notes". */
@@ -410,17 +1045,26 @@ function findPart(parts, query) {
  * ";" or "|" starts the quest type; the first "/", "›" or ">" the part (part names may hold a "/").
  */
 function parseParameter(p) {
-  const [place, quest] = String(p || "").split(/[;|]/, 2).map((s) => s.trim());
-  const cut = (place || "").search(/[/›>]/);
+  // A StreetComplete preset link may stand anywhere in it: "Toronto; https://streetcomplete.app/s?n=…&q=…".
+  let rest = String(p || "");
+  const link = PRESET_LINK.exec(rest);
+  let fields = rest.split(/[;|]/, 2).map((s) => s.trim());
+  if (link) fields = rest.replace(link[0], ";").split(/[;|]/).map((s) => s.trim()).filter((s) => s);
+  const [place = "", quest] = fields;
+  const cut = place.search(/[/›>]/);
   const city = (cut < 0 ? place : place.slice(0, cut)).trim();
   const part = cut < 0 ? "" : place.slice(cut + 1).trim();
-  return { city: city || DEFAULT_CITY, part: part || null, quest: quest || null };
+  return { city: city || DEFAULT_CITY, part: part || null, quest: quest || null, ...(link ? { preset: link[0] } : {}) };
 }
 
-/** The site's page for the city, or for the part when [part] ({ id, in }) is given. */
-function placeUrl(cityId, quest, part = null) {
+/**
+ * The site's page for the city, or for the part when [part] ({ id, in }) is given. [sel]: a preset's quests against
+ * those on by default ({ on, off } names), which the site's ?on= and ?off= tick on and off.
+ */
+function placeUrl(cityId, quest, part = null, sel = null) {
   if (part && part.in) return `${BASE}/?place=${encodeURIComponent(part.id)}&in=${encodeURIComponent(part.in)}`;
-  return `${BASE}/?city=${encodeURIComponent(cityId)}` + (quest ? `&pin=${encodeURIComponent(quest)}` : "");
+  const diff = sel && !quest ? (sel.on.length ? `&on=${sel.on.join(",")}` : "") + (sel.off.length ? `&off=${sel.off.join(",")}` : "") : "";
+  return `${BASE}/?city=${encodeURIComponent(cityId)}` + (quest ? `&pin=${encodeURIComponent(quest)}` : "") + diff;
 }
 
 // ---------------------------------------------------------------------------------------------------
@@ -704,7 +1348,7 @@ async function questList(fm, dir, cityId) {
     if (trace) throw e;
     return cached(fm, dir, "quests-" + cityId, `${BASE}/data/quests.json`, 24 * HOUR, (t) => {
       const root = JSON.parse(t);
-      return { on: [...parseDefaultOn(root)], counted: parseCounted(root, cityId) };
+      return { on: [...parseDefaultOn(root)], counted: parseCounted(root, cityId), ordinals: parseOrdinals(root) };
     });
   }
 }
@@ -718,8 +1362,17 @@ async function load(param) {
   const city = findCity(cities, p.city);
   if (!city) return { error: `No city called “${p.city}”.`, hint: "Long-press › Edit Widget › Parameter" };
   const latest = await cached(fm, dir, "latest", `${WORLD}/latest.json`, 2 * HOUR, (t) => parseLatest(t));
-  const { on, counted } = await questList(fm, dir, city.id);
+  const { on, counted, ordinals } = await questList(fm, dir, city.id);
   const defaultOn = new Set(on);
+  // A preset link counts its quests instead of those on by default.
+  let counts = defaultOn, preset = null;
+  if (p.preset) {
+    if (!ordinals) return { error: "This phone’s quest list is older than preset links.", hint: "It is fetched again within a day" };
+    preset = parsePreset(p.preset, ordinals);
+    if (!preset) return { error: "That is not a StreetComplete preset link.", hint: "In StreetComplete: quest selection › presets › Share" };
+    if (!preset.quests.size) return { error: "The preset link names no quest the site counts." };
+    counts = preset.quests;
+  }
   let place = city.name;
   let part = null;
   if (p.part) {
@@ -752,16 +1405,29 @@ async function load(param) {
     quest = findQuest(h, p.quest);
     if (!quest) return { error: `No quest “${p.quest}” in ${place}.`, hint: "Try a short name, like “bus stop shelter”" };
   }
-  const summary = summarize(h, defaultOn, quest);
+  const summary = summarize(h, counts, quest);
   if (!summary && quest) return { error: `${questLabel(quest)} has no count in ${place} yet.`, hint: "Long-press › Edit Widget to pick another" };
   if (!summary) return { error: `No data for ${place} yet.` };
-  const week = quest ? null : movers(h, defaultOn);
+  if (preset && !quest) {
+    summary.preset = preset.name || "Preset";
+    summary.selection = {
+      on: counted.filter((n) => preset.quests.has(n) && !defaultOn.has(n)),
+      off: counted.filter((n) => defaultOn.has(n) && !preset.quests.has(n)),
+    };
+  }
+  const week = quest ? null : movers(h, counts);
+  // The most open for the large section, less the movers; 6 spare for the quests the graph's pins take.
+  if (week) week.open = mostOpen(h, counts, new Set(week.groups.flat().map((m) => m.quest)), SECTION.top + 6);
+  // The graph's jumps, among the quests it counts; the widget places up to three, so the first few's
+  // symbols are fetched.
+  const found = jumps(h, counts, summary);
   const wanted = quest ? [quest]
-    : [...week.groups.slice(0, 6).map((g) => g[0].quest), ...week.top.map((t) => t[0])];
-  step("summary and movers");
+    : [...week.groups.flatMap((g) => g.slice(0, SECTION.symbols).map((m) => m.quest)), ...week.open.map((t) => t[0]),
+      ...found.slice(0, 6).flatMap((j) => j.quests)];
+  step("summary, movers and jumps");
   const icons = await loadIcons(fm, dir, wanted);
   step(`icons: ${Object.keys(icons).length} of ${new Set(wanted).size}`);
-  return { summary, week, icons };
+  return { summary, week, icons, jumps: found };
 }
 
 /**
@@ -811,14 +1477,13 @@ const C = typeof Color === "undefined" ? null : {
   muted: Color.dynamic(new Color("#5B5D72"), new Color("#A9ABC2")),
   chipBg: Color.dynamic(new Color("#DDE1F9"), new Color("#3A3F57")),
   chipFg: Color.dynamic(new Color("#1B1B21"), new Color("#E4E1EC")),
-  fallingBg: Color.dynamic(new Color("#C8E6C9"), new Color("#2E7D32")),
+  // A drop's green: the graph's see-through drop pill over this background (DROP_FILL), so all three match.
+  fallingBg: Color.dynamic(new Color("#BCF2BD"), new Color("#3A713E")),
   fallingFg: Color.dynamic(new Color("#1B5E20"), new Color("#FFFFFF")),
   rise: Color.dynamic(new Color("#B07A00"), new Color("#FFD75E")),
   aging: Color.dynamic(new Color("#D84315"), new Color("#FF8A50")),
   drop: Color.dynamic(new Color("#2E7D32"), new Color("#7BD88F")),
   stale: Color.dynamic(new Color("#BA1A1A"), new Color("#FFB4AB")),
-  // The sparkline is a picture, drawn before iOS knows day from night: one tone that reads on both.
-  line: new Color("#7C80C8"),
 };
 
 function text(stack, s, font, color, lines = 1) {
@@ -831,9 +1496,31 @@ function text(stack, s, font, color, lines = 1) {
 
 /** The icons load() fetched, by quest name; set by makeWidget. */
 let ICONS = {};
+/** The graph's jumps load() found, biggest first; set by makeWidget. */
+let JUMPS = [];
 
 function title(s) {
-  return s.quest ? `${questLabel(s.quest)} · ${s.name}` : s.name;
+  if (s.quest) return `${questLabel(s.quest)} · ${s.name}`;
+  return s.preset ? `${s.name} · ${s.preset}` : s.name;
+}
+
+/**
+ * The pills' and bubbles' colours, day and night (owner, 12-12): the pins' by day, Android's at night. Stacks
+ * and texts take them as they are; the chevrons, drawn, are tinted with them. The graph's pins are in the
+ * sparkline's ink (INK).
+ */
+const BUBBLE = typeof Color === "undefined" ? null : {
+  rise: { bg: Color.dynamic(new Color("#DDE1F9"), new Color("#3A3F57")), fg: Color.dynamic(new Color("#1B1B21"), new Color("#E4E1EC")) },
+  drop: { bg: Color.dynamic(new Color("#BCF2BD"), new Color("#3A713E")), fg: Color.dynamic(new Color("#1B5E20"), new Color("#FFFFFF")) },
+  open: { bg: Color.dynamic(new Color("#E3E5F3"), new Color("#33384A")), fg: Color.dynamic(new Color("#3A3D4F"), new Color("#C5C7DD")) },
+};
+
+/** A chevron column tinted [color] (a day-and-night colour), [width] pt wide. */
+function chevronImage(stack, n, up, color, width) {
+  const chev = stack.addImage(chevronColumn(n, up, "#000000"));
+  chev.imageSize = new Size(width, 20);
+  chev.tintColor = color;
+  return chev;
 }
 
 /** A quest's symbol at [size] pt, if there is one; true when it was added. */
@@ -865,43 +1552,193 @@ function chip(stack, s, locale, size) {
   t.minimumScaleFactor = 0.7;
 }
 
-function sparkline(s, width, height) {
+// The sparkline image's size and margin: drawn 340 wide and scaled by iOS (addSparkline).
+const SPARK = { width: 340, pad: 4 };
+// A jump pin: 18 high, 12 pt semibold change, 14 pt symbols, in the sparkline's ink (INK).
+// chevron: the column's width at the pill's start, in place of the sign (owner, 12-12), then chevronGap.
+const PIN = { height: 18, padX: 6, icon: 14, gap: 3, font: 12, beside: 6, chevron: 5.5, chevronGap: 3 };
+
+/** The width of a pin's change at PIN.font semibold: Scriptable measures no text, so per character. */
+function pinTextWidth(t) {
+  let w = 0;
+  for (const ch of t) w += ch === "," || ch === "." ? 3.2 : ch === " " || ch === "\u202f" || ch === "\u00a0" ? 3.5 : 7.2;
+  return w;
+}
+
+/** A pin's number: unsigned, its chevrons say which way. */
+function pinLabel(pin, locale) {
+  return formatCount(Math.abs(pin.change), locale);
+}
+
+/** 1 chevron below 100, 2 below 300, 3 from 300: as a mover group's. */
+function pinChevrons(change) {
+  const a = Math.abs(change);
+  return a < 100 ? 1 : a < 300 ? 2 : 3;
+}
+
+function pinWidth(pin, locale) {
+  const icons = pin.quests.filter((q) => ICONS[q]).length;
+  return Math.ceil(2 * PIN.padX + PIN.chevron + PIN.chevronGap + pinTextWidth(pinLabel(pin, locale)) +
+    icons * (PIN.icon + PIN.gap));
+}
+
+/** The pins that fit on a sparkline [height] high: none on a graph of one quest type (JUMPS is empty then). */
+function pinsFor(s, height, locale) {
+  if (s.quest != null || JUMPS.length === 0) return [];
+  return placePins(JUMPS, s, chartRange(s), { width: SPARK.width, height, pad: SPARK.pad, pillHeight: PIN.height, gap: PIN.beside },
+    (p) => pinWidth(p, locale));
+}
+
+/**
+ * The sparkline at night (owner, 12-12). iOS cannot swap a picture for night, and a colour drawn into
+ * one is fixed when it is drawn; it can tint a whole picture with one day-and-night colour. So the
+ * line, its leaders, the pills and their numbers are one black ink at each part's strength, which iOS
+ * tints [day] or [night]. The quests' symbols and a drop's green, which keep their colours, are drawn
+ * into a second picture under it (addSparkline). A pill is the ink's [pill] strength, its number full.
+ */
+const INK = { day: "#373B86", night: "#D9DBF7", line: 0.62, lead: 0.45, pill: 0.14, text: 1 };
+// A drop's pill is green (owner, 12-12): see-through, in the picture under the ink, so the widget's own
+// background shows through: #BCF2BD by day, #3A713E at night, the chip's and the bubbles' greens (C,
+// BUBBLE). Android's #C8E6C9 / #2E7D32 can't both be hit this way: a see-through colour lightens all three
+// channels alike, Android's pair does not. These are the nearest.
+const DROP_FILL = { color: "#5FF543", alpha: 0.35 };
+
+function newCanvas(width, height) {
   const ctx = new DrawContext();
   ctx.size = new Size(width, height);
   ctx.opaque = false;
   ctx.respectScreenScale = true;
+  return ctx;
+}
+
+/** The ink at [part]'s strength (INK). */
+function ink(part) {
+  return new Color("#000000", INK[part]);
+}
+
+/**
+ * The sparkline's two pictures, both [width] x [height]: { line } the ink, to be tinted, and { under }
+ * the symbols and drop pills, drawn as they are. One is finished before the other is begun: Scriptable puts
+ * text and images into, and getImage() returns, the picture begun last, whichever DrawContext is asked
+ * (seen on the owner's iPhone, 12-16: drawn side by side, the two came out swapped).
+ */
+function sparkline(s, width, height, placed = [], locale = "en-US") {
+  const line = sparklineInk(s, width, height, placed, locale);
+  const under = newCanvas(width, height);
+  for (const p of placed) drawPinUnder(under, p, locale);
+  return { line, under: under.getImage() };
+}
+
+/** The sparkline's ink: the line, its leaders, and its pins' pills and numbers. */
+function sparklineInk(s, width, height, placed, locale) {
+  const ctx = newCanvas(width, height);
   const pts = s.points;
   if (pts.length === 0) return ctx.getImage();
-  let lo = Math.min(...pts.map((p) => p.value));
-  let hi = Math.max(...pts.map((p) => p.value));
-  // Never zoom closer than 0.5% of the total (at least 20 quests), so a wobble is not a cliff.
-  const floor = Math.max(20, 0.005 * s.open);
-  if (hi - lo < floor) { const mid = (hi + lo) / 2; lo = mid - floor / 2; hi = mid + floor / 2; }
-  const pad = 4;
+  // Never zoom closer than the line's own pace (chartRange), so a wobble is not a cliff.
+  const { lo, hi } = chartRange(s);
+  const pad = SPARK.pad;
   const x = (d) => pad + (width - 2 * pad) * d / s.windowDays;
   const y = (v) => pad + (height - 2 * pad) * (1 - (v - lo) / (hi - lo));
-  ctx.setStrokeColor(C.line);
+  const segment = (a, b, lineWidth) => {
+    const path = new Path();
+    path.move(new Point(x(a.day), y(a.value)));
+    path.addLine(new Point(x(b.day), y(b.value)));
+    ctx.addPath(path);
+    ctx.setLineWidth(lineWidth);
+    ctx.strokePath();
+  };
+  ctx.setStrokeColor(ink("line"));
   for (let i = 1; i < pts.length; i++) {
     const gap = pts[i].day - pts[i - 1].day;
     if (gap > 2) continue; // a longer gap stays open
+    segment(pts[i - 1], pts[i], gap === 1 ? 2 : 1); // one missing day: a faint bridge, never a value
+  }
+  // A pinned jump: its steps drawn thicker, in the line's own colour. Its pill touches them; only one that
+  // found no room there has a thin leader to its step's middle (placePins).
+  for (const p of placed) {
+    for (let d = p.pin.from; d < p.pin.to; d++) {
+      const a = pts.find((q) => q.day === d), b = pts.find((q) => q.day === d + 1);
+      if (a && b) segment(a, b, 4);
+    }
+    if (!p.leader) continue;
+    const ex = p.x + p.w / 2 < p.mx ? p.x + p.w - 3 : p.x + 3;
+    const ey = p.y + p.h / 2 < p.my ? p.y + p.h - 1 : p.y + 1;
+    const lead = new Path();
+    lead.move(new Point(ex, ey));
+    lead.addLine(new Point(p.mx, p.my));
+    ctx.setStrokeColor(ink("lead"));
+    ctx.addPath(lead);
+    ctx.setLineWidth(1);
+    ctx.strokePath();
+    ctx.setStrokeColor(ink("line"));
+  }
+  ctx.setFillColor(ink("line"));
+  for (const p of pts) ctx.fillEllipse(new Rect(x(p.day) - 2, y(p.value) - 2, 4, 4));
+  for (const p of placed) drawPinInk(ctx, p, locale);
+  return ctx.getImage();
+}
+
+/** Where a pin's number starts. */
+function pinTextX(p) {
+  return p.x + PIN.padX + PIN.chevron + PIN.chevronGap;
+}
+
+/** A pin's pill, filled with [color]. */
+function fillPill(ctx, p, color) {
+  const pill = new Path();
+  pill.addRoundedRect(new Rect(p.x, p.y, p.w, p.h), p.h / 2, p.h / 2);
+  ctx.setFillColor(color);
+  ctx.addPath(pill);
+  ctx.fillPath();
+}
+
+/** A pin's part of the picture under the ink: a drop's green pill, and its quests' symbols. */
+function drawPinUnder(under, p, locale) {
+  if (p.pin.change < 0) fillPill(under, p, new Color(DROP_FILL.color, DROP_FILL.alpha));
+  let ix = pinTextX(p) + pinTextWidth(pinLabel(p.pin, locale)) + PIN.gap;
+  for (const q of p.pin.quests) {
+    if (!ICONS[q]) continue;
+    under.drawImageInRect(ICONS[q], new Rect(ix, p.y + (p.h - PIN.icon) / 2, PIN.icon, PIN.icon));
+    ix += PIN.icon + PIN.gap;
+  }
+}
+
+/** A pin's part of the ink: its chevrons and number, and a rise's pill. */
+function drawPinInk(ctx, p, locale) {
+  const drop = p.pin.change < 0;
+  if (!drop) fillPill(ctx, p, ink("pill"));
+  // The chevrons as the footer's (5.5 wide, 2.8 high, 1.3 apart), centred on the pill's middle.
+  const up = !drop, n = pinChevrons(p.pin.change), ch = 2.8, cg = 1.3;
+  const cy0 = p.y + (p.h - (n * ch + (n - 1) * cg)) / 2, cx0 = p.x + PIN.padX;
+  ctx.setStrokeColor(ink("text"));
+  ctx.setLineWidth(1.6);
+  for (let i = 0; i < n; i++) {
+    const top = cy0 + i * (ch + cg), bottom = top + ch;
     const path = new Path();
-    path.move(new Point(x(pts[i - 1].day), y(pts[i - 1].value)));
-    path.addLine(new Point(x(pts[i].day), y(pts[i].value)));
+    path.move(new Point(cx0, up ? bottom : top));
+    path.addLine(new Point(cx0 + PIN.chevron / 2, up ? top : bottom));
+    path.addLine(new Point(cx0 + PIN.chevron, up ? bottom : top));
     ctx.addPath(path);
-    ctx.setLineWidth(gap === 1 ? 2 : 1); // one missing day: a faint bridge, never a value
     ctx.strokePath();
   }
-  ctx.setFillColor(C.line);
-  for (const p of pts) ctx.fillEllipse(new Rect(x(p.day) - 2, y(p.value) - 2, 4, 4));
-  return ctx.getImage();
+  const label = pinLabel(p.pin, locale);
+  ctx.setFont(Font.semiboldSystemFont(PIN.font));
+  ctx.setTextColor(ink("text"));
+  ctx.setTextAlignedLeft();
+  ctx.drawTextInRect(label, new Rect(pinTextX(p), p.y + (p.h - PIN.font - 3) / 2, pinTextWidth(label) + PIN.icon, PIN.font + 3)); // room to spare: never cut
 }
 
 /**
  * The sparkline, drawn wide and scaled down by iOS to the width the widget has: a medium widget is
- * 292pt wide on an iPhone SE and 364pt on a Pro Max, so no one fixed width fits.
+ * 292pt wide on an iPhone SE and 364pt on a Pro Max, so no one fixed width fits. The tinted ink fills
+ * a stack whose background is the picture under it, so both scale together.
  */
-function addSparkline(w, s, height) {
-  const img = w.addImage(sparkline(s, 340, height));
+function addSparkline(w, s, height, placed = [], locale = "en-US") {
+  const pics = sparkline(s, SPARK.width, height, placed, locale);
+  const st = w.addStack();
+  st.backgroundImage = pics.under;
+  const img = st.addImage(pics.line);
+  img.tintColor = Color.dynamic(new Color(INK.day), new Color(INK.night));
   img.resizable = true;
   img.centerAlignImage();
 }
@@ -925,23 +1762,57 @@ function moverLine(stack, week, locale, size) {
     (more > 0 ? ` · ${more} more` : ""), Font.systemFont(size), C.muted).minimumScaleFactor = 0.8;
 }
 
+/** [n] chevrons stacked one over another, pointing up or down, in [color]: a pill's first cell. */
+function chevronColumn(n, up, color) {
+  const w = 5.5, h = 2.8, gap = 1.3, line = 1.6;
+  const ctx = new DrawContext();
+  ctx.size = new Size(FOOT.chevrons - 4, FOOT.icon);
+  ctx.opaque = false;
+  ctx.respectScreenScale = true;
+  const x0 = (FOOT.chevrons - 4 - w) / 2;
+  const y0 = (FOOT.icon - (n * h + (n - 1) * gap)) / 2;
+  ctx.setStrokeColor(new Color(color));
+  ctx.setLineWidth(line);
+  for (let i = 0; i < n; i++) {
+    const top = y0 + i * (h + gap), bottom = top + h;
+    const path = new Path();
+    path.move(new Point(x0, up ? bottom : top));
+    path.addLine(new Point(x0 + w / 2, up ? top : bottom));
+    path.addLine(new Point(x0 + w, up ? bottom : top));
+    ctx.addPath(path);
+    ctx.strokePath();
+  }
+  return ctx.getImage();
+}
+
 /**
- * This week's movers as symbols, chevrons beside each, as many as [max], then "+N": the Android 4x2's
- * cells. False, drawing nothing, when a shown group's symbol is missing.
+ * This week's movers as pills (owner, 12-11): one per chevron, in the graph pins' colours, the chevrons
+ * stacked at its start and every symbol under them after it, as many as fit in [room], then "+N". Quests
+ * with no symbol are left out; false, drawing nothing, when that leaves no pill.
  */
-function moverIcons(stack, week, max) {
-  const shown = week.groups.slice(0, max);
-  if (shown.some((g) => !ICONS[g[0].quest])) return false;
+function moverIcons(stack, week, room) {
+  const pills = moverPills(week)
+    .map((p) => ({ ...p, quests: p.quests.filter((q) => ICONS[q]) }))
+    .filter((p) => p.quests.length > 0);
+  if (pills.length === 0) return false;
+  const fit = fitPills(pills, room);
   const row = stack.addStack();
   row.centerAlignContent();
-  shown.forEach((g, i) => {
-    if (i > 0) row.addSpacer(7);
-    text(row, arrows(g), Font.boldSystemFont(9), arrowColor(g));
-    row.addSpacer(2);
-    icon(row, g[0].quest, 20);
+  fit.pills.forEach((p, i) => {
+    if (i > 0) row.addSpacer(FOOT.gap);
+    const colours = p.up ? BUBBLE.rise : BUBBLE.drop;
+    const pill = row.addStack();
+    pill.centerAlignContent();
+    pill.backgroundColor = colours.bg;
+    pill.cornerRadius = 11;
+    pill.setPadding(1, 4, 1, FOOT.end);
+    chevronImage(pill, p.n, p.up, colours.fg, FOOT.chevrons - 4);
+    p.quests.forEach((q, k) => {
+      if (k > 0) pill.addSpacer(FOOT.step - FOOT.icon);
+      icon(pill, q, FOOT.icon);
+    });
   });
-  const more = week.groups.length - shown.length;
-  if (more > 0) { row.addSpacer(5); text(row, `+${more}`, Font.mediumSystemFont(12), C.muted); }
+  if (fit.more > 0) { row.addSpacer(5); text(row, `+${fit.more}`, Font.mediumSystemFont(12), C.muted); }
   return true;
 }
 
@@ -968,28 +1839,90 @@ function footer(w, s, week, locale) {
   row.centerAlignContent();
   asOf(row, s, 12);
   row.addSpacer();
-  if (week && week.groups.length > 0) { if (!moverIcons(row, week, 4)) moverLine(row, week, locale, 12); }
+  if (week && week.groups.length > 0) { if (!moverIcons(row, week, FOOT.room)) moverLine(row, week, locale, 12); }
   else text(row, splitText(s, locale), Font.systemFont(12), C.muted).minimumScaleFactor = 0.8;
 }
 
+/**
+ * The line alone, [width] x [height], over a faint fill, in the sparkline's ink (INK).
+ */
+function smallGraph(w, s, width, height) {
+  const ctx = newCanvas(width, height);
+  const pts = s.points;
+  if (pts.length < 2) return;
+  const { lo, hi } = chartRange(s);
+  const pad = 2;
+  const at = (p) => new Point(pad + (width - 2 * pad) * p.day / s.windowDays,
+    pad + (height - 2 * pad) * (1 - (p.value - lo) / (hi - lo)));
+  ctx.setStrokeColor(ink("line"));
+  ctx.setFillColor(ink("pill"));
+  // Whole runs, not steps: see-through steps would show where they meet. A longer gap than a day ends a run.
+  const runs = [];
+  pts.forEach((p, i) => {
+    if (i === 0 || p.day - pts[i - 1].day > 2) runs.push([]);
+    runs[runs.length - 1].push(at(p));
+  });
+  ctx.setLineWidth(2);
+  for (const run of runs.filter((r) => r.length > 1)) {
+    const area = new Path(), line = new Path();
+    area.move(new Point(run[0].x, height));
+    run.forEach((p, i) => { area.addLine(p); if (i === 0) line.move(p); else line.addLine(p); });
+    area.addLine(new Point(run[run.length - 1].x, height));
+    area.closeSubpath();
+    ctx.addPath(area);
+    ctx.fillPath();
+    ctx.addPath(line);
+    ctx.strokePath();
+  }
+  const img = w.addImage(ctx.getImage());
+  img.imageSize = new Size(width, height);
+  img.tintColor = Color.dynamic(new Color(INK.day), new Color(INK.night));
+}
+
+/**
+ * The small square (owner, 12-12: "C"): the name, the number, the chip with the date, then this week's bubbles
+ * and the most open, as many lines as fit. One quest type, or nothing to put in bubbles, gets the line.
+ */
 function buildSmall(w, s, week, locale) {
-  titleRow(w, s, 14);
-  bigNumber(w, s, locale, 34);
-  w.addSpacer(4);
+  w.setPadding(SMALL.padY, SMALL.padX, SMALL.padY, SMALL.padX);
+  const screen = Device.screenSize();
+  const number = formatCount(s.open, locale);
+  const fit = smallLayout(smallSide(Math.min(screen.width, screen.height)), title(s), number, !!s.quest);
+  if (s.quest) {
+    const row = w.addStack();
+    row.centerAlignContent();
+    icon(row, s.quest, 16, 4);
+    text(row, questLabel(s.quest), Font.semiboldSystemFont(13), C.text).minimumScaleFactor = 0.7;
+    text(w, s.name, Font.mediumSystemFont(12), C.muted).minimumScaleFactor = 0.7;
+  } else {
+    text(w, title(s), Font.semiboldSystemFont(13), C.muted, fit.titleLines).minimumScaleFactor = 0.75;
+  }
+  text(w, number, Font.boldRoundedSystemFont(fit.size), C.text).minimumScaleFactor = 0.5;
   const row = w.addStack();
-  chip(row, s, locale, 13);
+  row.centerAlignContent();
+  chip(row, s, locale, 11);
+  row.addSpacer(6);
+  // The date alone, where the bigger sizes say "as of".
+  text(row, shortDate(s.asOf), Font.mediumSystemFont(10), isStale(s.asOf) ? C.stale : C.muted).minimumScaleFactor = 0.8;
   row.addSpacer();
   w.addSpacer();
-  asOf(w, s, 11);
+  const has = (q) => !!ICONS[q];
+  const f = week && flowSection(trimSymbols(sectionBubbles(week, week.open.filter(([q]) => has(q)), has), fit.width),
+    fit.width, fit.lines);
+  if (f && f.lines.length > 0) bubbleLines(w, f, SMALL.gap);
+  else smallGraph(w, s, fit.width, fit.room - 6);
 }
 
 function buildMedium(w, s, week, locale) {
   header(w, s, locale, 13);
-  bigNumber(w, s, locale, 34);
+  // The smallest phones' medium is 148 pt high: 34 pt had its foot cut when the footer has pills (owner, 12-15: 28).
+  const screen = Device.screenSize();
+  bigNumber(w, s, locale, smallSide(Math.min(screen.width, screen.height)) > 148 ? 34 : 28);
   w.addSpacer();
-  addSparkline(w, s, 44);
+  const placed = pinsFor(s, 44, locale);
+  addSparkline(w, s, 44, placed, locale);
   w.addSpacer();
-  footer(w, s, week, locale);
+  footer(w, s, week && unpinned(week, placed), locale);
 }
 
 function buildLarge(w, s, week, locale) {
@@ -997,7 +1930,10 @@ function buildLarge(w, s, week, locale) {
   bigNumber(w, s, locale, 40);
   w.addSpacer(6);
   // One quest type has no "this week" section: the line takes its room.
-  addSparkline(w, s, week ? 96 : 200);
+  const placed = pinsFor(s, week ? 96 : 200, locale);
+  addSparkline(w, s, week ? 96 : 200, placed, locale);
+  const quiet = !week || week.groups.length === 0;
+  if (week) week = unpinned(week, placed);
   w.addSpacer(6);
   const foot = w.addStack();
   asOf(foot, s, 12);
@@ -1006,36 +1942,95 @@ function buildLarge(w, s, week, locale) {
   w.addSpacer(8);
   w.addSpacer();
   if (!week) return;
-  const rows = 3; // as the Android 4x3
-  const heading = w.addStack();
-  if (week.groups.length > 0) {
-    text(heading, "This week", Font.semiboldSystemFont(14), C.text);
-    const more = week.groups.length - rows;
-    if (more > 0) text(heading, ` · ${more} more`, Font.systemFont(14), C.muted);
-    for (const g of week.groups.slice(0, rows)) {
-      w.addSpacer(4);
-      const row = w.addStack();
-      row.centerAlignContent();
-      icon(row, g[0].quest, 20, 7);
-      text(row, groupLabel(g) + (g.length > 1 ? ` · ${g.length}` : ""), Font.systemFont(14), C.text)
-        .minimumScaleFactor = 0.8;
-      row.addSpacer();
-      text(row, arrows(g) + " ", Font.boldSystemFont(11), arrowColor(g));
-      text(row, groupChangeText(g, locale) + (g.length > 1 ? " each" : ""), Font.semiboldSystemFont(14), arrowColor(g));
-    }
-  } else {
-    text(heading, "Most open", Font.semiboldSystemFont(14), C.text);
-    text(heading, " · a quiet week", Font.systemFont(14), C.muted);
-    for (const [quest, open] of week.top) {
-      w.addSpacer(4);
-      const row = w.addStack();
-      row.centerAlignContent();
-      icon(row, quest, 20, 7);
-      text(row, questLabel(quest), Font.systemFont(14), C.text).minimumScaleFactor = 0.8;
-      row.addSpacer();
-      text(row, formatCount(open, locale), Font.semiboldSystemFont(14), C.muted);
-    }
+  sectionView(w, week, placed);
+}
+
+/** The dot between the section's movers and its most open: 3.5 pt across, in the middle of a 16 x 20 pt box. */
+function sectionDot() {
+  const w = SECTION.dot + SECTION.gap, h = 20, d = 3.5;
+  const ctx = new DrawContext();
+  ctx.size = new Size(w, h);
+  ctx.opaque = false;
+  ctx.respectScreenScale = true;
+  ctx.setFillColor(new Color("#5B5D72"));
+  ctx.fillEllipse(new Rect((w - d) / 2, (h - d) / 2, d, d));
+  return ctx.getImage();
+}
+
+/**
+ * The "each" ×: 5 pt across, its strokes 0.9, 3 pt into a SECTION.times x 20 pt box, on its middle
+ * (owner, 12-12). The box runs on to the first symbol, so the × is never clipped.
+ */
+function timesImage() {
+  const w = SECTION.times, h = 20, d = 5;
+  const ctx = new DrawContext();
+  ctx.size = new Size(w, h);
+  ctx.opaque = false;
+  ctx.respectScreenScale = true;
+  ctx.setStrokeColor(new Color("#000000"));
+  ctx.setLineWidth(0.9);
+  const x0 = 3, y0 = (h - d) / 2;
+  for (const [a, b] of [[[x0, y0], [x0 + d, y0 + d]], [[x0 + d, y0], [x0, y0 + d]]]) {
+    const path = new Path();
+    path.move(new Point(a[0], a[1]));
+    path.addLine(new Point(b[0], b[1]));
+    ctx.addPath(path);
+    ctx.strokePath();
   }
+  return ctx.getImage();
+}
+
+/** The 4x3 / large section (owner, 12-12): no names; the movers, a dot, then the most open, in up to 3 lines. */
+function sectionView(w, week, placed) {
+  const pinned = new Set(placed.flatMap((p) => p.pin.quests));
+  const has = (q) => !!ICONS[q];
+  const top = week.open.filter(([q]) => !pinned.has(q) && has(q)).slice(0, SECTION.top);
+  const f = flowSection(sectionBubbles(week, top, has), SECTION.room);
+  if (f.lines.length === 0) return;
+  text(w, f.title, Font.semiboldSystemFont(14), C.text);
+  w.addSpacer(5);
+  bubbleLines(w, f, 5);
+}
+
+/** flowSection's lines as stacks in [w], [gap] apart: the large widget's section and the small square's. */
+function bubbleLines(w, f, gap) {
+  f.lines.forEach((line, i) => {
+    if (i > 0) w.addSpacer(gap);
+    const row = w.addStack();
+    row.centerAlignContent();
+    line.forEach((b, k) => {
+      if (k > 0 && b.kind !== "dot" && line[k - 1].kind !== "dot") row.addSpacer(SECTION.gap);
+      // The dot centred in a 16 pt box, no gaps: SECTION.gap + SECTION.dot, as flowSection counts it.
+      if (b.kind === "dot") {
+        const d = row.addImage(sectionDot());
+        d.imageSize = new Size(SECTION.dot + SECTION.gap, 20);
+        d.tintColor = C.muted;
+        return;
+      }
+      const colours = b.kind === "top" ? BUBBLE.open : b.up ? BUBBLE.rise : BUBBLE.drop;
+      const pill = row.addStack();
+      pill.centerAlignContent();
+      pill.backgroundColor = colours.bg;
+      pill.cornerRadius = 11;
+      pill.setPadding(1, SECTION.pad, 1, SECTION.end);
+      if (b.kind === "mover") {
+        // The footer's 10 pt chevrons, then 2: SECTION.chevrons.
+        chevronImage(pill, b.n, b.up, colours.fg, FOOT.chevrons - 4);
+        pill.addSpacer(SECTION.chevrons - (FOOT.chevrons - 4));
+      }
+      // Widths are estimates: should one be short, the number shrinks a little, never to "1…" (owner, 12-15).
+      text(pill, b.label, Font.semiboldSystemFont(13), colours.fg).minimumScaleFactor = 0.6;
+      if (b.each) {
+        const t = pill.addImage(timesImage());
+        t.imageSize = new Size(SECTION.times, 20);
+        t.tintColor = colours.fg;
+      }
+      // The ×'s box takes the gap before the symbols: it reaches to 2.5 pt short of the first.
+      if (!b.each) pill.addSpacer(SECTION.textPad);
+      b.quests.forEach((q, j) => { if (j > 0) pill.addSpacer(1); icon(pill, q, 20); });
+    });
+    if (i === f.lines.length - 1 && f.more > 0) { row.addSpacer(5); text(row, `+${f.more}`, Font.mediumSystemFont(12), C.muted); }
+  });
 }
 
 function buildAccessory(w, s, locale, family) {
@@ -1144,9 +2139,10 @@ async function makeWidget(param, family) {
   if (result.error) return errorWidget(result, accessory);
   const s = result.summary;
   ICONS = result.icons || {};
+  JUMPS = result.jumps || [];
   step("drawing");
   try {
-    w.url = placeUrl(s.cityId, s.quest, s.part);
+    w.url = placeUrl(s.cityId, s.quest, s.part, s.selection);
     if (accessory) buildAccessory(w, s, locale, family);
     else if (family === "small") buildSmall(w, s, result.week, locale);
     else if (family === "large" || family === "extraLarge") buildLarge(w, s, result.week, locale);
@@ -1215,7 +2211,7 @@ async function runInApp() {
   const fm = FileManager.local();
   const ask = new Alert();
   ask.title = "Open Quests";
-  ask.message = "Preview a widget. A city, “city/neighbourhood”, and “; quest type” after either.";
+  ask.message = "Preview a widget. A city, “city/neighbourhood”, and “; quest type” or “; ” and a StreetComplete preset link after either.";
   let failed = "";
   try {
     const report = traceReport(fm);

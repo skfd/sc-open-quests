@@ -148,21 +148,10 @@ class RunStartAndEnd(Loop):
         self.assertEqual(self.calls[2], ("publish", False))
         self.assertIn("taking over", self.text())
 
-    def test_the_monthly_job_past_8_hours_is_no_run(self):
-        """L2: the monthly planet job still running after 8 h: no days, no RUNNING, no publish"""
-        sleeps = []
-        self.patch(PSD, daily_run_going=lambda: False, inputs_going=lambda: False, monthly_going=lambda: True)
-        with mock.patch.object(PSD.time, "sleep", sleeps.append):
-            self.assertIsNone(self.main())
-        self.assertEqual(len(sleeps), 480)
-        self.assertEqual(self.calls, [])
-        self.assertFalse(PSD.RUNNING.exists())
-        self.assertIn("after 8 h: no days this run", self.text())
-
     def test_the_daily_run_and_the_inputs_are_waited_for_then_the_run_goes_on(self):
         """L2: up to 3 h for the daily run, up to 1 h for the inputs, one line each, then the run"""
         sleeps = []
-        self.patch(PSD, daily_run_going=lambda: True, inputs_going=lambda: True, monthly_going=lambda: False)
+        self.patch(PSD, daily_run_going=lambda: True, inputs_going=lambda: True)
         with mock.patch.object(PSD.time, "sleep", sleeps.append):
             self.main()
         self.assertEqual(len(sleeps), 180 + 60)

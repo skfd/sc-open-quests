@@ -1,0 +1,85 @@
+# 2026-12-16 18:30: the backfill talk, what was found and proposed
+
+Proposals until the owner answers; nothing was deleted or started.
+
+- **Speed queue:** steps 3-6 are not in. `speed-read-order`, `engine-guard` and `speed-t2-paired` are unmerged, and
+  `tilestore.exe` is 12-04's.
+- **The power-throttling trial** had not been judged on 12-14. Run now, `day_model.py qos`: "cannot tell: with 7 high and
+  12 default days, no phase's pairs across the arms stand clear of the pairs inside an arm".
+- **StreetComplete v65.0 (12-15) and v65.1 (12-16) are out;** issue 6, "Repin to StreetComplete v65.1", is open. The
+  repin rides the 01-01 switch (design/topics/engine-fixes-ride-the-monthly-reseed.md).
+  So the backfill must choose its version. With 64.1 the months meet the dailies since 10-27 without a seam, and the
+  series has one step on 01-01. With 65.1 the dailies of 10-27 to 12-31 lie between two 65.1 stretches: two steps.
+- **The 4-pass cut and "Januaries first" work against each other:** a January of the world needs all 128 files, so
+  with 4 passes every round over the dates needs all four cuts made again.
+- **A smaller history file, tried on Berlin** (`berlin-history-261005`, 413.4 MB): `osmium time-filter` to the range
+  2017-01-01 to 2027-01-01 leaves 343.2 MB (31 s), and `add_metadata=version+timestamp` 294.6 MB (15 s), 71%.
+  Slices at 2017-01-01, 2020-01-01 and 2026-09-01 (12:00Z) from it and from the whole clip are equal, compared as OPL
+  with version and timestamp. Not counted by the engine; the planet's ratio is not known.
+  At 71% the planet's 170.7 GB would be about 122 GB, and its 128 files about 125 GB.
+- **The time-filter reads its input once, so it might run on the download as a stream** and the 171 GB would never lie
+  on the disk. Not tried; osm-extracts would need it (it is the only downloader).
+- **Disk, 18:31:** 195 GiB free. One cut of all 128 trimmed files: peak about 230 GiB (trimmed planet and files
+  together), then about 116 GiB for as long as the months are counted, beside the 115 a world day needs to start.
+  So about 55 GiB more must be free for the cut with 20 spare. The Overture switch (net about 112 GB until the old
+  world goes) and the Rust shadow days (178 GiB free at the start) do not fit beside it.
+- **Docker** (63.6 GB on disk): volumes 39.1 GB, the largest `opbench-full` 18.7, `osmium-windows-fast-data` 9.0,
+  `osm-extracts-overpass-ontario` 7.6 (in use). The cut itself runs in Docker. Emulators: `mapsme-fork-watch` 17.4 GB,
+  `Medium_Phone` 11.6, `SC_Video` 8.0.
+
+## Corrections and the rest, 18:50
+
+- **The world's own days start 2026-11-01** (its `counts/`); 10-27 above is the first day of the cities' parts. So 64.1
+  months through 2026-10 meet the world's dailies without a seam; 65.1 would leave 11-01 to 12-31 between two stretches.
+- **Free now: 226.6 GiB,** 31 more than at 18:31; nothing of this session's freed it, cause not looked for.
+- **Project leftovers, measured again** (GB in files with no other hard link): `planet/world-1101` 21.4 (2.3 of it
+  `counts/`), `planet-cut/oracle-1101` 6.1, `switch/2026-11-18.0` 2.7, `planet-cut/clip-1102` 2.6, `planet/world-places`
+  1.3; 34.1 in all. The live world's `plan.json`, `world.json`, `files/*/cities.json` and the head of `places.json` name
+  none of them. Without world-1101's `counts/` and `days/`, which would stay: 31.8 GB, 29.6 GiB.
+- **The decided 4-pass cut against one trimmed cut** (GiB; the second from Berlin's 71%, so to be measured first):
+
+  | | on disk at the peak | while months are counted | with the 115 a world day needs |
+  |---|---:|---:|---:|
+  | 4 passes, the history file kept | 201 or more | 201 | 316 |
+  | one cut of a trimmed file | 230 | 116 | 231 |
+
+  Free with the leftovers gone: about 256. The first does not fit without Docker and the emulators; the second does.
+- **Weekly or monthly:** the dates come coarse to fine, so weekly could follow monthly with the same driver and files.
+  The files would then lie through the 02-01 switch too, which has no room beside them.
+
+## Decided (owner, 12-16 about 18:50)
+
+- **Monthly first.** Weekly may follow later.
+- **StreetComplete: "latest when we start"** (typed "latestcwhen we start"), not the proposed 64.1. Today that is v65.1. Known cost: the world's
+  days 2026-11-01 to 12-31, counted with 64.1, lie between two stretches of the later version.
+- **One trimmed cut in January,** after the 01-01 switch, in place of the 4 passes of 12-10.
+- **The leftovers deleted now** (18:54): `planet/world-1101` without `counts/` (33 days) and `days/`,
+  `planet-cut/oracle-1101`, `planet-cut/clip-1102`, `switch/2026-11-18.0`, `planet/world-places`. Checked before: no
+  junction in or into them, no process using them, no live world file naming them. Kept beyond the question:
+  `planet/world-places/plan.json` (0.4 MB), which `tests/test_world_tier2.py` reads. 38.6 GB freed, 262.6 GiB free after.
+  Emulators and Docker untouched. The one-shot task `kk-SCOpenQuests-backfilltalk` is deleted too.
+
+## Speed step 3 proven again (22:44)
+
+`speed-read-order` with main merged in (768bcdc9b), built, 16 unit tests pass, exe sha256 25a0a39e.... Against the
+installed tilestore (def6ed85...), both with `--blobs zlib1` as the day passes it: the 16 rehearsal groups (88 checks) and
+14 planet files with 250 random boxes each on 12-16's store (214 checks, every flag combination): **all equal by sha256**.
+The 12-03 proof's planet groups had been deleted with `rectgroups`, hence new boxes. Warm, mean seconds a read over the
+14 planet files: 1.14 installed, 0.32 new, nearly all of it the mapped index. Small boxes and a warm cache: what a day
+saves needs a day on it.
+
+## 12-19, 18:23 to 18:30: speed step 3 checked, step 4 (the engine guard) installed
+
+12-19's day: gate PASS (+18; 20 of 32 cities equal, worst 0.00177%), 7,035 s, published 17:05, 0 mismatches. Step 3's
+measure, `finish: tier 2 reads`: 942 s, 12-18 2,548 s. `finish: tier 2 engine` went the other way, 1,794 s against 695:
+the loop books the wait to whichever it waits for, so the pair is the fair figure: 2,736 s against 3,243.
+
+Step 4: main merged into `engine-guard` (debfca471; one conflict, rules L30/L31 in the Rust loop's topic, both kept);
+147 tests of the touched files passed on the branch and again on main. A first try at 18:24 merged nothing (`git merge -F -`
+does not read stdin) and lifted its HOLD; the second, HOLD 18:25:11 to 18:25:32, merged as c931bfa7b. No engine rebuild.
+
+`adopt` is meant for the engine the world was seeded with. The installed one is not literally that: since the seed
+(12-01) `engine-inline-boxes` went in on 12-17, proven equal in counts. The record's `why` says this; `status` says `same`
+(`aa231f22fb49`). The engine before it is `20803c52f7cb`: going back to it now needs a `neutral` line. `world.json` is otherwise
+unchanged; its copy from before is `.scratch/speed/guard-1219/world-before-adopt.json`. The guard refuses with a log line and no
+STOPPED, as built; the question to the owner stays open.

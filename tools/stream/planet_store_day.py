@@ -26,7 +26,9 @@ run's leftover engines and readers (end_orphans).
 Any failure writes STOPPED beside the store and every later run refuses until a person removes it. Two things end a
 run with no STOPPED, because nothing is wrong and the next run goes on: a gate region whose engine the machine cannot
 spare the heap for after the wait (run.MemoryBusy; the day resumes at its gate), and a new day the disk has no room
-for (DAY_NEEDS_GB over DISK_FLOOR_GB; a resumed day is not asked). HOLD beside the
+for (DAY_NEEDS_GB over DISK_FLOOR_GB; a resumed day is not asked). A third takes or resumes no day, with no
+STOPPED: an installed engine that is not the one the world was seeded with and is not declared count-neutral with
+it (engine_guard.py; ENGINE-GUARD-OFF beside the store turns the guard off). HOLD beside the
 store (its text the reason) makes a run take no day, not a failure: a reader of the store
 (tools/stream/store_lock.py). While a run works it keeps RUNNING beside the store, so a reader waits. Waits while
 today's daily run (kk-SCOpenQuests) is still going; no engine or update starts in its window (world_day.quiet).
@@ -52,6 +54,7 @@ LOC = ROOT / ".scratch/planet-day/planet.loc"
 WORK = ROOT / ".scratch/planet-day"
 STOPPED = STORE.parent / "STOPPED"
 HOLD = STORE.parent / "HOLD"  # no day taken while it exists (a reader, or the store held at a seed day)
+ENGINE_GUARD_OFF = STORE.parent / "ENGINE-GUARD-OFF"  # the engine guard not asked while it exists (engine_guard.py)
 RUNNING = STORE.parent / "RUNNING"  # a run is moving the store: readers wait
 DATA = Path.home() / "Code/.osm-data"
 DIFF_DIRS = [DATA / "planet/diffs", ROOT / ".scratch/planet/diffs-keep"]
@@ -77,6 +80,7 @@ PIN_REASON = ("sc-open-quests release 1: oracle for the world's daily backfill f
 sys.path.insert(0, str(ROOT / "tools/stream"))
 import day_cache as DC  # noqa: E402
 import day_metrics as DM  # noqa: E402
+import engine_guard as EG  # noqa: E402
 import world_day as WD  # noqa: E402
 import world_gate as WG  # noqa: E402
 import world_state as WS  # noqa: E402
@@ -187,12 +191,6 @@ def inputs_going():
     except (OSError, ValueError):
         return False
     return runmod.pid_alive(pid)
-
-
-def monthly_going():
-    """the monthly planet job (kk-SCOpenQuests-planet: about 170 GB while it writes the new history file) is running"""
-    p = subprocess.run(["schtasks", "/query", "/tn", "kk-SCOpenQuests-planet", "/fo", "csv", "/nh"], capture_output=True, text=True)
-    return '"Running"' in (p.stdout or "")
 
 
 def world_clock() -> str:
@@ -417,12 +415,29 @@ def store_tail(dd: Path, nxt: str, seq: int, osc: Path, oracle: Path, g: int) ->
     qos.day_done(WORLD / "days" / nxt, log)
 
 
+def engine_guard_line() -> None:
+    """once a run, for the record: which engine the run found against the world's seed engine, or that the guard
+    is not armed or is off. A changed engine is said by one_day, where it refuses. Never a stop."""
+    try:
+        v = EG.verdict(WORLD, off=ENGINE_GUARD_OFF)
+        if v["state"] not in ("changed", "unreadable"):
+            log(v["line"])
+    except Exception as e:  # noqa: BLE001
+        log(f"engine guard: not read at the run's start ({type(e).__name__}: {e})")
+
+
 def one_day():
     if DC.PAUSE.exists():
         log(f"paused: {DC.PAUSE} says {DC.PAUSE.read_text(encoding='utf-8').strip()}; no day taken or resumed")
         return False
     if HOLD.exists():
         log(f"held: {HOLD} says {HOLD.read_text(encoding='utf-8').strip()}; no day taken")
+        return False
+    # the engine guard: no day taken or resumed on another engine than the world's seed was counted with, unless
+    # declared count-neutral (engine_guard.py); like the HOLD, before the resume branches and with nothing written
+    changed = EG.refusal(WORLD, off=ENGINE_GUARD_OFF)
+    if changed:
+        log(changed)
         return False
     meta = json.loads((STORE / "store.json").read_text())
     gen = meta["generations"][-1]["gen"]
@@ -741,18 +756,7 @@ def main():
             log("today's inputs are being fetched: waiting for them (up to 1 h)")
         time.sleep(60)
         waited += 1
-    # the monthly planet job and this one both need tens of GB at once: wait for it, or leave the day to the next
-    # run (each run catches up every day it finds missing)
-    waited = 0
-    while not a.no_wait and monthly_going():
-        if waited == 0:
-            log("the monthly planet job is running: waiting for it (up to 8 h)")
-        if waited >= 480:
-            log("the monthly planet job is still running after 8 h: no days this run; the next run catches up")
-            return
-        time.sleep(60)
-        waited += 1
-    refuse_if_stopped()  # a stop written during the waits (up to 12 h) holds too (H1)
+    refuse_if_stopped()  # a stop written during the waits (up to 4 h) holds too (H1)
     if not claim_running():
         return
     try:
@@ -765,6 +769,7 @@ def main():
     # import, so a tool or test importing this module does not write into the loop's log
     WD.LOG_HOOK = lambda m: log(m)
     qos.start(log)  # the switch SCOQ_QOS / data/qos.txt: this run's processes off power throttling (qos.py); never raises
+    engine_guard_line()
     DONE["days"] = 0
     try:
         days(a.max_days)

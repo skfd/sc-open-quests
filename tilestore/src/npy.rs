@@ -58,6 +58,71 @@ pub fn load_idx(path: &Path) -> Vec<(i64, i32, i64, i32)> {
         .collect()
 }
 
+/// an index file mapped, not read: a read asks for a few thousand of the planet's 32 million rows, and loading
+/// them all is 0.4 s of every read. The rows are 24 bytes with no padding, so they are read from the bytes, not
+/// cast. Hold it only as long as the rows are looked up: Windows refuses to replace or delete a file while a view
+/// of it is mapped, and `compact` does both to index files.
+pub struct IdxMap {
+    map: memmap2::Mmap,
+    start: usize,
+    n: usize,
+}
+
+impl IdxMap {
+    pub fn open(path: &Path) -> IdxMap {
+        let f = File::open(path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+        // SAFETY: read only; an index file is written whole under another name or before its generation is readable
+        let map = unsafe { memmap2::Mmap::map(&f) }.unwrap_or_else(|e| panic!("map {}: {e}", path.display()));
+        assert!(map.len() >= 10 && map.starts_with(b"\x93NUMPY\x01"), "{}: not a version 1 .npy", path.display());
+        let start = 10 + u16::from_le_bytes([map[8], map[9]]) as usize;
+        assert!(map.len() >= start, "{}: shorter than its header", path.display());
+        let head = std::str::from_utf8(&map[10..start]).unwrap();
+        assert!(head.contains("('key', '<i8'), ('pack', '<i4'), ('off', '<i8'), ('len', '<i4')"), "{}: {head}", path.display());
+        // a tail shorter than a row is ignored, as load_idx ignores it
+        let n = (map.len() - start) / 24;
+        IdxMap { map, start, n }
+    }
+
+    #[cfg(test)]
+    pub fn len(&self) -> usize {
+        self.n
+    }
+
+    fn key(&self, i: usize) -> i64 {
+        let o = self.start + 24 * i;
+        i64::from_le_bytes(self.map[o..o + 8].try_into().unwrap())
+    }
+
+    pub fn row(&self, i: usize) -> (i64, i32, i64, i32) {
+        let r = &self.map[self.start + 24 * i..self.start + 24 * i + 24];
+        (
+            i64::from_le_bytes(r[0..8].try_into().unwrap()),
+            i32::from_le_bytes(r[8..12].try_into().unwrap()),
+            i64::from_le_bytes(r[12..20].try_into().unwrap()),
+            i32::from_le_bytes(r[20..24].try_into().unwrap()),
+        )
+    }
+
+    /// the row of this key, if the index has it (its keys are sorted and each is there once)
+    pub fn find(&self, key: i64) -> Option<(i64, i32, i64, i32)> {
+        let (mut lo, mut hi) = (0usize, self.n);
+        while lo < hi {
+            let mid = lo + (hi - lo) / 2;
+            if self.key(mid) < key {
+                lo = mid + 1;
+            } else {
+                hi = mid;
+            }
+        }
+        if lo < self.n && self.key(lo) == key {
+            debug_assert!(lo + 1 == self.n || self.key(lo + 1) != key, "key {key} is in the index twice");
+            Some(self.row(lo))
+        } else {
+            None
+        }
+    }
+}
+
 /// a pair file mapped, not read: the planet's way pairs are 22 GB
 pub struct PairMap {
     map: Option<memmap2::Mmap>,
