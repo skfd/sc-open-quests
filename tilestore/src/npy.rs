@@ -151,6 +151,62 @@ impl PairMap {
     }
 }
 
+/// the rows of `rows` (sorted by id, then key) with each of `ids`, as (from, to), in the ids' order. The planet's way
+/// pairs are 22 GB, mapped, and cold right after an update: each id's last few pages come from the disk one at a time,
+/// so 837,000 ids one after another took 81 s of page faults (2026-12-21). Here the ids go in runs that lie near each
+/// other in the file, `threads` runs at a time; a thread waits on its fault, it does not compute, so more threads than
+/// cores make sense.
+pub fn spans(rows: &[[i64; 2]], ids: &[i64], threads: usize) -> Vec<(usize, usize)> {
+    let mut order: Vec<usize> = (0..ids.len()).collect();
+    if !ids.is_sorted() {
+        order.sort_by_key(|&i| ids[i]);
+    }
+    const RUN: usize = 256;
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let got: Vec<Vec<(usize, (usize, usize))>> = std::thread::scope(|sc| {
+        let hs: Vec<_> = (0..threads.clamp(1, ids.len().div_ceil(RUN).max(1)))
+            .map(|_| {
+                sc.spawn(|| {
+                    let mut out = Vec::new();
+                    loop {
+                        let a = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed) * RUN;
+                        if a >= order.len() {
+                            return out;
+                        }
+                        let mut from = 0usize;
+                        for &i in &order[a..(a + RUN).min(order.len())] {
+                            // forward from the id before, in doubling steps: near ids share their pages
+                            let (mut lo, mut step) = (from, 1usize);
+                            if from > 0 {
+                                while lo + step < rows.len() && rows[lo + step][0] < ids[i] {
+                                    lo += step;
+                                    step *= 2;
+                                }
+                            } else {
+                                step = rows.len();
+                            }
+                            let hi = (lo + step).min(rows.len());
+                            let s = lo + rows[lo..hi].partition_point(|r| r[0] < ids[i]);
+                            let mut e = s;
+                            while e < rows.len() && rows[e][0] == ids[i] {
+                                e += 1;
+                            }
+                            out.push((i, (s, e)));
+                            from = s;
+                        }
+                    }
+                })
+            })
+            .collect();
+        hs.into_iter().map(|h| h.join().unwrap_or_else(|e| std::panic::resume_unwind(e))).collect()
+    });
+    let mut out = vec![(0, 0); ids.len()];
+    for (i, s) in got.into_iter().flatten() {
+        out[i] = s;
+    }
+    out
+}
+
 /// the rows of `old` that `keep` keeps merged with `add` (sorted), written as a pair file; returns the count
 pub fn merge_pairs(path: &Path, old: &[[i64; 2]], keep: impl Fn(&[i64; 2]) -> bool, add: &[[i64; 2]]) -> u64 {
     assert!(add.windows(2).all(|w| w[0] <= w[1]), "pairs to add are not sorted");
@@ -209,5 +265,40 @@ impl PairWriter {
         f.seek(SeekFrom::Start(0)).unwrap();
         f.write_all(&pair_header(self.n)).unwrap();
         self.n
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn spans_are_what_two_binary_searches_find() {
+        let mut x = 5u64;
+        let mut next = || {
+            x = x.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            (x >> 33) as i64
+        };
+        let mut rows: Vec<[i64; 2]> = Vec::new();
+        let mut id = -3i64;
+        while rows.len() < 60_000 {
+            id += 1 + next() % 5 * (next() % 9);
+            for k in 0..1 + next() % 4 {
+                rows.push([id, k]);
+            }
+        }
+        let want = |w: i64| {
+            let lo = rows.partition_point(|r| r[0] < w);
+            (lo, lo + rows[lo..].partition_point(|r| r[0] <= w))
+        };
+        let sorted: Vec<i64> = (-10..id + 10).collect();                  // before the first, absent ones, past the last
+        let sparse: Vec<i64> = (0..700).map(|_| next() % (id + 20) - 5).collect(); // out of order, some twice
+        for ids in [&sorted, &sparse, &vec![id], &vec![]] {
+            for threads in [0, 1, 7, 64] {
+                let got = spans(&rows, ids, threads);
+                assert!(got.iter().zip(ids).all(|(g, &w)| *g == want(w)) && got.len() == ids.len(), "{threads} threads");
+            }
+        }
+        assert_eq!(spans(&[], &[1, 2], 3), vec![(0, 0), (0, 0)]);
     }
 }
