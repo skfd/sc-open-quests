@@ -516,11 +516,11 @@ def _engine_timed(*args) -> tuple[Path, float]:
 # Both sides of a tier 2 group in one engine launch (design/topics/speed-after-release-1-the-build-plan.md, 2b): a
 # group's rectangles, boundaries and parts are the same at D-1 and at D, only the map data and the clock differ, so
 # the engine's `jobs` counts D-1 and then D in one JVM and keeps the registry, the cities, the parts and its indexes
-# over them for the second count (engine Main.kt). SCOQ_T2_PAIRED=1 turns it on; unset or 0 is the two phases, every
-# D-1 engine and then every D engine, unchanged. It needs an engine built with `jobs`, so it is off until one is
-# installed. What a day keeps is the same either way: a dump, a log and a marker per side (day_cache), the names
+# over them for the second count (engine Main.kt). On by default since 2026-12-21 (speed step 6; the scheduled task
+# sets no variables); SCOQ_T2_PAIRED=0 is the two phases, every D-1 engine and then every D engine, unchanged. It needs
+# an engine built with `jobs` (installed 2026-12-20). What a day keeps is the same either way: a dump, a log and a marker per side (day_cache), the names
 # t2/groups/<f>/old and /new in engines.json, the rows ingested D-1 first and in group order.
-T2_PAIRED = (os.environ.get("SCOQ_T2_PAIRED") or "0").strip() not in ("", "0")
+T2_PAIRED = (os.environ.get("SCOQ_T2_PAIRED") or "1").strip() != "0"
 # A pair's two map data files stand on disk until its launch has ended, so the reads go at most this many groups
 # ahead of the engines. The two phases let them run ahead freely: on the Europe rehearsal day, where a read takes
 # 2 s, 14 or 15 of a date's 16 files stood at once; on a planet day the reads set the pace (2,950 s of tier 2's
@@ -603,7 +603,8 @@ def rect_rows_paired(day: Day, cities: Path, parts: Path, old: tuple, new: tuple
     `workers` launches at a time, the reads at most `ahead` groups in front of them. The rows are ingested as the
     two phases ingest them: every group's D-1 dump in group order, then every group's D dump. A side whose output
     is kept from a run that stopped (day_cache) is neither read nor run again; a group with one side kept runs the
-    other as a lone engine. What comes back is what rect_rows gives for `old`, then what it gives for `new`"""
+    other as a lone engine; so does one with a side whose read found no tile (read_was_empty): that side has no engine
+    and no rows. What comes back is what rect_rows gives for `old`, then what it gives for `new`"""
     import threading
     from concurrent.futures import Future, ThreadPoolExecutor
     sides = {"old": old, "new": new}
@@ -640,7 +641,20 @@ def rect_rows_paired(day: Day, cities: Path, parts: Path, old: tuple, new: tuple
                     st[w]["read s"] += time.time() - t
                     mb[w] = pbf.stat().st_size / 1e6
                     st[w]["pbf MB"] += mb[w]
-                f = ex.submit(_engines_then_drop, day, g, todo, sides, cf, parts, opts, dict(mb))
+                # no tile at that generation: no quest there, and the engine refuses a file with no data (rect_rows)
+                empty = [w for w in todo if read_was_empty(g / f"{w}.osm.pbf")]
+                for w in empty:
+                    st[w]["empty"] = st[w].get("empty", 0) + 1
+                    if day.log:
+                        day.log(f"tier 2 {w}: group {gid} read no tiles at generation {sides[w][0]}; no engine, no rows")
+                    if not T2_KEEP_PBF:
+                        (g / f"{w}.osm.pbf").unlink()
+                todo = [w for w in todo if w not in empty]
+                if todo:
+                    f = ex.submit(_engines_then_drop, day, g, todo, sides, cf, parts, opts, dict(mb))
+                else:
+                    f = Future()
+                    f.set_result(({}, {}))
             except BaseException:
                 room.release()
                 raise
@@ -650,10 +664,11 @@ def rect_rows_paired(day: Day, cities: Path, parts: Path, old: tuple, new: tuple
         for i, (gid, mb, have, f) in enumerate(futs, 1):  # a line per group: tier 2 was hours without one
             ran, secs = f.result()
             for w in T2_SIDES:
-                dumps[w].append(ran[w] if w in ran else have[w])
+                if w in ran or w in have:   # neither: its read was empty
+                    dumps[w].append(ran[w] if w in ran else have[w])
             if day.log and secs:
                 day.log(f"tier 2: group {gid} ({' + '.join(f'{mb[w]:,.0f}' for w in T2_SIDES)} MB) engines "
-                        f"{' + '.join(f'{secs[w]:.0f}' if w in secs else 'kept' for w in T2_SIDES)} s; "
+                        f"{' + '.join(f'{secs[w]:.0f}' if w in secs else 'kept' if w in have else 'none' for w in T2_SIDES)} s; "
                         f"{i} of {len(futs)} done")
     if day.log:
         for w in T2_SIDES:
