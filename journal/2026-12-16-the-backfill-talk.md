@@ -108,3 +108,18 @@ Install, HOLD 19:12:15 to 19:12:52 (`install.sh` there, with its own way back on
 
 Owner, 12-20 19:20, asked which evenings for the last two installs before the 01-01 switch: "12-21 step 6, 12-22 months
 (Recommended)". Step 6 changes `T2_PAIRED`'s default in `world_day.py`, since the scheduled task passes no variables.
+
+## 12-21, 00:25 to 00:30: the planet history as a stream (osm-extracts 2895aff)
+
+Owner, asked who downloads the history in January, with A = osm-extracts gets a streaming fetch, B = a one-off here: "ok
+agree on A". `osm_extracts.py stream planet-history [--date YYMMDD] [--info]`: a weekly dump to stdout, nothing on disk.
+
+- **Berlin's history (413,350,646 bytes) through a local server that ends every connection after 90 MB,** piped into
+  `world_months.trim` (branch `world-months`; its `trim` called directly, on a folder without `init`): four connections
+  lost, the trimmed file byte-equal to the one from the file on disk (294,561,668 bytes, sha256 ba9628d9...).
+- **A server gone for good after 270 MB:** the stream exits 1, `trim` says "not the whole file" and exits 1; only a
+  `.part` is left.
+- **The real server** (planet-full-history on S3): the first 25 MB, the connection cut by the test after 10 MB, resumed
+  with a Range request: equal to one plain request. The newest dump, 261214: 166,278,180,203 bytes; at Berlin's 71.3%
+  about 119 GB trimmed.
+- Not tried: a whole planet's worth. Its speed is not known, and a killed stream or a wrong MD5 starts over.

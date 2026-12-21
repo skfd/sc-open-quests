@@ -129,6 +129,11 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   Planet estimate: trim 1-2 h, cut 2.5-10 h with **about 250 GB at the end of stage 1** (osmium about 36 GB at 8
   outputs; `WORLD_CELLS_MAX_OUTPUTS=6` if tight), then about 125 GB; 118 months in 9-18 days of gap.
   `journal/2026-12-17-the-month-driver.md` on the branch.
+  **The history comes as a stream from osm-extracts (owner, 12-21: "ok agree on A"; built 2895aff there, as of 12-21 00:30):**
+  ask first, `python osm_extracts.py stream planet-history --info` (yymmdd, bytes, md5), then in **bash**
+  `python <osm-extracts>/osm_extracts.py stream planet-history --date YYMMDD | python tools/world_months.py trim
+  --history - --expect-bytes N --expect-md5 M`. Proven on Berlin's file only; a killed stream starts over, a dropped
+  connection does not. The dump of 12-14 is 166.3 GB.
 
 - **The site's months are built, nothing live (as of 12-18 19:20).** Branch `world-months-site` (3faef88e1, main merged
   in, worktree `../sc-open-quests-months-site`; 22 tests of its own, whole suite 575 passed, browser checks 29 + 62 ok):
@@ -139,9 +144,6 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   chart's y axis cuts the first digit of 8-digit labels ("25,000,000" reads "5,000,000"), the hero tile cuts 8 digits.
 
 ## Waiting on the owner
-
-- **Who downloads the planet history in January? (as of 12-16 22:45)** Piped through the trim it never lies on the disk
-  (171 GB saved), but then osm-extracts needs a streaming fetch, or this project downloads once by itself.
 
 - **StreetComplete v65.1 is out (12-16; issue 6):** the repin rides the 01-01 switch, so it has to be built before then
   ([REPIN.md](REPIN.md), about half a day) (as of 12-16 18:50).
