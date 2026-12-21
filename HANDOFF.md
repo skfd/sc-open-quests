@@ -55,12 +55,16 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   against 29.0.
   **The first whole shadow day ran 12-18 with equal results (as of 12-19 16:45):** 404 compared, none differ but three in how
   the places are numbered only. Rust 6,823 s, Python 6,780: no faster yet; memory outside the engines 20.5 GiB against
-  29.0. Rust loses in the engine files (207 s against 19: merge main, then `engfiles.rs` follows the inline form), member
-  ways (338 / 131) and tier 1's rewrite (310 / 147). The task is deleted.
-  **Now (as of 12-21 00:20; owner, 12-21: "do all of that please"):** an agent of the session "World monthly backfill plan"
-  merges main into `rust-world-day` and works on those three steps, in that worktree only; then the next whole shadow day,
-  planned for **12-24 11:26** (12-26 the spare), set up on 12-23 evening. If that session is gone: read the branch's log and
-  its `journal/2026-12-21-the-rust-ports-slow-steps.md`.
+  29.0. The task is deleted.
+  **The slow steps (as of 12-21 04:10; owner, 12-21: "do all of that please"):** `rust-world-day` (fadd1269c, not pushed)
+  has main as of 12-21 00:13. Engine files: about 4 s against Python's 12 (the shadow's 207 s were Python's, put in by
+  `shadowday.py`). Member ways: 23 s against 122-128, equal arrays. Tier 1's rewrite: about twice Python's speed on copies;
+  the shadow's 310 s did not come back, **cause open**; `tilestore rows` now logs finding and writing apart. No shadow day has
+  run with any of this. Story: `journal/2026-12-21-the-rust-ports-slow-steps.md` on that branch.
+  **Next: the whole shadow day, 12-24 11:26** (12-26 the spare), set up on 12-23 evening, after merging main again: without
+  `t2-paired-empty` a paired shadow stops on an empty read.
+  **Owner's to decide: 98ca0b086 (member ways) on main's live loop,** about 170 s a day by these runs; it applies alone and
+  clean (`npy.rs`, `ways.rs`); peak memory of that step 3.4 -> 5.0 GiB. Free evening: 12-23. Not begun.
   When `rust-world-day` merges a main that has the v65.1 repin: `cover.rs` `container_kind` follows 2d21dd314 (topic §8, end).
   Order: 1. a whole shadow day (done 12-18); 2. the main loop (`notes_table` and `open_keys`
   done 12-16, the rehearsal day equal in 6,947 files); 3. whole shadow days

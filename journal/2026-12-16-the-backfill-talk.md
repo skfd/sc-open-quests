@@ -133,3 +133,11 @@ launched the engines one at a time, and none of 12-20's 127 groups was empty. Th
 Fixed on `t2-paired-empty` (0f1f89ec8): the empty side has no engine and no rows, the other runs as a lone engine. Two new
 tests fail on the code before it; the suite passes (591, without `test_qos`). With the installed engine on generation 49,
 three small groups (empty at both dates, at neither, at the first only): the two phases and the pair give the same rows.
+
+## 12-21 04:10: the Rust port's slow steps reported and checked
+
+The agent's report is `journal/2026-12-21-the-rust-ports-slow-steps.md` on `rust-world-day`. Checked here: `cargo test` 26
+passed; main's `tilestore ways` against the branch's on 179,264 ways of generation 49 picked at random (631 of them absent):
+six arrays equal byte for byte, 5.8 s for the branch, run first, 15.1 for main, run second. 98ca0b086 alone applies clean to
+main (`git merge-tree`), and `t2-paired-empty` merges clean into the branch. Not repeated here: the whole pytest suite (654
+passed, the agent's run), the engine files and the rewrite's timings. Putting 98ca0b086 on main is asked of the owner.
