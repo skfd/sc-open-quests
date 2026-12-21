@@ -603,7 +603,8 @@ def rect_rows_paired(day: Day, cities: Path, parts: Path, old: tuple, new: tuple
     `workers` launches at a time, the reads at most `ahead` groups in front of them. The rows are ingested as the
     two phases ingest them: every group's D-1 dump in group order, then every group's D dump. A side whose output
     is kept from a run that stopped (day_cache) is neither read nor run again; a group with one side kept runs the
-    other as a lone engine. What comes back is what rect_rows gives for `old`, then what it gives for `new`"""
+    other as a lone engine; so does one with a side whose read found no tile (read_was_empty): that side has no engine
+    and no rows. What comes back is what rect_rows gives for `old`, then what it gives for `new`"""
     import threading
     from concurrent.futures import Future, ThreadPoolExecutor
     sides = {"old": old, "new": new}
@@ -640,7 +641,20 @@ def rect_rows_paired(day: Day, cities: Path, parts: Path, old: tuple, new: tuple
                     st[w]["read s"] += time.time() - t
                     mb[w] = pbf.stat().st_size / 1e6
                     st[w]["pbf MB"] += mb[w]
-                f = ex.submit(_engines_then_drop, day, g, todo, sides, cf, parts, opts, dict(mb))
+                # no tile at that generation: no quest there, and the engine refuses a file with no data (rect_rows)
+                empty = [w for w in todo if read_was_empty(g / f"{w}.osm.pbf")]
+                for w in empty:
+                    st[w]["empty"] = st[w].get("empty", 0) + 1
+                    if day.log:
+                        day.log(f"tier 2 {w}: group {gid} read no tiles at generation {sides[w][0]}; no engine, no rows")
+                    if not T2_KEEP_PBF:
+                        (g / f"{w}.osm.pbf").unlink()
+                todo = [w for w in todo if w not in empty]
+                if todo:
+                    f = ex.submit(_engines_then_drop, day, g, todo, sides, cf, parts, opts, dict(mb))
+                else:
+                    f = Future()
+                    f.set_result(({}, {}))
             except BaseException:
                 room.release()
                 raise
@@ -650,10 +664,11 @@ def rect_rows_paired(day: Day, cities: Path, parts: Path, old: tuple, new: tuple
         for i, (gid, mb, have, f) in enumerate(futs, 1):  # a line per group: tier 2 was hours without one
             ran, secs = f.result()
             for w in T2_SIDES:
-                dumps[w].append(ran[w] if w in ran else have[w])
+                if w in ran or w in have:   # neither: its read was empty
+                    dumps[w].append(ran[w] if w in ran else have[w])
             if day.log and secs:
                 day.log(f"tier 2: group {gid} ({' + '.join(f'{mb[w]:,.0f}' for w in T2_SIDES)} MB) engines "
-                        f"{' + '.join(f'{secs[w]:.0f}' if w in secs else 'kept' for w in T2_SIDES)} s; "
+                        f"{' + '.join(f'{secs[w]:.0f}' if w in secs else 'kept' if w in have else 'none' for w in T2_SIDES)} s; "
                         f"{i} of {len(futs)} done")
     if day.log:
         for w in T2_SIDES:

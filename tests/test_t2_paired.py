@@ -1,7 +1,7 @@
 """Both sides of a tier 2 group in one engine launch (SCOQ_T2_PAIRED=1; world_day.rect_rows_paired, engine_pair;
 stream.engine_jobs; engine_room.in_room_jobs): what a day keeps is what the two phases keep. A dump, a log and a
 marker per side; the rows ingested D-1 first, each in group order; a side kept from a run that stopped is neither
-read nor run, and its group's other side runs as a lone engine; a launch that fails in its second job leaves the
+read nor run, and its group's other side runs as a lone engine; a side whose read found no tile runs no engine; a launch that fails in its second job leaves the
 first side marked; the reads stay a few groups ahead of the engines; PAUSE stops before a read and before a launch;
 a launch that fails for memory on less than the day's heap is run again for the jobs that did not end; a launch's
 CPU seconds are shared among its jobs. Run: python -m unittest"""
@@ -50,12 +50,15 @@ class Base(unittest.TestCase):
         self.cities.write_text(json.dumps({"cities": [{"id": f"{g}c1-0", "box": [0, 0, 0.1, 0.1]} for g in self.groups]}))
         self.reads, self.launches, self.lone, self.ingested = [], [], [], []
         self.fail_in = {}     # group -> the job (1 or 2) its launch fails in
+        self.empty = set()    # (group, side) whose read finds no tile
 
         def read(*args, **kw):
             pbf = Path(args[args.index("--out") + 1])
             self.reads.append((pbf.parent.name, pbf.name.split(".")[0], args[args.index("--gen") + 1],
                                args[args.index("--stamp") + 1]))
             pbf.write_bytes(b"x" * 1000)
+            n = 0 if self.reads[-1][:2] in self.empty else 3
+            Path(str(pbf) + ".json").write_text(json.dumps({"tiles": n, "nodes": n, "ways": 0, "relations": 0}))
 
         def jobs(jobs, launch, zone, area_pass, heap_gb=8, base=None, extra_opts="", exe=None, on_start=None):
             g = Path(launch).parent.name
@@ -139,6 +142,30 @@ class Paired(Base):
         self.assertEqual([la[0] for la in self.launches], ["f3"])
         self.assertEqual((st_old["kept"], st_new["kept"], st_old["pbf MB"]), (2, 1, 5.0))
         self.assertEqual(self.ingested, [f"{g}/old" for g in self.groups] + [f"{g}/new" for g in self.groups])
+
+    def test_a_side_whose_read_found_no_tiles_runs_no_engine(self):
+        """12-07's f71 in the paired order: empty at D-1 only, at D only, at both; the reads never wait for a group
+        that runs nothing (ahead=0, one worker: a room not given back would hang)"""
+        self.empty = {("f1", "old"), ("f2", "new"), ("f3", "old"), ("f3", "new")}
+        old, st_old, new, st_new = self.paired(ahead=0)
+        self.assertEqual(len(self.reads), 6)
+        self.assertEqual(self.launches, [])
+        self.assertEqual(self.lone, [("t2/groups/f1/new", D1), ("t2/groups/f2/old", D0)])
+        self.assertEqual(self.ingested, ["f2/old", "f1/new"])
+        self.assertEqual((st_old["empty"], st_new["empty"], st_old["groups"]), (2, 2, 3))
+        for g, side in self.empty:
+            self.assertIsNone(self.marker(g, side))
+            self.assertFalse((self.out / g / f"{side}.osm.pbf").exists())
+
+    def test_a_kept_side_beside_an_empty_one(self):
+        self.empty = {("f1", "new")}
+        o = self.out / "f1" / "old"
+        DC.mark(o, {"clock": D0, "dump": "state.bin", "side": "state.bin.json", "pbf MB": 2.5})
+        (o / "state.bin").write_bytes(b"rows")
+        (o / "state.bin.json").write_text("{}")
+        self.paired()
+        self.assertEqual(self.lone, [])
+        self.assertEqual(self.ingested, ["f1/old", "f2/old", "f3/old", "f2/new", "f3/new"])
 
     def test_a_launch_that_fails_in_its_second_job_leaves_the_first_side_marked(self):
         self.fail_in["f2"] = 2
