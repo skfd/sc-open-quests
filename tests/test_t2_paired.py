@@ -1,4 +1,4 @@
-"""Both sides of a tier 2 group in one engine launch (SCOQ_T2_PAIRED=1; world_day.rect_rows_paired, engine_pair;
+"""Both sides of a tier 2 group in one engine launch (on unless SCOQ_T2_PAIRED=0; world_day.rect_rows_paired, engine_pair;
 stream.engine_jobs; engine_room.in_room_jobs): what a day keeps is what the two phases keep. A dump, a log and a
 marker per side; the rows ingested D-1 first, each in group order; a side kept from a run that stopped is neither
 read nor run, and its group's other side runs as a lone engine; a side whose read found no tile runs no engine; a launch that fails in its second job leaves the
@@ -239,11 +239,11 @@ class Paired(Base):
 
 
 class Switch(unittest.TestCase):
-    def test_off_unless_asked(self):
+    def test_on_unless_turned_off(self):
         import importlib
         import subprocess
         code = ("import sys; sys.path.insert(0, r'%s'); import world_day as WD; print(WD.T2_PAIRED)" % (ROOT / "tools" / "stream"))
-        for value, want in ((None, "False"), ("", "False"), ("0", "False"), ("1", "True")):
+        for value, want in ((None, "True"), ("", "True"), ("0", "False"), (" 0 ", "False"), ("1", "True")):
             env = {k: v for k, v in os.environ.items() if k != "SCOQ_T2_PAIRED"}
             if value is not None:
                 env["SCOQ_T2_PAIRED"] = value

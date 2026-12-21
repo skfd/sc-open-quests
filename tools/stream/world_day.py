@@ -516,11 +516,11 @@ def _engine_timed(*args) -> tuple[Path, float]:
 # Both sides of a tier 2 group in one engine launch (design/topics/speed-after-release-1-the-build-plan.md, 2b): a
 # group's rectangles, boundaries and parts are the same at D-1 and at D, only the map data and the clock differ, so
 # the engine's `jobs` counts D-1 and then D in one JVM and keeps the registry, the cities, the parts and its indexes
-# over them for the second count (engine Main.kt). SCOQ_T2_PAIRED=1 turns it on; unset or 0 is the two phases, every
-# D-1 engine and then every D engine, unchanged. It needs an engine built with `jobs`, so it is off until one is
-# installed. What a day keeps is the same either way: a dump, a log and a marker per side (day_cache), the names
+# over them for the second count (engine Main.kt). On by default since 2026-12-21 (speed step 6; the scheduled task
+# sets no variables); SCOQ_T2_PAIRED=0 is the two phases, every D-1 engine and then every D engine, unchanged. It needs
+# an engine built with `jobs` (installed 2026-12-20). What a day keeps is the same either way: a dump, a log and a marker per side (day_cache), the names
 # t2/groups/<f>/old and /new in engines.json, the rows ingested D-1 first and in group order.
-T2_PAIRED = (os.environ.get("SCOQ_T2_PAIRED") or "0").strip() not in ("", "0")
+T2_PAIRED = (os.environ.get("SCOQ_T2_PAIRED") or "1").strip() != "0"
 # A pair's two map data files stand on disk until its launch has ended, so the reads go at most this many groups
 # ahead of the engines. The two phases let them run ahead freely: on the Europe rehearsal day, where a read takes
 # 2 s, 14 or 15 of a date's 16 files stood at once; on a planet day the reads set the pace (2,950 s of tier 2's
