@@ -149,3 +149,12 @@ passed and 1 skipped (`test_qos` included, run alone). Main's build against the 
 relations of diff 5211 (15,078) with all their 1,160,907 member ways, called as the day calls it (`--rels`): six arrays equal,
 and equal with `TILESTORE_WAYS_RELS_ONLY=1`. The branch 26 s, run first; main 50 s, run second on a warm cache. Peak memory 5.9
 GiB against 3.8 (the agent's 5.0 was on a smaller list).
+
+## 12-21 18:45: speed step 6 installed, the paired tier 2 by default
+
+12-21's day, step 5's first: the guard's `declared count-neutral` line, gate PASS +22, 7,184 s, published 17:08. `finish:
+tier 2 engine` 2,354 s against 12-20's 1,702. Not the engine: its seconds per MB of map data were 0.557 (12-20 0.520, two weeks
+0.48-0.65), CPU 49,006 s against 48,209; the engines waited for memory 2,991 s summed (12-20: 43; 12-13: 3,232; 12-08: 7,386),
+on a day with 4.3 M changed nodes against 2.4 M. Installed: main merged into `t2-paired-empty`, the default turned (fc234967b),
+the suite in four parts 604 passed and 3 skipped, `test_qos` alone 13 passed; HOLD, merge 0aa8e7df1, `T2_PAIRED` reads True,
+`engine_guard.py status` neutral, HOLD lifted.

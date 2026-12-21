@@ -94,20 +94,18 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   the Berlin count from a trimmed file), `world-months-site` (the site's months). Heavy work only until 12-17 11:15, then
   again after the publish; 170 GiB free left for the shadow day. If restarted: read the branches' logs; the design is
   [design/topics/the-worlds-monthly-backfill.md](design/topics/the-worlds-monthly-backfill.md).
-- **Speed step 5, the engine with job lists, installed 12-20 19:12; first day 12-21 (as of 12-20 19:15).** Merge
-  210c40c43, `installDist`, the engine `8f45cf9e70b4` declared count-neutral with the seed's (f3055dd16,
-  `data/engine-neutral.json`); `status` says `neutral`. `SCOQ_T2_PAIRED` stays off, so the day launches it as before.
-  Proven against the installed 12-17 engine: all 127 tier 2 groups of 12-20 (54,949,477 rows, the snapshots) equal,
-  and the rehearsal day's tier 1, tier 2, job-list and note checks; engine tests 124, pytest 336.
-  **Check on 12-21's day:** `engine guard: the installed engine 8f45cf9e70b4 is declared count-neutral ...`, gate
-  PASS, `finish: tier 2 engine` near 12-20's 1,702 s. Way back: copy `.scratch/engine-back/before-paired-1220` over
-  `engine/build/install/sc-open-quests-engine` (its engine `aa231f22fb49` is the seed's: no declaration needed) and
-  `git revert -m 1 210c40c43`. Proof: `.scratch/speed/paired-1220/`.
-  **Next (owner, 12-20 19:20): step 6, `SCOQ_T2_PAIRED` on by default, 12-21; the month driver's merge 12-22**, each after a
-  passing gate. The task sets no environment variables, so step 6 changes the default in `world_day.py` (way back: revert).
-  **Step 6 only together with branch `t2-paired-empty` (0f1f89ec8, worktree `../sc-open-quests-empty`; as of 12-21 01:00):**
-  without it a tier 2 group whose read finds no tile (12-07's f71) stops a paired day. Whole suite passed on it (591; `test_qos` not run).
-  Reminders set in the session "World monthly backfill plan" only.
+- **Speed step 6, the paired tier 2 on by default, installed 12-21 18:45; first day 12-22 (as of 12-21 18:50).** Merge
+  0aa8e7df1: the empty-read fix (0f1f89ec8) and the default (fc234967b: unset `SCOQ_T2_PAIRED` means paired, `=0` the two
+  phases). 604 tests passed, 3 skipped, `test_qos` alone 13. Way back: `git revert fc234967b` (keeps the fix).
+  **Check on 12-22's day:** gate PASS; tier 2's engine CPU seconds against 12-21's 49,006 (254 launches, 19,519 MB of map
+  data; 12-20: 48,209 on 18,621 MB) and per MB; `finish: tier 2 reads` + `finish: tier 2 engine` against 12-21's 817 + 2,354
+  (2,354 was long from memory waits, 2,991 s summed, on a large day: 4.3 M changed nodes; engine seconds per MB 0.557,
+  inside the two weeks' 0.48-0.65); the disk's low point, since a pair's two map files stand at once (216 GiB free 12-21 18:24).
+- **Speed step 5, the engine with job lists (installed 12-20 19:12), passed on 12-21's day (as of 12-21 18:30).** Merge
+  210c40c43, engine `8f45cf9e70b4` declared count-neutral (f3055dd16); the guard's line, gate PASS +22, published 17:08.
+  Way back, with step 6 reverted first: copy `.scratch/engine-back/before-paired-1220` over
+  `engine/build/install/sc-open-quests-engine` and `git revert -m 1 210c40c43`.
+  **Next: the month driver's merge 12-22 ~18:23 (owner, 12-20 19:20)** after a passing gate (branch `world-months`).
 - **Speed step 4, the engine guard, installed 12-19 18:25, checked on 12-20's day: passed (as of 12-20 18:25).** Merge
   c931bfa7b; the log said `engine guard: the installed engine aa231f22fb49 is the one ... was seeded with`, gate PASS +17,
   published 17:02, day 6,844 s. Way back: `ENGINE-GUARD-OFF` in `.scratch/planet-cut/` (its text the reason), or
