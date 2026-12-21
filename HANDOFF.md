@@ -56,7 +56,11 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   **The first whole shadow day ran 12-18 with equal results (as of 12-19 16:45):** 404 compared, none differ but three in how
   the places are numbered only. Rust 6,823 s, Python 6,780: no faster yet; memory outside the engines 20.5 GiB against
   29.0. Rust loses in the engine files (207 s against 19: merge main, then `engfiles.rs` follows the inline form), member
-  ways (338 / 131) and tier 1's rewrite (310 / 147). The task is deleted; a new date needs the owner's word.
+  ways (338 / 131) and tier 1's rewrite (310 / 147). The task is deleted.
+  **Now (as of 12-21 00:20; owner, 12-21: "do all of that please"):** an agent of the session "World monthly backfill plan"
+  merges main into `rust-world-day` and works on those three steps, in that worktree only; then the next whole shadow day,
+  planned for **12-24 11:26** (12-26 the spare), set up on 12-23 evening. If that session is gone: read the branch's log and
+  its `journal/2026-12-21-the-rust-ports-slow-steps.md`.
   When `rust-world-day` merges a main that has the v65.1 repin: `cover.rs` `container_kind` follows 2d21dd314 (topic §8, end).
   Order: 1. a whole shadow day (done 12-18); 2. the main loop (`notes_table` and `open_keys`
   done 12-16, the rehearsal day equal in 6,947 files); 3. whole shadow days
