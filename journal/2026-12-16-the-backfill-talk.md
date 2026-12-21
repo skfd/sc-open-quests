@@ -123,3 +123,13 @@ agree on A". `osm_extracts.py stream planet-history [--date YYMMDD] [--info]`: a
   with a Range request: equal to one plain request. The newest dump, 261214: 166,278,180,203 bytes; at Berlin's 71.3%
   about 119 GB trimmed.
 - Not tried: a whole planet's worth. Its speed is not known, and a killed stream or a wrong MD5 starts over.
+
+## 12-21, about 01:00: the paired tier 2 lacked the empty-read fix
+
+Found by the agent on the Rust port, before step 6 turned it on: `rect_rows_paired` (written 12-03) never got the fix of
+12-07 (65bbdea64), so a group whose read finds no tile would have stopped the day. Step 5's proof could not see it: it
+launched the engines one at a time, and none of 12-20's 127 groups was empty. The log shows one day with such a read, 12-07.
+
+Fixed on `t2-paired-empty` (0f1f89ec8): the empty side has no engine and no rows, the other runs as a lone engine. Two new
+tests fail on the code before it; the suite passes (591, without `test_qos`). With the installed engine on generation 49,
+three small groups (empty at both dates, at neither, at the first only): the two phases and the pair give the same rows.

@@ -99,6 +99,8 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   `git revert -m 1 210c40c43`. Proof: `.scratch/speed/paired-1220/`.
   **Next (owner, 12-20 19:20): step 6, `SCOQ_T2_PAIRED` on by default, 12-21; the month driver's merge 12-22**, each after a
   passing gate. The task sets no environment variables, so step 6 changes the default in `world_day.py` (way back: revert).
+  **Step 6 only together with branch `t2-paired-empty` (0f1f89ec8, worktree `../sc-open-quests-empty`; as of 12-21 01:00):**
+  without it a tier 2 group whose read finds no tile (12-07's f71) stops a paired day. Whole suite passed on it (591; `test_qos` not run).
   Reminders set in the session "World monthly backfill plan" only.
 - **Speed step 4, the engine guard, installed 12-19 18:25, checked on 12-20's day: passed (as of 12-20 18:25).** Merge
   c931bfa7b; the log said `engine guard: the installed engine aa231f22fb49 is the one ... was seeded with`, gate PASS +17,
