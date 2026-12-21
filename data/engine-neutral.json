@@ -1,0 +1,13 @@
+{
+ "about": "Engine changes declared count-neutral (tools/stream/engine_guard.py; OPERATING.md section 5). Each entry: two engine identities that give the same counts, who says so, and the proof. The world loop takes a day on an engine joined to the world's seed engine by these lines.",
+ "neutral": [
+  {
+   "from": "aa231f22fb4935c1d932ffc905a2b8808feb6952130152c2066828d3d3387e5e",
+   "to": "8f45cf9e70b4b83623f8f2f90af7bf160e2a4c781f15693e87f206b6bfe1fca6",
+   "at": "2026-12-20T19:12:51",
+   "by": "session World monthly backfill plan (speed step 5)",
+   "why": "speed-t2-paired (9e495b869, merged as 210c40c43): the engine takes a job list (jobs --file); SCOQ_T2_PAIRED stays off, so the day launches it as before",
+   "proof": "2026-12-20, .scratch/speed/paired-1220: the installed engine aa231f22fb4935c1d932ffc905a2b8808feb6952130152c2066828d3d3387e5e against this build 8f45cf9e70b4b83623f8f2f90af7bf160e2a4c781f15693e87f206b6bfe1fca6. (1) engineproof.py, every tier 2 group of 12-20 (generation 49, inline form): 127 of 127, 54,949,477 rows with their place sets and the snapshots equal. (2) cmp.py on the rehearsal day .scratch/r1/eu 2026-11-10 through each tree's launchers: tier 2 f13 f12 f15, jobs --file two jobs on f12, tier 1 f13 f0 f6 (and f13 without the parts cache), notes f0 f13: all equal. Tests: engine 124 (4 skipped), pytest 336 (3 skipped)."
+  }
+ ]
+}
