@@ -84,14 +84,20 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   the Berlin count from a trimmed file), `world-months-site` (the site's months). Heavy work only until 12-17 11:15, then
   again after the publish; 170 GiB free left for the shadow day. If restarted: read the branches' logs; the design is
   [design/topics/the-worlds-monthly-backfill.md](design/topics/the-worlds-monthly-backfill.md).
-- **Speed step 4, the engine guard, installed 12-19 18:25; first day 12-20 (as of 12-19 18:30).** Merge c931bfa7b, no
-  engine rebuild; `adopt` recorded the installed engine (`aa231f22fb49`), `status` says `same`. That engine is the seed's
-  plus the inline boxes of 12-17 (proven equal), and the record says so. **Check on 12-20's day:** the line `engine guard:
-  the installed engine aa231f22fb49 is the one ... was seeded with`, gate PASS. Way back: `ENGINE-GUARD-OFF` in
-  `.scratch/planet-cut/` (its text the reason), or `git revert -m 1 c931bfa7b`. From now on every installed engine change,
-  a way back too, needs its `engine_guard.py neutral` line in the same HOLD (OPERATING.md section 5).
-  **Next: step 5 (`speed-t2-paired`) 12-20 after the publish**, its proof run again against the 12-17 engine first; a
-  reminder is set in the session "World monthly backfill plan" only, so if that session is gone, do it by Next 10.
+- **Speed step 5, the engine with job lists, installed 12-20 19:12; first day 12-21 (as of 12-20 19:15).** Merge
+  210c40c43, `installDist`, the engine `8f45cf9e70b4` declared count-neutral with the seed's (f3055dd16,
+  `data/engine-neutral.json`); `status` says `neutral`. `SCOQ_T2_PAIRED` stays off, so the day launches it as before.
+  Proven against the installed 12-17 engine: all 127 tier 2 groups of 12-20 (54,949,477 rows, the snapshots) equal,
+  and the rehearsal day's tier 1, tier 2, job-list and note checks; engine tests 124, pytest 336.
+  **Check on 12-21's day:** `engine guard: the installed engine 8f45cf9e70b4 is declared count-neutral ...`, gate
+  PASS, `finish: tier 2 engine` near 12-20's 1,702 s. Way back: copy `.scratch/engine-back/before-paired-1220` over
+  `engine/build/install/sc-open-quests-engine` (its engine `aa231f22fb49` is the seed's: no declaration needed) and
+  `git revert -m 1 210c40c43`. Proof: `.scratch/speed/paired-1220/`.
+- **Speed step 4, the engine guard, installed 12-19 18:25, checked on 12-20's day: passed (as of 12-20 18:25).** Merge
+  c931bfa7b; the log said `engine guard: the installed engine aa231f22fb49 is the one ... was seeded with`, gate PASS +17,
+  published 17:02, day 6,844 s. Way back: `ENGINE-GUARD-OFF` in `.scratch/planet-cut/` (its text the reason), or
+  `git revert -m 1 c931bfa7b`. Every installed engine change, a way back too, needs its `engine_guard.py neutral` line
+  in the same HOLD (OPERATING.md section 5).
 - **Speed step 3 installed 12-18 18:27, checked on 12-19's day: passed (as of 12-19 18:30).** Gate PASS +18, published
   17:05, day 7,035 s; tier 2 reads 942 s against 12-18's 2,548, tier 2 engine 1,794 against 695 (reads and
   engines overlap: together 2,736 against 3,243). Way back: `TILESTORE_READ_INDEX=load`, `TILESTORE_READ_PAYLOADS=serial`, or
@@ -216,7 +222,7 @@ every quest, never an easier subset (DESIGN.md, "Don't").
     (148 s new, 143 old, summed), the day's disk low point (zlib1 files are about 7% larger until each engine runs).
     Step (3) is scheduled for 12-06 18:45 in that session.
     **Step 2 checked on 12-07's day: passed** (all reads zlib1; secondsWrite 62 / 50 s against zlib6's 148 / 143).
-    **Steps 3 (12-18) and 4 (12-19) are installed (Now).** Left: 5 and 6.
+    **Steps 3 (12-18), 4 (12-19) and 5 (12-20) are installed (Now).** Left: 6.
     (5) the engine of `speed-t2-paired` (9e495b869, `jobs --file`): `installDist`, declared count-neutral
     through the guard in the same HOLD, the switch off. Proven 12-03: the merged tree's engine (id
     `c14b37841200`) gives the installed engine's rows, 11 of 11 (`.scratch/speed/merged-engine/`); if `engine/`

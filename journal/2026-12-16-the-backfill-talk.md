@@ -83,3 +83,25 @@ does not read stdin) and lifted its HOLD; the second, HOLD 18:25:11 to 18:25:32,
 (`aa231f22fb49`). The engine before it is `20803c52f7cb`: going back to it now needs a `neutral` line. `world.json` is otherwise
 unchanged; its copy from before is `.scratch/speed/guard-1219/world-before-adopt.json`. The guard refuses with a log line and no
 STOPPED, as built; the question to the owner stays open.
+
+## 12-20, 18:23 to 19:15: step 4 checked, speed step 5 (the engine with job lists) installed
+
+12-20's day: `engine guard: the installed engine aa231f22fb49 is the one world-2026-11-18.0 was seeded with` at 14:45,
+gate PASS (+17; 21 of 32 cities equal), 6,844 s, published 17:02, 0 mismatches. Tier 2 reads 1,092 s, engine 1,702.
+
+Step 5: main merged into `speed-t2-paired` with no conflict (553f2c8f0); its engine `8f45cf9e70b4` built in the worktree. Tests:
+engine 124 (4 skipped, data-bound), pytest over the touched and launcher files 336 (3 skipped). The 12-03 proof had
+compared an engine two changes old (`20803c52f7cb`, before the inline boxes), so it was run again against the installed
+one (`aa231f22fb49`), both ways it can reach the day:
+
+- `cmp.py` (12-03's script, the new tree swapped in) on the rehearsal day `.scratch/r1/eu` 2026-11-10, each tree through
+  its own launchers: tier 2 f13, f12, f15; `jobs --file` with two jobs on f12 against two lone counts; tier 1 f13, f0,
+  f6 and f13 without the parts cache; notes f0, f13. All equal (rows with their place sets, side files, quests.json,
+  snapshots but for their seconds). 5.6 min. No parts cache this time on either side (12-03's is gone).
+- `engineproof.py` (a copy of `inlineproof.py` with both sides on the inline form): every tier 2 group of 12-20,
+  generation 49, the installed engine against the new one on the same map data. **127 of 127 equal, 54,949,477 rows**,
+  snapshots equal; engines 4,342 against 4,398 s summed, peak heap 7,185 against 7,321 MB. 18:31 to 19:11.
+
+Install, HOLD 19:12:15 to 19:12:52 (`install.sh` there, with its own way back on any failure): the install saved to
+`.scratch/engine-back/before-paired-1220` (its id checked), merge 210c40c43, `installDist` in main gave the proven id,
+`neutral` declared and committed (f3055dd16), `status` said `neutral`. `SCOQ_T2_PAIRED` is unset: step 6 turns it on.
