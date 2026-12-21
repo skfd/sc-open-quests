@@ -123,3 +123,29 @@ agree on A". `osm_extracts.py stream planet-history [--date YYMMDD] [--info]`: a
   with a Range request: equal to one plain request. The newest dump, 261214: 166,278,180,203 bytes; at Berlin's 71.3%
   about 119 GB trimmed.
 - Not tried: a whole planet's worth. Its speed is not known, and a killed stream or a wrong MD5 starts over.
+
+## 12-21, about 01:00: the paired tier 2 lacked the empty-read fix
+
+Found by the agent on the Rust port, before step 6 turned it on: `rect_rows_paired` (written 12-03) never got the fix of
+12-07 (65bbdea64), so a group whose read finds no tile would have stopped the day. Step 5's proof could not see it: it
+launched the engines one at a time, and none of 12-20's 127 groups was empty. The log shows one day with such a read, 12-07.
+
+Fixed on `t2-paired-empty` (0f1f89ec8): the empty side has no engine and no rows, the other runs as a lone engine. Two new
+tests fail on the code before it; the suite passes (591, without `test_qos`). With the installed engine on generation 49,
+three small groups (empty at both dates, at neither, at the first only): the two phases and the pair give the same rows.
+
+## 12-21 04:10: the Rust port's slow steps reported and checked
+
+The agent's report is `journal/2026-12-21-the-rust-ports-slow-steps.md` on `rust-world-day`. Checked here: `cargo test` 26
+passed; main's `tilestore ways` against the branch's on 179,264 ways of generation 49 picked at random (631 of them absent):
+six arrays equal byte for byte, 5.8 s for the branch, run first, 15.1 for main, run second. 98ca0b086 alone applies clean to
+main (`git merge-tree`), and `t2-paired-empty` merges clean into the branch. Not repeated here: the whole pytest suite (654
+passed, the agent's run), the engine files and the rewrite's timings. Putting 98ca0b086 on main is asked of the owner.
+
+## 12-21 13:50: the faster way lookup goes on the live loop on 12-23
+
+Owner, 12-21: "yes install". 98ca0b086 picked alone onto main as `ways-side-by-side`. Tests on it: `cargo test` 17, pytest 604
+passed and 1 skipped (`test_qos` included, run alone). Main's build against the branch's on generation 49, the changed
+relations of diff 5211 (15,078) with all their 1,160,907 member ways, called as the day calls it (`--rels`): six arrays equal,
+and equal with `TILESTORE_WAYS_RELS_ONLY=1`. The branch 26 s, run first; main 50 s, run second on a warm cache. Peak memory 5.9
+GiB against 3.8 (the agent's 5.0 was on a smaller list).

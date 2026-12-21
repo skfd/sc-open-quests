@@ -55,12 +55,18 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   against 29.0.
   **The first whole shadow day ran 12-18 with equal results (as of 12-19 16:45):** 404 compared, none differ but three in how
   the places are numbered only. Rust 6,823 s, Python 6,780: no faster yet; memory outside the engines 20.5 GiB against
-  29.0. Rust loses in the engine files (207 s against 19: merge main, then `engfiles.rs` follows the inline form), member
-  ways (338 / 131) and tier 1's rewrite (310 / 147). The task is deleted.
-  **Now (as of 12-21 00:20; owner, 12-21: "do all of that please"):** an agent of the session "World monthly backfill plan"
-  merges main into `rust-world-day` and works on those three steps, in that worktree only; then the next whole shadow day,
-  planned for **12-24 11:26** (12-26 the spare), set up on 12-23 evening. If that session is gone: read the branch's log and
-  its `journal/2026-12-21-the-rust-ports-slow-steps.md`.
+  29.0. The task is deleted.
+  **The slow steps (as of 12-21 04:10; owner, 12-21: "do all of that please"):** `rust-world-day` (fadd1269c, not pushed)
+  has main as of 12-21 00:13. Engine files: about 4 s against Python's 12 (the shadow's 207 s were Python's, put in by
+  `shadowday.py`). Member ways: 23 s against 122-128, equal arrays. Tier 1's rewrite: about twice Python's speed on copies;
+  the shadow's 310 s did not come back, **cause open**; `tilestore rows` now logs finding and writing apart. No shadow day has
+  run with any of this. Story: `journal/2026-12-21-the-rust-ports-slow-steps.md` on that branch.
+  **Next: the whole shadow day, 12-24 11:26** (12-26 the spare), set up on 12-23 evening, after merging main again: without
+  `t2-paired-empty` a paired shadow stops on an empty read.
+  **Way lookup on main's live loop: install 12-23 evening (owner, 12-21: "yes install"), before the shadow day is set up.**
+  Ready on branch `ways-side-by-side`, worktree `../sc-open-quests-ways` (98ca0b086 alone; as of 12-21 13:50): 604 pytest
+  and 17 Rust tests pass, arrays equal on diff 5211's 1,160,907 member ways; peak memory of the step 5.9 GiB against 3.8.
+  Install: HOLD, keep the old exe, merge, `cargo build --release` in `tilestore/`, lift HOLD. No `neutral` line (not the engine).
   When `rust-world-day` merges a main that has the v65.1 repin: `cover.rs` `container_kind` follows 2d21dd314 (topic §8, end).
   Order: 1. a whole shadow day (done 12-18); 2. the main loop (`notes_table` and `open_keys`
   done 12-16, the rehearsal day equal in 6,947 files); 3. whole shadow days
@@ -99,6 +105,8 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   `git revert -m 1 210c40c43`. Proof: `.scratch/speed/paired-1220/`.
   **Next (owner, 12-20 19:20): step 6, `SCOQ_T2_PAIRED` on by default, 12-21; the month driver's merge 12-22**, each after a
   passing gate. The task sets no environment variables, so step 6 changes the default in `world_day.py` (way back: revert).
+  **Step 6 only together with branch `t2-paired-empty` (0f1f89ec8, worktree `../sc-open-quests-empty`; as of 12-21 01:00):**
+  without it a tier 2 group whose read finds no tile (12-07's f71) stops a paired day. Whole suite passed on it (591; `test_qos` not run).
   Reminders set in the session "World monthly backfill plan" only.
 - **Speed step 4, the engine guard, installed 12-19 18:25, checked on 12-20's day: passed (as of 12-20 18:25).** Merge
   c931bfa7b; the log said `engine guard: the installed engine aa231f22fb49 is the one ... was seeded with`, gate PASS +17,
