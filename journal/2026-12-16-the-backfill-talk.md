@@ -105,3 +105,6 @@ one (`aa231f22fb49`), both ways it can reach the day:
 Install, HOLD 19:12:15 to 19:12:52 (`install.sh` there, with its own way back on any failure): the install saved to
 `.scratch/engine-back/before-paired-1220` (its id checked), merge 210c40c43, `installDist` in main gave the proven id,
 `neutral` declared and committed (f3055dd16), `status` said `neutral`. `SCOQ_T2_PAIRED` is unset: step 6 turns it on.
+
+Owner, 12-20 19:20, asked which evenings for the last two installs before the 01-01 switch: "12-21 step 6, 12-22 months
+(Recommended)". Step 6 changes `T2_PAIRED`'s default in `world_day.py`, since the scheduled task passes no variables.

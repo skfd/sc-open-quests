@@ -93,6 +93,9 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   PASS, `finish: tier 2 engine` near 12-20's 1,702 s. Way back: copy `.scratch/engine-back/before-paired-1220` over
   `engine/build/install/sc-open-quests-engine` (its engine `aa231f22fb49` is the seed's: no declaration needed) and
   `git revert -m 1 210c40c43`. Proof: `.scratch/speed/paired-1220/`.
+  **Next (owner, 12-20 19:20): step 6, `SCOQ_T2_PAIRED` on by default, 12-21; the month driver's merge 12-22**, each after a
+  passing gate. The task sets no environment variables, so step 6 changes the default in `world_day.py` (way back: revert).
+  Reminders set in the session "World monthly backfill plan" only.
 - **Speed step 4, the engine guard, installed 12-19 18:25, checked on 12-20's day: passed (as of 12-20 18:25).** Merge
   c931bfa7b; the log said `engine guard: the installed engine aa231f22fb49 is the one ... was seeded with`, gate PASS +17,
   published 17:02, day 6,844 s. Way back: `ENGINE-GUARD-OFF` in `.scratch/planet-cut/` (its text the reason), or
