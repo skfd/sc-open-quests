@@ -141,3 +141,11 @@ passed; main's `tilestore ways` against the branch's on 179,264 ways of generati
 six arrays equal byte for byte, 5.8 s for the branch, run first, 15.1 for main, run second. 98ca0b086 alone applies clean to
 main (`git merge-tree`), and `t2-paired-empty` merges clean into the branch. Not repeated here: the whole pytest suite (654
 passed, the agent's run), the engine files and the rewrite's timings. Putting 98ca0b086 on main is asked of the owner.
+
+## 12-21 13:50: the faster way lookup goes on the live loop on 12-23
+
+Owner, 12-21: "yes install". 98ca0b086 picked alone onto main as `ways-side-by-side`. Tests on it: `cargo test` 17, pytest 604
+passed and 1 skipped (`test_qos` included, run alone). Main's build against the branch's on generation 49, the changed
+relations of diff 5211 (15,078) with all their 1,160,907 member ways, called as the day calls it (`--rels`): six arrays equal,
+and equal with `TILESTORE_WAYS_RELS_ONLY=1`. The branch 26 s, run first; main 50 s, run second on a warm cache. Peak memory 5.9
+GiB against 3.8 (the agent's 5.0 was on a smaller list).

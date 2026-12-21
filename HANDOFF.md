@@ -63,8 +63,10 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   run with any of this. Story: `journal/2026-12-21-the-rust-ports-slow-steps.md` on that branch.
   **Next: the whole shadow day, 12-24 11:26** (12-26 the spare), set up on 12-23 evening, after merging main again: without
   `t2-paired-empty` a paired shadow stops on an empty read.
-  **Owner's to decide: 98ca0b086 (member ways) on main's live loop,** about 170 s a day by these runs; it applies alone and
-  clean (`npy.rs`, `ways.rs`); peak memory of that step 3.4 -> 5.0 GiB. Free evening: 12-23. Not begun.
+  **Way lookup on main's live loop: install 12-23 evening (owner, 12-21: "yes install"), before the shadow day is set up.**
+  Ready on branch `ways-side-by-side`, worktree `../sc-open-quests-ways` (98ca0b086 alone; as of 12-21 13:50): 604 pytest
+  and 17 Rust tests pass, arrays equal on diff 5211's 1,160,907 member ways; peak memory of the step 5.9 GiB against 3.8.
+  Install: HOLD, keep the old exe, merge, `cargo build --release` in `tilestore/`, lift HOLD. No `neutral` line (not the engine).
   When `rust-world-day` merges a main that has the v65.1 repin: `cover.rs` `container_kind` follows 2d21dd314 (topic §8, end).
   Order: 1. a whole shadow day (done 12-18); 2. the main loop (`notes_table` and `open_keys`
   done 12-16, the rehearsal day equal in 6,947 files); 3. whole shadow days
