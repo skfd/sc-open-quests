@@ -3,9 +3,9 @@ import java.security.MessageDigest
 
 plugins {
     // keep in step with the pinned StreetComplete tag (v64.1 uses Kotlin 2.4.20)
-    kotlin("jvm") version "2.4.20"
+    kotlin("jvm") version "2.5.0"
     // only so that the vendored @Serializable annotations compile unchanged
-    kotlin("plugin.serialization") version "2.4.20"
+    kotlin("plugin.serialization") version "2.5.0"
     application
 }
 
@@ -30,7 +30,7 @@ dependencies {
     implementation("org.jetbrains.kotlinx:atomicfu:0.33.0") // the lock in MapDataXt.kt (v64.1), same version as SC
 
     testImplementation(kotlin("test"))
-    testImplementation("org.junit.jupiter:junit-jupiter:5.12.2")
+    testImplementation("org.junit.jupiter:junit-jupiter:6.1.3")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
