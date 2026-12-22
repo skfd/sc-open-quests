@@ -90,22 +90,19 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 
 - **The backfill's parts are being built (as of 12-18 18:40: the PC's failed hibernation on 12-17 stopped the agents, resumed 18:35 with heavy work until 12-19 14:00; first written 12-16 22:45; owner, 22:31: "work autonomously to do all those").** Three
   agents of the session "World monthly backfill plan", each on its own branch, none merged: `sc-v65.1` (the repin; stays
-  on its branch until the 01-01 gap, since a new quests file on main stops the loop), `world-months` (the driver, with
-  the Berlin count from a trimmed file), `world-months-site` (the site's months). Heavy work only until 12-17 11:15, then
+  on its branch until the 01-01 gap, since a new quests file on main stops the loop), `world-months` (the driver; merged
+  12-22), `world-months-site` (the site's months). Heavy work only until 12-17 11:15, then
   again after the publish; 170 GiB free left for the shadow day. If restarted: read the branches' logs; the design is
   [design/topics/the-worlds-monthly-backfill.md](design/topics/the-worlds-monthly-backfill.md).
-- **Speed step 6, the paired tier 2 on by default, installed 12-21 18:45; first day 12-22 (as of 12-21 18:50).** Merge
-  0aa8e7df1: the empty-read fix (0f1f89ec8) and the default (fc234967b: unset `SCOQ_T2_PAIRED` means paired, `=0` the two
-  phases). 604 tests passed, 3 skipped, `test_qos` alone 13. Way back: `git revert fc234967b` (keeps the fix).
-  **Check on 12-22's day:** gate PASS; tier 2's engine CPU seconds against 12-21's 49,006 (254 launches, 19,519 MB of map
-  data; 12-20: 48,209 on 18,621 MB) and per MB; `finish: tier 2 reads` + `finish: tier 2 engine` against 12-21's 817 + 2,354
-  (2,354 was long from memory waits, 2,991 s summed, on a large day: 4.3 M changed nodes; engine seconds per MB 0.557,
-  inside the two weeks' 0.48-0.65); the disk's low point, since a pair's two map files stand at once (216 GiB free 12-21 18:24).
-- **Speed step 5, the engine with job lists (installed 12-20 19:12), passed on 12-21's day (as of 12-21 18:30).** Merge
-  210c40c43, engine `8f45cf9e70b4` declared count-neutral (f3055dd16); the guard's line, gate PASS +22, published 17:08.
-  Way back, with step 6 reverted first: copy `.scratch/engine-back/before-paired-1220` over
-  `engine/build/install/sc-open-quests-engine` and `git revert -m 1 210c40c43`.
-  **Next: the month driver's merge 12-22 ~18:23 (owner, 12-20 19:20)** after a passing gate (branch `world-months`).
+- **Speed step 6, the paired tier 2 on by default (installed 12-21 18:45), passed on 12-22's day (as of 12-22 18:40).**
+  Merge 0aa8e7df1: the empty-read fix (0f1f89ec8) and the default (fc234967b: unset `SCOQ_T2_PAIRED` means paired, `=0` the
+  two phases). Way back: `git revert fc234967b` (keeps the fix). 12-22: gate PASS +16, published 17:28; tier 2's engines
+  40,416 CPU s on 22,691 MB, 1.78 s/MB against 12-21's 2.51 (-29%); reads + engine 1,170 + 1,529 = 2,699 s against
+  817 + 2,354. The day took 8,429 s for the store's big compaction (1,283 s, three packs into one of 74 GB, as 12-16's
+  1,544). Free disk is not logged within the day; 234 GiB at its end.
+- **Speed step 5, the engine with job lists (installed 12-20 19:12), passed on 12-21's day.** Engine `8f45cf9e70b4`
+  declared count-neutral (f3055dd16). Way back, with step 6 reverted first: copy `.scratch/engine-back/before-paired-1220`
+  over `engine/build/install/sc-open-quests-engine` and `git revert -m 1 210c40c43`.
 - **Speed step 4, the engine guard, installed 12-19 18:25, checked on 12-20's day: passed (as of 12-20 18:25).** Merge
   c931bfa7b; the log said `engine guard: the installed engine aa231f22fb49 is the one ... was seeded with`, gate PASS +17,
   published 17:02, day 6,844 s. Way back: `ENGINE-GUARD-OFF` in `.scratch/planet-cut/` (its text the reason), or
@@ -128,13 +125,12 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   Upstream bug confirmed (12-18 23:30; SC PR 7412): `hasAnySupportedBicycleServices()` reads bare `pump`/`tools`/...
   keys, so every repair station is asked. The owner's comment is public on that PR (12-18 23:38); no answer yet (as of 12-19
   04:00), an issue is the fallback. We keep counting as the app does. [journal/2026-12-18-repair-station-bug-upstream.md](journal/2026-12-18-repair-station-bug-upstream.md)
-- **The month driver is built and proven on Berlin (as of 12-18 19:00).** Branch `world-months` (91ceae42e, main merged
-  in, worktree `../sc-open-quests-months`, 28 tests, whole suite 582 passed): trim, cut, run, sum, check; at 2017-01,
-  2020-01, 2026-09 no number differs from the old order, the check passes. Not merged: it changes `world_cells.py` and
-  `place_counts.py`, which the loop and the switch use, so it takes an evening of its own, after step 5 and before 01-01.
-  Planet estimate: trim 1-2 h, cut 2.5-10 h with **about 250 GB at the end of stage 1** (osmium about 36 GB at 8
-  outputs; `WORLD_CELLS_MAX_OUTPUTS=6` if tight), then about 125 GB; 118 months in 9-18 days of gap.
-  `journal/2026-12-17-the-month-driver.md` on the branch.
+- **The month driver is merged (8c0e181dc, 12-22 18:35, owner 12-20); nothing runs its `init` before 01-01.**
+  `tools/world_months.py`: trim, cut, run, sum, check; on Berlin at 2017-01, 2020-01, 2026-09 no number differs from the
+  old order. Tests: 621 passed on main, 1 skipped; its own 28. Its changes to `world_cells.py` and `place_counts.py` are
+  new options, the defaults as before. Planet estimate: trim 1-2 h, cut 2.5-10 h with **about 250 GB at the end of stage
+  1** (`WORLD_CELLS_MAX_OUTPUTS=6` if tight), then about 125 GB; 118 months in 9-18 days of gap.
+  `journal/2026-12-17-the-month-driver.md`; the Berlin proof's files in `.scratch/months-proof-berlin/`.
   **The history comes as a stream from osm-extracts (owner, 12-21: "ok agree on A"; built 2895aff there, as of 12-21 00:30):**
   ask first, `python osm_extracts.py stream planet-history --info` (yymmdd, bytes, md5), then in **bash**
   `python <osm-extracts>/osm_extracts.py stream planet-history --date YYMMDD | python tools/world_months.py trim

@@ -158,3 +158,15 @@ tier 2 engine` 2,354 s against 12-20's 1,702. Not the engine: its seconds per MB
 on a day with 4.3 M changed nodes against 2.4 M. Installed: main merged into `t2-paired-empty`, the default turned (fc234967b),
 the suite in four parts 604 passed and 3 skipped, `test_qos` alone 13 passed; HOLD, merge 0aa8e7df1, `T2_PAIRED` reads True,
 `engine_guard.py status` neutral, HOLD lifted.
+
+## 12-22 18:40: step 6's first day passed; the month driver merged
+
+12-22, the first paired day: no group stopped it; gate PASS +16, published 17:28. Tier 2's engines: 40,416 CPU s on 22,691 MB
+(11,338 at D-1, 11,353 at D), 1.78 s/MB; 12-21 49,006 on 19,519, 2.51 s/MB; 12-20 2.59. `finish: tier 2 reads` 1,170 s and
+`engine` 1,529 s (12-21: 817 and 2,354); memory waits 1,009 s summed over 128 launches. The day was 8,429 s: compaction took
+1,283 s (the log's watch: 49 times its median), merging packs 45, 48 and 49 into pack-0051 (74 GB), as 12-16 (1,544 s) and
+12-03 (845 s). The day's lowest free disk is not logged; 234 GiB at its end, 216 the evening before.
+
+Then `world-months`: main merged in; its changes to `world_cells.py` and `place_counts.py` read, new options with the old
+defaults; the suite in four parts 619 passed, 3 skipped, `test_world_months` 28, `test_qos` 13. HOLD, merge 8c0e181dc, on
+main 621 passed, 1 skipped, `test_qos` 13; HOLD lifted. The worktree's Berlin proof files kept in `.scratch/months-proof-berlin/`.
