@@ -67,3 +67,94 @@ installed tilestore (def6ed85...), both with `--blobs zlib1` as the day passes i
 The 12-03 proof's planet groups had been deleted with `rectgroups`, hence new boxes. Warm, mean seconds a read over the
 14 planet files: 1.14 installed, 0.32 new, nearly all of it the mapped index. Small boxes and a warm cache: what a day
 saves needs a day on it.
+
+## 12-19, 18:23 to 18:30: speed step 3 checked, step 4 (the engine guard) installed
+
+12-19's day: gate PASS (+18; 20 of 32 cities equal, worst 0.00177%), 7,035 s, published 17:05, 0 mismatches. Step 3's
+measure, `finish: tier 2 reads`: 942 s, 12-18 2,548 s. `finish: tier 2 engine` went the other way, 1,794 s against 695:
+the loop books the wait to whichever it waits for, so the pair is the fair figure: 2,736 s against 3,243.
+
+Step 4: main merged into `engine-guard` (debfca471; one conflict, rules L30/L31 in the Rust loop's topic, both kept);
+147 tests of the touched files passed on the branch and again on main. A first try at 18:24 merged nothing (`git merge -F -`
+does not read stdin) and lifted its HOLD; the second, HOLD 18:25:11 to 18:25:32, merged as c931bfa7b. No engine rebuild.
+
+`adopt` is meant for the engine the world was seeded with. The installed one is not literally that: since the seed
+(12-01) `engine-inline-boxes` went in on 12-17, proven equal in counts. The record's `why` says this; `status` says `same`
+(`aa231f22fb49`). The engine before it is `20803c52f7cb`: going back to it now needs a `neutral` line. `world.json` is otherwise
+unchanged; its copy from before is `.scratch/speed/guard-1219/world-before-adopt.json`. The guard refuses with a log line and no
+STOPPED, as built; the question to the owner stays open.
+
+## 12-20, 18:23 to 19:15: step 4 checked, speed step 5 (the engine with job lists) installed
+
+12-20's day: `engine guard: the installed engine aa231f22fb49 is the one world-2026-11-18.0 was seeded with` at 14:45,
+gate PASS (+17; 21 of 32 cities equal), 6,844 s, published 17:02, 0 mismatches. Tier 2 reads 1,092 s, engine 1,702.
+
+Step 5: main merged into `speed-t2-paired` with no conflict (553f2c8f0); its engine `8f45cf9e70b4` built in the worktree. Tests:
+engine 124 (4 skipped, data-bound), pytest over the touched and launcher files 336 (3 skipped). The 12-03 proof had
+compared an engine two changes old (`20803c52f7cb`, before the inline boxes), so it was run again against the installed
+one (`aa231f22fb49`), both ways it can reach the day:
+
+- `cmp.py` (12-03's script, the new tree swapped in) on the rehearsal day `.scratch/r1/eu` 2026-11-10, each tree through
+  its own launchers: tier 2 f13, f12, f15; `jobs --file` with two jobs on f12 against two lone counts; tier 1 f13, f0,
+  f6 and f13 without the parts cache; notes f0, f13. All equal (rows with their place sets, side files, quests.json,
+  snapshots but for their seconds). 5.6 min. No parts cache this time on either side (12-03's is gone).
+- `engineproof.py` (a copy of `inlineproof.py` with both sides on the inline form): every tier 2 group of 12-20,
+  generation 49, the installed engine against the new one on the same map data. **127 of 127 equal, 54,949,477 rows**,
+  snapshots equal; engines 4,342 against 4,398 s summed, peak heap 7,185 against 7,321 MB. 18:31 to 19:11.
+
+Install, HOLD 19:12:15 to 19:12:52 (`install.sh` there, with its own way back on any failure): the install saved to
+`.scratch/engine-back/before-paired-1220` (its id checked), merge 210c40c43, `installDist` in main gave the proven id,
+`neutral` declared and committed (f3055dd16), `status` said `neutral`. `SCOQ_T2_PAIRED` is unset: step 6 turns it on.
+
+Owner, 12-20 19:20, asked which evenings for the last two installs before the 01-01 switch: "12-21 step 6, 12-22 months
+(Recommended)". Step 6 changes `T2_PAIRED`'s default in `world_day.py`, since the scheduled task passes no variables.
+
+## 12-21, 00:25 to 00:30: the planet history as a stream (osm-extracts 2895aff)
+
+Owner, asked who downloads the history in January, with A = osm-extracts gets a streaming fetch, B = a one-off here: "ok
+agree on A". `osm_extracts.py stream planet-history [--date YYMMDD] [--info]`: a weekly dump to stdout, nothing on disk.
+
+- **Berlin's history (413,350,646 bytes) through a local server that ends every connection after 90 MB,** piped into
+  `world_months.trim` (branch `world-months`; its `trim` called directly, on a folder without `init`): four connections
+  lost, the trimmed file byte-equal to the one from the file on disk (294,561,668 bytes, sha256 ba9628d9...).
+- **A server gone for good after 270 MB:** the stream exits 1, `trim` says "not the whole file" and exits 1; only a
+  `.part` is left.
+- **The real server** (planet-full-history on S3): the first 25 MB, the connection cut by the test after 10 MB, resumed
+  with a Range request: equal to one plain request. The newest dump, 261214: 166,278,180,203 bytes; at Berlin's 71.3%
+  about 119 GB trimmed.
+- Not tried: a whole planet's worth. Its speed is not known, and a killed stream or a wrong MD5 starts over.
+
+## 12-21, about 01:00: the paired tier 2 lacked the empty-read fix
+
+Found by the agent on the Rust port, before step 6 turned it on: `rect_rows_paired` (written 12-03) never got the fix of
+12-07 (65bbdea64), so a group whose read finds no tile would have stopped the day. Step 5's proof could not see it: it
+launched the engines one at a time, and none of 12-20's 127 groups was empty. The log shows one day with such a read, 12-07.
+
+Fixed on `t2-paired-empty` (0f1f89ec8): the empty side has no engine and no rows, the other runs as a lone engine. Two new
+tests fail on the code before it; the suite passes (591, without `test_qos`). With the installed engine on generation 49,
+three small groups (empty at both dates, at neither, at the first only): the two phases and the pair give the same rows.
+
+## 12-21 04:10: the Rust port's slow steps reported and checked
+
+The agent's report is `journal/2026-12-21-the-rust-ports-slow-steps.md` on `rust-world-day`. Checked here: `cargo test` 26
+passed; main's `tilestore ways` against the branch's on 179,264 ways of generation 49 picked at random (631 of them absent):
+six arrays equal byte for byte, 5.8 s for the branch, run first, 15.1 for main, run second. 98ca0b086 alone applies clean to
+main (`git merge-tree`), and `t2-paired-empty` merges clean into the branch. Not repeated here: the whole pytest suite (654
+passed, the agent's run), the engine files and the rewrite's timings. Putting 98ca0b086 on main is asked of the owner.
+
+## 12-21 13:50: the faster way lookup goes on the live loop on 12-23
+
+Owner, 12-21: "yes install". 98ca0b086 picked alone onto main as `ways-side-by-side`. Tests on it: `cargo test` 17, pytest 604
+passed and 1 skipped (`test_qos` included, run alone). Main's build against the branch's on generation 49, the changed
+relations of diff 5211 (15,078) with all their 1,160,907 member ways, called as the day calls it (`--rels`): six arrays equal,
+and equal with `TILESTORE_WAYS_RELS_ONLY=1`. The branch 26 s, run first; main 50 s, run second on a warm cache. Peak memory 5.9
+GiB against 3.8 (the agent's 5.0 was on a smaller list).
+
+## 12-21 18:45: speed step 6 installed, the paired tier 2 by default
+
+12-21's day, step 5's first: the guard's `declared count-neutral` line, gate PASS +22, 7,184 s, published 17:08. `finish:
+tier 2 engine` 2,354 s against 12-20's 1,702. Not the engine: its seconds per MB of map data were 0.557 (12-20 0.520, two weeks
+0.48-0.65), CPU 49,006 s against 48,209; the engines waited for memory 2,991 s summed (12-20: 43; 12-13: 3,232; 12-08: 7,386),
+on a day with 4.3 M changed nodes against 2.4 M. Installed: main merged into `t2-paired-empty`, the default turned (fc234967b),
+the suite in four parts 604 passed and 3 skipped, `test_qos` alone 13 passed; HOLD, merge 0aa8e7df1, `T2_PAIRED` reads True,
+`engine_guard.py status` neutral, HOLD lifted.

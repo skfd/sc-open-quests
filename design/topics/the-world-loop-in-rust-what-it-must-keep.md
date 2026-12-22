@@ -161,6 +161,19 @@ CUT `.scratch/planet-cut/`, DD `.scratch/planet-day/world-days/<D>/`, W the worl
   `WORLD_T2_KEEP_PBF`, `SCOQ_DAY_CACHE`, `SCOQ_ROOM_SIZED`, `SCOQ_HEAP_WAIT_MINUTES`, `SCOQ_QOS`, every `SCOQ_RUST_*`.
   Exit codes: 1 on a stop or L1's refusal; 0 when held, paused, short of memory for the gate (`MemoryBusy`), short
   of disk, with no diff or notes yet, or beside a live RUNNING.
+- L31. **The engine guard (added 2026-12-03, branch `engine-guard`):** at the start of each `one_day`, after PAUSE
+  and HOLD and before `store.json` is read, so before the resume branches too: when W`/world.json` has an `engine`
+  record and neither `SCOQ_ENGINE_GUARD=0` nor CUT/`ENGINE-GUARD-OFF` turns the guard off, the installed engine's
+  identity (`tools/stream/engine_guard.py` `identify`: the source hash packed into the engine's jar, the other jars'
+  entries, the start scripts with LF line ends) must be the record's `id` or be joined to it by the lines of
+  `data/engine-neutral.json` (either direction, through other engines). Else one log line beginning `no day taken
+  or resumed:`, never the text `STOPPED:` (L8), no marker, nothing written, exit 0, the run's publish as usual.
+  An install or a declarations file that cannot be read refuses the same way. A world with no record is not
+  checked. Once a run, after `qos.start`, a line `engine guard: ...` says what was found (the seed's engine, a
+  declared one, no record, off); it never stops a run. The loop never writes the record: the seed
+  (`overture_switch.py` steps `engine`, `engine-record`) and `engine_guard.py adopt` do, by replacing `world.json`
+  whole; a day's own write of `world.json` keeps the key. Pinned: test_engine_guard (`Loop`, `Verdict`, `Record`,
+  `Seed`).
 
 ### 7. Not copied: hazards the Rust loop would fix (proposed, owner's call; each with a test that fails on the Python first)
 
@@ -234,6 +247,13 @@ same result). The Rust loop copies these as rules now (L1-L7), not as hazards.
 6. Shadow days on a planet copy under a HOLD; then the merge, between days. **Decided (owner, 11-30): measure
    first** what a planet copy needs (read-only big files hard-linked, as `replayday.py` does) and bring the number
    before anything is copied.
+
+**A rule that moves with the v65.1 repin (as of 12-18; from the session "World monthly backfill plan").** SC v65's
+AddLevel and AddLevelThing ask in more buildings, so tier 2's recount marks more containers: `container_kind` in
+`tools/stream/world_tier2.py`, commit 2d21dd314 on `sc-v65.1` (with its test); live only with the 01-01 reseed. The Rust
+twin is `container_kind` in `tilestore/src/cover.rs` (the "mall or station" clause, about line 103). Change it in the
+first merge of main into `rust-world-day` that brings 2d21dd314, not before: until then the live day and every shadow
+day count by v64.1's rule. Port the test with it.
 
 ### 9. How the parts meet (12-16, from the Python at `rust-world-day` 656dd540b; built on `rust-world-loop`)
 

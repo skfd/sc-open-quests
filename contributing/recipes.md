@@ -133,6 +133,18 @@ its seed and recounts only what a day touches
 the other elements only at a reseed. So a change that moves any count is installed only with the monthly reseed
 (the Overture switch on the 1st); between reseeds an engine change must move no count
 ([design/topics/engine-fixes-ride-the-monthly-reseed.md](../design/topics/engine-fixes-ride-the-monthly-reseed.md)).
+The loop holds to this: the seed records its engine in the world's `world.json`, and a day is not taken on another
+engine unless the change is declared count-neutral (`tools/stream/engine_guard.py`). So an engine change ends in
+one of two ways, both in OPERATING.md §5:
+
+- **count-neutral:** prove it equal on real data, install it between days, and declare it in the same HOLD:
+  `python tools/stream/engine_guard.py neutral --by <who> --why "<what>" --proof "<data, tool, result>"`, then
+  commit `data/engine-neutral.json`. A proven build's identity (`engine_guard.py id --install <its install>`) is
+  the same as main's rebuild of the same sources, so the declaration can be written on the branch with `--to`.
+- **count-changing:** merge and `installDist` in the gap before `overture_switch.py cutover` on the 1st; the new
+  world's seed records the new engine. Nothing is declared.
+
+Every change under `engine/src/main` or to the engine's build files is a new identity, a comment too.
 
 **Needs.** No big machine to build, test and run the oracle on a small city. Installing the engine that the loop
 runs is a swap between days (OPERATING.md §5).

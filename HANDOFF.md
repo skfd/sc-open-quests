@@ -49,16 +49,26 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   Branch `rust-world-day`, worktree `../sc-open-quests-rust-day`, main merged in 12-16; sixteen steps behind
   `SCOQ_RUST_*=0`. **The main loop is begun (12-16 23:00)** in its own worktree `../sc-open-quests-rust-loop` (branch
   `rust-world-loop`, `tilestore/src/day/`): engine room, markers, launcher done; next `finish`, then `prepare`, the state
-  machine, QoS (topic §9). The shadow ended itself for disk before its results, so equal results are
-  not proven on the planet. Prepare to the end of tier 2's recount: **Rust 7,687 s, Python 7,199**; the engine files
+  machine, QoS (topic §9). 12-16's shadow ended itself for disk before its results (12-18's
+  did not, below). On 12-16, prepare to the end of tier 2's recount: **Rust 7,687 s, Python 7,199**; the engine files
   alone 2,222 against 232 (tested alone 37 s against 18, not by `engfiles`' own code; the rest not explained); the rest 5,465 against 6,967. Peak memory outside the engines 20.6 GiB
   against 29.0.
-  **A shadow day 12-18 11:26 (owner, 12-17 evening; task `kk-SCOpenQuests-rustshadow`, delete it after; as of 12-17 19:15).**
-  None ran 12-17: the PC crashed 12-16 23:03 (bugcheck 0x119, video) in its rehearsal, and the copy left behind stopped it;
-  `shadowday.py` now deletes such a copy first (97625b9e3). The live 12-17 day measured whole: peak 47.0 GiB in all,
-  38.4 outside the engines (`shadow-out/2026-12-17/live-mem.json`). 12-18 is also the new engine's first day: the
-  shadow's Python writes the old files (its branch has not merged main), the new engine reads both (proven 12-17).
-  Order: 1. a whole shadow day with the engine files left to Python; 2. the main loop (`notes_table` and `open_keys`
+  **The first whole shadow day ran 12-18 with equal results (as of 12-19 16:45):** 404 compared, none differ but three in how
+  the places are numbered only. Rust 6,823 s, Python 6,780: no faster yet; memory outside the engines 20.5 GiB against
+  29.0. The task is deleted.
+  **The slow steps (as of 12-21 04:10; owner, 12-21: "do all of that please"):** `rust-world-day` (fadd1269c, not pushed)
+  has main as of 12-21 00:13. Engine files: about 4 s against Python's 12 (the shadow's 207 s were Python's, put in by
+  `shadowday.py`). Member ways: 23 s against 122-128, equal arrays. Tier 1's rewrite: about twice Python's speed on copies;
+  the shadow's 310 s did not come back, **cause open**; `tilestore rows` now logs finding and writing apart. No shadow day has
+  run with any of this. Story: `journal/2026-12-21-the-rust-ports-slow-steps.md` on that branch.
+  **Next: the whole shadow day, 12-24 11:26** (12-26 the spare), set up on 12-23 evening, after merging main again: without
+  `t2-paired-empty` a paired shadow stops on an empty read.
+  **Way lookup on main's live loop: install 12-23 evening (owner, 12-21: "yes install"), before the shadow day is set up.**
+  Ready on branch `ways-side-by-side`, worktree `../sc-open-quests-ways` (98ca0b086 alone; as of 12-21 13:50): 604 pytest
+  and 17 Rust tests pass, arrays equal on diff 5211's 1,160,907 member ways; peak memory of the step 5.9 GiB against 3.8.
+  Install: HOLD, keep the old exe, merge, `cargo build --release` in `tilestore/`, lift HOLD. No `neutral` line (not the engine).
+  When `rust-world-day` merges a main that has the v65.1 repin: `cover.rs` `container_kind` follows 2d21dd314 (topic §8, end).
+  Order: 1. a whole shadow day (done 12-18); 2. the main loop (`notes_table` and `open_keys`
   done 12-16, the rehearsal day equal in 6,947 files); 3. whole shadow days
   with equal results (at least 130 GiB above the 48 floor free at the start); 4. the merge. **Merged only once the whole
   world day is in Rust (owner, 11-28)**. Keep `.scratch/r1/eu`; the worktree's `.scratch` holds junctions into main's
@@ -70,42 +80,82 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   Python 556 passed; engine 121, none failed, data-bound ones run where their data is (a CRLF checkout fails
   CountryMetadata, not the engine). Check 12-18's day: `finish: tier 2 engine` and the files' writing (about 7 min
   less expected), no engine failed for memory. Way back: `SCOQ_INLINE_BOXES=0`, or revert the merge and copy
-  `.scratch/engine-back/before-inline-1217` over `engine/build/install/sc-open-quests-engine`. `rust-world-day` merges
+  `.scratch/engine-back/before-inline-1217` over `engine/build/install/sc-open-quests-engine`
+  (then `engine_guard.py neutral`, since 12-19 the guard refuses the old engine, `20803c52f7cb`, without it). `rust-world-day` merges
   main after the shadow day; `engfiles.rs` then follows the inline form.
   [journal/2026-12-16-the-rust-port-measured.md](journal/2026-12-16-the-rust-port-measured.md)
 - **Worktrees (as of 11-30):** `.claude/worktrees/agent-a9b152efd4c2e1246` (P3's; its rehearsal data deleted 12-03), `.claude/worktrees/agent-ac85a897205a71a0d` (`gate-beyond-europe`, merges after 12-01),
   `../sc-open-quests-place-ids` (branch `place-ids`, merged), `../sc-open-quests-rust-day` (`rust-world-day`),
   `../sc-open-quests-rust-loop` (`rust-world-loop`, 12-16). Leave all five.
 
-- **The backfill's parts are being built (as of 12-18 18:40: the 12-17 crash stopped the agents, resumed 18:35 with heavy work until 12-19 14:00; first written 12-16 22:45; owner, 22:31: "work autonomously to do all those").** Three
+- **The backfill's parts are being built (as of 12-18 18:40: the PC's failed hibernation on 12-17 stopped the agents, resumed 18:35 with heavy work until 12-19 14:00; first written 12-16 22:45; owner, 22:31: "work autonomously to do all those").** Three
   agents of the session "World monthly backfill plan", each on its own branch, none merged: `sc-v65.1` (the repin; stays
   on its branch until the 01-01 gap, since a new quests file on main stops the loop), `world-months` (the driver, with
   the Berlin count from a trimmed file), `world-months-site` (the site's months). Heavy work only until 12-17 11:15, then
   again after the publish; 170 GiB free left for the shadow day. If restarted: read the branches' logs; the design is
   [design/topics/the-worlds-monthly-backfill.md](design/topics/the-worlds-monthly-backfill.md).
-- **Speed step 3 installed 12-18 18:27, first day 12-19 (as of 12-18 18:30).** Merge 9be6aec1a, exe sha256 25a0a39e...
-  (proven 302 of 302 reads equal against the one before). HOLD 18:24-18:28. **Check on 12-19's day:** gate PASS, tier 2
-  reads' seconds against 12-18's (`finish: tier 2 reads` 2,548 s). Way back: `TILESTORE_READ_INDEX=load`,
-  `TILESTORE_READ_PAYLOADS=serial`, or copy `.scratch/speed/tilestore-before-read-order.exe` (def6ed85...) over
-  `tilestore/target/release/tilestore.exe` and `git revert -m 1 9be6aec1a`. Next: step 4 (`engine-guard`) 12-19 after the
-  publish, step 5 12-20 (its proof again against the 12-17 engine first).
-- **The v65.1 repin is done in two halves, for the 14-day package rule (as of 12-16 23:00).** Four packages it needs are too
-  new: kermit 2.2.1 (old enough 12-22), osmfeatures 9.0.0 (12-25), osm-opening-hours 0.5.0 and dev.nucleusframework
-  3.0.7 (12-28). Now, on `sc-v65.1`: everything that does not need them. **12-29 in the morning, before 14:45:** the real
-  versions, the registry dump, tests and oracle, by the list on the branch. So the switch on 01-01 has three days to
-  spare; if the second half fails, the switch goes on 64.1 and the repin waits for 02-01, and the backfill with it or on
-  64.1 (owner's choice then). The reminder lives only in the session "World monthly backfill plan".
+- **Speed step 6, the paired tier 2 on by default, installed 12-21 18:45; first day 12-22 (as of 12-21 18:50).** Merge
+  0aa8e7df1: the empty-read fix (0f1f89ec8) and the default (fc234967b: unset `SCOQ_T2_PAIRED` means paired, `=0` the two
+  phases). 604 tests passed, 3 skipped, `test_qos` alone 13. Way back: `git revert fc234967b` (keeps the fix).
+  **Check on 12-22's day:** gate PASS; tier 2's engine CPU seconds against 12-21's 49,006 (254 launches, 19,519 MB of map
+  data; 12-20: 48,209 on 18,621 MB) and per MB; `finish: tier 2 reads` + `finish: tier 2 engine` against 12-21's 817 + 2,354
+  (2,354 was long from memory waits, 2,991 s summed, on a large day: 4.3 M changed nodes; engine seconds per MB 0.557,
+  inside the two weeks' 0.48-0.65); the disk's low point, since a pair's two map files stand at once (216 GiB free 12-21 18:24).
+- **Speed step 5, the engine with job lists (installed 12-20 19:12), passed on 12-21's day (as of 12-21 18:30).** Merge
+  210c40c43, engine `8f45cf9e70b4` declared count-neutral (f3055dd16); the guard's line, gate PASS +22, published 17:08.
+  Way back, with step 6 reverted first: copy `.scratch/engine-back/before-paired-1220` over
+  `engine/build/install/sc-open-quests-engine` and `git revert -m 1 210c40c43`.
+  **Next: the month driver's merge 12-22 ~18:23 (owner, 12-20 19:20)** after a passing gate (branch `world-months`).
+- **Speed step 4, the engine guard, installed 12-19 18:25, checked on 12-20's day: passed (as of 12-20 18:25).** Merge
+  c931bfa7b; the log said `engine guard: the installed engine aa231f22fb49 is the one ... was seeded with`, gate PASS +17,
+  published 17:02, day 6,844 s. Way back: `ENGINE-GUARD-OFF` in `.scratch/planet-cut/` (its text the reason), or
+  `git revert -m 1 c931bfa7b`. Every installed engine change, a way back too, needs its `engine_guard.py neutral` line
+  in the same HOLD (OPERATING.md section 5).
+- **Speed step 3 installed 12-18 18:27, checked on 12-19's day: passed (as of 12-19 18:30).** Gate PASS +18, published
+  17:05, day 7,035 s; tier 2 reads 942 s against 12-18's 2,548, tier 2 engine 1,794 against 695 (reads and
+  engines overlap: together 2,736 against 3,243). Way back: `TILESTORE_READ_INDEX=load`, `TILESTORE_READ_PAYLOADS=serial`, or
+  copy `.scratch/speed/tilestore-before-read-order.exe` over `tilestore/target/release/tilestore.exe` and
+  `git revert -m 1 9be6aec1a`.
+- **The v65.1 repin: first half done on `sc-v65.1`, not merged (as of 12-18 20:40).** 16 commits, main merged in; engine
+  tests 119 + 2 skipped, pytest 554, oracle equal in Guelph, Bremerhaven, Matsuyama (all 194 counted quests). 195 quests
+  (+AddCyclewayDirection, +AddBikeParkingCharge; AddBicycleRepairStationServices now custom); Bremerhaven +0.17%. The
+  registry and engine are **provisional** (older osmfeatures, osm-opening-hours, with a marked shim): **12-29 morning**
+  the real versions by `REPIN-V65.1-SECOND-HALF.md` in the worktree. Also on the branch: tier 2's recount rule follows
+  v65's wider building filter (2d21dd314; the Rust port's `cover.rs` needs the same, told 12-18). **01-01, in order:**
+  HOLD before the merge (the branch says v65.1, so a merged main would take a day on the v64.1 world), drop main's
+  uncommitted `docs/data/sc-releases.json`, merge, the `world-versions.json` line if the site's months are merged,
+  installDist and tests, `cutover` (its "cities differing" is the repin), the driver's `init` after, close issue 6.
+  Upstream bug confirmed (12-18 23:30; SC PR 7412): `hasAnySupportedBicycleServices()` reads bare `pump`/`tools`/...
+  keys, so every repair station is asked. The owner's comment is public on that PR (12-18 23:38); no answer yet (as of 12-19
+  04:00), an issue is the fallback. We keep counting as the app does. [journal/2026-12-18-repair-station-bug-upstream.md](journal/2026-12-18-repair-station-bug-upstream.md)
+- **The month driver is built and proven on Berlin (as of 12-18 19:00).** Branch `world-months` (91ceae42e, main merged
+  in, worktree `../sc-open-quests-months`, 28 tests, whole suite 582 passed): trim, cut, run, sum, check; at 2017-01,
+  2020-01, 2026-09 no number differs from the old order, the check passes. Not merged: it changes `world_cells.py` and
+  `place_counts.py`, which the loop and the switch use, so it takes an evening of its own, after step 5 and before 01-01.
+  Planet estimate: trim 1-2 h, cut 2.5-10 h with **about 250 GB at the end of stage 1** (osmium about 36 GB at 8
+  outputs; `WORLD_CELLS_MAX_OUTPUTS=6` if tight), then about 125 GB; 118 months in 9-18 days of gap.
+  `journal/2026-12-17-the-month-driver.md` on the branch.
+  **The history comes as a stream from osm-extracts (owner, 12-21: "ok agree on A"; built 2895aff there, as of 12-21 00:30):**
+  ask first, `python osm_extracts.py stream planet-history --info` (yymmdd, bytes, md5), then in **bash**
+  `python <osm-extracts>/osm_extracts.py stream planet-history --date YYMMDD | python tools/world_months.py trim
+  --history - --expect-bytes N --expect-md5 M`. Proven on Berlin's file only; a killed stream starts over, a dropped
+  connection does not. The dump of 12-14 is 166.3 GB.
+
+- **The site's months are built, nothing live (as of 12-18 19:20).** Branch `world-months-site` (3faef88e1, main merged
+  in, worktree `../sc-open-quests-months-site`; 22 tests of its own, whole suite 575 passed, browser checks 29 + 62 ok):
+  `tools/world_publish_months.py` (build, verify, upload only with `--cap`, check, hide), `months/<id[:2]>/<id>.json`,
+  a `months` block in latest.json only once a round is up, `config/world-versions.json` (which SC version counted which
+  days; the repin adds 65.1 from 2027-01-01). A round is about 970k writes, about $4.50. Merge only on the owner's word
+  or in a gap: it changes `docs/app.js`, which deploys by itself. Seen on its screenshots, already on the live site: the
+  chart's y axis cuts the first digit of 8-digit labels ("25,000,000" reads "5,000,000"), the hero tile cuts 8 digits.
 
 ## Waiting on the owner
-
-- **Who downloads the planet history in January? (as of 12-16 22:45)** Piped through the trim it never lies on the disk
-  (171 GB saved), but then osm-extracts needs a streaming fetch, or this project downloads once by itself.
 
 - **StreetComplete v65.1 is out (12-16; issue 6):** the repin rides the 01-01 switch, so it has to be built before then
   ([REPIN.md](REPIN.md), about half a day) (as of 12-16 18:50).
 
-- **The engine guard refuses with a log line and no STOPPED (as of 12-03).** The topic had said "STOPPED, like a
-  new quests file"; the builder's brief said otherwise. Say if STOPPED is wanted, before the queue's step 4.
+- **The engine guard refuses with a log line and no STOPPED (as of 12-19; installed that way).** The topic had said
+  "STOPPED, like a new quests file"; the builder's brief said otherwise. Say if STOPPED is wanted.
 - **Read the new docs (as of 12-01 15:45).** [OPERATING.md](OPERATING.md), [CONTRIBUTING.md](CONTRIBUTING.md) and
   `contributing/`; look at the Mermaid diagrams on GitHub (not render-checked). Eight code findings, not changed, are
   at the end of [journal/2026-12-01-documentation-as-a-project.md](journal/2026-12-01-documentation-as-a-project.md)
@@ -166,9 +216,8 @@ every quest, never an easier subset (DESIGN.md, "Don't").
    down to cities as one PMTiles file on sc-data, MapLibre, a tap gives the chain of places. Its sentence was reworded
    on 12-01 (owner): "the 147 cities with … history back to 2017; other places are counted daily". Design:
    [design/topics/the-map-tab-a-navigation-tool.md](design/topics/the-map-tab-a-navigation-tool.md)
-9. **The engine guard: built on branch `engine-guard`, 7f44c07cb (as of 12-03 08:20; owner, 12-01: "Ride the
-   monthly reseed").** The loop takes no day on an engine other than the seed's unless it is declared
-   count-neutral. Install: Next 10, step 4; commands and the way back: the branch's OPERATING.md.
+9. **The engine guard: installed 12-19 (Now).** The loop takes no day on an engine other than the seed's unless it is
+   declared count-neutral; the 01-01 cutover records the new world's engine by itself.
    [design/topics/engine-fixes-ride-the-monthly-reseed.md](design/topics/engine-fixes-ride-the-monthly-reseed.md)
 10. **The speed plan: built on branches, installed one a day (as of 12-03 10:45; owner, 02:00: "ok go ahead with
     build"; 03:05: a session may install on its own).** On main: `tools/stream/day_model.py` only. The four
@@ -188,10 +237,7 @@ every quest, never an easier subset (DESIGN.md, "Don't").
     (148 s new, 143 old, summed), the day's disk low point (zlib1 files are about 7% larger until each engine runs).
     Step (3) is scheduled for 12-06 18:45 in that session.
     **Step 2 checked on 12-07's day: passed** (all reads zlib1; secondsWrite 62 / 50 s against zlib6's 148 / 143).
-    **Steps 3 to 6 not installed (as of 12-16 18:35);** nobody has scheduled them, and the trial no longer holds step 6.
-    (3) `speed-read-order` (98146916d: payloads in pack order, the index mapped; way back
-    `TILESTORE_READ_INDEX=load`, `TILESTORE_READ_PAYLOADS=serial`).
-    (4) `engine-guard`: merge, no engine rebuild, `adopt`, `status` says `same`.
+    **Steps 3 (12-18), 4 (12-19) and 5 (12-20) are installed (Now).** Left: 6.
     (5) the engine of `speed-t2-paired` (9e495b869, `jobs --file`): `installDist`, declared count-neutral
     through the guard in the same HOLD, the switch off. Proven 12-03: the merged tree's engine (id
     `c14b37841200`) gives the installed engine's rows, 11 of 11 (`.scratch/speed/merged-engine/`); if `engine/`
@@ -202,6 +248,10 @@ every quest, never an easier subset (DESIGN.md, "Don't").
     [design/topics/speed-after-release-1-the-build-plan.md](design/topics/speed-after-release-1-the-build-plan.md)
 
 ## Parked
+
+- **The PC's unclean stops (owner, 12-19): taken as fixed by the display driver of 12-18 (32.0.32031.5009).** If it crashes
+  again: read the dumps from an administrator PowerShell.
+  [journal/2026-12-19-why-the-pc-stopped.md](journal/2026-12-19-why-the-pc-stopped.md)
 
 One line each in [BACKLOG.md](BACKLOG.md): the world's monthly backfill (release 2) and doing it on several machines,
 retiring the Python tile store, a native Windows osmium, the StreetComplete checks' follow-ups, other validators' backlogs, the blog, ended-place pages and

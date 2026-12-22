@@ -329,10 +329,7 @@ def engine_dump(day: Day, pbf: Path, out: Path, clock: str, cities: Path, parts:
     """one engine run, its state dump's path (thread-safe: the engine is passed, not set on `stream`). Its output
     is kept across a stop (day_cache): with a marker in `out` for this clock the engine is not run again; without
     one `out` is emptied first. `mark_extra`: more for the marker (tier 2: the size of the map data it read)"""
-    try:  # the engine's name in the day's work, as day_metrics.harvest writes it: t1/f12, t2/groups/f12/old
-        key = out.resolve().relative_to(day.work.resolve()).as_posix()
-    except ValueError:
-        key = f"{out.parent.name}/{out.name}"
+    key = engine_key(day, out)
     rec = DC.done(out, clock, needs=("dump", "side"))
     if rec is not None:
         return out / rec["dump"]
@@ -514,6 +511,176 @@ def read_was_empty(pbf: Path) -> bool:
 def _engine_timed(*args) -> tuple[Path, float]:
     t = time.time()
     return _engine_then_drop(*args), time.time() - t
+
+
+# Both sides of a tier 2 group in one engine launch (design/topics/speed-after-release-1-the-build-plan.md, 2b): a
+# group's rectangles, boundaries and parts are the same at D-1 and at D, only the map data and the clock differ, so
+# the engine's `jobs` counts D-1 and then D in one JVM and keeps the registry, the cities, the parts and its indexes
+# over them for the second count (engine Main.kt). On by default since 2026-12-21 (speed step 6; the scheduled task
+# sets no variables); SCOQ_T2_PAIRED=0 is the two phases, every D-1 engine and then every D engine, unchanged. It needs
+# an engine built with `jobs` (installed 2026-12-20). What a day keeps is the same either way: a dump, a log and a marker per side (day_cache), the names
+# t2/groups/<f>/old and /new in engines.json, the rows ingested D-1 first and in group order.
+T2_PAIRED = (os.environ.get("SCOQ_T2_PAIRED") or "1").strip() != "0"
+# A pair's two map data files stand on disk until its launch has ended, so the reads go at most this many groups
+# ahead of the engines. The two phases let them run ahead freely: on the Europe rehearsal day, where a read takes
+# 2 s, 14 or 15 of a date's 16 files stood at once; on a planet day the reads set the pace (2,950 s of tier 2's
+# 3,300 s on 2026-11-30) and few wait. With T2_WORKERS engines at once, at most T2_WORKERS + T2_PAIR_AHEAD groups'
+# files exist, two each.
+T2_PAIR_AHEAD = int(os.environ.get("WORLD_T2_PAIR_AHEAD", "2"))
+T2_SIDES = ("old", "new")   # the order of a pair's jobs, and of the ingest: D-1, then D
+
+
+def engine_key(day: Day, out: Path) -> str:
+    """the engine's name in the day's work, as day_metrics.harvest writes it: t1/f12, t2/groups/f12/old"""
+    try:
+        return out.resolve().relative_to(day.work.resolve()).as_posix()
+    except ValueError:
+        return f"{out.parent.name}/{out.name}"
+
+
+def engine_pair(day: Day, g: Path, sides: dict, cities: Path, parts: Path, opts: str, mb: dict) -> tuple[dict, dict]:
+    """a group's two engines as the jobs of one launch, D-1 then D: each side's dump path and its seconds. `sides`:
+    side -> (generation, clock, stamp); `g`: the group's folder, holding <side>.osm.pbf, and after this <side>/ as a
+    lone engine leaves it (engine.log, the dump, given.json, cpu.json) with its marker. A side whose job ended well
+    is marked whatever became of the other (the engine's job.json says so: its dump and side file were closed
+    before it), so a day that stops in the second job runs only that side again, as a lone engine"""
+    outs = {w: g / w for w in T2_SIDES}
+    keys = {w: engine_key(day, outs[w]) for w in T2_SIDES}
+    DC.check_pause(f"engines {keys['old']} and new")
+    for o in outs.values():
+        DC.clear(o)
+    quiet(20)
+    t0 = time.time()
+    # one JVM for both: the larger of the heaps the two would get on their own
+    heap = max(engine_room.heap_for(day.w, day.today, keys[w], day.heap_gb) for w in T2_SIDES)
+
+    def run(heap_gb, on_start, more, left):
+        jobs = [{"pbf": g / f"{w}.osm.pbf", "out": outs[w], "today": sides[w][1], "cities": cities, "parts": parts,
+                 "parts_cache": P.parts_cache(day.w)} for w in T2_SIDES if outs[w] in left]
+        return S.engine_jobs(jobs, g / "pair", "UTC", True, heap_gb=heap_gb, base=ROOT,
+                             extra_opts=" ".join(o for o in (opts, more) if o), exe=day.engine, on_start=on_start)
+
+    secs = {}
+    try:
+        engine_room.in_room_jobs(run, [outs[w] for w in T2_SIDES], g / "pair.log", f"{keys['old']}+new", heap,
+                                 day.heap_gb, day.log, cwd=ROOT)
+    finally:
+        last = t0
+        for w in T2_SIDES:
+            d = S.job_done(outs[w])
+            if d is None or not (outs[w] / "state.bin").exists() or not (outs[w] / "state.bin.json").exists():
+                continue
+            ended = (outs[w] / S.JOB_DONE).stat().st_mtime
+            secs[w] = max(0.0, ended - last)   # the first also has the wait for room, as a lone engine's seconds do
+            last = max(last, ended)
+            DC.mark(outs[w], {"clock": sides[w][1], "dump": "state.bin", "side": "state.bin.json", "opts": opts,
+                              "engine": str(day.engine), "seconds": round(secs[w], 1), "pbf MB": round(mb[w], 3),
+                              "launch": f"job {d['job']} of {d['of']}"})
+    return {w: outs[w] / "state.bin" for w in T2_SIDES}, secs
+
+
+def _engines_then_drop(day: Day, g: Path, todo: list[str], sides: dict, cities: Path, parts: Path, opts: str,
+                       mb: dict) -> tuple[dict, dict]:
+    """a group's engines for the sides in `todo`, then their map data dropped: both as one launch, one as the lone
+    engine the two phases run (the other side is kept from a run that stopped)"""
+    if len(todo) == 1:
+        w = todo[0]
+        t = time.time()
+        dump = _engine_then_drop(day, g / f"{w}.osm.pbf", g / w, sides[w][1], cities, parts, opts, mb[w])
+        return {w: dump}, {w: time.time() - t}
+    dumps, secs = engine_pair(day, g, sides, cities, parts, opts, mb)
+    if not T2_KEEP_PBF:
+        for w in T2_SIDES:
+            (g / f"{w}.osm.pbf").unlink()
+    return dumps, secs
+
+
+def rect_rows_paired(day: Day, cities: Path, parts: Path, old: tuple, new: tuple, out: Path, sets: P.PlaceSets,
+                     names: list[str], opts: str, workers: int = T2_WORKERS, cap_km2: float = T2_GROUP_KM2,
+                     ahead: int = T2_PAIR_AHEAD) -> tuple[np.ndarray, dict, np.ndarray, dict]:
+    """rect_rows for both dates at once: `old` and `new` are (generation, clock, stamp). Group by group both map data
+    files are read (`tilestore read`, one at a time) and one engine launch counts D-1 and then D (engine_pair),
+    `workers` launches at a time, the reads at most `ahead` groups in front of them. The rows are ingested as the
+    two phases ingest them: every group's D-1 dump in group order, then every group's D dump. A side whose output
+    is kept from a run that stopped (day_cache) is neither read nor run again; a group with one side kept runs the
+    other as a lone engine; so does one with a side whose read found no tile (read_was_empty): that side has no engine
+    and no rows. What comes back is what rect_rows gives for `old`, then what it gives for `new`"""
+    import threading
+    from concurrent.futures import Future, ThreadPoolExecutor
+    sides = {"old": old, "new": new}
+    gs = rect_groups(cities, out, cap_km2)
+    blobs = read_blobs()
+    st = {w: {"groups": len(gs), "read s": 0.0, "pbf MB": 0.0, "kept": 0} for w in T2_SIDES}
+    room = threading.BoundedSemaphore(max(1, workers) + max(0, ahead))
+    with ThreadPoolExecutor(max(1, workers)) as ex:
+        futs = []
+        for gid, cf in gs:
+            g = cf.parent
+            kept = {w: DC.done(g / w, sides[w][1], needs=("dump", "side")) for w in T2_SIDES}
+            todo = [w for w in T2_SIDES if kept[w] is None]
+            mb = {w: kept[w].get("pbf MB", 0.0) for w in T2_SIDES if kept[w] is not None}
+            for w in mb:
+                st[w]["pbf MB"] += mb[w]
+                st[w]["kept"] += 1
+            have = {w: g / w / kept[w]["dump"] for w in mb}
+            if not todo:
+                f = Future()
+                f.set_result(({}, {}))
+                futs.append((gid, mb, have, f))
+                continue
+            DC.check_pause(f"tier 2: the read of group {gid}")
+            room.acquire()   # until this group's engines have ended: its files are on disk that long
+            try:
+                DC.check_pause(f"tier 2: the read of group {gid}")
+                for w in todo:
+                    gen, _, stamp = sides[w]
+                    pbf = g / f"{w}.osm.pbf"
+                    t = time.time()
+                    tilestore("read", "--store", day.store, "--gen", gen, "--cities", cf, "--base", ROOT, "--ring",
+                              f"{RING_M:.0f}", "--out", pbf, "--stamp", stamp, *blobs, log=day.log)
+                    st[w]["read s"] += time.time() - t
+                    mb[w] = pbf.stat().st_size / 1e6
+                    st[w]["pbf MB"] += mb[w]
+                # no tile at that generation: no quest there, and the engine refuses a file with no data (rect_rows)
+                empty = [w for w in todo if read_was_empty(g / f"{w}.osm.pbf")]
+                for w in empty:
+                    st[w]["empty"] = st[w].get("empty", 0) + 1
+                    if day.log:
+                        day.log(f"tier 2 {w}: group {gid} read no tiles at generation {sides[w][0]}; no engine, no rows")
+                    if not T2_KEEP_PBF:
+                        (g / f"{w}.osm.pbf").unlink()
+                todo = [w for w in todo if w not in empty]
+                if todo:
+                    f = ex.submit(_engines_then_drop, day, g, todo, sides, cf, parts, opts, dict(mb))
+                else:
+                    f = Future()
+                    f.set_result(({}, {}))
+            except BaseException:
+                room.release()
+                raise
+            f.add_done_callback(lambda _f: room.release())
+            futs.append((gid, mb, have, f))
+        dumps = {w: [] for w in T2_SIDES}
+        for i, (gid, mb, have, f) in enumerate(futs, 1):  # a line per group: tier 2 was hours without one
+            ran, secs = f.result()
+            for w in T2_SIDES:
+                if w in ran or w in have:   # neither: its read was empty
+                    dumps[w].append(ran[w] if w in ran else have[w])
+            if day.log and secs:
+                day.log(f"tier 2: group {gid} ({' + '.join(f'{mb[w]:,.0f}' for w in T2_SIDES)} MB) engines "
+                        f"{' + '.join(f'{secs[w]:.0f}' if w in secs else 'kept' if w in have else 'none' for w in T2_SIDES)} s; "
+                        f"{i} of {len(futs)} done")
+    if day.log:
+        for w in T2_SIDES:
+            if st[w]["kept"]:
+                day.log(f"tier 2 {w}: {st[w]['kept']} of {len(gs)} groups kept from a run that stopped")
+        day.log(engine_room.ROOM.phase_line("tier 2"))
+    res = []
+    for w in T2_SIDES:   # D-1's rows ingested before D's, each in group order: the place sets number as in two phases
+        rows = [dump_rows(d, sets, names, rects=True) for d in dumps[w]]
+        res.append(np.unique(np.concatenate(rows)) if rows else np.zeros(0, P.WREC))
+        res.append({k: round(v, 1) if isinstance(v, float) else v for k, v in st[w].items()})
+    return tuple(res)
 
 
 def dump_rows(dump: Path, sets: P.PlaceSets, names: list[str], rects: bool = False) -> np.ndarray:
@@ -946,9 +1113,14 @@ def finish(day: Day) -> dict:
     t2s = {}
     if rinfo["rectangles"]:
         # group by group (rect_groups), D-1 first: its rows are ingested before D's, as when the day was one run
-        old, gst_old = rect_rows(day, cities, rparts, day.gen_before, day.prev, day.prev, "old", t2w / "groups",
-                                 sets, names, opts)
-        new, gst_new = rect_rows(day, cities, rparts, g1, day.today, day.today, "new", t2w / "groups", sets, names, opts)
+        if T2_PAIRED:   # a group's D-1 and D in one engine launch; the rows, the markers and the names as below
+            old, gst_old, new, gst_new = rect_rows_paired(day, cities, rparts, (day.gen_before, day.prev, day.prev),
+                                                          (g1, day.today, day.today), t2w / "groups", sets, names, opts)
+        else:
+            old, gst_old = rect_rows(day, cities, rparts, day.gen_before, day.prev, day.prev, "old", t2w / "groups",
+                                     sets, names, opts)
+            new, gst_new = rect_rows(day, cities, rparts, g1, day.today, day.today, "new", t2w / "groups", sets, names,
+                                     opts)
         T["tier 2 reads"] = gst_old["read s"] + gst_new["read s"]
         T["tier 2 engine"] = time.time() - t - T["tier 2 reads"]
         if gst_old["kept"] or gst_new["kept"]:

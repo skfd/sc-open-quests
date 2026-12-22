@@ -262,3 +262,14 @@ registered again for 12-18 11:26.
 Smoke of the installed engine, 12-17 (`inlineproof.py --only f10,f60`): rows and snapshots equal in both. f10's files side
 took 938 s against 41 inline and ended 22:53, three and a half hours after f60; not looked into (the engine room's wait is
 the likely part).
+
+**Correction, 12-19:** f10's 938 s on 12-17 were not the engine room's wait. The laptop was on battery and asleep from 19:20
+to 22:53 ([2026-12-19-why-the-pc-stopped.md](2026-12-19-why-the-pc-stopped.md)).
+
+**12-18: the first whole shadow day, equal results.** 11:26 to 13:26, exit 0; compared 17:17 with the live day: 404 results, none
+differ but three (`counts.json`, `files/f39/world.bin`, `place-sets.json`) that differ only in how the places are numbered.
+Seconds, Rust against Python: prepare 431 / 529, update 760 / 723, finish 5,632 / 5,528; in all 6,823 / 6,780. So no
+faster yet. Rust gains in the rectangles (10 / 142), the cover (105 / 187) and reading the diff (17 / 100), and loses in the
+engine files (207 / 19: its branch still writes the small files), member ways (338 / 131) and tier 1's rewrite (310 / 147);
+the last two not looked into. Peak memory outside the engines 20.5 GiB / 29.0, in all 32.5 / 43.7. Disk low 111 GiB, 218 at
+the start. Report: `shadow-out/2026-12-18/report.json` in the Rust worktree. The one-off task is deleted (12-19).
