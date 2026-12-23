@@ -11,13 +11,17 @@
 //! day's update, or without --prune-pairs. The tile index (idx-G) exists until `compact`.
 
 use crate::npy;
-use crate::read::{find, payloads, Part};
+use crate::read::{find, payloads, payloads_ordered, Part};
 use rayon::prelude::*;
 use std::collections::HashMap;
 use std::fs::{self, File};
 use std::io::{BufWriter, Write};
 use std::path::{Path, PathBuf};
 use std::time::Instant;
+
+/// threads that look up the ways' pairs, and that read the tiles' payloads
+const PAIR_THREADS: usize = 64;
+const READ_DEPTH: usize = 16;
 
 pub struct Args {
     pub store: PathBuf,
@@ -77,6 +81,13 @@ fn complete(f: &Found) -> bool {
 
 pub fn ways(a: &Args) {
     let t0 = Instant::now();
+    let mut last = t0;
+    let mut lap = move || {
+        let now = Instant::now();
+        let s = (now - last).as_secs_f64();
+        last = now;
+        s
+    };
     let meta: serde_json::Value = serde_json::from_slice(&fs::read(a.store.join("store.json")).expect("store.json")).unwrap();
     let gens: Vec<i64> = meta["generations"].as_array().expect("generations").iter().map(|g| g["gen"].as_i64().unwrap()).collect();
     let g = if a.gen < 0 { gens[(gens.len() as i64 + a.gen) as usize] } else { a.gen };
@@ -90,34 +101,41 @@ pub fn ways(a: &Args) {
     let wtm = npy::PairMap::open(&wpath);
     let wt = wtm.rows();
     let ids = load_vec_i64(&a.ids);
+    let t_index = lap();
 
     // each way's tiles, sorted (the pair rows are sorted by id, then key)
-    let tiles_of = |wid: i64| -> &[[i64; 2]] {
-        let lo = wt.partition_point(|r| r[0] < wid);
-        let hi = lo + wt[lo..].partition_point(|r| r[0] <= wid);
-        &wt[lo..hi]
-    };
+    let spans = npy::spans(wt, &ids, PAIR_THREADS);
+    let tiles_of = |i: usize| -> &[[i64; 2]] { &wt[spans[i].0..spans[i].1] };
     // first round: one tile per way, each tile read once for all the ways that chose it
     let mut by_tile: HashMap<i64, Vec<usize>> = HashMap::new();
     // TILESTORE_WAYS_RELS_ONLY=1: skip the tiles, so the relation store path is checked alone (waycmp.py --rels-only)
     let rels_only = std::env::var("TILESTORE_WAYS_RELS_ONLY").is_ok_and(|v| v == "1");
-    for (i, &w) in ids.iter().enumerate() {
+    for i in 0..ids.len() {
         if rels_only {
             break;
         }
-        if let Some(r) = tiles_of(w).first() {
+        if let Some(r) = tiles_of(i).first() {
             by_tile.entry(r[1]).or_default().push(i);
         }
     }
+    let t_pairs = lap();
     let mut found: Vec<Option<Found>> = (0..ids.len()).map(|_| None).collect();
-    let read_tiles = |keys: &[i64]| -> Vec<(i64, Part)> {
-        let rows: Vec<_> = keys.iter().filter_map(|&k| find(&idx, k)).collect();
-        let bufs = payloads(&a.store, "pack", &rows);
+    // the tiles in the order they lie in the packs, so that near ones are read in one call (read.rs, runs)
+    let rows_in_order = |keys: &[i64]| -> Vec<(i64, i32, i64, i32)> {
+        let mut rows: Vec<_> = keys.iter().filter_map(|&k| find(&idx, k)).collect();
+        rows.sort_unstable_by_key(|r| (r.1, r.2, r.0));
+        rows
+    };
+    let mut t_payloads = 0.0;
+    let mut read_tiles = |rows: &[(i64, i32, i64, i32)]| -> Vec<(i64, Part)> {
+        let t = Instant::now();
+        let (bufs, _) = payloads_ordered(&a.store, "pack", rows, READ_DEPTH);
+        t_payloads += t.elapsed().as_secs_f64();
         rows.iter().zip(bufs).collect::<Vec<_>>().into_par_iter().map(|(r, b)| (r.0, Part::tile(&b))).collect()
     };
     let keys: Vec<i64> = by_tile.keys().copied().collect();
     let mut n_tiles = keys.len();
-    for chunk in keys.chunks(4096) {
+    for chunk in rows_in_order(&keys).chunks(4096) {
         let parts = read_tiles(chunk);
         let got: Vec<(usize, Found)> = parts
             .par_iter()
@@ -130,16 +148,17 @@ pub fn ways(a: &Args) {
             found[i] = Some(f);
         }
     }
+    let t_tiles = lap();
     // second round: a way the first tile did not hold whole is placed from all its tiles
     let short: Vec<usize> = (0..ids.len()).filter(|&i| found[i].as_ref().is_some_and(|f| !complete(f))).collect();
     if !short.is_empty() {
-        let mut keys: Vec<i64> = short.iter().flat_map(|&i| tiles_of(ids[i]).iter().map(|r| r[1])).collect();
+        let mut keys: Vec<i64> = short.iter().flat_map(|&i| tiles_of(i).iter().map(|r| r[1])).collect();
         keys.sort_unstable();
         keys.dedup();
         n_tiles += keys.len();
         let mut places: HashMap<i64, (i32, i32)> = HashMap::new();
         let want: std::collections::HashSet<i64> = short.iter().flat_map(|&i| found[i].as_ref().unwrap().refs.clone()).collect();
-        for chunk in keys.chunks(4096) {
+        for chunk in rows_in_order(&keys).chunks(4096) {
             for (_, p) in read_tiles(chunk) {
                 for (j, &n) in p.nid.iter().enumerate() {
                     if want.contains(&n) {
@@ -158,6 +177,7 @@ pub fn ways(a: &Args) {
             }
         }
     }
+    let t_short = lap();
     // third: ways in no tile, from the relation store blobs of the given relations
     let mut n_rel_blobs = 0;
     if let Some(rp) = &a.rels {
@@ -185,6 +205,7 @@ pub fn ways(a: &Args) {
         }
     }
 
+    let t_rels = lap();
     // out: ids (as asked), how (0 absent, 1 a tile, 2 the relation store), offs (n + 1), refs, lat7, lon7
     fs::create_dir_all(&a.out).unwrap();
     let (mut how, mut offs, mut refs, mut lat, mut lon) = (Vec::new(), vec![0i64], Vec::new(), Vec::new(), Vec::new());
@@ -213,10 +234,13 @@ pub fn ways(a: &Args) {
     let st = format!(
         "{{\"by\": \"tilestore ways\", \"gen\": {g}, \"ways\": {}, \"fromTiles\": {n_tile}, \"fromRelationStore\": {n_rel}, \
          \"absent\": {}, \"refs\": {}, \"refsUnplaced\": {unplaced}, \"tilesRead\": {n_tiles}, \"relationBlobsRead\": {n_rel_blobs}, \
+         \"secondsIndex\": {t_index:.2}, \"secondsPairs\": {t_pairs:.2}, \"secondsTiles\": {t_tiles:.2}, \"secondsPayloads\": {t_payloads:.2}, \
+         \"secondsShort\": {t_short:.2}, \"secondsRelations\": {t_rels:.2}, \"secondsOut\": {:.2}, \
          \"seconds\": {:.2}, \"peakPrivateGiB\": {:.2}}}",
         ids.len(),
         ids.len() - n_tile - n_rel,
         refs.len(),
+        lap(),
         t0.elapsed().as_secs_f64(),
         crate::ptime::peak_private()
     );
