@@ -177,3 +177,11 @@ main 621 passed, 1 skipped, `test_qos` 13; HOLD lifted. The worktree's Berlin pr
 skipped in four parts, `test_qos` 13. HOLD; the old exe kept as `.scratch/engine-back/tilestore-before-ways-1223.exe`; merge
 1bf8d6899; `cargo build --release`. Old exe against new on generation 52, diff 5215's 14,325 relations and their 1,108,510
 member ways: six arrays equal; new 23.6 s run first, old 37.4 s run second; peak 5.22 GiB against 3.71. HOLD lifted.
+
+## 12-23 18:50: the Rust shadow day set for 12-24
+
+Checked first: 12-23 PASS and published; step 6 and the month driver on main; the agent's report's demands on `shadowday.py`
+in 515c9c7cd. Main merged into `rust-world-day` (2f3280765, no conflict); `T2_PAIRED` the same line as main's; tilestore built,
+cargo 26; pytest in four parts 671 passed, 1 skipped; `test_qos` 13. `shadowday.main_paired()` True, `engine_ok()` True (the
+guard's neutral line). 224 GiB free, battery status 2 (on AC; sleep on AC off), no `.scratch/rust-shadow`. Task
+`kk-SCOpenQuests-rustshadow` registered for 12-24 11:26 as on 12-17 (priority 7, 9 h limit).
