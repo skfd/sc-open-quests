@@ -63,8 +63,10 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   run with any of this. Story: `journal/2026-12-21-the-rust-ports-slow-steps.md` on that branch.
   **Next: the whole shadow day, 12-24 11:26** (12-26 the spare), set up on 12-23 evening, after merging main again: without
   `t2-paired-empty` a paired shadow stops on an empty read.
-  **Owner's to decide: 98ca0b086 (member ways) on main's live loop,** about 170 s a day by these runs; it applies alone and
-  clean (`npy.rs`, `ways.rs`); peak memory of that step 3.4 -> 5.0 GiB. Free evening: 12-23. Not begun.
+  **Way lookup on main's live loop: install 12-23 evening (owner, 12-21: "yes install"), before the shadow day is set up.**
+  Ready on branch `ways-side-by-side`, worktree `../sc-open-quests-ways` (98ca0b086 alone; as of 12-21 13:50): 604 pytest
+  and 17 Rust tests pass, arrays equal on diff 5211's 1,160,907 member ways; peak memory of the step 5.9 GiB against 3.8.
+  Install: HOLD, keep the old exe, merge, `cargo build --release` in `tilestore/`, lift HOLD. No `neutral` line (not the engine).
   When `rust-world-day` merges a main that has the v65.1 repin: `cover.rs` `container_kind` follows 2d21dd314 (topic §8, end).
   Order: 1. a whole shadow day (done 12-18); 2. the main loop (`notes_table` and `open_keys`
   done 12-16, the rehearsal day equal in 6,947 files); 3. whole shadow days
@@ -88,24 +90,19 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 
 - **The backfill's parts are being built (as of 12-18 18:40: the PC's failed hibernation on 12-17 stopped the agents, resumed 18:35 with heavy work until 12-19 14:00; first written 12-16 22:45; owner, 22:31: "work autonomously to do all those").** Three
   agents of the session "World monthly backfill plan", each on its own branch, none merged: `sc-v65.1` (the repin; stays
-  on its branch until the 01-01 gap, since a new quests file on main stops the loop), `world-months` (the driver, with
-  the Berlin count from a trimmed file), `world-months-site` (the site's months). Heavy work only until 12-17 11:15, then
+  on its branch until the 01-01 gap, since a new quests file on main stops the loop), `world-months` (the driver; merged
+  12-22), `world-months-site` (the site's months). Heavy work only until 12-17 11:15, then
   again after the publish; 170 GiB free left for the shadow day. If restarted: read the branches' logs; the design is
   [design/topics/the-worlds-monthly-backfill.md](design/topics/the-worlds-monthly-backfill.md).
-- **Speed step 5, the engine with job lists, installed 12-20 19:12; first day 12-21 (as of 12-20 19:15).** Merge
-  210c40c43, `installDist`, the engine `8f45cf9e70b4` declared count-neutral with the seed's (f3055dd16,
-  `data/engine-neutral.json`); `status` says `neutral`. `SCOQ_T2_PAIRED` stays off, so the day launches it as before.
-  Proven against the installed 12-17 engine: all 127 tier 2 groups of 12-20 (54,949,477 rows, the snapshots) equal,
-  and the rehearsal day's tier 1, tier 2, job-list and note checks; engine tests 124, pytest 336.
-  **Check on 12-21's day:** `engine guard: the installed engine 8f45cf9e70b4 is declared count-neutral ...`, gate
-  PASS, `finish: tier 2 engine` near 12-20's 1,702 s. Way back: copy `.scratch/engine-back/before-paired-1220` over
-  `engine/build/install/sc-open-quests-engine` (its engine `aa231f22fb49` is the seed's: no declaration needed) and
-  `git revert -m 1 210c40c43`. Proof: `.scratch/speed/paired-1220/`.
-  **Next (owner, 12-20 19:20): step 6, `SCOQ_T2_PAIRED` on by default, 12-21; the month driver's merge 12-22**, each after a
-  passing gate. The task sets no environment variables, so step 6 changes the default in `world_day.py` (way back: revert).
-  **Step 6 only together with branch `t2-paired-empty` (0f1f89ec8, worktree `../sc-open-quests-empty`; as of 12-21 01:00):**
-  without it a tier 2 group whose read finds no tile (12-07's f71) stops a paired day. Whole suite passed on it (591; `test_qos` not run).
-  Reminders set in the session "World monthly backfill plan" only.
+- **Speed step 6, the paired tier 2 on by default (installed 12-21 18:45), passed on 12-22's day (as of 12-22 18:40).**
+  Merge 0aa8e7df1: the empty-read fix (0f1f89ec8) and the default (fc234967b: unset `SCOQ_T2_PAIRED` means paired, `=0` the
+  two phases). Way back: `git revert fc234967b` (keeps the fix). 12-22: gate PASS +16, published 17:28; tier 2's engines
+  40,416 CPU s on 22,691 MB, 1.78 s/MB against 12-21's 2.51 (-29%); reads + engine 1,170 + 1,529 = 2,699 s against
+  817 + 2,354. The day took 8,429 s for the store's big compaction (1,283 s, three packs into one of 74 GB, as 12-16's
+  1,544). Free disk is not logged within the day; 234 GiB at its end.
+- **Speed step 5, the engine with job lists (installed 12-20 19:12), passed on 12-21's day.** Engine `8f45cf9e70b4`
+  declared count-neutral (f3055dd16). Way back, with step 6 reverted first: copy `.scratch/engine-back/before-paired-1220`
+  over `engine/build/install/sc-open-quests-engine` and `git revert -m 1 210c40c43`.
 - **Speed step 4, the engine guard, installed 12-19 18:25, checked on 12-20's day: passed (as of 12-20 18:25).** Merge
   c931bfa7b; the log said `engine guard: the installed engine aa231f22fb49 is the one ... was seeded with`, gate PASS +17,
   published 17:02, day 6,844 s. Way back: `ENGINE-GUARD-OFF` in `.scratch/planet-cut/` (its text the reason), or
@@ -128,13 +125,12 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   Upstream bug confirmed (12-18 23:30; SC PR 7412): `hasAnySupportedBicycleServices()` reads bare `pump`/`tools`/...
   keys, so every repair station is asked. The owner's comment is public on that PR (12-18 23:38); no answer yet (as of 12-19
   04:00), an issue is the fallback. We keep counting as the app does. [journal/2026-12-18-repair-station-bug-upstream.md](journal/2026-12-18-repair-station-bug-upstream.md)
-- **The month driver is built and proven on Berlin (as of 12-18 19:00).** Branch `world-months` (91ceae42e, main merged
-  in, worktree `../sc-open-quests-months`, 28 tests, whole suite 582 passed): trim, cut, run, sum, check; at 2017-01,
-  2020-01, 2026-09 no number differs from the old order, the check passes. Not merged: it changes `world_cells.py` and
-  `place_counts.py`, which the loop and the switch use, so it takes an evening of its own, after step 5 and before 01-01.
-  Planet estimate: trim 1-2 h, cut 2.5-10 h with **about 250 GB at the end of stage 1** (osmium about 36 GB at 8
-  outputs; `WORLD_CELLS_MAX_OUTPUTS=6` if tight), then about 125 GB; 118 months in 9-18 days of gap.
-  `journal/2026-12-17-the-month-driver.md` on the branch.
+- **The month driver is merged (8c0e181dc, 12-22 18:35, owner 12-20); nothing runs its `init` before 01-01.**
+  `tools/world_months.py`: trim, cut, run, sum, check; on Berlin at 2017-01, 2020-01, 2026-09 no number differs from the
+  old order. Tests: 621 passed on main, 1 skipped; its own 28. Its changes to `world_cells.py` and `place_counts.py` are
+  new options, the defaults as before. Planet estimate: trim 1-2 h, cut 2.5-10 h with **about 250 GB at the end of stage
+  1** (`WORLD_CELLS_MAX_OUTPUTS=6` if tight), then about 125 GB; 118 months in 9-18 days of gap.
+  `journal/2026-12-17-the-month-driver.md`; the Berlin proof's files in `.scratch/months-proof-berlin/`.
   **The history comes as a stream from osm-extracts (owner, 12-21: "ok agree on A"; built 2895aff there, as of 12-21 00:30):**
   ask first, `python osm_extracts.py stream planet-history --info` (yymmdd, bytes, md5), then in **bash**
   `python <osm-extracts>/osm_extracts.py stream planet-history --date YYMMDD | python tools/world_months.py trim

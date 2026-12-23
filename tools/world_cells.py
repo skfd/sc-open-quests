@@ -437,10 +437,18 @@ def plan(grid_path: Path, out: Path, file_nodes: float, cell_nodes: float, ids: 
 MAX_OUTPUTS = int(os.environ.get("WORLD_CELLS_MAX_OUTPUTS", "8"))  # override for a rehearsal beside another osmium
 
 
-def extract(src: Path, outdir: Path, outputs: list[tuple[str, list]], tag: str, ahead_minutes: int = 0) -> None:
+# a history file as the world's monthly backfill keeps it: no user, uid or changeset (71% of the size, with the trim)
+HISTORY_FORMAT = "osh.pbf,add_metadata=version+timestamp"
+
+
+def extract(src: Path, outdir: Path, outputs: list[tuple[str, list]], tag: str, ahead_minutes: int = 0,
+            history: bool = False, gate=None) -> None:
     """`osmium extract` of src into outdir, one bbox output per (name, bbox), strategy smart, in passes of at
     most MAX_OUTPUTS. Each output is written as .part and renamed once its pass succeeds, so an output that
-    exists is whole and is skipped by a rerun."""
+    exists is whole and is skipped by a rerun. With `history` (tools/world_months.py) src is a history file and the
+    outputs are: complete_ways, since osmium has no smart for one, with version and timestamp as the only metadata;
+    osmium's own lines, its peak memory among them, go to outdir/extract-<tag>-<pass>.log. `gate(src)` is called
+    before each pass in place of `quiet`."""
     outdir.mkdir(parents=True, exist_ok=True)
     todo = [(n, b) for n, b in outputs if not (outdir / n).exists()]
     # null copies the input's value: the engine refuses a file without its replication timestamp
@@ -451,42 +459,53 @@ def extract(src: Path, outdir: Path, outputs: list[tuple[str, list]], tag: str, 
         for n, _ in batch:
             (outdir / f"{n}.part").unlink(missing_ok=True)
         cfg = {"directory": "/out", "extracts": [
-            {"output": f"{n}.part", "output_format": "pbf", "bbox": b, "output_header": header} for n, b in batch]}
+            {"output": f"{n}.part", "output_format": HISTORY_FORMAT if history else "pbf", "bbox": b,
+             "output_header": header} for n, b in batch]}
         conf = f"extract-{tag}-{i // MAX_OUTPUTS}.json"
-        quiet(ahead_minutes)  # 8 outputs hold about 34 GB of docker's memory
+        # 8 outputs hold about 34 GB of docker's memory
+        gate(src) if gate else quiet(ahead_minutes)
         write_json(outdir / conf, cfg)
         t = time.time()
         print(f"cut {src.name}: {', '.join(n for n, _ in batch)} ...", flush=True)
         cmd = ["docker", "run", "--rm", "--name", f"world-cells-cut-{os.getpid()}",
                "-v", f"{src.parent.resolve()}:/in:ro", "-v", f"{outdir.resolve()}:/out", "--entrypoint", "osmium",
-               "name-ru-repair-osmium", "extract", "-c", f"/out/{conf}", "-s", "smart", "--overwrite",
-               f"/in/{src.name}"]
-        r = subprocess.run(cmd, env={**os.environ, "MSYS_NO_PATHCONV": "1"})
+               "name-ru-repair-osmium", "extract", "-c", f"/out/{conf}", "-s", "complete_ways" if history else "smart",
+               "--overwrite", *(["--with-history", "-v", "-F", "osh.pbf"] if history else []), f"/in/{src.name}"]
+        env = {**os.environ, "MSYS_NO_PATHCONV": "1"}
+        if history:
+            with open(outdir / conf.replace(".json", ".log"), "w", encoding="utf-8") as log:
+                r = subprocess.run(cmd, env=env, stdout=log, stderr=subprocess.STDOUT)
+        else:
+            r = subprocess.run(cmd, env=env)
         if r.returncode:
-            raise SystemExit(f"osmium extract of {src.name} failed: {r.returncode}")
+            raise SystemExit(f"osmium extract of {src.name} failed: {r.returncode}"
+                             + (f", see {outdir / conf.replace('.json', '.log')}" if history else ""))
         for n, _ in batch:
             (outdir / f"{n}.part").rename(outdir / n)
         print(f"cut {src.name}: {len(batch)} outputs in {time.time() - t:.0f} s", flush=True)
 
 
-def cut(pbf: Path, out: Path, keep_regions: bool = False) -> None:
+def cut(pbf: Path, out: Path, keep_regions: bool = False, history: bool = False, gate=None) -> None:
     """The plan's files from pbf. With one region, in one stage; with more (a planet), each region first, a
     pass over pbf per MAX_OUTPUTS regions, then each region's files from it, and the region deleted
-    (--keep-regions keeps it). A rerun skips every file and region already cut."""
+    (--keep-regions keeps it). A rerun skips every file and region already cut. With `history`, pbf is a history
+    file, the outputs are <f>.osh.pbf and one region is cut in two stages too; `gate` as in `extract`."""
     p = read_json(out / "plan.json")
     cutdir = out / "cut"
     by_id = {f["id"]: f for f in p["files"]}
     regions = p.get("regions") or [{"id": "r0", "files": list(by_id), "bbox": None}]
+    ext = "osh.pbf" if history else "osm.pbf"
     t = time.time()
-    if len(regions) == 1:
+    if len(regions) == 1 and not history:
         extract(pbf, cutdir, [(f"{fid}.osm.pbf", by_id[fid]["bbox"]) for fid in regions[0]["files"]], "files")
     else:
         rdir = cutdir / "regions"
-        need = [r for r in regions if not all((cutdir / f"{fid}.osm.pbf").exists() for fid in r["files"])]
-        extract(pbf, rdir, [(f"{r['id']}.osm.pbf", r["bbox"]) for r in need], "regions")
+        need = [r for r in regions if not all((cutdir / f"{fid}.{ext}").exists() for fid in r["files"])]
+        extract(pbf, rdir, [(f"{r['id']}.{ext}", r["bbox"]) for r in need], "regions", history=history, gate=gate)
         for r in need:
-            src = rdir / f"{r['id']}.osm.pbf"
-            extract(src, cutdir, [(f"{fid}.osm.pbf", by_id[fid]["bbox"]) for fid in r["files"]], r["id"], ahead_minutes=30)
+            src = rdir / f"{r['id']}.{ext}"
+            extract(src, cutdir, [(f"{fid}.{ext}", by_id[fid]["bbox"]) for fid in r["files"]], r["id"],
+                    ahead_minutes=30, history=history, gate=gate)
             if not keep_regions:
                 src.unlink()
     print(f"cut {len(p['files'])} files in {len(regions)} region(s), {time.time() - t:.0f} s")
@@ -558,8 +577,9 @@ def box_poly(path: Path, box) -> Path:
     return path
 
 
-def notes(out: Path) -> None:
-    """One pass over the dump: a clip per file (its padded bbox) and one for the baseline's cities."""
+def notes(out: Path, dump: Path | None = None) -> None:
+    """One pass over the dump (the store's newest without one): a clip per file (its padded bbox) and one for the
+    baseline's cities."""
     p = read_json(out / "plan.json")
     clips = [{"poly": str(box_poly(out / "files" / f["id"] / "bbox.poly", f["bbox"])),
               "out": str(out / "files" / f["id"] / "notes.jsonl")} for f in p["files"]]
@@ -571,7 +591,7 @@ def notes(out: Path) -> None:
                       "boxes": boxes})
     cfg = out / "notes-clips.json"
     write_json(cfg, {"clips": clips})
-    dump = run.notes_dump()
+    dump = dump or run.notes_dump()
     subprocess.run([sys.executable, str(ROOT / "tools/clip_notes.py"), str(dump), "--config", str(cfg)], check=True)
     print(f"notes from {dump.name}: {len(clips)} clips")
 
@@ -648,7 +668,10 @@ def parts_cache_args(out: Path) -> list[str]:
     return ["--parts-cache", rel(c)] if c else []
 
 
-def engine(args: list[str], tz: str, heap_gb: int, log: Path, commit_all: bool = False) -> tuple[int, float]:
+def engine(args: list[str], tz: str, heap_gb: int, log: Path, commit_all: bool = False, bat: Path | None = None,
+           cwd: Path | None = None) -> tuple[int, float]:
+    """One engine run: (exit code, seconds). `bat` and `cwd`: another install than the repo's, and the folder its
+    relative paths start at (tools/world_months.py)."""
     env = run.engine_env(tz)  # no heap=True: the -Xmx below is what two engines at once can each have
     opts = f" -Xmx{heap_gb}g -XX:ErrorFile={log.parent / 'hs_err_%p.log'} -Dopenquests.areaCities={AREA_CITIES} {GC_OPTS}"
     if commit_all:  # the heap committed up front, so the next engine's memory check sees all of it
@@ -656,16 +679,24 @@ def engine(args: list[str], tz: str, heap_gb: int, log: Path, commit_all: bool =
     env["JAVA_OPTS"] = (env.get("JAVA_OPTS", "") + opts).strip()
     t = time.time()
     with open(log, "w", encoding="utf-8") as f:
-        r = subprocess.run([str(run.ENGINE_BAT), *args], cwd=ROOT, env=env, stdout=f, stderr=subprocess.STDOUT)
+        r = subprocess.run([str(bat or run.ENGINE_BAT), *args], cwd=cwd or ROOT, env=env, stdout=f,
+                           stderr=subprocess.STDOUT)
     return r.returncode, time.time() - t
+
+
+def failure(code: int, log: Path) -> str | None:
+    """What a run that ended with `code` is to `schedule`: None it ended well, "memory" Windows refused it memory,
+    else "FAILED ..."."""
+    if not code:
+        return None
+    if any(s in log.read_text(encoding="utf-8", errors="replace") for s in MEMORY_REFUSED):
+        return "memory"
+    return f"FAILED ({code}), see {log}"
 
 
 def count(out: Path, engines: int, heap_gb: int, delete_cut: bool = False, dump_ids: Path | None = None,
           only: list[str] | None = None, give_up_s: float = 7200, state: bool = False) -> None:
-    """Up to `engines` at once, as memory allows: a file starts only when Windows can commit its heap
-    (commit_free_gb), so the count runs one engine while something else holds memory and two when it
-    is free. A file Windows refused memory goes back in the queue. With no engine of ours running and
-    still no room after give_up_s, the files left are reported failed."""
+    """Every file of the plan not counted yet, through `schedule`."""
     p = read_json(out / "plan.json")
     quests = run.newest_quests_file()
     gated = commit_free_gb() is not None
@@ -682,18 +713,14 @@ def count(out: Path, engines: int, heap_gb: int, delete_cut: bool = False, dump_
                              *(["--dump-matches", rel(d / "matches.tsv"), "--dump-ids", rel(dump_ids)] if dump_ids else []),
                              *(["--dump-state", rel(d / "state.bin")] if state else [])],
                             p["timeZone"], heap_gb, log, commit_all=gated)
-        if code:
-            text = log.read_text(encoding="utf-8", errors="replace")
-            if any(s in text for s in MEMORY_REFUSED):
-                return f, "memory"
-            return f, f"FAILED ({code}), see {log}"
+        if bad := failure(code, log):
+            return f, bad
         write_json(d / done_name, {"wallSeconds": round(secs, 1)})
         if delete_cut:
             pbf.unlink()
         return f, f"{secs:.0f} s"
 
-    from collections import deque
-    queue = deque()  # plan.json lists the largest file first
+    queue = collections.deque()  # plan.json lists the largest file first
     for f in p["files"]:
         if only and f["id"] not in only:
             continue
@@ -701,6 +728,18 @@ def count(out: Path, engines: int, heap_gb: int, delete_cut: bool = False, dump_
             print(f"{f['id']}: done before", flush=True)
         else:
             queue.append(f)
+    if failed := schedule(queue, one, engines, heap_gb, give_up_s):
+        raise SystemExit(f"count: {len(failed)} file(s) failed: {', '.join(failed)}")
+
+
+def schedule(queue: collections.deque, one, engines: int, heap_gb: int, give_up_s: float = 7200, gate=None,
+             ready=None) -> list[str]:
+    """`one(file) -> (file, message)` over the queue, up to `engines` at once, as memory allows: a file starts only
+    when Windows can commit its heap (commit_free_gb), so the count runs one engine while something else holds
+    memory and two when it is free. A file Windows refused memory ("memory") goes back in the queue. With no engine
+    of ours running and still no room after give_up_s, the files left are reported failed. Returns the files that
+    failed. `gate()` is called before each start, in place of waiting out the daily update; `ready(file)`: only a
+    file it says yes to starts (its input may still be on its way)."""
     t = time.time()
     failed, running, refused = [], {}, {}
     last_start = idle_since = 0.0
@@ -725,10 +764,14 @@ def count(out: Path, engines: int, heap_gb: int, delete_cut: bool = False, dump_
                         failed.append(f["id"])
             if queue and len(running) < engines and time.time() - last_start >= STARTUP_S:
                 # no file starts where it would run into the daily update (an engine and its own do not fit)
-                quiet(ahead_minutes=40)
+                gate() if gate else quiet(ahead_minutes=40)
+                f = next((x for x in queue if ready is None or ready(x)), None)
+                if f is None:
+                    time.sleep(5)
+                    continue
                 free = commit_free_gb()
                 if free is None or free >= heap_gb + MARGIN_GB:
-                    f = queue.popleft()
+                    queue.remove(f)
                     running[ex.submit(one, f)] = f
                     most = max(most, len(running))
                     last_start, idle_since = time.time(), 0.0
@@ -747,9 +790,8 @@ def count(out: Path, engines: int, heap_gb: int, delete_cut: bool = False, dump_
                             failed.append(f["id"])
                         queue.clear()
             time.sleep(5)
-    print(f"count: {time.time() - t:.0f} s, up to {most} engine(s) at once")
-    if failed:
-        raise SystemExit(f"count: {len(failed)} file(s) failed: {', '.join(failed)}")
+    print(f"count: {time.time() - t:.0f} s, up to {most} engine(s) at once", flush=True)
+    return failed
 
 
 def baseline(pbf: Path, cities: list[str], out: Path, heap_gb: int) -> None:

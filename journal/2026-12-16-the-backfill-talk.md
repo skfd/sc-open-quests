@@ -141,3 +141,32 @@ passed; main's `tilestore ways` against the branch's on 179,264 ways of generati
 six arrays equal byte for byte, 5.8 s for the branch, run first, 15.1 for main, run second. 98ca0b086 alone applies clean to
 main (`git merge-tree`), and `t2-paired-empty` merges clean into the branch. Not repeated here: the whole pytest suite (654
 passed, the agent's run), the engine files and the rewrite's timings. Putting 98ca0b086 on main is asked of the owner.
+
+## 12-21 13:50: the faster way lookup goes on the live loop on 12-23
+
+Owner, 12-21: "yes install". 98ca0b086 picked alone onto main as `ways-side-by-side`. Tests on it: `cargo test` 17, pytest 604
+passed and 1 skipped (`test_qos` included, run alone). Main's build against the branch's on generation 49, the changed
+relations of diff 5211 (15,078) with all their 1,160,907 member ways, called as the day calls it (`--rels`): six arrays equal,
+and equal with `TILESTORE_WAYS_RELS_ONLY=1`. The branch 26 s, run first; main 50 s, run second on a warm cache. Peak memory 5.9
+GiB against 3.8 (the agent's 5.0 was on a smaller list).
+
+## 12-21 18:45: speed step 6 installed, the paired tier 2 by default
+
+12-21's day, step 5's first: the guard's `declared count-neutral` line, gate PASS +22, 7,184 s, published 17:08. `finish:
+tier 2 engine` 2,354 s against 12-20's 1,702. Not the engine: its seconds per MB of map data were 0.557 (12-20 0.520, two weeks
+0.48-0.65), CPU 49,006 s against 48,209; the engines waited for memory 2,991 s summed (12-20: 43; 12-13: 3,232; 12-08: 7,386),
+on a day with 4.3 M changed nodes against 2.4 M. Installed: main merged into `t2-paired-empty`, the default turned (fc234967b),
+the suite in four parts 604 passed and 3 skipped, `test_qos` alone 13 passed; HOLD, merge 0aa8e7df1, `T2_PAIRED` reads True,
+`engine_guard.py status` neutral, HOLD lifted.
+
+## 12-22 18:40: step 6's first day passed; the month driver merged
+
+12-22, the first paired day: no group stopped it; gate PASS +16, published 17:28. Tier 2's engines: 40,416 CPU s on 22,691 MB
+(11,338 at D-1, 11,353 at D), 1.78 s/MB; 12-21 49,006 on 19,519, 2.51 s/MB; 12-20 2.59. `finish: tier 2 reads` 1,170 s and
+`engine` 1,529 s (12-21: 817 and 2,354); memory waits 1,009 s summed over 128 launches. The day was 8,429 s: compaction took
+1,283 s (the log's watch: 49 times its median), merging packs 45, 48 and 49 into pack-0051 (74 GB), as 12-16 (1,544 s) and
+12-03 (845 s). The day's lowest free disk is not logged; 234 GiB at its end, 216 the evening before.
+
+Then `world-months`: main merged in; its changes to `world_cells.py` and `place_counts.py` read, new options with the old
+defaults; the suite in four parts 619 passed, 3 skipped, `test_world_months` 28, `test_qos` 13. HOLD, merge 8c0e181dc, on
+main 621 passed, 1 skipped, `test_qos` 13; HOLD lifted. The worktree's Berlin proof files kept in `.scratch/months-proof-berlin/`.

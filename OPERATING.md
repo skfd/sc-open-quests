@@ -453,6 +453,7 @@ Legacy commands (`download`, `count`, `backfill`, `update`; `planet` was removed
 | `SCOQ_ROOM_SIZED=0` | fixed engine heaps (the pre-11-26 rule) |
 | `SCOQ_HEAP_WAIT_MINUTES` | how long the engine room and the gate wait for memory, 60 |
 | `TILESTORE_READ_INDEX=load`, `TILESTORE_READ_PAYLOADS=serial` | read by the `tilestore` binary itself, not the loop: every `read` loads its indexes whole and reads its payloads one after another in key order, as before 12-03 (`--index`, `--payloads`); unset is mapped and ordered; the PBFs are the same bytes |
+| `SCOQ_T2_PAIRED=0` | tier 2 in two phases, every D-1 engine and then every D engine, as before 2026-12-21; unset (or anything else) counts a group's D-1 and D in one engine launch, the default since speed step 6 |
 | `SCOQ_READ_BLOBS=zlib6\|raw` | tier 2's reads write their PBF's blobs at zlib level 1 when unset (the default since 2026-12-05, `tilestore read --blobs zlib1`; larger files until each group's engine has run, the same rows); `zlib6` passes nothing (the old default, the same bytes as before the flag); `raw` writes blobs not deflated; any other value stops the run at its start |
 | `data/world.json` | which world is live; `adopt` flips it |
 | `data/inputs.lock`, `data/pipeline.lock` | pid locks of `inputs` and of `history`/deploy; a stale one is cleared by the next run |
