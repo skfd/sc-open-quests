@@ -63,10 +63,13 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   run with any of this. Story: `journal/2026-12-21-the-rust-ports-slow-steps.md` on that branch.
   **Next: the whole shadow day, 12-24 11:26** (12-26 the spare), set up on 12-23 evening, after merging main again: without
   `t2-paired-empty` a paired shadow stops on an empty read.
-  **Way lookup on main's live loop: install 12-23 evening (owner, 12-21: "yes install"), before the shadow day is set up.**
-  Ready on branch `ways-side-by-side`, worktree `../sc-open-quests-ways` (98ca0b086 alone; as of 12-21 13:50): 604 pytest
-  and 17 Rust tests pass, arrays equal on diff 5211's 1,160,907 member ways; peak memory of the step 5.9 GiB against 3.8.
-  Install: HOLD, keep the old exe, merge, `cargo build --release` in `tilestore/`, lift HOLD. No `neutral` line (not the engine).
+  **The faster way lookup is on main's live loop (installed 12-23 18:20, owner 12-21: "yes install"; first day 12-24).**
+  Merge 1bf8d6899 (98ca0b086 alone): `tilestore ways` looks up on 64 threads, reads tiles in pack order. Equal arrays
+  against the old exe on generation 52 (diff 5215's 1,108,510 member ways, `--rels`): 23.6 s against 37.4. Step peak 5.2-5.9
+  GiB against 3.7. **Check on 12-24's day:** gate PASS; `member ways` and `old ways` in steps.json against 12-20's 123 s and
+  12-22's 142 / 165; `secondsPairs` in the day's ways.json. 12-24 is the Rust shadow day too: read the seconds with that in
+  mind. Way back: `git revert -m 1 1bf8d6899` and `cargo build --release` in `tilestore/`, or
+  `.scratch/engine-back/tilestore-before-ways-1223.exe` over `tilestore/target/release/tilestore.exe`.
   When `rust-world-day` merges a main that has the v65.1 repin: `cover.rs` `container_kind` follows 2d21dd314 (topic §8, end).
   Order: 1. a whole shadow day (done 12-18); 2. the main loop (`notes_table` and `open_keys`
   done 12-16, the rehearsal day equal in 6,947 files); 3. whole shadow days

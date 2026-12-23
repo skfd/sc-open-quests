@@ -170,3 +170,10 @@ the suite in four parts 604 passed and 3 skipped, `test_qos` alone 13 passed; HO
 Then `world-months`: main merged in; its changes to `world_cells.py` and `place_counts.py` read, new options with the old
 defaults; the suite in four parts 619 passed, 3 skipped, `test_world_months` 28, `test_qos` 13. HOLD, merge 8c0e181dc, on
 main 621 passed, 1 skipped, `test_qos` 13; HOLD lifted. The worktree's Berlin proof files kept in `.scratch/months-proof-berlin/`.
+
+## 12-23 18:20: the faster way lookup installed
+
+12-23's day: gate PASS +15, 6,460 s, published 16:55. `ways-side-by-side` with main merged: cargo 17, pytest 621 passed and 1
+skipped in four parts, `test_qos` 13. HOLD; the old exe kept as `.scratch/engine-back/tilestore-before-ways-1223.exe`; merge
+1bf8d6899; `cargo build --release`. Old exe against new on generation 52, diff 5215's 14,325 relations and their 1,108,510
+member ways: six arrays equal; new 23.6 s run first, old 37.4 s run second; peak 5.22 GiB against 3.71. HOLD lifted.
