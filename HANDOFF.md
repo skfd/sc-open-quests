@@ -61,12 +61,13 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   `shadowday.py`). Member ways: 23 s against 122-128, equal arrays. Tier 1's rewrite: about twice Python's speed on copies;
   the shadow's 310 s did not come back, **cause open**; `tilestore rows` now logs finding and writing apart. No shadow day has
   run with any of this. Story: `journal/2026-12-21-the-rust-ports-slow-steps.md` on that branch.
-  **The whole shadow day is set for 12-24 11:26 (as of 12-23 18:50):** task `kk-SCOpenQuests-rustshadow` (one-off,
-  `shadowday.py all --deadline 14:15 --until 12:45`, output `.scratch/shadow-all-1224.out` in the worktree, results in its
-  `.scratch/shadow-out/2026-12-24/`). Main merged into the branch (2f3280765: step 6, the month driver, the way lookup);
-  cargo 26, pytest 671 passed and 1 skipped, `test_qos` 13; `main_paired()` True, `engine_ok()` True; 224 GiB free, on AC,
-  no `.scratch/rust-shadow`. After 12-24's publish: compare, seconds by step Rust against Python, delete the task. If it did
-  not run: 12-26 (not 12-29, not after 12-30).
+  **The second whole shadow day, 12-24, equal and Rust 15% faster (as of 12-24 18:05):** 404 results, none differ but six
+  in how places are numbered. Prepare + update + finish: Rust 4,761 s, Python 5,632 (12-18: 6,823 / 6,780). Tier 2's
+  engines alone (the same Java) 906 against 1,396, so without them 3,855 against 4,236. Fixed: engine files 15 / 19 s
+  (12-18 207 / 19). Still slower in Rust: member ways 104 / 54, store context after 329 / 205, tier 2 reads 1,328 /
+  1,176, tier 1's rewrite 169 / 146 (its find/write split did not reach the kept logs). Memory outside the engines 19.7
+  GiB against 29.9; disk low 91.9 GiB. The task is deleted. Next for the port: the main loop (`rust-world-loop`), then
+  more shadow days; owner, 12-16: "after finish the port we will measure some more".
   **The faster way lookup is on main's live loop (installed 12-23 18:20, owner 12-21: "yes install"; first day 12-24).**
   Merge 1bf8d6899 (98ca0b086 alone): `tilestore ways` looks up on 64 threads, reads tiles in pack order. Equal arrays
   against the old exe on generation 52 (diff 5215's 1,108,510 member ways, `--rels`): 23.6 s against 37.4. Step peak 5.2-5.9

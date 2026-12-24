@@ -185,3 +185,16 @@ in 515c9c7cd. Main merged into `rust-world-day` (2f3280765, no conflict); `T2_PA
 cargo 26; pytest in four parts 671 passed, 1 skipped; `test_qos` 13. `shadowday.main_paired()` True, `engine_ok()` True (the
 guard's neutral line). 224 GiB free, battery status 2 (on AC; sleep on AC off), no `.scratch/rust-shadow`. Task
 `kk-SCOpenQuests-rustshadow` registered for 12-24 11:26 as on 12-17 (priority 7, 9 h limit).
+
+## 12-24 18:05: the second whole shadow day
+
+Task `kk-SCOpenQuests-rustshadow` 11:26, result 0; the shadow ended 12:53 (5,216 s sampled), tier 2 paired as main. The live day:
+gate PASS +15, 6,383 s, published 16:55. Compared 16:58: 404 results, 0 differ, 6 only by the places' numbers (`counts.npz`
+m/part/quest, `counts/2026-12-24/counts.json`, `files/f97/world.bin`, `place-sets.json`). Seconds, Rust / Python (12-18 in brackets):
+prepare 293 / 392 (431 / 529), update 528 / 533 (760 / 723), finish 3,940 / 4,707 (5,632 / 5,528). By step: read diff 15 / 93;
+old ways 25 / 28 (168 / 175; both sides have the faster lookup now); member ways 104 / 54 (338 / 131); store context before 205 / 181;
+after 329 / 205; cover 129 / 185; rectangles 8 / 126; engine files 15 / 19 (207 / 19); tier 1 rewrite 169 / 146 (310 / 147); tier 2
+reads 1,328 / 1,176 (2,498 / 2,548); tier 2 engine 906 / 1,396 (the same Java program, so the machine, not the port); tier 2 delta
+213 / 397; counts and note quests 293 / 392; touched and rects 5 / 124. Memory outside the engines, peak: 19.7 GiB against 29.9;
+all, peak 35.4 against 42.1. Disk 218 GiB free before, low 91.9. `.scratch/rust-shadow` gone; 211 GiB free at 17:52. Not answered:
+`tilestore rows`' find/write split, logged on its stderr, is not in the shadow's kept log.
