@@ -68,12 +68,12 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   1,176, tier 1's rewrite 169 / 146 (its find/write split did not reach the kept logs). Memory outside the engines 19.7
   GiB against 29.9; disk low 91.9 GiB. The task is deleted. Next for the port: the main loop (`rust-world-loop`), then
   more shadow days; owner, 12-16: "after finish the port we will measure some more".
-  **The faster way lookup is on main's live loop (installed 12-23 18:20, owner 12-21: "yes install"; first day 12-24).**
-  Merge 1bf8d6899 (98ca0b086 alone): `tilestore ways` looks up on 64 threads, reads tiles in pack order. Equal arrays
-  against the old exe on generation 52 (diff 5215's 1,108,510 member ways, `--rels`): 23.6 s against 37.4. Step peak 5.2-5.9
-  GiB against 3.7. **Check on 12-24's day:** gate PASS; `member ways` and `old ways` in steps.json against 12-20's 123 s and
-  12-22's 142 / 165; `secondsPairs` in the day's ways.json. 12-24 is the Rust shadow day too: read the seconds with that in
-  mind. Way back: `git revert -m 1 1bf8d6899` and `cargo build --release` in `tilestore/`, or
+  **The faster way lookup is on main's live loop (installed 12-23 18:20, owner 12-21: "yes install"); first day 12-24
+  passed (as of 12-24 18:20).** Merge 1bf8d6899 (98ca0b086 alone). 12-24: gate PASS +15, published 16:55; old ways 27 s for
+  537,617 ways (12-20 to 12-23: 143, 42, 165, 165 s for 438,000-527,000), member ways 54 s (125, 83, 142, 110). The shadow
+  day ended 12:53, before the live day's 14:45, but read the same store files: tell by the next days whether that cache
+  helped. `ways.json` is not kept (the day's work is deleted).
+  Way back: `git revert -m 1 1bf8d6899` and `cargo build --release` in `tilestore/`, or
   `.scratch/engine-back/tilestore-before-ways-1223.exe` over `tilestore/target/release/tilestore.exe`.
   When `rust-world-day` merges a main that has the v65.1 repin: `cover.rs` `container_kind` follows 2d21dd314 (topic §8, end).
   Order: 1. a whole shadow day (done 12-18); 2. the main loop (`notes_table` and `open_keys`

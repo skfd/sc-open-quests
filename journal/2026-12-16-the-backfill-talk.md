@@ -198,3 +198,11 @@ reads 1,328 / 1,176 (2,498 / 2,548); tier 2 engine 906 / 1,396 (the same Java pr
 213 / 397; counts and note quests 293 / 392; touched and rects 5 / 124. Memory outside the engines, peak: 19.7 GiB against 29.9;
 all, peak 35.4 against 42.1. Disk 218 GiB free before, low 91.9. `.scratch/rust-shadow` gone; 211 GiB free at 17:52. Not answered:
 `tilestore rows`' find/write split, logged on its stderr, is not in the shadow's kept log.
+
+## 12-24 18:20: the faster way lookup's first day
+
+12-24's day passed (gate +15, published 16:55, no control files). From steps.json, old ways / member ways, seconds: 12-20 143 /
+125, 12-21 42 / 83, 12-22 165 / 142, 12-23 165 / 110, **12-24 27 / 54**; old ways looked up 437,757, 440,232, 526,690, 504,201,
+537,617. The shadow day ran 11:26-12:53 and the live day's prepare 14:50-14:57: no overlap, though the shadow read the same store
+files (hard links) two hours before, so part of the store may have been in the cache; 12-21's 42 s shows the cache can matter.
+The day's `ways.json` (secondsPairs) went with its work folder. Nothing to take back.
