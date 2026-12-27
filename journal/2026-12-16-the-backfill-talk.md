@@ -206,3 +206,8 @@ all, peak 35.4 against 42.1. Disk 218 GiB free before, low 91.9. `.scratch/rust-
 537,617. The shadow day ran 11:26-12:53 and the live day's prepare 14:50-14:57: no overlap, though the shadow read the same store
 files (hard links) two hours before, so part of the store may have been in the cache; 12-21's 42 s shows the cache can matter.
 The day's `ways.json` (secondsPairs) went with its work folder. Nothing to take back.
+
+**12-27 13:10.** The way lookup on the next two days, old ways / member ways, seconds: 12-25 51.4 / 65.6 (451,567 old ways
+looked up), 12-26 51.9 / 74.4 (365,135). So 12-24's 27 s was partly the shadow day's warm cache; the settled gain is about a
+third of the old time for old ways (143-165 s before, 42 on a warm day) and about half for member ways (83-142 before).
+Gates PASS +14 both days, published 16:48 and 16:47. 197 GiB free.

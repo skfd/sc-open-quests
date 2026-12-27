@@ -69,10 +69,9 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   GiB against 29.9; disk low 91.9 GiB. The task is deleted. Next for the port: the main loop (`rust-world-loop`), then
   more shadow days; owner, 12-16: "after finish the port we will measure some more".
   **The faster way lookup is on main's live loop (installed 12-23 18:20, owner 12-21: "yes install"); first day 12-24
-  passed (as of 12-24 18:20).** Merge 1bf8d6899 (98ca0b086 alone). 12-24: gate PASS +15, published 16:55; old ways 27 s for
-  537,617 ways (12-20 to 12-23: 143, 42, 165, 165 s for 438,000-527,000), member ways 54 s (125, 83, 142, 110). The shadow
-  day ended 12:53, before the live day's 14:45, but read the same store files: tell by the next days whether that cache
-  helped. `ways.json` is not kept (the day's work is deleted).
+  passed, and 12-25 and 12-26 too (as of 12-27 13:10).** Merge 1bf8d6899 (98ca0b086 alone). Old ways / member ways,
+  seconds: 12-24 27 / 54 (the shadow day had warmed the cache), 12-25 51 / 66, 12-26 52 / 74; before it, 12-20 to 12-23
+  143, 42, 165, 165 / 125, 83, 142, 110. Gates PASS +15, +14, +14. `ways.json` is not kept (the day's work is deleted).
   Way back: `git revert -m 1 1bf8d6899` and `cargo build --release` in `tilestore/`, or
   `.scratch/engine-back/tilestore-before-ways-1223.exe` over `tilestore/target/release/tilestore.exe`.
   When `rust-world-day` merges a main that has the v65.1 repin: `cover.rs` `container_kind` follows 2d21dd314 (topic §8, end).
