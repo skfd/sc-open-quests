@@ -125,9 +125,10 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   SC's own versions) equals the provisional one in every quest: committed on `sc-v65.1` (8985bcd3f, with JobsTest moved
   to v65.1.json). **But osmfeatures 9.0.0 and osm-opening-hours 0.5.0 are compiled for Java 25, and the engine runs on
   Android Studio's Java 21**: the build passes, then the engine fails at its first class load. Two ways, both run:
-  **A** Java 25 (branch `sc-v65.1-jdk25`; tests, oracle in 3 cities, verify runs all pass; Bremen 9% faster; a tier 2
-  day on 25 unmeasured; needs a Java 25 of the loop's own and every launcher changed), **B** stay a version behind
-  (`sc-v65.1` as is, shim kept; tests and oracle against SC's real versions pass). Waiting on the owner below. The
+  **A** Java 25 (branch `sc-v65.1-jdk25`; tests, oracle in 3 cities, verify runs all pass; a tier 2 day on 25
+  unmeasured; needs a Java 25 of the loop's own and every launcher changed), **B** stay a version behind (`sc-v65.1` as
+  is, shim kept; tests and oracle against SC's real versions pass). A and B count identically in 55 cities (Berlin,
+  Hamburg, Ontario's 53), in the same time. Waiting on the owner below. The
   branch's tier 2 recount rule follows v65's wider building filter (2d21dd314; the Rust port's `cover.rs` needs the same).
   **01-01, in order:** HOLD before the merge, drop main's uncommitted `docs/data/sc-releases.json`, merge (`sc-v65.1` for
   B, `sc-v65.1-jdk25` plus the launchers for A), the `world-versions.json` line if the site's months are merged,
@@ -160,10 +161,11 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 
 - **v65.1's engine: Java 25 (A) or a version behind (B)? Needed before 01-01 (as of 12-29 08:50).** SC v65.1's
   osmfeatures 9.0.0 and osm-opening-hours 0.5.0 run only on Java 25. A moves the engine, and so the live loop, to
-  Java 25 at the 01-01 reseed: SC's exact versions, Bremen 9% faster, but a new runtime under the loop, unmeasured on
-  a tier 2 day. B keeps 8.0.0 and 0.4.0 on Java 21: equal in the oracle, except that the engine would still ask where
-  hours read like "1999 Nov-Feb" (the app no longer does). Recommended: **B for 01-01, A at a later reseed after a
-  shadow day on Java 25**. Details above and in the branch's repin topic.
+  Java 25 at the 01-01 reseed: SC's exact versions, no slower in small runs, but a new runtime under the loop,
+  unmeasured on a tier 2 day. B keeps 8.0.0 and 0.4.0 on Java 21: identical counts in 55 cities; the one known
+  difference is that 0.5.0 refuses hours like "1999 Nov-Feb", so the app asks for them and B does not (rare). The
+  month backfill counts with whatever engine 01-01 installs (the driver copies it at `init`). Recommended: **B for
+  01-01, A at a later reseed after a shadow day on Java 25**. Details above and in the branch's repin topic.
 
 - **The engine guard refuses with a log line and no STOPPED (as of 12-19; installed that way).** The topic had said
   "STOPPED, like a new quests file"; the builder's brief said otherwise. Say if STOPPED is wanted.

@@ -231,3 +231,9 @@ matched their ports on 30 map data runs") and matchCache both exit 0 on Bremen. 
 PASS in all three (08:34-08:36), engine tests on Java 21 124 with 2 skipped (SnapshotReproduction, TorontoRegression).
 The same engine on Bremen: Java 21 7.3 and 6.8 s, Java 25 6.7 and 6.2 s; snapshots equal but for runSeconds. The choice
 (A Java 25, B a version behind) went to the owner; recommended B for 01-01 and A after a shadow day on Java 25.
+
+**12-29 08:43-08:50.** A against B directly: the 9.0.0/0.5.0 engine on Java 25 and the 8.0.0/0.4.0 engine on Java 21,
+side by side on Berlin (2026-11-24), Hamburg (11-24) and Ontario's 53 cities (12-16), the same `--today`: every output
+file identical but `runSeconds`; times 18/19, 12/12, 57/57 s. The Bremen timing above was the old-version engine on both
+Javas, 7 s runs mostly JVM start: "no slower", not a gain. Corrected in HANDOFF: under B the engine does *not* ask for
+hours like "1999 Nov-Feb" where the app (0.5.0, refusing the string) does.
