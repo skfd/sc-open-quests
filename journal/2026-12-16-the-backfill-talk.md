@@ -237,3 +237,15 @@ side by side on Berlin (2026-11-24), Hamburg (11-24) and Ontario's 53 cities (12
 file identical but `runSeconds`; times 18/19, 12/12, 57/57 s. The Bremen timing above was the old-version engine on both
 Javas, 7 s runs mostly JVM start: "no slower", not a gain. Corrected in HANDOFF: under B the engine does *not* ask for
 hours like "1999 Nov-Feb" where the app (0.5.0, refusing the string) does.
+
+**12-29 about 10:30, the owner chose "A, after a shadow day first"** (the question: which engine goes in at the 01-01
+switch; options B a version behind, recommended; A Java 25 on 01-01; A after a shadow day). Then:
+- Temurin 25.0.5.1+2 (released 2026-11-18, updated 12-08; 25.0.4.1 was what Gradle had fetched): zip sha256 849d380a...
+  checked, unpacked to `~/.jdks/temurin-25.0.5.1`. The v65.1 engine on it counts Berlin as on the Gradle copy.
+- `tools/stream/tilecheck/jdkshadow.py` on main (ca40d746a): the Rust shadow without its switches, JAVA_HOME set for the
+  shadow's process, the java.exe under it listed by path. Task `kk-SCOpenQuests-jdkshadow` at 11:26 on 12-29 and 12-30
+  (conhost headless, priority 7, 9 h), as the Rust one was. 196 GiB free.
+- On `sc-v65.1-jdk25` (6fcaa21ad): every launcher on that Temurin 25; Gradle 8.14 cannot run on 25, so `run.py`'s
+  build and europe-area.sh's Gradle calls keep the jbr; `tasks.test` on 25 by javaLauncher, found by
+  `org.gradle.java.installations.paths`. Engine 124 (2 skipped) by plain gradlew, pytest 620 + 3 skipped, test_qos 13.
+  The Rust loop's `engine.rs` also defaults JAVA_HOME to the jbr: noted for its merge.
