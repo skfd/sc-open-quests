@@ -249,3 +249,29 @@ switch; options B a version behind, recommended; A Java 25 on 01-01; A after a s
   build and europe-area.sh's Gradle calls keep the jbr; `tasks.test` on 25 by javaLauncher, found by
   `org.gradle.java.installations.paths`. Engine 124 (2 skipped) by plain gradlew, pytest 620 + 3 skipped, test_qos 13.
   The Rust loop's `engine.rs` also defaults JAVA_HOME to the jbr: noted for its merge.
+
+**12-29, the first Java 25 shadow day.** Started 11:26 on time; copy 24 s, 178 GiB free; prepare 502 s; tilestore
+update 713 s; the first engines 12:05-12:06, every java.exe under the shadow `~/.jdks/temurin-25.0.5.1/bin/java.exe`.
+Finish 13:17 (5097 s), copy deleted 13:21, the live store as it was (7,919 files). The live day: finish 16:31 (4859 s),
+published 17:19; compared 17:23.
+
+404 results; 10 differ. Four only in place numbering: `files/f52/world.bin`, `place-sets.json`, `counts.json`,
+`counts.npz/part` (the compare's rule blanked its "only numbering" list as soon as any by-place key differed, which hid
+this; `by place/parts`, `sets`, `counts` and `counts' totals` all equal, and f52 by place). **Every published count is
+equal.** Three files differ in row content: `f36` (17,209,715 rows), `f61` (5,202,162), `f92` (8,125,949), the same row
+count on both sides; the record (tier 1, tier 2's added/removed/changed, notes) equal. The shadow's files were gone by
+then, so which rows and fields cannot be said for 12-29. The Rust shadows of 12-18 and 12-24 used the same by-place
+hash with Java 21 on both sides and had every file equal: the difference points at the JVM (Math intrinsics, a float
+in a position?), on two control days.
+
+Seconds, live Java 21 / shadow Java 25: prepare 504 / 502, update 681 / 713, finish 4859 / 5097. In finish: tier 2
+engine 1647 / 1587, tier 1 engines 322 / 320, note engines 167 / 203; tier 1 rewrite 147 / 210, tier 2 delta rewrite
+114 / 190, second pass 169 / 217, member ways 87 / 118, tier 2 reads 905 / 962, notes 82 / 127. Java CPU 47,377 /
+43,864 s. Memory, over the day's own steps (the live day's 31 GiB java peak at 16:32 is its Europe gate, not in the
+shadow): java 13.2 / 17.0 GiB, all 30.1 / 35.5. Disk low 83 GiB of 191.
+
+Then (17:50-18:00) `jdkshadow.py`'s compare learnt to say where rows differ: per file the sum of each field's values
+alone (place as its set) and the rows' sums by quest index, both sides; numbering-only now judged per result against its
+view without numbers. Smoke-tested on a copy of 12-29's outputs against the live world: the four numbering ones sorted
+out, the three named; 5 min 15 s (the shadow's side lacks the new sums, so its rows show every field). The 12-30 shadow
+runs with it.

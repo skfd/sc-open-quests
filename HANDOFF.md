@@ -120,7 +120,8 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   engines overlap: together 2,736 against 3,243). Way back: `TILESTORE_READ_INDEX=load`, `TILESTORE_READ_PAYLOADS=serial`, or
   copy `.scratch/speed/tilestore-before-read-order.exe` over `tilestore/target/release/tilestore.exe` and
   `git revert -m 1 9be6aec1a`.
-- **The v65.1 repin: second half done; the engine goes to Java 25 if two shadow days pass (as of 12-29 11:00).** All
+- **The v65.1 repin: second half done; the engine goes to Java 25 if two shadow days pass; 12-29's did not, cleanly
+  (as of 12-29 18:10).** All
   four packages over 14 days, no yank, no advisory, no SC newer than v65.1. The real registry equals the provisional one
   in every quest (committed). **osmfeatures 9.0.0 and osm-opening-hours 0.5.0 are compiled for Java 25**, the engine ran
   on Android Studio's Java 21. **Owner, 12-29 about 10:30: "A, after a shadow day first"**: Java 25 at 01-01 only if a
@@ -137,6 +138,19 @@ every quest, never an easier subset (DESIGN.md, "Don't").
     17:30, `shadow.log` beside it. Pass: 0 results differ (place numbering aside), every java.exe under it Temurin 25,
     finish seconds not above the live day's. If `.scratch/jdk-shadow` is there after 14:20, delete it (hard links); a
     HOLD naming jdkshadow.py means live files moved: look before lifting it. Delete the task after 12-30.
+  - **12-29's shadow: counts equal, rows in 3 files not, slower in all but the engines.** Every published count equal
+    by place (parts, sets, counts and their totals); 4 results differ only in place numbering (f52, place-sets.json,
+    counts.json, counts.npz/part); **f36, f61 and f92 differ in row content**, the same number of rows each, no count
+    moved. Cause not known: the Rust shadows of 12-18 and 12-24 (Java 21 both sides, the same by-place hash) had every
+    file equal, so it points at the JVM, n=2. Java only Temurin 25. Finish 5097 s against 4859 (+238, +4.9 %); the
+    engines not slower (tier 2 engine 1587 / 1647 s, tier 1 engines 320 / 322) but note engines 203 / 167; the loss is
+    Python's rewrites, member ways, tier 2 reads, notes. Memory over the same steps: java peak 17.0 against 13.2 GiB, all
+    35.5 against 30.1 (the live day's 31 GiB java is its Europe gate, which the shadow does not run). Disk low 83 GiB.
+    **For 12-30 the compare names where rows differ**: per file, each
+    field's values alone and the rows' sums by quest index, in `report.json` under "where the rows differ"; smoke-tested
+    on a copy of 12-29 (5 min). **12-30's verdict:** under the owner's rule (matches, not slower) 12-29 alone says
+    `sc-v65.1`; `sc-v65.1-jdk25` only if 12-30 shows the rows' difference harmless (e.g. a last-digit position) and the
+    owner agrees.
   - **01-01, in order** (the switch is after that day's publish): HOLD before the merge, drop main's uncommitted
     `docs/data/sc-releases.json`, merge `sc-v65.1-jdk25` (or `sc-v65.1` if a shadow failed), the `world-versions.json`
     line if the site's months are merged, installDist and tests, **one engine run on the loop's own Java**, `cutover` (its

@@ -325,21 +325,37 @@ def by_place(w: Path, day: str) -> dict:
     got = {"by place/parts": [len(part), int(np.sum(mix(part), dtype=np.uint64))],
            "by place/sets": [len(sets), int(np.sum(mix(sets), dtype=np.uint64))]}
     names = [f for f in P.WREC.names if f != "place"]
+    salt = np.arange(1, len(names) + 1, dtype=np.uint64) * G   # wraps as an array, without a warning
 
     def file(p):
+        """the file's sum, and to tell where two files part: each field's values alone (place as its set), and the
+        rows' sums by quest"""
         rows, total = np.memmap(p, P.WREC, mode="r"), np.uint64(0)
+        fields = {f: np.uint64(0) for f in ["place"] + names}
+        quests = {"n": np.zeros(1 << 16, np.int64), "sum": np.zeros(1 << 16, np.uint64)}
         for i in range(0, len(rows), 4 << 20):
             r = np.array(rows[i:i + (4 << 20)])
             h = sets[r["place"]]
-            for f in names:
-                h = mix(h * G + r[f].astype(np.int64).astype(np.uint64))
+            fields["place"] = np.sum(mix(h), dtype=np.uint64, initial=fields["place"])
+            for k, f in enumerate(names):
+                v = r[f].astype(np.int64).astype(np.uint64)
+                fields[f] = np.sum(mix(v + salt[k]), dtype=np.uint64, initial=fields[f])
+                h = mix(h * G + v)
             total = np.sum(h, dtype=np.uint64, initial=total)
-        return [len(rows), int(total)]
+            q = r["quest"].astype(np.int64)
+            np.add.at(quests["n"], q, 1)
+            np.add.at(quests["sum"], q, h)
+        used = np.flatnonzero(quests["n"])
+        return ([len(rows), int(total)], {f: int(v) for f, v in fields.items()},
+                {int(q): [int(quests["n"][q]), int(quests["sum"][q])] for q in used})
 
     files = [p / "world.bin" for p in sorted((w / "files").iterdir())]
     with ThreadPoolExecutor(6) as ex:
-        for p, v in zip(files, ex.map(file, files)):
-            got[f"by place/{p.relative_to(w).as_posix()}"] = v
+        for p, (v, fields, quests) in zip(files, ex.map(file, files)):
+            name = p.relative_to(w).as_posix()
+            got[f"by place/{name}"] = v
+            got[f"by field/{name}"] = fields
+            got[f"by quest/{name}"] = quests
     z = np.load(w / "counts" / day / "counts.npz")
     ids = json.loads((w / "counts" / day / "counts.json").read_text(encoding="utf-8"))
     cp = np.array([int.from_bytes(hashlib.blake2b(p.encode(), digest_size=8).digest(), "little") for p in ids["parts"]], np.uint64)
@@ -470,13 +486,35 @@ def compare(out: Path, day: str):
     a = json.loads((out / "shadow-results.json").read_text(encoding="utf-8"))
     b = results(WORLD, day)
     (out / "live-results.json").write_text(json.dumps(b, indent=1), encoding="utf-8", newline="\n")
-    differ = sorted(k for k in a.keys() | b.keys() if a.get(k) != b.get(k))
+    differ = sorted(k for k in a.keys() | b.keys() if a.get(k) != b.get(k) and not k.startswith(("by field/", "by quest/")))
     s = json.loads((out / "shadow.json").read_text(encoding="utf-8"))
     live = json.loads((WORLD / "days" / day / "steps.json").read_text(encoding="utf-8"))
-    numbered = [k for k in differ if k.endswith(("/world.bin", "place-sets.json", "counts.json")) and not k.startswith("by place/")
-                or k.startswith("counts.npz/")]
+    same = lambda *ks: all(k in a and a.get(k) == b.get(k) for k in ks)   # noqa: E731
+
+    def numbered(k):
+        """a result that differs only in how the places are numbered: its view without the numbers is equal"""
+        if k.startswith("files/") and k.endswith("/world.bin"):
+            return same(f"by place/{k}")
+        if k == "place-sets.json":
+            return same("by place/parts", "by place/sets")
+        if k.startswith(("counts/", "counts.npz/")):
+            return same("by place/counts", "by place/counts' totals")
+        return False
+
+    where = {}   # each file whose rows differ: the fields whose values differ, and the quests (index: rows, shadow-live)
+    for k in differ:
+        if k.startswith("by place/files/"):
+            name = k[len("by place/"):]
+            fa, fb = a.get(f"by field/{name}", {}), b.get(f"by field/{name}", {})
+            qa, qb = a.get(f"by quest/{name}", {}), b.get(f"by quest/{name}", {})
+            where[name] = {"rows shadow, live": [a[k][0], b[k][0]],
+                           "fields": sorted(f for f in fa.keys() | fb.keys() if fa.get(f) != fb.get(f)),
+                           "quests": {q: [qa.get(q, [0])[0], qb.get(q, [0])[0]] for q in sorted(qa.keys() | qb.keys(), key=int)
+                                      if qa.get(q) != qb.get(q)}}
     rep = {"day": day, "results": len(a), "differ": differ,
-           "differ only by the places' numbers": numbered if not any(k.startswith("by place/") for k in differ) else [],
+           "differ only by the places' numbers": [k for k in differ if numbered(k)],
+           "differ in content": [k for k in differ if not numbered(k)],
+           "where the rows differ": where,
            "seconds": {k: {"live java 21": live["steps"].get(f"world {k}" if k != "update" else k, {}).get("s"),
                            "shadow java 25": round(s[k])} for k in ("prepare", "update", "finish")},
            "finish": {k: {"live java 21": live["finish"].get(k), "shadow java 25": v} for k, v in s["rec"]["seconds"].items()},
@@ -486,7 +524,7 @@ def compare(out: Path, day: str):
         if f.exists():
             rep["memory"][side] = json.loads(f.read_text(encoding="utf-8"))
     (out / "report.json").write_text(json.dumps(rep, indent=1), encoding="utf-8", newline="\n")
-    real = [k for k in differ if k not in rep["differ only by the places' numbers"]]
+    real = rep["differ in content"]
     log(f"compared: {len(a)} results; {len(real)} differ {real[:10]}; {len(differ) - len(real)} more only in how the places "
         f"are numbered; report {out / 'report.json'}")
 
