@@ -120,15 +120,19 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   engines overlap: together 2,736 against 3,243). Way back: `TILESTORE_READ_INDEX=load`, `TILESTORE_READ_PAYLOADS=serial`, or
   copy `.scratch/speed/tilestore-before-read-order.exe` over `tilestore/target/release/tilestore.exe` and
   `git revert -m 1 9be6aec1a`.
-- **The v65.1 repin: first half done on `sc-v65.1`, not merged (as of 12-18 20:40).** 16 commits, main merged in; engine
-  tests 119 + 2 skipped, pytest 554, oracle equal in Guelph, Bremerhaven, Matsuyama (all 194 counted quests). 195 quests
-  (+AddCyclewayDirection, +AddBikeParkingCharge; AddBicycleRepairStationServices now custom); Bremerhaven +0.17%. The
-  registry and engine are **provisional** (older osmfeatures, osm-opening-hours, with a marked shim): **12-29 morning**
-  the real versions by `REPIN-V65.1-SECOND-HALF.md` in the worktree. Also on the branch: tier 2's recount rule follows
-  v65's wider building filter (2d21dd314; the Rust port's `cover.rs` needs the same, told 12-18). **01-01, in order:**
-  HOLD before the merge (the branch says v65.1, so a merged main would take a day on the v64.1 world), drop main's
-  uncommitted `docs/data/sc-releases.json`, merge, the `world-versions.json` line if the site's months are merged,
-  installDist and tests, `cutover` (its "cities differing" is the repin), the driver's `init` after, close issue 6.
+- **The v65.1 repin: second half run 12-29 08:07-08:45, stopped on a finding; not merged (as of 12-29 08:50).** The
+  four packages are over 14 days, none yanked or under an advisory; no SC newer than v65.1. The real registry (dumped on
+  SC's own versions) equals the provisional one in every quest: committed on `sc-v65.1` (8985bcd3f, with JobsTest moved
+  to v65.1.json). **But osmfeatures 9.0.0 and osm-opening-hours 0.5.0 are compiled for Java 25, and the engine runs on
+  Android Studio's Java 21**: the build passes, then the engine fails at its first class load. Two ways, both run:
+  **A** Java 25 (branch `sc-v65.1-jdk25`; tests, oracle in 3 cities, verify runs all pass; Bremen 9% faster; a tier 2
+  day on 25 unmeasured; needs a Java 25 of the loop's own and every launcher changed), **B** stay a version behind
+  (`sc-v65.1` as is, shim kept; tests and oracle against SC's real versions pass). Waiting on the owner below. The
+  branch's tier 2 recount rule follows v65's wider building filter (2d21dd314; the Rust port's `cover.rs` needs the same).
+  **01-01, in order:** HOLD before the merge, drop main's uncommitted `docs/data/sc-releases.json`, merge (`sc-v65.1` for
+  B, `sc-v65.1-jdk25` plus the launchers for A), the `world-versions.json` line if the site's months are merged,
+  installDist and tests, **one engine run on the loop's own Java**, `cutover` (its "cities differing" is the repin), the
+  driver's `init` after, close issue 6. The list: the branch's design/topics/repin-to-streetcomplete-v65-1.md.
   Upstream bug confirmed (12-18 23:30; SC PR 7412): `hasAnySupportedBicycleServices()` reads bare `pump`/`tools`/...
   keys, so every repair station is asked. The owner's comment is public on that PR (12-18 23:38); no answer yet (as of 12-19
   04:00), an issue is the fallback. We keep counting as the app does. [journal/2026-12-18-repair-station-bug-upstream.md](journal/2026-12-18-repair-station-bug-upstream.md)
@@ -154,8 +158,12 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 
 ## Waiting on the owner
 
-- **StreetComplete v65.1 is out (12-16; issue 6):** the repin rides the 01-01 switch, so it has to be built before then
-  ([REPIN.md](REPIN.md), about half a day) (as of 12-16 18:50).
+- **v65.1's engine: Java 25 (A) or a version behind (B)? Needed before 01-01 (as of 12-29 08:50).** SC v65.1's
+  osmfeatures 9.0.0 and osm-opening-hours 0.5.0 run only on Java 25. A moves the engine, and so the live loop, to
+  Java 25 at the 01-01 reseed: SC's exact versions, Bremen 9% faster, but a new runtime under the loop, unmeasured on
+  a tier 2 day. B keeps 8.0.0 and 0.4.0 on Java 21: equal in the oracle, except that the engine would still ask where
+  hours read like "1999 Nov-Feb" (the app no longer does). Recommended: **B for 01-01, A at a later reseed after a
+  shadow day on Java 25**. Details above and in the branch's repin topic.
 
 - **The engine guard refuses with a log line and no STOPPED (as of 12-19; installed that way).** The topic had said
   "STOPPED, like a new quests file"; the builder's brief said otherwise. Say if STOPPED is wanted.

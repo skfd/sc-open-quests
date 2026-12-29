@@ -211,3 +211,23 @@ The day's `ways.json` (secondsPairs) went with its work folder. Nothing to take 
 looked up), 12-26 51.9 / 74.4 (365,135). So 12-24's 27 s was partly the shadow day's warm cache; the settled gain is about a
 third of the old time for old ways (143-165 s before, 42 on a warm day) and about half for member ways (83-142 before).
 Gates PASS +14 both days, published 16:48 and 16:47. 197 GiB free.
+
+**12-29 08:07-08:50, the v65.1 repin's second half.** Step 0: `package_ages.py` on SC v65.1's catalog, 75 checked, 0
+young (youngest osm-opening-hours 0.5.0, 14.7 days); no GitHub advisories (repository or global) for osmfeatures,
+osm-opening-hours, Kermit or Nucleus; all four poms and the Nucleus plugin marker served (200); no SC release after
+v65.1 (12-16). Nucleus has 3.0.8-3.0.10 since, macOS and Linux fixes only. osmfeatures 9.0.0's sources jar equals master
+ba8f91a22 (12-11) in all 25 Kotlin files. Main merged into `sc-v65.1` (3a91d787f; HANDOFF.md taken from main). The engine
+bump built (installDist 51 s); resolved packages 0 young: engine 38 + 23 plugins, SC 352 + 159. The SC dump took 6 min 17 s:
+195 quests (141 filter, 53 custom, 1 note), no quest differs from the provisional dump in the eight keys, 50 overpassQL
+differ only in dates. pytest 620 passed, 3 skipped (four parts in parallel); test_qos 13; node 4 of 4.
+
+Engine tests: 124, **25 failed**, every one `UnsupportedClassVersionError` on `FeatureDictionary` (class file 69) or what
+follows from it. Class versions read from the jars: osmfeatures-jvm 8.0.0 65, 9.0.0 69; osm-opening-hours-jvm 0.4.0 65,
+0.5.0 69. With the test launcher on Java 25 (init script, no file edits): 2 failed, JobsTest, which main's speed stage 2b
+had pointed at v64.1.json (AddBicycleRepairStationServices is custom in v65.1); moved to v65.1.json, then 124 with 2
+skipped, 0 failed. On Java 25 the oracle passed in Guelph, Bremerhaven and Matsuyama (08:26-08:29), verifyFast ("fast twins
+matched their ports on 30 map data runs") and matchCache both exit 0 on Bremen. Then the bump set aside (branch
+`sc-v65.1-jdk25`, a758ea91a) and the engine rebuilt on 8.0.0 / 0.4.0 with the shim: oracle against SC on the real versions
+PASS in all three (08:34-08:36), engine tests on Java 21 124 with 2 skipped (SnapshotReproduction, TorontoRegression).
+The same engine on Bremen: Java 21 7.3 and 6.8 s, Java 25 6.7 and 6.2 s; snapshots equal but for runSeconds. The choice
+(A Java 25, B a version behind) went to the owner; recommended B for 01-01 and A after a shadow day on Java 25.
