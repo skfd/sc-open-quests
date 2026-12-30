@@ -8,8 +8,14 @@ it moves to HANDOFF.md's Next and leaves here.
   for"): it says what its outline is (Moscow: the federal city with New Moscow) and links the smaller and larger place; one
   search over every place with no country chosen first, and a picker that does not put the 147 first; Compare takes
   countries and regions, and any place once the monthly backfill has given each one months. Goes with the Map tab's
-  rebuild. No outline is swapped and no agglomeration layer added.
+  rebuild. No outline is swapped and no agglomeration layer added. With it the wording: the 147 are "Pilot cities",
+  not "Cities with history" (owner, 12-30).
   [design/topics/city-outlines-stay-administrative-the-display-changes.md](design/topics/city-outlines-stay-administrative-the-display-changes.md)
+- **Retiring the pilot cities, after the monthly backfill** (owner, 12-30: "we want cosistance, let's get rid of them.
+  the names can point at normal overture places"; not designed): a city's name and `?city=` lead to its Overture place,
+  its months are the backfill's. Open: London (GB) has no Overture place, Compare loses population and land area, the
+  parts of 81 cities, the widgets. 140 of 146 twins count within 0.1%; Bratislava moves 13%.
+  [design/topics/the-pilot-cities-go-their-names-point-at-overture-places.md](design/topics/the-pilot-cities-go-their-names-point-at-overture-places.md)
 - **Preset links in the phone widgets** (12-11): `widget-quests.json`'s `ordinals` (branch `sc-preset-link`) decode a
   StreetComplete preset link; the widgets could take one as their quest selection. A row in the widget repo's
   `features.json` for every product. [journal/2026-12-11-streetcomplete-preset-links.md](journal/2026-12-11-streetcomplete-preset-links.md)

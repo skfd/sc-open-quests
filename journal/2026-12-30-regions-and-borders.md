@@ -68,3 +68,33 @@ The settled part is in
   need the engines again (read in the topic only); any outside source's licence.
 - **Seen in passing, not touched:** HANDOFF.md is 32.6 KB, over the read-first limit (other sessions are editing it);
   the journal's README index ends at 12-11.
+
+## The pilot cities: what they carry, and that they go (2026-12-30, 16:15-16:35)
+
+The same session. Settled part:
+[design/topics/the-pilot-cities-go-their-names-point-at-overture-places.md](../design/topics/the-pilot-cities-go-their-names-point-at-overture-places.md).
+
+- **Asked (owner, about 16:15):** "we have those pilot cities with complete history, and you said moscow has special
+  overwritten name. any other ad hoc things they carry? how will they go away after backfill is complete? anything we
+  can do to normalise them early? i would just mark them as pilot cities for example".
+- **Corrected:** Moscow's name is no special case. 14 cities have a hand-written English `name` with the local one in
+  `aka`: antwerpen, athens, goteborg, kobenhavn, kyiv (Київ, Kiev), lisboa, milano, minsk, moscow, munchen, praha,
+  sofia, warszawa, wien.
+- **`config/cities.json`, counted:** 147 cities; `populationSource` on 102, `group` on 32, `aka` on 14. Admin level
+  4: 8 cities, 5: 4, 6: 44, 7: 8, 8: 82, 10: 1. Regions: ontario 53, british-columbia 20, europe-central 20, quebec 19,
+  alberta 10, europe-east 6, europe-msk 3, europe-west 3, new-brunswick 3, bremen 2, nova-scotia 2, saskatchewan 2,
+  berlin, hamburg, manitoba, newfoundland-and-labrador 1 each. `config/parts/` has 81 files.
+- **The twin measured** (sc-data, v `c67a45d22773`, 12-29; `city/<id>.json` against `place/<docs/data/cities.json's
+  place>.json`, every quest's last change point summed): 146 twins, london-gb none; 132 equal, 140 within 0.1%, 143
+  within 1%. Bratislava 283,272 against 245,734 (−13.25%), Halifax 454,091 against 443,116 (−2.42%), Cape Breton
+  163,354 against 159,787 (−2.18%), Istanbul 2,102,287 against 2,081,742 (−0.98%), Moscow 1,665,908 against 1,665,875,
+  Toronto 1,529,912 against 1,529,928, Berlin and Paris equal. London (GB)'s own count 3,868,884. Twin subtypes: 86
+  locality, 50 county, 9 region, 1 localadmin. The three between 0.1% and 1% besides Istanbul were not listed.
+- **Proposed:** the backfill removes nothing by itself; after it, months from the backfill, the 140 close twins become
+  their Overture place, the rest a choice each, population and area as optional facts on a place, `?city=` an alias.
+- **The owner's answers (about 16:20):**
+  - The label "Pilot cities": "Yes, with the display fixes".
+  - What a pilot city should be after the backfill (the options: a place with extras; its own kind; decide later), in
+    his own words: "we want cosistance, let's get rid of them. the names can point at normal overture places."
+  - Which months a pilot's page shows: "The backfill's months".
+- **Left open by that answer, not asked:** London (GB); Compare's divisors; the parts and the widgets.

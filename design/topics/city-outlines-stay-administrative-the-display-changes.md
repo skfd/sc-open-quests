@@ -51,7 +51,8 @@ No one border rule answers all three. 1 and 3 are display; 2 belongs to Compare'
 
 1. **The outlines stay.** Countries are StreetComplete's, everything below is an Overture division with an OSM source,
    and the 147 cities keep their OSM relations. No outline is swapped and none is drawn by hand: a choice per city is
-   147 judgements, the thing the borders rule was made to avoid.
+   147 judgements, the thing the borders rule was made to avoid. (Later the same day: after the backfill the 147 go
+   and their names point at Overture places, "The pilot cities go".)
 2. **Moscow stays the federal city with New Moscow.** Its page is to say what the outline is and link the smaller
    Moscow, which gets its months from the world's backfill as every world place does.
 3. **No agglomeration layer.** Counties, départements and regions stand in; a reader who wants Paris with its inner
