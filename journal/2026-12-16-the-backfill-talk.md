@@ -275,3 +275,29 @@ alone (place as its set) and the rows' sums by quest index, both sides; numberin
 view without numbers. Smoke-tested on a copy of 12-29's outputs against the live world: the four numbering ones sorted
 out, the three named; 5 min 15 s (the shadow's side lacks the new sums, so its rows show every field). The 12-30 shadow
 runs with it.
+
+**12-29 evening, the owner: "can you please keep working to figure out 25 upgrade. what is wrong, whay is slow".**
+- The slowness against the Rust shadows (Java 21 on both sides): their reports show the same pattern in the steps Rust
+  had not taken over. Note engines 207 / 166 s (12-18) and 189 / 165 (12-24), shadow / live; tier 1 rewrite 310 / 147
+  and 169 / 146; tier 2 delta rewrite 138 / 113 and 138 / 124. A shadow runs first, on a cold cache, and the live day
+  after it on files the shadow read; the engine steps swing more than that from day to day (tier 2 engine 12-24: 1396
+  live, 906 shadow, both Java 21).
+- The engine alone (`scratchpad/jdkab.py`): the installed engine counted the gate's four regions on
+  europe-2026-12-29.osm.pbf at the day's clock, -Xmx31g, Java 21, 25, 21, 25 in turn on an idle machine. Seconds
+  west/central/east/msk: 54/113/40/48, 53/101/44/49, 52/112/42/49, 52/114/50/50; totals 255, 247, 256, 266. Heap
+  peaks on 25 no higher (west 31.5 / 28.7 / 28.2 / 26.5 GB). Rows: every region equal, 21 against 21 and 21 against 25
+  (6.93 M, 18.06 M, 4.07 M, 6.66 M rows).
+- The three differing groups are f36 (lon -8.3..-4.5, lat 13.5..45.9: Spain, Portugal, Morocco), f61 (-180..-122.3,
+  47.8..56.9: BC, Washington, Alaska), f92 (-122.3..-106.6: Alberta, Montana). Each cell carries its own zone. tzdb.dat:
+  jbr 21.0.9 **2025b**, Temurin 25.0.5.1 **2026f**. Every zone's transitions 2015-2032 from both: Vancouver, Edmonton,
+  Winnipeg, Yellowknife, Inuvik, Rainy River (and Canada/*) have no fall-back from 2026-11-01 in 2026f; Casablanca
+  and El Aaiun go to UTC+0 on 2026-09-20 with no Ramadan switches after; Havana stops falling back; Chisinau's
+  2022-24 transitions an hour apart. Nothing else.
+- The engine on british-columbia- and alberta-2026-11-24.osm.pbf, the 2026-12-29 clock, each on both Javas
+  (`scratchpad/bcab.sh`, rows by `scratchpad/rowcmp.py`): BC 303 of 3,431,394 rows differ, Alberta 356 of 3,431,549,
+  **only `due`, every one 1,440 minutes later on Java 25**, the dates in November 2042-2058 (e.g. 2050-11-04 ->
+  11-05); AddRoadSurface 284 + 132, AddPathSurface 3 + 177, AddWayLit 2 + 36, CheckShopExistence, AddOpeningHours, a
+  few more. No row only on one side, no position or flag apart. Times 33.1 / 32.3 and 24.5 / 24.4 s.
+- So: Java 25 is not wrong and not slower. Its zone rules are newer than the jbr's, which is why the rows differ. The
+  phone app reads its own tzdata, so Java 25 is the closer of the two. The counts can only part where a quest falls due
+  in those zones within a day of such a date.
