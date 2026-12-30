@@ -164,3 +164,25 @@ The same session, after the owner's "Build now, live after 01-01". Branch `simil
 - **Known and left:** on a pilot city's page the sentence describes the Overture place, not the city's own outline
   (they differ by more than 1% for Bratislava, Halifax and Cape Breton); the share uses the world's number of that
   place, not the city's own.
+
+## Similar places: the browser checks pass, and the block seen with the live numbers (2026-12-30, 17:11-17:35)
+
+The same session, woken when the world day's task ended (published 17:10, 0 mismatches). Branch `similar-places` at
+5ed9012b0.
+
+- **Run from the worktree, one `python -m http.server` on 8793:** `tests/fixtures/places/check_site.py` 22 ok, exit 0;
+  `tests/fixtures/world/check_world.py` 64 ok, exit 0, among them the eleven pages that read as with HEAD's `app.js`
+  without world data. Both run again after the last change, same counts.
+- **Seen in a browser with sc-data's numbers** (v of 12-30, the quests the app turns on by default; head only, at 1100
+  and 390 px wide): Moscow the pilot city: smaller "Moscow locality 534,995 open, 81% of this place", larger "Russia
+  country 21,590,631 open, this place is 3.1% of it"; the locality: larger "Moscow region 660,697 open, this place is
+  81% of it"; Paris: same outline the county and the local admin area, larger "Ile-de-France region 1,825,503 open,
+  this place is 9.1% of it", crumbs France › Ile-de-France; Los Angeles: larger "Los Angeles County 3,990,836 open,
+  this place is 38% of it". No console error on any of the five. (The 77% and 9% of the afternoon were every quest
+  type; these are the default ticks.)
+- **Changed after looking:** a linked place whose name says its kind does not repeat it ("Los Angeles County county").
+- **Found:** sc-data sends no `Access-Control-Allow-Origin` to `http://127.0.0.1`, so a local copy of the site reads
+  no world numbers; for the screenshots the test browser fetched those files outside the page. The screenshots are in
+  the session's scratchpad, not kept.
+- **Still not done:** `world-months-site` and this branch together; the page below the head was not looked at beyond
+  the checks; a narrow phone wraps the numbers onto a second line (read, not changed).
