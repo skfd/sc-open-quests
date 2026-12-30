@@ -3,6 +3,13 @@
 Parked ideas and later work, one short entry each; the detail is in the linked journal entry. When one is picked up,
 it moves to HANDOFF.md's Next and leaves here.
 
+- **Borders: the display fixes** (owner, 12-30: "Keep outlines, fix display"; not designed, not scheduled): first,
+  similar places on a place's page (owner, 12-30: "this will help find specific moscow and paris they are looking
+  for"): it says what its outline is (Moscow: the federal city with New Moscow) and links the smaller and larger place; one
+  search over every place with no country chosen first, and a picker that does not put the 147 first; Compare takes
+  countries and regions, and any place once the monthly backfill has given each one months. Goes with the Map tab's
+  rebuild. No outline is swapped and no agglomeration layer added.
+  [design/topics/city-outlines-stay-administrative-the-display-changes.md](design/topics/city-outlines-stay-administrative-the-display-changes.md)
 - **Preset links in the phone widgets** (12-11): `widget-quests.json`'s `ordinals` (branch `sc-preset-link`) decode a
   StreetComplete preset link; the widgets could take one as their quest selection. A row in the widget repo's
   `features.json` for every product. [journal/2026-12-11-streetcomplete-preset-links.md](journal/2026-12-11-streetcomplete-preset-links.md)
