@@ -312,3 +312,19 @@ runs with it.
 - **Owner, 12-29 about 19:50 (AskUserQuestion), "Java 25 if 12-30 agrees (Recommended)"**: switch at 01-01 if 12-30
   shows only `due` differing, only in groups with a changed zone, and the engine steps not slower (the options: that;
   stay on Java 21 for now; decide after 12-30).
+
+**12-30, the second Java 25 shadow day: PASS.** Started 11:26; update 728 s; the first engines 12:08, java only
+`~/.jdks/temurin-25.0.5.1/bin/java.exe`; finish 13:18 (5108 s); copy deleted 13:24, the live store as it was (7,927
+files). Live day finish 4941 s, published 17:10; compared 17:16, 660 results (the new sums).
+- 6 differ only in place numbering (counts.npz m/part/quest, counts.json, f97, place-sets.json); `by place/counts`,
+  `counts' totals`, `parts`, `sets` equal: every published count equal.
+- In content: f36, f53, f61, f86, f92 (Morocco, Cuba, BC, Manitoba, Alberta: all in the 11 changed-zone groups), the
+  same rows each, **field `due` only**. By quest (computed from the two results files: the report's own quest list
+  compared the live side's int keys with the shadow's text keys and listed every quest; fixed in the compare): f36
+  CheckShopExistence + AddRoadSurface, f53 AddRoadSurface + AddWayLit, f61 AddRoadSurface + AddWayLit, f86
+  AddPathSurface + AddWayLit, f92 AddAirCompressor. `record/tier2`: changed 395,197 / 395,195, rows added 1,168,974 /
+  1,168,968, dropped 1,125,356 / 1,125,350: two elements whose rows' `due` moved, net equal.
+- Engines, shadow / live: tier 1 303 / 306 s, tier 2 1591 / 1650, note engines 197 / 167 (+18 %; the Java 21 shadows
+  had +25 % and +15 %). Other steps: prepare 534 / 508, tier 2 delta 456 / 380, notes 144 / 82 (Python, cold cache).
+  Java peak 16.8 GiB shadow; live 29.6 is its Europe gate. Disk low 90.6 GiB.
+- Verdict by the owner's rule of 12-29: pass. `sc-v65.1-jdk25` merges on 01-01. Task kk-SCOpenQuests-jdkshadow deleted.

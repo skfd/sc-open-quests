@@ -120,51 +120,30 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   engines overlap: together 2,736 against 3,243). Way back: `TILESTORE_READ_INDEX=load`, `TILESTORE_READ_PAYLOADS=serial`, or
   copy `.scratch/speed/tilestore-before-read-order.exe` over `tilestore/target/release/tilestore.exe` and
   `git revert -m 1 9be6aec1a`.
-- **The v65.1 repin: second half done; Java 25's one difference is its newer time-zone data, the engines are not
-  slower (as of 12-29 19:40).** All
-  four packages over 14 days, no yank, no advisory, no SC newer than v65.1. The real registry equals the provisional one
-  in every quest (committed). **osmfeatures 9.0.0 and osm-opening-hours 0.5.0 are compiled for Java 25**, the engine ran
-  on Android Studio's Java 21. **Owner, 12-29 about 10:30: "A, after a shadow day first"**: Java 25 at 01-01 only if a
-  shadow day on it matches the live day and is not slower.
+- **The v65.1 repin: ready; Java 25 passed its shadow days, `sc-v65.1-jdk25` merges on 01-01 (as of 12-30 17:55).**
+  All four packages over 14 days, no yank, no advisory, no SC newer than v65.1; the real registry equals the
+  provisional one in every quest. osmfeatures 9.0.0 and osm-opening-hours 0.5.0 are compiled for Java 25. Owner, 12-29:
+  "A, after a shadow day first", then about 19:50 "Java 25 if 12-30 agrees" (counts equal by place; rows differing only
+  in `due`, only in groups with a changed zone; Temurin 25 only; engine steps not slower).
   - **Branch `sc-v65.1-jdk25`** (worktree `../sc-open-quests-v65.1` is on it; 6fcaa21ad): SC v65.1's exact versions,
-    and every engine launcher on **Temurin 25.0.5.1+2 at `C:\Users\kk\.jdks\temurin-25.0.5.1`** (newest Java 25 over
-    14 days, sha256 checked); Gradle 8.14 stays on the jbr (`run.py` `BUILD_JAVA_HOME`), `tasks.test` runs on 25.
-    Tests: engine 124 (2 skipped), pytest 620 + 3 skipped, test_qos 13; oracle PASS in Guelph, Bremerhaven, Matsuyama
-    and verify runs on Bremen (with the Gradle-provisioned 25); identical counts to the Java 21 engine in 55 cities.
-    `sc-v65.1` itself is the fallback (B: 8.0.0 / 0.4.0 with the shim, on 21; tests and oracle pass).
-  - **Shadow days: task `kk-SCOpenQuests-jdkshadow`, 12-29 and 12-30 at 11:26** (`tools/stream/tilecheck/jdkshadow.py
-    all`, on main, ca40d746a): main's day with the engines on that Temurin 25 on a hard-linked copy (needs 165 GiB free,
-    uses about 111; ends by 14:15), then it watches the live day; `.scratch/jdk-shadow-out/<day>/report.json` about
-    17:30, `shadow.log` beside it. **Pass (owner, 12-29 about 19:50, "Java 25 if 12-30 agrees"):** every published
-    count equal (by place), the rows that differ only in `due` and only in the groups with a changed zone (f108, f17,
-    f34, f36, f53, f54, f61, f71, f86, f88, f92), every java.exe Temurin 25, the engine steps not slower (tier 1 / tier 2
-    / note engines against the live day, read beside the Java 21 shadows' own gap). Pass: merge `sc-v65.1-jdk25` on
-    01-01; else `sc-v65.1`. If `.scratch/jdk-shadow` is there after 14:20, delete it (hard links); a
-    HOLD naming jdkshadow.py means live files moved: look before lifting it. Delete the task after 12-30.
-  - **12-29's shadow: counts equal; rows differ in f36, f61, f92; finish +4.9 %.** Every published count equal by place;
-    4 results differ only in place numbering; f36 (Spain/Portugal/Morocco), f61 (BC, Alaska) and f92 (Alberta) differ
-    in row content. Finish 5097 s against 4859; java only Temurin 25; disk low 83 GiB.
-  - **Why the rows differ (12-29 evening, found):** Temurin 25.0.5.1 carries **tzdata 2026f**, the jbr **2025b**. In
-    2026f BC, Alberta, Manitoba, NWT stay on summer time after 2026-11-01, Morocco and Western Sahara are on UTC+0
-    from 2026-09-20, Cuba stops falling back (every zone's transitions 2015-2032 dumped from both Javas; nothing else
-    differs but Chisinau's transitions 2022-2031, an hour apart). The engine on BC and Alberta (11-24 extracts, the
-    world day's clock) on both Javas: 909 and 1,139 rows of 3.43 M differ, **only `due`, by exactly one day**, in November
-    (4 in May) 2027-2058 (AddRoadSurface, AddPathSurface, AddWayLit, ...); no row added, dropped or moved. **Control:**
-    BC with every city on America/Los_Angeles (unchanged) is equal on both Javas. 11 of the 128 groups have a cell in a
-    changed zone; f36, f61, f92 are among them. The Europe gate's four
-    regions on the same clip: 35.7 M rows equal, 21 against 25 and 21 against 21. So Java 25 is not wrong; Java 21's
-    zone rules are older. The jbr floats with Android Studio: its next update could move the same rows (the engine
-    guard hashes the jar, not the JVM). The cutover reseeds the world, so after 01-01 every row has one set of rules.
-  - **Why slower:** not the engine. The Europe gate's regions alternated 21, 25, 21, 25 on an idle machine: 255, 247,
-    256, 266 s, heap peaks no higher on 25; the Java 21 Rust shadows' java peaks were 19.7 and 22.5 GiB against this
-    shadow's 17.0. The shadow's slow steps are Python's, and the Java 21 Rust shadows (12-18,
-    12-24) were as slow in them against their live days (note engines 207 / 166 and 189 / 165, tier 1 rewrite 310 /
-    147 and 169 / 146): a shadow runs first, on a cold cache. Results in `.scratch/jdk-ab/` (about 5 GB; delete after
-    01-01).
-  - **For 12-30 the compare names where rows differ** (per file each field alone, the rows by quest index; smoke-tested
-    on 12-29's copy, 5 min). Expected: `due` only, in the groups above.
+    every engine launcher on **Temurin 25.0.5.1+2 at `C:\Users\kk\.jdks\temurin-25.0.5.1`**; Gradle 8.14 stays on
+    the jbr (`run.py` `BUILD_JAVA_HOME`), `tasks.test` on 25. Engine 124 (2 skipped), pytest 620 + 3 skipped, test_qos
+    13; oracle PASS in Guelph, Bremerhaven, Matsuyama. `sc-v65.1` (8.0.0 / 0.4.0 with the shim, Java 21) is the fallback.
+  - **12-30's shadow: PASS.** Every published count equal by place (parts, sets, counts, totals); 6 results differ only
+    in place numbering; f36, f53, f61, f86, f92 differ in **`due` only** (all five in the changed-zone groups), in
+    AddRoadSurface, AddWayLit, CheckShopExistence, AddPathSurface, AddAirCompressor; tier 2's record +2 changed, +6
+    rows added and dropped (the same rows' `due`). Java only Temurin 25. Engines: tier 1 303 / 306 s live, tier 2
+    1591 / 1650, note engines 197 / 167 (+18 %, inside the Java 21 shadows' +15 to +25 %). Finish 5108 / 4941 (the
+    shadow's cold-cache Python steps, as on 12-18 and 12-24). Disk low 91 GiB. Task `kk-SCOpenQuests-jdkshadow`
+    deleted 12-30 17:50. 12-29: counts equal, `due` rows in f36, f61, f92.
+  - **Why the rows differ:** Temurin 25.0.5.1 carries tzdata 2026f, the jbr 2025b (BC, Alberta, Manitoba, NWT keep
+    summer time after 2026-11-01; Morocco, Western Sahara UTC+0 from 2026-09-20; Cuba; Chisinau's hour 2022-2031). BC
+    and Alberta on both Javas: about 1,000 of 3.43 M rows, `due` one day apart in November 2027-2058; with every city
+    on America/Los_Angeles, equal. Europe gate regions: 35.7 M rows equal. The cutover reseeds the world, so after
+    01-01 every row has one set of rules; the jbr floats with Android Studio. **Why slower:** not the engine (Europe
+    regions 21/25/21/25: 255, 247, 256, 266 s). `.scratch/jdk-ab/` (about 5 GB): delete after 01-01.
   - **01-01, in order** (the switch is after that day's publish): HOLD before the merge, drop main's uncommitted
-    `docs/data/sc-releases.json`, merge `sc-v65.1-jdk25` (or `sc-v65.1` if a shadow failed), the `world-versions.json`
+    `docs/data/sc-releases.json`, merge `sc-v65.1-jdk25` (12-30's shadow passed), the `world-versions.json`
     line if the site's months are merged, installDist and tests, **one engine run on the loop's own Java**, `cutover` (its
     "cities differing" is the repin), the driver's `init` after, close issue 6; the memory note on the JDK then. The
     list: the branch's design/topics/repin-to-streetcomplete-v65-1.md. The tier 2 recount rule follows v65's wider

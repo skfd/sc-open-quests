@@ -484,7 +484,7 @@ def inputs_going() -> bool:
 
 def compare(out: Path, day: str):
     a = json.loads((out / "shadow-results.json").read_text(encoding="utf-8"))
-    b = results(WORLD, day)
+    b = json.loads(json.dumps(results(WORLD, day)))   # as the shadow's side was read back: the quests' keys as text
     (out / "live-results.json").write_text(json.dumps(b, indent=1), encoding="utf-8", newline="\n")
     differ = sorted(k for k in a.keys() | b.keys() if a.get(k) != b.get(k) and not k.startswith(("by field/", "by quest/")))
     s = json.loads((out / "shadow.json").read_text(encoding="utf-8"))
