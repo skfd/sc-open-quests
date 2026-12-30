@@ -98,3 +98,34 @@ The same session. Settled part:
     his own words: "we want cosistance, let's get rid of them. the names can point at normal overture places."
   - Which months a pilot's page shows: "The backfill's months".
 - **Left open by that answer, not asked:** London (GB); Compare's divisors; the parts and the widgets.
+
+## Similar places: the first version settled (2026-12-30, 16:27-16:50)
+
+Another session, opened from the phone (owner: "lets discuss how we will implement similar cities display discussed
+today"). Settled part: "Similar places, the first version" in
+[design/topics/city-outlines-stay-administrative-the-display-changes.md](../design/topics/city-outlines-stay-administrative-the-display-changes.md).
+
+- **Read:** the two topics of today, `docs/app.js` (the place pages: `renderCity`, `placeAround`, `renderWorld`, the
+  name layer's `loadShard`, `chain`, `childrenCard`, `worldKidsCard`), DATA-FORMAT.md "Places and parts",
+  `tests/fixtures/places/check_site.py`.
+- **Measured on the name layer** (`docs/places`, three files, a script in the session's scratchpad): the Moscow region
+  `67c87a4fe08e` has one same-name place inside, the locality `56283bb4c5d4`, a direct child with another box. Paris
+  the county `99ecf79bc586` has the local admin area `3209380731c6` and the locality `b91d1af6b019` (counted
+  `paris`) below it, all three with the box 2.2241-2.4698 E, 48.8156-48.9022 N. Of the county's 7 siblings, 5 have a
+  box that meets it: Hauts-de-Seine, Seine-Saint-Denis, Val-de-Marne, Seine-et-Marne, Yvelines. Los Angeles
+  `27ae975f8e1a` has 114 siblings under its county; 67 boxes meet its own, 49 lie inside it. No same name elsewhere
+  in any of the three files.
+- **Found:** `tools/places.py` reads boxes only, no geometry; `local_type` is read by `tools/small_squares.py` alone.
+  `world-months-site` changes 111 lines of `docs/app.js` (89 added, 22 removed).
+- **Proposed:** one block keyed by the name layer's place for both page kinds; one outline for a same-name, same-box
+  run of the chain; smaller, larger with a share, numbers from `children/`; a generated sentence; a nearby list from
+  boxes, nearest six (expected to put the touching ones first; that order was not run).
+- **The owner's answers (about 16:45, each a choice among the options put):**
+  - Placement: "Under the heading".
+  - Nearby: "No nearby list yet" (against the recommendation, nearby by box).
+  - Outline text: "Generated now, km² and local type later".
+  - Timing: "Build now, live after 01-01".
+- **Decided by the session, said in the proposal, not asked:** numbers shown; no redirect among the places of one
+  outline; "Pilot cities" goes in the same change.
+- **Not done:** HANDOFF.md is still over the read-first limit (32.6 KB); other sessions write it today, so it was
+  not split.

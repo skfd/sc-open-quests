@@ -3,7 +3,8 @@
 Parked ideas and later work, one short entry each; the detail is in the linked journal entry. When one is picked up,
 it moves to HANDOFF.md's Next and leaves here.
 
-- **Borders: the display fixes** (owner, 12-30: "Keep outlines, fix display"; not designed, not scheduled): first,
+- **Borders: the display fixes** (owner, 12-30: "Keep outlines, fix display"; the first one designed and being built
+  on branch `similar-places`, HANDOFF Now; the rest not designed, not scheduled): first,
   similar places on a place's page (owner, 12-30: "this will help find specific moscow and paris they are looking
   for"): it says what its outline is (Moscow: the federal city with New Moscow) and links the smaller and larger place; one
   search over every place with no country chosen first, and a picker that does not put the 147 first; Compare takes
