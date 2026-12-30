@@ -301,3 +301,14 @@ runs with it.
 - So: Java 25 is not wrong and not slower. Its zone rules are newer than the jbr's, which is why the rows differ. The
   phone app reads its own tzdata, so Java 25 is the closer of the two. The counts can only part where a quest falls due
   in those zones within a day of such a date.
+- Corrections and the control (19:40-19:50): rowcmp's dict by (key, quest, kind) folded repeated rows; compared in
+  sorted order, BC has 909 rows apart and Alberta 1,139, `due` only, by +/-1,440 minutes, November (4 in May) 2027-2058.
+  Chisinau's transitions are an hour apart 2022-2031, not 2022-24. "The phone app is closer" was not checked: say newer.
+  **Control:** BC with every city's zone set to America/Los_Angeles (unchanged in both), both Javas: 3,431,394 rows
+  EQUAL, so tzdata is the cause. 11 of 128 world groups have a cell in a changed zone (f108, f17, f34, f36, f53, f54,
+  f61, f71, f86, f88, f92); the three that differed on 12-29 are among them. Memory: the Java 21 Rust shadows' java
+  peaks were 19.7 (12-18) and 22.5 GiB (12-24) against this shadow's 17.0. The cutover reseeds the world, so after it
+  every row is on one set of zone rules; the jbr floats with Android Studio and the engine guard hashes the jar only.
+- **Owner, 12-29 about 19:50 (AskUserQuestion), "Java 25 if 12-30 agrees (Recommended)"**: switch at 01-01 if 12-30
+  shows only `due` differing, only in groups with a changed zone, and the engine steps not slower (the options: that;
+  stay on Java 21 for now; decide after 12-30).

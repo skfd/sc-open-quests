@@ -135,8 +135,11 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   - **Shadow days: task `kk-SCOpenQuests-jdkshadow`, 12-29 and 12-30 at 11:26** (`tools/stream/tilecheck/jdkshadow.py
     all`, on main, ca40d746a): main's day with the engines on that Temurin 25 on a hard-linked copy (needs 165 GiB free,
     uses about 111; ends by 14:15), then it watches the live day; `.scratch/jdk-shadow-out/<day>/report.json` about
-    17:30, `shadow.log` beside it. Pass: 0 results differ (place numbering aside), every java.exe under it Temurin 25,
-    finish seconds not above the live day's. If `.scratch/jdk-shadow` is there after 14:20, delete it (hard links); a
+    17:30, `shadow.log` beside it. **Pass (owner, 12-29 about 19:50, "Java 25 if 12-30 agrees"):** every published
+    count equal (by place), the rows that differ only in `due` and only in the groups with a changed zone (f108, f17,
+    f34, f36, f53, f54, f61, f71, f86, f88, f92), every java.exe Temurin 25, the engine steps not slower (tier 1 / tier 2
+    / note engines against the live day, read beside the Java 21 shadows' own gap). Pass: merge `sc-v65.1-jdk25` on
+    01-01; else `sc-v65.1`. If `.scratch/jdk-shadow` is there after 14:20, delete it (hard links); a
     HOLD naming jdkshadow.py means live files moved: look before lifting it. Delete the task after 12-30.
   - **12-29's shadow: counts equal; rows differ in f36, f61, f92; finish +4.9 %.** Every published count equal by place;
     4 results differ only in place numbering; f36 (Spain/Portugal/Morocco), f61 (BC, Alaska) and f92 (Alberta) differ
@@ -144,19 +147,22 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   - **Why the rows differ (12-29 evening, found):** Temurin 25.0.5.1 carries **tzdata 2026f**, the jbr **2025b**. In
     2026f BC, Alberta, Manitoba, NWT stay on summer time after 2026-11-01, Morocco and Western Sahara are on UTC+0
     from 2026-09-20, Cuba stops falling back (every zone's transitions 2015-2032 dumped from both Javas; nothing else
-    differs but Chisinau's 2022-24 hour). The engine on BC and Alberta (11-24 extracts, the world day's clock) on both
-    Javas: 303 and 356 rows of 3.43 M differ, **only `due`, each exactly one day later on 25**, all in November
-    2042-2058 (AddRoadSurface, AddPathSurface, AddWayLit, ...); no row added, dropped or moved. The Europe gate's four
+    differs but Chisinau's transitions 2022-2031, an hour apart). The engine on BC and Alberta (11-24 extracts, the
+    world day's clock) on both Javas: 909 and 1,139 rows of 3.43 M differ, **only `due`, by exactly one day**, in November
+    (4 in May) 2027-2058 (AddRoadSurface, AddPathSurface, AddWayLit, ...); no row added, dropped or moved. **Control:**
+    BC with every city on America/Los_Angeles (unchanged) is equal on both Javas. 11 of the 128 groups have a cell in a
+    changed zone; f36, f61, f92 are among them. The Europe gate's four
     regions on the same clip: 35.7 M rows equal, 21 against 25 and 21 against 21. So Java 25 is not wrong; Java 21's
-    zone rules are out of date.
+    zone rules are older. The jbr floats with Android Studio: its next update could move the same rows (the engine
+    guard hashes the jar, not the JVM). The cutover reseeds the world, so after 01-01 every row has one set of rules.
   - **Why slower:** not the engine. The Europe gate's regions alternated 21, 25, 21, 25 on an idle machine: 255, 247,
-    256, 266 s, heap peaks no higher on 25. The shadow's slow steps are Python's, and the Java 21 Rust shadows (12-18,
+    256, 266 s, heap peaks no higher on 25; the Java 21 Rust shadows' java peaks were 19.7 and 22.5 GiB against this
+    shadow's 17.0. The shadow's slow steps are Python's, and the Java 21 Rust shadows (12-18,
     12-24) were as slow in them against their live days (note engines 207 / 166 and 189 / 165, tier 1 rewrite 310 /
     147 and 169 / 146): a shadow runs first, on a cold cache. Results in `.scratch/jdk-ab/` (about 5 GB; delete after
     01-01).
   - **For 12-30 the compare names where rows differ** (per file each field alone, the rows by quest index; smoke-tested
-    on 12-29's copy, 5 min). Expected: `due` only, in the zones above. The verdict goes to the owner: "matches" holds
-    for every count, not for those rows.
+    on 12-29's copy, 5 min). Expected: `due` only, in the groups above.
   - **01-01, in order** (the switch is after that day's publish): HOLD before the merge, drop main's uncommitted
     `docs/data/sc-releases.json`, merge `sc-v65.1-jdk25` (or `sc-v65.1` if a shadow failed), the `world-versions.json`
     line if the site's months are merged, installDist and tests, **one engine run on the loop's own Java**, `cutover` (its
