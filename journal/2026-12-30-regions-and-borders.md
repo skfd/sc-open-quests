@@ -129,3 +129,38 @@ today"). Settled part: "Similar places, the first version" in
   outline; "Pilot cities" goes in the same change.
 - **Not done:** HANDOFF.md is still over the read-first limit (32.6 KB); other sessions write it today, so it was
   not split.
+
+## Similar places: built on its branch, browser checks waiting for a gap (2026-12-30, 16:50-17:15)
+
+The same session, after the owner's "Build now, live after 01-01". Branch `similar-places` (d8090e9c6), worktree
+`../sc-open-quests-similar`; `docs/app.js`, `docs/index.html`, `docs/style.css` and the two browser checks.
+
+- **Built:** `similarPlaces(ref)` reads the place's own region file: the outline (the place, the same-name same-box
+  places above it in the chain, and such children of those), what the outline holds by kind, same-name places inside
+  with another box (locality or larger, the widest five), the first place above the outline and any further up with
+  its name. `renderSimilar` draws it in `#place-similar` under the heading, on the pilot city's page (`placeAround`)
+  and the world place's (`renderWorld`); `crumbRefs` leaves the outline's own places out of the crumbs, on the
+  no-count page too. A country has no block (its places are in many files).
+- **The numbers come from place files, not children files as the proposal said.** The larger place's own number is
+  in no children file the page reads; its parent's children file grows with the number of children (Moscow's 13.4 KB
+  for 13, Île-de-France's 10.9 KB for 8, on the wire), a place file does not (Moscow 16.4 KB, its locality 15.2,
+  Île-de-France 24.8; sc-data, v `c67a45d22773`). So `worldOpen(id)` reads `place/<id>` of each linked place: the
+  file that place's page reads, so the link then opens from the cache. **Cost: one more request per page view, plus
+  one per same-name place inside;** a linked place the world does not count gives a 404 line in the console and no
+  number.
+- **Run from Node, no browser** (the script's own functions over `docs/places`; the world day was running): Moscow the
+  region "A region holding 12 counties and 1 locality.", smaller Moscow the locality, larger Russia; the locality:
+  larger Moscow the region; Paris the locality: same outline the county and the local admin area, crumbs France ›
+  Ile-de-France, larger Ile-de-France; Paris the county the same from its side; Los Angeles "A locality holding 1
+  locality, 15 macrohoods, 48 neighbourhoods and 5 microhoods.", larger Los Angeles County; Toronto a county under
+  Ontario, with no same-outline place; Germany no block. Shares: 77%, 9.0%, "under 0.1%".
+- **Wording:** "Pilot cities" in the picker, the search's heads, the roll-up card, the Map tab's card and sentence, the
+  footer; the chip reads "pilot".
+- **The checks changed with it:** `check_world.py` had "its place file asked ... no other" for Thiergarten and Plauen;
+  now the larger place's file is asked too (Plauen's for Thiergarten; Vogtlandkreis's for Plauen, which the fixture
+  lacks: one 404). `check_site.py` gets Moscow, Paris and a country.
+- **Not run:** both browser checks; nothing was looked at in a browser. `world-months-site` not merged in, so the two
+  together are untested.
+- **Known and left:** on a pilot city's page the sentence describes the Overture place, not the city's own outline
+  (they differ by more than 1% for Bratislava, Halifax and Cape Breton); the share uses the world's number of that
+  place, not the city's own.

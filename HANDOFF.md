@@ -193,13 +193,15 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   or in a gap: it changes `docs/app.js`, which deploys by itself. Seen on its screenshots, already on the live site: the
   chart's y axis cuts the first digit of 8-digit labels ("25,000,000" reads "5,000,000"), the hero tile cuts 8 digits.
 
-- **Similar places on a place's page: designed, being built, nothing live (as of 12-30 16:50; owner: "Build now, live
-  after 01-01").** Branch `similar-places`, worktree `../sc-open-quests-similar`: a block under the heading for the
-  smaller and larger place of the same name, one outline read as one, a generated sentence, "Pilot cities" for "Cities
-  with history"; no nearby list. Site files only. **Browser checks not run yet: run them in a loop gap**
-  (`tests/fixtures/places/check_site.py`, `tests/fixtures/world/check_world.py`). Merge after the cutover's first clean
-  day; `world-months-site` changes `docs/app.js` too, the second to merge rebases. Later, with a name layer rebuild:
-  km² and `local_type`.
+- **Similar places on a place's page: built on its branch, browser checks not run, nothing live (as of 12-30 17:15;
+  owner: "Build now, live after 01-01").** Branch `similar-places` (d8090e9c6), worktree `../sc-open-quests-similar`:
+  a block under the heading (what the outline is, the same-name places inside and above, one outline read as one, the
+  next larger place with the share), "Pilot cities" for "Cities with history"; no nearby list. Site files and the two
+  browser checks only. The numbers read each linked place's own `place/` file: one more request a page view.
+  **Not run: `tests/fixtures/places/check_site.py` and `tests/fixtures/world/check_world.py`; run them in a loop gap**
+  (each needs `python -m http.server` from the worktree's root, see their docstrings). Merge after the cutover's first
+  clean day; `world-months-site` changes `docs/app.js` too, the second to merge rebases. Later, with a name layer
+  rebuild: km² and `local_type`.
   [design/topics/city-outlines-stay-administrative-the-display-changes.md](design/topics/city-outlines-stay-administrative-the-display-changes.md)
 
 ## Waiting on the owner
