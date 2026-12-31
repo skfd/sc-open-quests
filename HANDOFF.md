@@ -182,6 +182,16 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   `docs/app.js` too, the second to merge rebases and reruns both checks.
   [design/topics/city-outlines-stay-administrative-the-display-changes.md](design/topics/city-outlines-stay-administrative-the-display-changes.md)
 
+- **Places that share one outline: decided, nothing built; the doubtful lower members are looked at and the kept
+  member settled (as of 12-30 late evening; owner: "Three rules, then lowest", "Hand list by name pattern").** They
+  merge in the name layer from an overlap of 0.99 (2,591 parent-child pairs). Kept, in order: the member Overture
+  classes as a settlement, the plain name, never a neighbourhood for a locality, otherwise the lowest counted; on
+  11-18.0 the upper in 760 of the 2,201 pairs with two counted members, the lower in 1,441. A hand list by name
+  pattern takes about 82 more (Iran's "Central District", Venezuela's UD codes, Saint Johns Parish); its patterns
+  are not written out yet. Lists and scripts: `.scratch/one-outline/`. **To do with the build: rerun on 12-16.0.**
+  Not before the 01-01 cutover.
+  [design/topics/places-that-share-one-outline-become-one-place.md](design/topics/places-that-share-one-outline-become-one-place.md)
+
 ## Waiting on the owner
 
 - **The engine guard refuses with a log line and no STOPPED (as of 12-19; installed that way).** The topic had said
