@@ -186,3 +186,92 @@ The same session, woken when the world day's task ended (published 17:10, 0 mism
   the session's scratchpad, not kept.
 - **Still not done:** `world-months-site` and this branch together; the page below the head was not looked at beyond
   the checks; a narrow phone wraps the numbers onto a second line (read, not changed).
+
+## Places that share one outline: measured, the merge decided, the kept member open (2026-12-30, 16:49-20:05)
+
+Another session, opened from the phone ("Places that share one outline: how common, and how to eliminate the
+duplicates ... Discussion only: propose and stop. No work beside the running loop."). Settled part:
+[design/topics/places-that-share-one-outline-become-one-place.md](../design/topics/places-that-share-one-outline-become-one-place.md).
+Nothing built; no code, config or `docs/` file changed.
+
+- **Beside the loop:** RUNNING was there at 16:49 (since 14:45). The name layer was read then (two Python passes over
+  `docs/places`, 7 s each). The outlines were read only after RUNNING was gone: `division_area_outlines.parquet`
+  through DuckDB, 2 threads, 4 GB, 49 s, and once more for the exact-copy check. Two read-only agents surveyed the
+  code (what a place costs the loop and the publish; what holds a place id); one of them said it had grepped one
+  `docs/places` file and run greps from the repo root against its brief.
+- **The name layer** (Overture 2026-11-18.0): 4,293 files, 88.0 MB, 1,021,719 places (217 countries, 53
+  dependencies, 3,932 regions, 38,928 counties, 21,505 local admin areas, 558,123 localities, 47,459 macrohoods,
+  325,911 neighbourhoods, 25,591 microhoods), 1,017,830 parent-child pairs.
+- **Same box (4 decimals), parent and child:** 2,586 pairs; with a shared name (local or English, folded) 788, in 786
+  groups of two and one of three (Paris). Same box, by subtype pair (all / shared name): county › locality 801 / 428,
+  locality › neighbourhood 617 / 200, local admin › locality 346 / 14, locality › locality 333 / 23, county › local
+  admin 153 / 3, macrohood › neighbourhood 81 / 21, locality › macrohood 71 / 42, neighbourhood › microhood 57 / 5,
+  region › county 48 / 20, local admin › neighbourhood 27 / 12, region › locality 18 / 11. Shared name and box by
+  country: jp 81, nl 78, ru 76, pl 74, hr 66, de 48, rs 47, ec 37, ni 35, ir 25, br 23, ca 17, ar 15, sk 15, es 12,
+  fr 11. Boxes that nearly match (box overlap, shared name / other name): 0.999 or more 102 / 33, 0.99 280 / 133,
+  0.95 183 / 234, 0.9 110 / 261, 0.8 245 / 825.
+- **The real outlines** of the 4,992 pairs with a box overlap of 0.8 or more (one area a division, land first;
+  overlap = intersection over union, planar): 1.0000 to four decimals 2,085 pairs (610 shared name), 0.999 or more
+  2,118 (617), 0.99 or more 2,591 (951), 0.95 or more 3,091 (1,245). Of the 2,118: 850 equal byte for byte, 1,212
+  more equal as shapes (`ST_Equals`, no area differs), so 2,062 exact copies; 56 differ by under 0.1% of the
+  parent's area. Of the 473 between 0.99 and 0.999, the child reaches outside the parent in 430.
+  - By subtype pair at 0.999 (all / shared name): county › locality 653 / 338, locality › neighbourhood 528 / 159,
+    local admin › locality 295 / 12, locality › locality 251 / 11, county › local admin 134 / 3, macrohood ›
+    neighbourhood 59 / 17, locality › macrohood 51 / 28, neighbourhood › microhood 49 / 4, region › county 43 / 20,
+    local admin › neighbourhood 23 / 10, region › locality 15 / 10.
+  - By country at 0.999 (all / shared name): at 276 / 0, ma 230 / 1, ru 200 / 71, ir 129 / 25, ca 89 / 16, ve 88 / 1,
+    th 81 / 0, pl 78 / 73, jp 77 / 4, nl 77 / 75, dz 59 / 3, hr 59 / 57, de 53 / 25, rs 49 / 45, ar 46 / 14, ec 40 /
+    34, ni 39 / 35, id 36 / 6, jo 33 / 0, br 27 / 18, cn 27 / 2, iq 26 / 1, es 22 / 12, us 21 / 7. 98 countries. At
+    0.99 Japan is 454 / 304, 110 countries.
+  - At 0.999: the parent has this child only in 2,017; the child has no children in 1,514, and the other 604 have
+    6,775; a region or country is the parent in 63; one pair cites one OSM relation (Buenos Aires, r3082668); one
+    child has no OSM source (Dire Dawa). Groups: 2,100 of two, 9 of three; chains of three are Paris, Córdoba
+    (Departamento Capital › Córdoba › Córdoba), Buenos Aires and Damascus.
+  - The box against the outline: of the 2,586 same-box pairs 2,115 overlap 0.999 or more; of the 788 with a shared
+    name 617 do, 702 reach 0.99, 741 reach 0.95, 47 do not (Lengenbostel 0.54, Oerel 0.62, Laman Rimbunan 0.50).
+  - Between 0.99 and 0.999: 84 pairs where both have an OSM source; 389 where a member has none (jp 377, cv 5, nz 3,
+    bw 2, cf 1, et 1): the parent in 379, the child in 9, both in 1.
+  - Pilot cities (the `counted` column): Paris, Budapest, Warszawa, Kraków (the locality, the lower) and Oslo (the
+    county, the lower) at 1.0000; Vilnius 0.9903 (the locality, the lower); Saint John 0.9929 (the county, the upper).
+- **From sc-data** (`latest.json` v `c67a45d22773`, date 12-29; a place's quests' last change points summed): Paris's
+  three `place/` files are 36,614, 36,618 and 36,616 bytes and differ in `id` and `subtype` only, 615,139 open; the
+  county's and the local admin area's `children/` files are 6,846 bytes each. Warszawa 818,688 both, Budapest
+  622,679, Oslo 379,976, Comunidad de Madrid 2,291,653, District of Columbia and Washington 594,650, Distrito
+  Federal and Plano Piloto 2,049,685, Buenos Aires 377,429 (all three), Nairobi 752,097, Leiden 119,208, Ишим
+  26,652, El Hajeb 4,006, Gramatneusiedl 3,215, Arístides Bastidas and San Pablo 1,320. Vilnius: the municipality
+  299,899, the locality 296,494. Saint John: the city 64,065, the parish 64,075. Japan's counties (Tomi, Kitakami,
+  Takayama) and Botswana's Chobe county have no `place/` file.
+- **The cost, from the code and the journals** (the agent's reading, its citations not rechecked here): a row
+  carries one place-set number (`placesets.py`); `expand` on 12-05 turned 25.6 M (set, quest) rows into 139.2 M;
+  969,503 `place/` and 93,515 `children/` files after the squares went; 47,000-60,000 files a day. The duplicates'
+  own share of `expand` and of the polygon tests was not measured (the world's files are in `.scratch`).
+- **Siblings, by box and name only:** 150 groups, 152 places over (co 17, br 16, us 10, de 9). Not checked against
+  the outlines.
+- **The options put:** A, read as one and remove nothing; B, merge in the name layer with the other ids leading to
+  the kept place (recommended); C, B and out of the world's place set; D, a merge in the registry. Kept member:
+  the outermost (recommended) or the finest. Pairs: identical with any name (recommended, 2,118), identical with a
+  shared name (617), 0.99 with any name (2,591).
+- **The owner's answers:**
+  - How far: "Merge in name layer".
+  - Which member, typed: "i thought we are looking for exact copies, not sort of the same. how can there be
+    outermost?"
+  - Which pairs: "Overlap 0.99, any name".
+  - Recording: "Design topic + journal".
+- **Then:** "outermost" was explained (the highest level of the chain, the outlines being exact copies), the
+  exact-copy check was run (2,062), and the two questions were put again, the pairs with "exact copies only"
+  recommended. Answers: which id, typed: "let's look at examples first"; which pairs: "Overlap 0.99".
+- **The examples were shown** (the list above, each with what the highest and the lowest level give) and the
+  question put a third time with four rules: highest counted (recommended), lowest counted, the locality if any
+  else the highest, the highest's id under the locality's name. The owner did not answer it and asked instead:
+  "Saint Johns Parish -- is it a catholic parish sneeking in as a place or something else?"
+- **Saint Johns Parish, looked up:** OSM relation 19872688, version 5, 74 members, tags `boundary=administrative`,
+  `admin_level=8`, `land_area=administrative`, `name`, `type=boundary` and nothing else; Overture makes it a
+  locality (class and wikidata empty) under the City of Saint John (r9349818, `admin_level=6`, wikidata Q203403,
+  Overture's county, the pilot). Both relations were last changed at 2025-12-30T21:55:51Z. So a civil boundary by
+  its tags, not a church one; whether New Brunswick has a civil parish of that name was not checked.
+- **Decided by the session, not asked:** the registry is not touched; nothing before the 01-01 cutover; the measure
+  is run again on Overture 12-16.0.
+- **Kept:** the six scripts and the two pair lists in `.scratch/one-outline/` (1.5 MB; `outline-pairs.tsv` has every
+  pair with its overlap, OSM ids, children and `counted`).
+- **Not done:** HANDOFF.md is 31.6 KB, over the read-first limit; other sessions write it today, so it was not
+  split.

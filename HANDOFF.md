@@ -185,6 +185,10 @@ every quest, never an easier subset (DESIGN.md, "Don't").
 
 ## Waiting on the owner
 
+- **Places that share one outline: which member is kept (as of 12-30 20:05).** Decided: they merge in the name layer,
+  from an overlap of 0.99 (2,591 parent-child pairs). Asked three times, open: the highest counted member (Paris the
+  county, recommended), the lowest, or the locality if there is one. Nothing built; not before the 01-01 cutover.
+  [design/topics/places-that-share-one-outline-become-one-place.md](design/topics/places-that-share-one-outline-become-one-place.md)
 - **The engine guard refuses with a log line and no STOPPED (as of 12-19; installed that way).** The topic had said
   "STOPPED, like a new quests file"; the builder's brief said otherwise. Say if STOPPED is wanted.
 - **Read the new docs (as of 12-01 15:45).** [OPERATING.md](OPERATING.md), [CONTRIBUTING.md](CONTRIBUTING.md) and
