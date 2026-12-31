@@ -1,11 +1,12 @@
 ## Places that share one outline become one place (2026-12-30; owner: "Merge in name layer")
 
 **Status: decided, nothing built, nothing designed.** Such places merge in the name layer; a parent and child count
-as one from an outline overlap of 0.99, whatever their names; the **lowest counted member** keeps its id and name, by
-rule and not by hand, with Saint Johns Parish the one exception so far. **Being looked at in another session: the
-lower members that look doubtful** ("The doubtful lower members", below; HANDOFF, Next). The measurements and the
-questions as put: [journal/2026-12-30-regions-and-borders.md](../../journal/2026-12-30-regions-and-borders.md),
-"Places that share one outline".
+as one from an outline overlap of 0.99, whatever their names. **Which member keeps its id and name is a rule in four
+steps** (the settlement, the plain name, no neighbourhood for a locality, otherwise the lowest counted member), with
+a short hand-kept list for what the steps miss ("Decided" 5 and "The doubtful lower members", below). The
+measurements and the questions as put:
+[journal/2026-12-30-regions-and-borders.md](../../journal/2026-12-30-regions-and-borders.md), "Places that share one
+outline".
 
 **The question** (owner, 12-30): Paris is three places with identical boxes, the county `99ecf79bc586`, the local
 admin area `3209380731c6` and the locality `b91d1af6b019`, each with its own id and count. How common is that, what
@@ -73,6 +74,24 @@ three pages, three search hits, a children table of one row that leads to the sa
    - **The kept place moves up a level** in every group, into its upper member's place among that one's siblings.
      63 groups (at 0.999) have a region or country on top, whose id is a file name and an `in=` value (Budapest,
      District of Columbia, Distrito Federal): they need their own answer when this is designed.
+5. **Three steps come before "the lowest", and a hand list after** (the later session of 12-30, after the look at
+   what the lower members are: "Three rules, then lowest" and "Hand list by name pattern"). Among the counted
+   members of a pair, in this order:
+   1. **The settlement is kept:** if Overture gives a `class` (city, town, village, hamlet) to one member only, that
+      one.
+   2. **The plain name is kept:** if one member's name contains the other's, the shorter.
+   3. **A neighbourhood, macrohood or microhood does not stand for a locality or larger:** the upper.
+   4. **Otherwise the lowest counted member** (4 above).
+   - On 11-18.0, of the 2,201 pairs with two counted members: the upper is kept in 760 (520 by step 1, 115 by step
+     2, 125 by step 3) and the lower in 1,441 (793, 235, and 413 by step 4).
+   - **The hand list** is by name pattern and single pair, beside the generated list, looked at again at each
+     release: about 75 pairs where a numbered or generic lower is not caught (Iran's "Central District" 27,
+     Venezuela's UD codes 26, Tehran's ناحیه 9, Russia's quarters of a housing estate about 5, 5 Thai city
+     municipalities, Saint Johns Parish) and 7 that step 3 turns the wrong way because the upper is the number
+     (Liberia's Zone 5, Buenos Aires's Comuna 14, one in Iraq). Not taken: a rule "a name with a number loses", which
+     also turns Canada's reserves (Yarmouth 33).
+   - The pilot cities' twins stay as in 4 (checked on the list): Paris, Budapest, Warszawa, Kraków and Vilnius are
+     kept by step 1, Oslo by step 4, and Saint John is on the hand list.
 
 ### The rules weighed
 
@@ -88,7 +107,7 @@ outermost?" (the word meant the highest level of the chain, not a larger area), 
 
 Every member's name stays searchable under any rule.
 
-### The doubtful lower members (for another session; owner: "dive in in another session on what they really are")
+### The doubtful lower members (looked at 12-30; owner: "dive in in another session on what they really are")
 
 With the lower kept, a lower member that is not what a reader means takes the upper one's place. Saint Johns Parish
 is the pattern: an OSM boundary with five tags and no wikidata under a city that has both. Flags from Overture's own
@@ -107,10 +126,44 @@ attributes, on the 2,201 pairs where both members are counted (`.scratch/one-out
 | `pilot-above` | 1 | the upper is a pilot city | Saint John |
 
 The largest class is one thing: 204 pairs are `longer-name` and `part-kind` together, nearly all Austria's
-Katastralgemeinden (cadastral communities) under their municipality. Asked of that session: what each class really
-is (by country and kind, from OSM's tags and what the unit is on the ground), which classes the rule should turn
-round (the upper kept), and whether that is a rule ("a neighbourhood never stands for a locality") or a hand list.
-Nothing is decided about them.
+Katastralgemeinden (cadastral communities) under their municipality.
+
+**What they are** (the later session of 12-30; by class, from Overture's `class` and `local_type` and the tags of 128
+OSM objects; lists and scripts in `.scratch/one-outline/`: `lower-classes.tsv`, `names.py`, `cascade.py`,
+`codes.py`, `osmtags.json`). The reader means the settlement, or failing that the plain name, at whichever level it
+sits; "the lowest" is right for about two thirds of the pairs and wrong for cadastral and committee units.
+
+- **`other-name` tightened: 696 to 347.** Every name Overture has for each member, accents and Arabic letter
+  variants folded, then one name in the other, a shared word or stem, a spelling slip. Of the 2,201: same name 703,
+  the upper is the lower with a title 560, the lower is the upper with a title 381, a shared word, stem or spelling
+  210, nothing shared 347.
+
+| class | pairs | the lower is | a reader means |
+|---|---|---|---|
+| Austria, Katastralgemeinde X under X | 277 | a land-register unit (`admin_level=10`, `designation=Katastralgemeinde`), the municipality's only one | the upper |
+| Serbia МЗ X, Croatia Mjesni odbor X, Slovakia level 11, Germany Gemarkung or Ortsteil, under the village | about 100 | a local committee's or cadastral area of a village with one part; wikidata and population are on the upper | the upper |
+| Nicaragua, Iran: a village way over its own level-10 boundary | 64 | the same village drawn twice | either |
+| Japan, 郡 and its only town | 61 | in 29 the 郡 (a county that survives in addresses) is the lower, in 32 the town | the town |
+| Russia городское поселение X, Ukraine громада, against the town | 61 | the municipal formation, lower in about 22 | the town |
+| Thailand, tambon against its administrative organisation | 83 | either way round; 5 are a city municipality over a tambon named "in town" | the tambon, but for the 5 |
+| Indonesia RW 04, Haiti 1re Rang, Venezuela UD-124, Tehran ناحیه ۶, Oman Block 386, Russia Квартал №100, China 第二社区 | about 110 | a numbered unit, the only one in a named place | the upper |
+| Iran, شهرستان over its only بخش | 52 | the county's one district, 27 named "Central District" | the upper |
+| Iran, بخش over its only دهستان | 44 | a rural district | not clear |
+| Ticino, Circolo di X | 9 | a defunct electoral circle (OSM level 7, above the commune; Overture has them the other way) | the upper |
+| Mexico "Terrenos del Lote", Bolivia Canton X, Brazil distrito, Galicia parroquia | about 25 | a land lot or a municipality's only sub-unit | the upper |
+| Russia городской округ X, Morocco Pachalik, Algeria Daïra, Lithuania, US city-counties, Bolivia's provinces, Argentina's departamentos | about 600 | the town itself under its administrative wrapper | the lower |
+| Netherlands, Poland, Croatia općina, Ecuador, Estonia, Bulgaria, Spain's one-province regions | about 300 | the same name at two levels | no difference |
+| Jordan لواء over its sub-district | 32 | the same name with another title | no difference |
+| Canada, a First Nation over its one reserve (Yarmouth 33) | about 10 | the reserve, a place name with a number | the lower |
+| Saint Johns Parish | 1 | a bare boundary, as before | the upper |
+
+- **The steps against the classes:** step 1 sorts all 61 Japanese pairs and 255 of Austria's; in 8 pairs it keeps a
+  longer upper name (Dorfgemeinschaft Herbergen over Herbergen) and in 3 a longer lower one (Village of Linden).
+  Left to step 4 with names that differ, about 300: Iran's بخش over دهستان 43, Jordan 28 (the same name), Venezuela's
+  municipio over a parish of another name, Argentina's Departamento Capital over Córdoba; most are a town under its
+  wrapper.
+- **Not checked:** how Overture fills `class`. **To do with the build:** the hand list's patterns written out; the
+  measure run again on 12-16.0 (OSM's names have moved since 11-18: МЗ Бегеч, Mjesni odbor Budenec, Općina Galovac).
 
 ### What it runs into (read in the code, 12-30)
 

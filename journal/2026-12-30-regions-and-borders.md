@@ -310,3 +310,59 @@ The same session. Settled part: "Decided" 4 and "The doubtful lower members" in
 - **The list:** `.scratch/one-outline/lower-kept.tsv`, 2,591 rows, most flags first, each with both members' ids,
   kinds, names, wikidata, OSM ids and versions, children, overlap, which is kept and the flags.
 - **Another session** was started for the look into what they are (its brief: the topic's section and the list).
+
+## Places that share one outline: what the doubtful lower members are; three steps before "the lowest" (2026-12-30, ended 20:25 by the machine's clock)
+
+Another session ("The doubtful lower places: what they really are. Research and discussion only"). Settled part:
+"Decided" 5 and "The doubtful lower members" in
+[design/topics/places-that-share-one-outline-become-one-place.md](../design/topics/places-that-share-one-outline-become-one-place.md).
+Nothing built; no code, config or `docs/` file changed.
+
+- **Beside the loop:** RUNNING was not there. `division.parquet` was read once (DuckDB, 2 threads, 3 GB, 5 s) for
+  the 4,753 members' class, `local_type` and names, matched by OSM id. Everything else read
+  `.scratch/one-outline/lower-kept.tsv`. The OSM API was asked 7 times (six of 25 relations or fewer, one of two
+  ways; a generic user agent), 128 objects.
+- **By country and kind pair** (the 2,201 with two counted members): county › locality 669 (143 flagged), locality ›
+  neighbourhood 537 (537), local admin › locality 306 (156), locality › locality 272 (194), county › local admin 137
+  (121), macrohood › neighbourhood 68, locality › macrohood 58, neighbourhood › microhood 52, region › county 42.
+  The largest classes: at locality › neighbourhood 273, ma local admin › locality 228, ru county › locality 144, th
+  locality › locality 83, ca county › locality 77, nl 75, pl 63, jp locality › locality 61, ve 58, dz 56, ru
+  locality › locality 53, ir county › local admin 52, rs 48, hr 47, ir local admin › locality 44, ec 40, ni 39, jo
+  32, id 28, de 26 and 26, ve macrohood › neighbourhood 26, ir locality › neighbourhood 25. 166 classes of under five
+  pairs hold 258.
+- **The names again:** same 703, upper-longer 560, lower-longer 381, shared word 136, shared stem 30, spelling 24,
+  shared run (scripts without spaces) 17, each holds the other 3, other 347. Of the old 696 `other-name`: 347 stay,
+  136 share a word, 86 are upper-longer, 30 share a stem, 29 are the same, 25 lower-longer, 24 a spelling, 17 a run.
+- **From OSM's tags:** Katastralgemeinde Breitenbrunn r21213660 `admin_level=10`, `designation=Katastralgemeinde`,
+  `official_name=Breitenbrunn am Neusiedler See`, its own wikidata, version 2; Pachalik de Chichaoua r5176506 level 6
+  with 8 tags over Chichaoua r2821119 level 8 with population and wikidata; городской округ Фрязино r974560 level 6
+  over Фрязино r1165478, a `place=town` multipolygon; городское поселение Ачи-Су r8152202 level 8 under the
+  `place=village` polygon r8152195; Thailand's tambon level 8 and its องค์การบริหารส่วนตำบล level 7, either above;
+  多可郡 r900336 level 6 under 多可町 r900250 level 7 in Overture's order; Serbia r13798673 now "МЗ Бегеч"
+  (`ref:RS:mesna_zajednica`) under the naselje r9273356; Croatia r14603159 now "Mjesni odbor Budenec"; Slovakia
+  r4651056 level 11 under the obec r1791680; Gemarkung Argestorf r10647015 level 11; Venezuela r17575994 now
+  "Parroquia Antonio José de Sucre", UD-124 r12538759 level 11 (source CVG, Alcaldía del Municipio Caroní);
+  Indonesia RW.04 level 9; Haiti 1re Rang level 10 `ref:IHSI=0614-01`; Mexico "Terrenos del Lote" level 7 from an
+  agrarian map; Circolo di Bellinzona r1689223 level 7 against the commune's 8; Харківська міська громада level 7;
+  Tehran ناحیه ۶ `place=quarter`; Iran's village r19307766 a level-10 boundary of one version over the
+  `place=village` way; Acadia First Nation r17543391 level 6 over Yarmouth 33 r17642508 with wikidata. Saint Johns
+  Parish r19872688: unchanged, five tags.
+- **The cascade tried** (`cascade.py`): only the upper has a class 520 (at 255, rs 48, ni 39, jp 29, ir 28, ru 27,
+  de 18, hr 16), only the lower 793 (ru 170, ma 123, nl 75, pl 63, ca 61, hr 47, ve 43, jp 32, ec 31), both 14,
+  neither 874. Then lower-longer 115 (th 29, iq 16, at 15, ir 10, ch 7), upper-longer 235 (ma 85, dz 39, th 38, de
+  15); then a part under a locality 125 (id 27, de 18, ht 13, sk 12, pl 9); the rest 413 (ir 98, ve 37, jo 31, br
+  24, ma 22), of which the same name 109. The rules alone: a neighbourhood kind under a locality or larger 630, in 39
+  of them the lower has the plain name; lower-longer 381.
+- **Numbers and codes** (`codes.py`, after steps 1 and 2, names that differ, 367): the lower is one in 112 (ir county
+  › local admin 27, ve UD 24, id RW 21, ht 13, Tehran 9, ca reserves 8, ru 5), the upper in 26 (ir بخش مرکزی over a
+  دهستان 11, Liberia's zones 4, Iraq's محلة 3, Buenos Aires's comunas 2), both in 14.
+- **Put to the owner** in chat (the table of classes, the four steps, the hand list) and asked:
+  - Which member: "Three rules, then lowest (Recommended)", against the plain name only (381), no neighbourhood for
+    a locality (630) and the lowest everywhere.
+  - The leftovers: "Hand list by name pattern (Recommended)", against Saint John only and a digit rule.
+- **Checked after:** the seven pilot pairs under the steps: Paris, Budapest, Warszawa, Kraków, Vilnius kept by step
+  1, Oslo by step 4, Saint John left to the hand list.
+- **Kept** in `.scratch/one-outline/`: `classes.py`, `attrs.py`, `names.py`, `cascade.py`, `codes.py`, `osmtags.py`,
+  `osmtags.json`, `lower-classes.tsv` (the 2,201 pairs with the name relation and both members' class and type).
+- **Not done:** the hand list's patterns are not written out; how Overture fills `class` was not looked up;
+  HANDOFF.md is over the read-first limit and other sessions write it today, so it was not split.
