@@ -172,26 +172,15 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   or in a gap: it changes `docs/app.js`, which deploys by itself. Seen on its screenshots, already on the live site: the
   chart's y axis cuts the first digit of 8-digit labels ("25,000,000" reads "5,000,000"), the hero tile cuts 8 digits.
 
-- **Similar places on a place's page: built and checked on its branch, nothing live (as of 12-30 17:35; owner:
-  "Build now, live after 01-01").** Branch `similar-places` (5ed9012b0), worktree `../sc-open-quests-similar`: a block
-  under the heading (what the outline is, the same-name places inside and above, one outline read as one, the next
-  larger place with the share), "Pilot cities" for "Cities with history"; no nearby list. Site files and the two
-  browser checks only; both pass (`check_site.py` 22 ok, `check_world.py` 64 ok), and the head was seen with sc-data's
-  numbers for Moscow, Paris and Los Angeles. The numbers read each linked place's own `place/` file: one more request
-  a page view. **To do: merge after the 01-01 cutover's first clean day, in a loop gap (it deploys by itself);**
-  `world-months-site` changes `docs/app.js` too, the second to merge rebases and reruns both checks. Later, with a
-  name layer rebuild: km² and `local_type`.
+- **Similar places on a place's page: simplified, checked on its branch, nothing live (as of 12-30 20:45; owner:
+  "Build now, live after 01-01", then "this is overcomplicated, i just want *similar* places").** Branch
+  `similar-places` (0f8c4b656), worktree `../sc-open-quests-similar`: one line under the heading with the same-name
+  places above or inside a place (Moscow lists its locality), shown on 19,687 of 1,027,041 places; no numbers, no
+  larger place, no sentence, a same-box namesake hidden; and "Pilot cities" for "Cities with history". Site files and
+  `check_site.py` only; both browser checks pass (20 ok, and `check_world.py` 61 ok as on main). **To do: merge after
+  the 01-01 cutover's first clean day, in a loop gap (it deploys by itself);** `world-months-site` changes
+  `docs/app.js` too, the second to merge rebases and reruns both checks.
   [design/topics/city-outlines-stay-administrative-the-display-changes.md](design/topics/city-outlines-stay-administrative-the-display-changes.md)
-
-- **Places that share one outline: decided, nothing built; the doubtful lower members are looked at and the kept
-  member settled (as of 12-30 late evening; owner: "Three rules, then lowest", "Hand list by name pattern").** They
-  merge in the name layer from an overlap of 0.99 (2,591 parent-child pairs). Kept, in order: the member Overture
-  classes as a settlement, the plain name, never a neighbourhood for a locality, otherwise the lowest counted; on
-  11-18.0 the upper in 760 of the 2,201 pairs with two counted members, the lower in 1,441. A hand list by name
-  pattern takes about 82 more (Iran's "Central District", Venezuela's UD codes, Saint Johns Parish); its patterns
-  are not written out yet. Lists and scripts: `.scratch/one-outline/`. **To do with the build: rerun on 12-16.0.**
-  Not before the 01-01 cutover.
-  [design/topics/places-that-share-one-outline-become-one-place.md](design/topics/places-that-share-one-outline-become-one-place.md)
 
 ## Waiting on the owner
 

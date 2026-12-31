@@ -199,9 +199,11 @@ the duplicates in: its plan is fixed at `init`, and they are about 2,100 of 970,
 
 ### What it means for `similar-places`
 
-That branch (built 12-30, live after 01-01) reads neighbours in the chain with the same name and the same box as one
-outline and redirects nothing. It can go live as it is. Once the layer merges, a merged group no longer appears to
-its rule, and "also filed as" comes from the row.
+That branch (built 12-30, live after 01-01) lists the same-name places above or inside a place and leaves out one
+with the same box: the box stands in for this merge until the layer carries it, so Paris lists neither its county
+nor its local admin area. It reads nothing as one outline and changes no crumbs (its first build did; taken out
+the same evening). It can go live as it is; once the layer merges, those rows are gone and its box test finds
+nothing to hide.
 
 ### Not known
 

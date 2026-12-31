@@ -366,3 +366,33 @@ Nothing built; no code, config or `docs/` file changed.
   `osmtags.json`, `lower-classes.tsv` (the 2,201 pairs with the name relation and both members' class and type).
 - **Not done:** the hand list's patterns are not written out; how Overture fills `class` was not looked up;
   HANDOFF.md is over the read-first limit and other sessions write it today, so it was not split.
+
+## Similar places: simplified to the same-name places above or inside (2026-12-30, 20:30-20:45)
+
+The session "Similar cities display", after the owner had seen the afternoon's screenshots.
+
+- **Owner, about 20:30:** "this is overcomplicated, i just want *similar* places -- quest count is just noise. larger
+  place that has wildly different size is noise. also please not in other session we dicede to hide 99% similar
+  things". The other session's decision: "Places that share one outline become one place" (merge in the name layer
+  from an overlap of 0.99; its topic says the first build's reading-as-one was not taken).
+- **Taken out of branch `similar-places`:** the numbers and shares with `worldOpen` and its extra place files, the
+  next larger place, the outline's sentence, the "Same outline" row, `crumbRefs`. `check_world.py` is main's file
+  again.
+- **Left (0f8c4b656):** `similarPlaces(ref)`, one pass over the place's region file: the same name, above or inside
+  in the hierarchy, not the same box; `renderSimilar` writes one line, "Similar places" and each as a link with its
+  kind and "larger" or "smaller"; hidden when the list is empty.
+- **Measured over `docs/places`, 1,027,041 rows** (a script in the scratchpad), same-name pairs that are not
+  same-box, by three rules: boxes meet 35,564 places get a list (neighbourhood and neighbourhood 8,706, locality
+  and locality 8,690, county and locality 5,477); one box holds the other 23,859; one is above the other in the
+  hierarchy 19,687 (county and locality 4,677, locality and neighbourhood 1,917, local admin area and locality
+  1,528, locality and locality 1,052). By the hierarchy the list has one place for 18,469, two for 1,137, three to
+  five for 88, six or more for 11. Same-name same-box pairs, not listed: 1,102. The hierarchy was taken: the extra
+  places of the box rules are namesakes next door.
+- **Run in the gap (no project task running, 20:34):** `check_site.py` exit 0, 20 ok (Moscow "Similar places / Moscow
+  locality, smaller"; Paris and Toronto no list); `check_world.py` exit 0, 61 ok. Seen with sc-data's files: Moscow
+  the pilot city lists the locality, the locality lists "Moscow region, larger", Paris, Paris the county and Los
+  Angeles list nothing, no console error.
+- **Decided by the session, not asked:** the sentence about the outline went with the rest, though the afternoon's
+  answer had chosen it; the hierarchy over boxes; "larger" and "smaller" stay as the one word beside the kind.
+- **Seen, left as it is:** Paris's crumbs read "France › Ile-de-France › Paris › Paris" again, as on the live site,
+  until the name layer merges the three.

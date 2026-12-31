@@ -71,35 +71,31 @@ No one border rule answers all three. 1 and 3 are display; 2 belongs to Compare'
 - Compare takes countries and regions (states of a large country, country against country: both are counted today),
   and any place once the backfill has given each one months back to 2017. The 147 stay as a ready list.
 
-### Similar places, the first version (designed 2026-12-30 about 16:45; branch `similar-places`, not live)
+### Similar places, the first version (built 2026-12-30 on branch `similar-places`, not live)
 
-The owner's four answers: the block sits **under the heading**; **no nearby list yet**; the outline's sentence is
-**generated now, km² and the local type later**; **build now, live after 01-01**.
+**One line under the heading, only where there is something to say:** the places of the same name that lie above or
+inside this one. Moscow the federal city lists "Moscow, locality, smaller"; that locality lists "Moscow, region,
+larger". Paris, Los Angeles and Toronto list nothing.
 
-What the name layer answers by itself (`docs/places`, 12-30, no new data):
-
-| page | same name, smaller | same outline | larger | siblings whose box meets |
-|---|---|---|---|---|
-| Moscow, the federal city | Moscow the locality, a direct child | none | Russia | none (it is the region) |
-| Paris, the pilot city | none | the local admin area and the county, equal boxes | Île-de-France | 5 of 7: the 3 that touch, and Seine-et-Marne and Yvelines |
-| Los Angeles | none | none | Los Angeles County | 67 of 114 |
-
-- **One block, keyed by the name layer's place,** on the pilot city's page and on a world place's page alike, in the
-  head above the tiles. It outlives the pilot cities. London (GB) has no Overture place and gets none.
-- **One outline.** Places next to each other in the chain with the same name (local or English, folded) and the same
-  box count as one: the crumbs name it once, and the block says what else it is filed as. No address is redirected;
-  every id keeps its page.
-- **Smaller:** places inside with the same name and another box, locality or larger, 5 at most.
-- **Larger:** the first place above the group, and this place's share of it.
-- **Numbers:** open quests of the ticked quests on the newest day, from the `children/` files the page reads
-  already. Names first, numbers when they arrive; none when the world's host does not answer.
-- **The outline's sentence** is generated from the kind and what the place holds ("A region holding 12 counties and 1
-  locality"). No hand-written note per city.
+- **The rule:** in the place's own region file, a place with the same name (local or English, folded) that is above
+  it or inside it in the hierarchy. Not listed: a same-name place with the same box, which is the same outline under
+  another kind and merges in the name layer ("Places that share one outline become one place"); a same-name place
+  beside it, which is another place. Five at most, the larger first. A country has no list (its places are in many
+  files); London (GB) has no Overture place.
+- **Over the whole name layer** (Overture 2026-11-18.0): 19,687 of 1,027,041 places get a list, 18,469 of them of
+  one place; mostly county and locality (4,677 pairs), locality and neighbourhood (1,917), local admin area and
+  locality (1,528). Matching by boxes that meet instead gives 35,564 places, the extra ones same-name neighbours
+  (8,706 neighbourhood pairs, 8,690 locality pairs).
+- **No number, no next larger place, no sentence** (owner, 12-30 about 20:30: "this is overcomplicated, i just want
+  *similar* places -- quest count is just noise. larger place that has wildly different size is noise"). The first
+  build of the afternoon had all three, a "Same outline" row and its own rule for the crumbs; all taken out. The page
+  asks for no file it did not ask for before.
 - **With it** the wording "Pilot cities" for "Cities with history".
-- **Not in it, each a data change:** km² and Overture's `local_type` ("federal city", "département") as two columns
-  from `tools/places.py` at a name layer rebuild; true neighbours, which need the outlines (the layer has boxes, and
-  `places.py` reads no geometry). A nearby list from boxes was weighed and not taken for now: it names five
-  départements for Paris where three touch, and 67 places for Los Angeles.
+- **The owner's answers of the afternoon** (about 16:45): under the heading; no nearby list; "generated now, km² and
+  local type later" for a sentence about the outline, which the evening's answer took out again; build now, live
+  after 01-01.
+- **Not in it, each a data change if wanted later:** km² and Overture's `local_type` as two columns from
+  `tools/places.py`; true neighbours, which need the outlines.
 - **Going live:** site files only, and a change under `docs/` deploys by itself, so the branch merges after the
   01-01 cutover's first clean day. `world-months-site` changes `docs/app.js` too: the second to merge rebases.
 
