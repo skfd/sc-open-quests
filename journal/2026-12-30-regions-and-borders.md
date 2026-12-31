@@ -396,3 +396,27 @@ The session "Similar cities display", after the owner had seen the afternoon's s
   answer had chosen it; the hierarchy over boxes; "larger" and "smaller" stay as the one word beside the kind.
 - **Seen, left as it is:** Paris's crumbs read "France › Ile-de-France › Paris › Paris" again, as on the live site,
   until the name layer merges the three.
+
+## The pilot cities' mark: one chip, the place's own kind (2026-12-30, 20:50-21:20)
+
+The session "Similar cities display". Settled part: "Decided" 4 in
+[design/topics/the-pilot-cities-go-their-names-point-at-overture-places.md](../design/topics/the-pilot-cities-go-their-names-point-at-overture-places.md).
+
+- **Owner, about 20:50:** "ok this looks good. how do pilot plaves loook? maybe we can have consistant thing to show
+  it/" (the first part on the simplified similar places).
+- **Looked at on the branch, phone width, sc-data's numbers:** a pilot city's own head read "Toronto city", no mark;
+  the place search "Toronto [pilot] county"; the "Inside Ontario" grid "Barrie [pilot]"; the table "Places inside
+  Ontario by open quests" "Toronto county", no mark; the similar places "Moscow region, larger", no mark; the picker
+  a list headed "Pilot cities"; the Map tab's card and the footer a heading and a sentence.
+- **Put:** the chip everywhere with the place's kind in the head (recommended); the chip everywhere and "city" kept;
+  no chip anywhere; leave it. **Answer: "Chip everywhere, real kind".**
+- **Built (f7b1467d2):** `pilotChip(ref)`, a place that `cities.json` gives as a city's `place` (146 of the 147;
+  london-gb has none), used by the search, the grid, the children table, the similar places and the head of a page
+  without numbers; `#place-pilot` in the head of a city's page, hidden on a part's and a world place's; the head's
+  kind from the name layer once `placeAround` has the place, kept per city so a tick does not blank it.
+- **Run in the gap:** `check_site.py` exit 0, 24 ok (heads: Toronto chip and "county", Moscow "region", Paris
+  "locality", Annex no chip and "neighbourhood"); `check_world.py` exit 0, 61 ok. Seen: Moscow "[pilot] region" with
+  its similar line; the Moscow locality's line "Moscow [pilot] region, larger"; Ontario's table with the chip on
+  Toronto, Ottawa, London and Hamilton; London (GB) "[pilot] city".
+- **Not looked at:** the head of a place without numbers that is a pilot city (the two files out of step); a wide
+  screen after the chip.

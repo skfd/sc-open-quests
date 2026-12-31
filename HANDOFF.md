@@ -172,16 +172,16 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   or in a gap: it changes `docs/app.js`, which deploys by itself. Seen on its screenshots, already on the live site: the
   chart's y axis cuts the first digit of 8-digit labels ("25,000,000" reads "5,000,000"), the hero tile cuts 8 digits.
 
-- **Similar places on a place's page: simplified, checked on its branch, nothing live (as of 12-30 20:45; owner:
-  "Build now, live after 01-01", then "this is overcomplicated, i just want *similar* places").** Branch
-  `similar-places` (0f8c4b656), worktree `../sc-open-quests-similar`: one line under the heading with the same-name
-  places above or inside a place (Moscow lists its locality), shown on 19,687 of 1,027,041 places; no numbers, no
-  larger place, no sentence, a same-box namesake hidden; and "Pilot cities" for "Cities with history". Site files and
-  `check_site.py` only; both browser checks pass (20 ok, and `check_world.py` 61 ok as on main). **To do: merge after
-  the 01-01 cutover's first clean day, in a loop gap (it deploys by itself);** `world-months-site` changes
+- **Similar places and the pilot chip: checked on their branch, nothing live (as of 12-30 21:20; owner: "Build now,
+  live after 01-01", "this is overcomplicated, i just want *similar* places", "Chip everywhere, real kind").** Branch
+  `similar-places` (f7b1467d2), worktree `../sc-open-quests-similar`: one line under the heading with the same-name
+  places above or inside a place (Moscow lists its locality; 19,687 of 1,027,041 places have one), no numbers, a
+  same-box namesake hidden; "Pilot cities" for "Cities with history"; the "pilot" chip wherever a place is named
+  beside its kind, and a pilot city's head says its place's kind (county, region, locality), not "city". Site files
+  and `check_site.py` only; both browser checks pass (24 ok, and `check_world.py` 61 ok as on main). **To do: merge
+  after the 01-01 cutover's first clean day, in a loop gap (it deploys by itself);** `world-months-site` changes
   `docs/app.js` too, the second to merge rebases and reruns both checks.
   [design/topics/city-outlines-stay-administrative-the-display-changes.md](design/topics/city-outlines-stay-administrative-the-display-changes.md)
-
 - **Places that share one outline: decided, nothing built; the doubtful lower members are looked at and the kept
   member settled (as of 12-30 late evening; owner: "Three rules, then lowest", "Hand list by name pattern").** They
   merge in the name layer from an overlap of 0.99 (2,591 parent-child pairs). Kept, in order: the member Overture

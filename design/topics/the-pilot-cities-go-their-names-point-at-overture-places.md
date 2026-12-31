@@ -43,6 +43,13 @@ page is never shown. `city/<id>.json` against `place/<its place>.json`, last cha
 2. **Their months are the backfill's,** as every place's: one SC version, 00:00Z. The old city months leave the page.
 3. **Until then the site calls them "Pilot cities",** not "Cities with history"; the wording changes with the display
    fixes (BACKLOG.md, "Borders: the display fixes"), not on its own.
+4. **One mark until then: the "pilot" chip, and the place's own kind** (owner, 12-30 about 21:00: "Chip everywhere,
+   real kind"; built on branch `similar-places`, not live). Wherever a place is named beside its kind, a pilot city
+   carries the same chip after its name: the head of its own page, the place search, the "Inside" grid, the table of
+   a place's children by open quests, the similar places. Its head says what its place is in the name layer (Toronto
+   a county, Moscow a region, Paris a locality), not "city"; "city" stays for London (GB), which has no place. The
+   picker, the Map tab's card and the footer name them in a heading and have no chip. A pilot city here is a place
+   `cities.json` gives as a city's `place`.
 
 This replaces, for the time after the backfill, "the 147 cities keep their OSM relations" in "City outlines stay
 administrative": the outlines stay administrative, and they are Overture's.
