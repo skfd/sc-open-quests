@@ -12,10 +12,11 @@ it moves to HANDOFF.md's Next and leaves here.
   rebuild. No outline is swapped and no agglomeration layer added. With it the wording: the 147 are "Pilot cities",
   not "Cities with history" (owner, 12-30).
   [design/topics/city-outlines-stay-administrative-the-display-changes.md](design/topics/city-outlines-stay-administrative-the-display-changes.md)
-- **Places that share one outline become one place** (owner, 12-30: "Merge in name layer", "Overlap 0.99"; not
-  designed, not before the 01-01 cutover): a parent and child whose outlines overlap 0.99 or more are one row of the
-  name layer, the other ids lead to it, the world keeps counting all of them. 2,591 pairs on Overture 11-18.0; measure
-  again on 12-16.0. Which member is kept is open (HANDOFF, "Waiting on the owner").
+- **Places that share one outline become one place** (owner, 12-30: "Merge in name layer", "Overlap 0.99", "automatic
+  selection -- lower please"; not designed, not before the 01-01 cutover): a parent and child whose outlines overlap
+  0.99 or more are one row of the name layer, the lowest counted member kept, the other ids lead to it, the world
+  keeps counting all of them. 2,591 pairs on Overture 11-18.0; measure again on 12-16.0. The doubtful lower members
+  are being looked at (HANDOFF, Now).
   [design/topics/places-that-share-one-outline-become-one-place.md](design/topics/places-that-share-one-outline-become-one-place.md)
 - **Retiring the pilot cities, after the monthly backfill** (owner, 12-30: "we want cosistance, let's get rid of them.
   the names can point at normal overture places"; not designed): a city's name and `?city=` lead to its Overture place,

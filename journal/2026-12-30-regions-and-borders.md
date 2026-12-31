@@ -275,3 +275,38 @@ Nothing built; no code, config or `docs/` file changed.
   pair with its overlap, OSM ids, children and `counted`).
 - **Not done:** HANDOFF.md is 31.6 KB, over the read-first limit; other sessions write it today, so it was not
   split.
+
+## Places that share one outline: the lowest counted member is kept; the doubtful ones listed (2026-12-30, 20:05-20:30)
+
+The same session. Settled part: "Decided" 4 and "The doubtful lower members" in
+[design/topics/places-that-share-one-outline-become-one-place.md](../design/topics/places-that-share-one-outline-become-one-place.md).
+
+- **Told the owner** what Saint Johns Parish is by its tags (a bare civil boundary, the entry above) and that it is
+  the clearest case against keeping the lowest member.
+- **The owner, about 20:05, typed:** "i would choose lower for all except this one. let's find all other sus lower
+  level candidate and dive in in another session on what they really are, please. but i choose automatic selection
+  -- lower please."
+- **Read as:** the rule is the lowest counted member, applied by the tool and not by hand; Saint Johns Parish is an
+  exception (the City of Saint John is kept); the other doubtful lower members are to be found here and looked into
+  in another session. That exceptions are a hand-kept list beside the generated one is the session's reading, not
+  the owner's words.
+- **Found** (`.scratch/one-outline/sus.py`, RUNNING not there; `division.parquet` for the 5,114 members' names,
+  wikidata, name counts and OSM versions): of the 2,591 pairs at 0.99, the lower is kept in 2,201 where both are
+  counted and in 379 where the upper is not counted; the upper in 11 where the lower is not counted. Of the 2,201:
+  826 with no flag, 1,375 with one or more. Flags (pairs; the leading countries): `other-name` 696 (ir 101, ma 96, jp
+  61, ve 59, at 53, jo 32, id 29, ru 26), `part-kind` 630 (at 275, de 52, rs 49, ni 39, id 28, ir 28, hr 16, ht 13),
+  `longer-name` 357 (at 223, th 29, ru 21, iq 15, ir 11, ch 7), `no-wikidata` 263 (rs 47, ir 30, ec 17, hr 17, jo 13,
+  de 11, iq 11, sk 11), `bare` 141 (ir 26, ca 20, hr 15, sk 11, de 10, ec 8), `has-siblings` 129 (at 25, id 21, ir 9,
+  cn 7), `near-copy` 84 (ru 11, ir 8, br 5), `pilot-above` 1 (Saint John). The commonest sets: `other-name` alone
+  429, `longer-name` + `part-kind` 204, `part-kind` alone 124, `other-name` + `part-kind` 87, `longer-name` alone 85,
+  `other-name` + `no-wikidata` 56, `no-wikidata` + `part-kind` 51, `no-wikidata` + `part-kind` + `bare` 40.
+- **What the flags mean** is in the topic's table. `other-name` is noisy: "Pachalik D'Aknoul باشوية أكنول" over
+  "Aknoul ⴰⴽⵏⵓⵍ أكنول" lands there, because the test is one name inside the other.
+- **Seen in the samples:** Austria's Katastralgemeinde X under X (wikidata on both, the lower at OSM version 2-4);
+  Germany's Gemarkung Argestorf under Argestorf; городское поселение Узловая under Узловая; Circolo di Bellinzona
+  under Bellinzona; Indonesia's RT 03 and RW 007 under a Dusun; Haiti's 1re Rang under Commune Cerca Carvajal;
+  Edmundston the neighbourhood under Paroisse de Madawaska (0.9997); Yarmouth 33 under Acadia First Nation; Toledo
+  under Provincia Saucarí.
+- **The list:** `.scratch/one-outline/lower-kept.tsv`, 2,591 rows, most flags first, each with both members' ids,
+  kinds, names, wikidata, OSM ids and versions, children, overlap, which is kept and the flags.
+- **Another session** was started for the look into what they are (its brief: the topic's section and the list).

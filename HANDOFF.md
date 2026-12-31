@@ -183,12 +183,16 @@ every quest, never an easier subset (DESIGN.md, "Don't").
   name layer rebuild: km² and `local_type`.
   [design/topics/city-outlines-stay-administrative-the-display-changes.md](design/topics/city-outlines-stay-administrative-the-display-changes.md)
 
+- **Places that share one outline: decided, nothing built; the doubtful lower members are being looked at in another
+  session (as of 12-30 20:30; owner: "dive in in another session on what they really are").** They merge in the name
+  layer from an overlap of 0.99 (2,591 parent-child pairs), the lowest counted member kept by rule, Saint Johns
+  Parish the one exception. Of the 2,201 pairs with two counted members 1,375 carry a doubt flag (Austria's
+  Katastralgemeinden the largest class): list `.scratch/one-outline/lower-kept.tsv`, brief in the topic, "The
+  doubtful lower members". Read-only work; it ends with a proposal to the owner. Not before the 01-01 cutover.
+  [design/topics/places-that-share-one-outline-become-one-place.md](design/topics/places-that-share-one-outline-become-one-place.md)
+
 ## Waiting on the owner
 
-- **Places that share one outline: which member is kept (as of 12-30 20:05).** Decided: they merge in the name layer,
-  from an overlap of 0.99 (2,591 parent-child pairs). Asked three times, open: the highest counted member (Paris the
-  county, recommended), the lowest, or the locality if there is one. Nothing built; not before the 01-01 cutover.
-  [design/topics/places-that-share-one-outline-become-one-place.md](design/topics/places-that-share-one-outline-become-one-place.md)
 - **The engine guard refuses with a log line and no STOPPED (as of 12-19; installed that way).** The topic had said
   "STOPPED, like a new quests file"; the builder's brief said otherwise. Say if STOPPED is wanted.
 - **Read the new docs (as of 12-01 15:45).** [OPERATING.md](OPERATING.md), [CONTRIBUTING.md](CONTRIBUTING.md) and

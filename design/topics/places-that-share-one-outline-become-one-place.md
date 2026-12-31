@@ -1,10 +1,11 @@
 ## Places that share one outline become one place (2026-12-30; owner: "Merge in name layer")
 
-**Status: decided in part, nothing built, nothing designed.** Decided: such places merge in the name layer, and a
-parent and child count as one from an outline overlap of 0.99, whatever their names. **Open: which member keeps its
-id and name** (asked three times, not answered; HANDOFF, "Waiting on the owner"). The measurements and the questions
-as put: [journal/2026-12-30-regions-and-borders.md](../../journal/2026-12-30-regions-and-borders.md), "Places that
-share one outline".
+**Status: decided, nothing built, nothing designed.** Such places merge in the name layer; a parent and child count
+as one from an outline overlap of 0.99, whatever their names; the **lowest counted member** keeps its id and name, by
+rule and not by hand, with Saint Johns Parish the one exception so far. **Being looked at in another session: the
+lower members that look doubtful** ("The doubtful lower members", below; HANDOFF, Next). The measurements and the
+questions as put: [journal/2026-12-30-regions-and-borders.md](../../journal/2026-12-30-regions-and-borders.md),
+"Places that share one outline".
 
 **The question** (owner, 12-30): Paris is three places with identical boxes, the county `99ecf79bc586`, the local
 admin area `3209380731c6` and the locality `b91d1af6b019`, each with its own id and count. How common is that, what
@@ -57,23 +58,59 @@ three pages, three search hits, a children table of one row that leads to the sa
    the second time against "exact copies only", 2,062 pairs). 2,591 pairs on 11-18.0. Where both are counted and the
    counts differ (84 pairs), the kept member's number is the one shown.
 3. **Recorded as this topic and the journal** ("Design topic + journal").
+4. **The lowest counted member is kept, by rule** (about 20:05, after the examples and the look at Saint Johns
+   Parish: "i would choose lower for all except this one. let's find all other sus lower level candidate and dive in
+   in another session on what they really are, please. but i choose automatic selection -- lower please."). Paris is
+   the locality `b91d1af6b019`, Washington stands for the District of Columbia, Ишим for городской округ Ишим. Chosen
+   against the recommendation, the highest counted.
+   - **Among the counted members:** a member with no OSM source has no count. On 11-18.0 the rule keeps the lower
+     place in 2,580 of the 2,591 pairs (in 379 of them, Japan's 377, the upper is not counted at all) and the upper
+     in 11, where the lower is not counted.
+   - **The exception so far: Saint Johns Parish** (`0e4e2c4831cd`, OSM r19872688) gives way to the City of Saint John
+     (`67fba3d91425`), the pilot. Exceptions are a short hand-kept list beside the generated one.
+   - **The pilot cities' twins all stay** with the rule and that exception: Paris, Budapest, Warszawa, Kraków, Oslo
+     and Vilnius are the lower member, Saint John the upper.
+   - **The kept place moves up a level** in every group, into its upper member's place among that one's siblings.
+     63 groups (at 0.999) have a region or country on top, whose id is a file name and an `in=` value (Budapest,
+     District of Columbia, Distrito Federal): they need their own answer when this is designed.
 
-### Open: which member is kept
+### The rules weighed
 
 The owner, to "the outermost": "i thought we are looking for exact copies, not sort of the same. how can there be
 outermost?" (the word meant the highest level of the chain, not a larger area), then "let's look at examples first".
-The examples were shown; the question was not answered. Whatever the rule, it is among the **counted** members:
-Japan's counties have no count.
 
 | rule | Paris | others | costs |
 |---|---|---|---|
-| highest counted (recommended) | the county `99ecf79bc586` | District of Columbia, городской округ Ишим, Gramatneusiedl, City of Saint John | 6 pilot twins repoint (equal numbers but Vilnius); the page says "county" |
-| lowest counted | the locality `b91d1af6b019` | Washington, Ишим, Katastralgemeinde Gramatneusiedl, Saint Johns Parish | the survivor moves up a level; 63 groups (at 0.999) have a region or country on top, whose id is a file name and an `in=` |
+| highest counted (recommended, not taken) | the county `99ecf79bc586` | District of Columbia, городской округ Ишим, Gramatneusiedl, City of Saint John | 6 pilot twins repoint (equal numbers but Vilnius); the page says "county" |
+| **lowest counted (taken)** | the locality `b91d1af6b019` | Washington, Ишим, Katastralgemeinde Gramatneusiedl, Saint Johns Parish | the kept place moves up a level; the 63 groups under a region or country |
 | the locality if any, else the highest | the locality | Washington, Ишим, Gramatneusiedl, Plano Piloto for Distrito Federal | the same 63 |
 | highest id, the locality's name | the county's id, "Paris" | "Washington" among the states | a name that is not the id's own |
 
-For the highest: nothing above the group moves, the place stays among siblings of its kind, and it is the rule the
-dropped twins used ("the other is the parent"). Every member's name stays searchable under any rule.
+Every member's name stays searchable under any rule.
+
+### The doubtful lower members (for another session; owner: "dive in in another session on what they really are")
+
+With the lower kept, a lower member that is not what a reader means takes the upper one's place. Saint Johns Parish
+is the pattern: an OSM boundary with five tags and no wikidata under a city that has both. Flags from Overture's own
+attributes, on the 2,201 pairs where both members are counted (`.scratch/one-outline/sus.py`, list
+`.scratch/one-outline/lower-kept.tsv`, most flags first): 826 carry none, 1,375 one or more.
+
+| flag | pairs | what it says | mostly |
+|---|---|---|---|
+| `part-kind` | 630 | a neighbourhood, macrohood or microhood would stand for a locality or larger | Austria 275, Germany 52, Serbia 49, Nicaragua 39 |
+| `longer-name` | 357 | the lower's name is the upper's with more words: Katastralgemeinde X, городское поселение Узловая, Circolo di Bellinzona | Austria 223, Thailand 29, Russia 21 |
+| `other-name` | 696 | the two names share nothing (noisy: names in several scripts land here too) | Iran 101, Morocco 96, Japan 61, Venezuela 59 |
+| `no-wikidata` | 263 | the upper has a wikidata id, the lower none | Serbia 47, Iran 30 |
+| `bare` | 141 | no wikidata, one name, five OSM versions or fewer, and the upper has more | Iran 26, Canada 20, Croatia 15 |
+| `has-siblings` | 129 | the upper has other children too, so the lower is one part that happens to fill it | Austria 25, Indonesia 21 |
+| `near-copy` | 84 | overlap under 0.999 with two counts | Russia 11, Iran 8 |
+| `pilot-above` | 1 | the upper is a pilot city | Saint John |
+
+The largest class is one thing: 204 pairs are `longer-name` and `part-kind` together, nearly all Austria's
+Katastralgemeinden (cadastral communities) under their municipality. Asked of that session: what each class really
+is (by country and kind, from OSM's tags and what the unit is on the ground), which classes the rule should turn
+round (the upper kept), and whether that is a rule ("a neighbourhood never stands for a locality") or a hand list.
+Nothing is decided about them.
 
 ### What it runs into (read in the code, 12-30)
 
@@ -89,8 +126,10 @@ dropped twins used ("the other is the parent"). Every member's name stays search
   member stays live.
 - **No address is redirected today.** `?place=` is looked up in the one file `in=` names (`resolvePlace`), a missing
   id reads "cannot find"; the share-preview Worker would still show a frozen file's last number as current.
-- **`match_cities` matches a pilot by its OSM relation, "the finest wins".** With the upper member kept it must
-  take any member's relation; `docs/data/cities.json`'s `place` follows the `counted` column.
+- **`match_cities` matches a pilot by its OSM relation, "the finest wins",** and `docs/data/cities.json`'s `place`
+  follows the `counted` column. With the lowest kept, the twins do not move.
+- **A region's id is its file's name and every `in=` under it** (`places.py`), and `index.json` lists regions by id.
+  A group with a region on top keeps a lower member, so the file's key and the place shown come apart there.
 
 ### What building it takes (a sketch, not a design)
 
